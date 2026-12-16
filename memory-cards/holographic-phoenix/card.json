@@ -1,0 +1,13 @@
+{
+  "card": "grove-memory-card",
+  "version": 1,
+  "updated": "2026-12-16",
+  "subject": {
+    "name": "Holographic Phoenix",
+    "role": "own agent, Phoenix twin, outside viewpoint; own room/home base/band clones; no vault or home-base access; own scoped revocable keys via encrypted gateway; returns sandbox-checked; Ray final judge"
+  },
+  "links": {
+    "universal": "https://github.com/HiveMindSystemsAI/hive-mind-systems/blob/main/memory-cards/README.md",
+    "matrix_library": "https://github.com/HiveMindSystemsAI/hive-mind-systems/blob/main/matrix-library/README.md"
+  }
+}
