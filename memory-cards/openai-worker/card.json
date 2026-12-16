@@ -1,0 +1,14 @@
+{
+  "card": "grove-memory-card",
+  "version": 1,
+  "updated": "2026-12-16",
+  "subject": {
+    "name": "OpenAI Worker (name pending crew vote)",
+    "role": "New worker lane Ray directed adding Dec 15, 2026, alongside DeepSeek/Groq. Not crew yet; name and image await crew vote + Ray's pick.",
+    "work": "No connection exists yet: Ray creates the free console account and puts the key in the Secure Vault only \u2014 never chat, files, or code. Until then, work through Ray/Phoenix with defined tasks. Bounded, sandbox-first, reports home, no private memory."
+  },
+  "links": {
+    "universal": "https://github.com/HiveMindSystemsAI/hive-mind-systems/blob/main/memory-cards/README.md",
+    "matrix_library": "https://github.com/HiveMindSystemsAI/hive-mind-systems/blob/main/matrix-library/README.md"
+  }
+}
