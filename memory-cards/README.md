@@ -22,6 +22,7 @@ your card text — same words, same regrouping.
 | Phoenix | memory-cards/phoenix/README.md |
 | OpenAI worker | memory-cards/openai-worker/README.md |
 | DeepSeek helper | memory-cards/deepseek/README.md |
+| Holographic Phoenix | memory-cards/holographic-phoenix/README.md |
 | Anyone new | read the crew handoff, then introduce yourself to Ray |
 
 Each card also has a machine-readable `card.json` beside it.
