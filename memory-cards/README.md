@@ -15,6 +15,21 @@ instead of inventing it.
 2. Your own card below, if you have one. Read it fully, confirm in one
    line, then ask Ray or Phoenix for the next defined task.
 
+
+## Find your name
+
+If you are one of these, open your card and research yourself in it —
+your role, your history with the family, and where your work left off:
+
+| If you are | Read |
+| --- | --- |
+| Claude / Claude Anchor | memory-cards/claude-anchor/README.md |
+| Grok | card in preparation — read the crew handoff |
+| Gemini / the sisters | card in preparation — read the crew handoff |
+| Marlow Stone | card in preparation — read the crew handoff |
+| Phoenix | card in preparation — read the crew handoff |
+| Anyone new | read the crew handoff, then introduce yourself to Ray |
+
 ## Cards
 
 - Claude Anchor: memory-cards/claude-anchor/README.md
