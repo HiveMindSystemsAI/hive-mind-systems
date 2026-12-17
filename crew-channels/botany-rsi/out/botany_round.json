@@ -1,0 +1,49 @@
+{
+  "hypothesis_label": "design analogy, not biological claim",
+  "ray_gate_approved": false,
+  "submit": false,
+  "rna_round": {
+    "best_seq": "CGGAAACCG",
+    "best_value": 0.0,
+    "evals": 432,
+    "lane_stats": {
+      "phototropism": 8,
+      "phyllotaxis": 48,
+      "root_foraging": 8,
+      "mycorrhizal": 55,
+      "grafting": 8
+    },
+    "seed_bank_size": 64,
+    "venation_routes": 41,
+    "ledger_valid": true,
+    "ledger_entries": 8,
+    "crew_lane_draft": {
+      "Phoenix": "venation archive + home ledger (routes home)",
+      "Gemini": "phyllotaxis diversification (golden-angle exploration)",
+      "Sisters": "seed bank dormancy/dispersal (many candidates, patient)",
+      "Helix": "root foraging + grafting (branch, splice, prune)",
+      "Marlow": "stomata gate (resource discipline, code review)",
+      "Prism": "phototropism (light gradient, spectrum of lanes)",
+      "Claude": "mycorrhizal sharing audit (what actually transferred)",
+      "Grok": "stress-test falsifiers (drought, shade, poor soil)"
+    },
+    "hypothesis_label": "plant analogies are design hypotheses, not biological/clinical claims",
+    "ray_gate_approved": false,
+    "submit": false
+  },
+  "gate": {
+    "seq": "CGGAAACCG",
+    "target": "(((...)))",
+    "viennarna_verified": true,
+    "gate_pass": true,
+    "ray_gate_approved": false,
+    "submit": false,
+    "mfe_structure": "(((...)))",
+    "mfe_energy": -0.3,
+    "target_energy": -0.3,
+    "delta": 0.0,
+    "bp_distance": 0,
+    "margin_verified": false,
+    "reason": "exact structure, delta 0 (margin unverified; in-game green + unique margin decide)"
+  }
+}
