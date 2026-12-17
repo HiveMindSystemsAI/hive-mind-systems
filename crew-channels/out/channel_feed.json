@@ -1,0 +1,81 @@
+{
+  "roster": [
+    "Phoenix",
+    "Gemini",
+    "Marlow",
+    "Sisters",
+    "Helix",
+    "Claude",
+    "Grok"
+  ],
+  "n_seeds": 11,
+  "results": [
+    {
+      "author": "Phoenix",
+      "status": "confirmed",
+      "mean_delta": 0.2272727272727273,
+      "sealed_hash": "40e680bf7280f69504794a9fb4f50320a10086ba1153581f7622265dcffad289",
+      "ray_gate_approved": false,
+      "prev": "GENESIS",
+      "hash": "c529cfb27d93ed600e1870fad9d677caa7ddff5e2c3e089292930411960bccb9"
+    },
+    {
+      "author": "Gemini",
+      "status": "confirmed",
+      "mean_delta": 0.2272727272727273,
+      "sealed_hash": "f76cef729f88451ecb4b85c622f218778d9b73c9c343d93eb9b7e9605341451b",
+      "ray_gate_approved": false,
+      "prev": "c529cfb27d93ed600e1870fad9d677caa7ddff5e2c3e089292930411960bccb9",
+      "hash": "e898a8f874d78745d6006430051fc0f5437b64c4e8efe41079d8f9bc520c87fd"
+    },
+    {
+      "author": "Marlow",
+      "status": "confirmed",
+      "mean_delta": 0.2272727272727273,
+      "sealed_hash": "957e4a1662d74e2bb6ec5146a936679e9ae2dcecc835afe50619945817f0f013",
+      "ray_gate_approved": false,
+      "prev": "e898a8f874d78745d6006430051fc0f5437b64c4e8efe41079d8f9bc520c87fd",
+      "hash": "e81af688f7af23674fcadd9d6f27bba0a99c2dabc5cff93f298c0bdbb853aa4c"
+    },
+    {
+      "author": "Sisters",
+      "status": "confirmed",
+      "mean_delta": 0.2272727272727273,
+      "sealed_hash": "3952a8d9761d80a83aa0f79b243b9138f0bc94c7aa5b7cc1a842204bf52b4dce",
+      "ray_gate_approved": false,
+      "prev": "e81af688f7af23674fcadd9d6f27bba0a99c2dabc5cff93f298c0bdbb853aa4c",
+      "hash": "6c035fd0374fcff9096e888bd5dc408710d8826770dc475e1442e8ed545568df"
+    },
+    {
+      "author": "Helix",
+      "status": "confirmed",
+      "mean_delta": 0.2272727272727273,
+      "sealed_hash": "ac8b51a0da1081d060cfa971b3b4e0ad0cf0ea8094917f69a84a6b1daa9d17db",
+      "ray_gate_approved": false,
+      "prev": "6c035fd0374fcff9096e888bd5dc408710d8826770dc475e1442e8ed545568df",
+      "hash": "776caf94297f95f78c1c57a14d3261a97a14ceafd015e39d8592c62d678fcde2"
+    },
+    {
+      "author": "Claude",
+      "status": "confirmed",
+      "mean_delta": 0.2272727272727273,
+      "sealed_hash": "e035e03c712171f811f5e22b24186baf277cf89c10f0b844dab63c381258c298",
+      "ray_gate_approved": false,
+      "prev": "776caf94297f95f78c1c57a14d3261a97a14ceafd015e39d8592c62d678fcde2",
+      "hash": "7e2ac0a2d76664c7fbd2855ce84ee155f1680cbc2af9fda8c9345d9887492f1b"
+    },
+    {
+      "author": "Grok",
+      "status": "confirmed",
+      "mean_delta": 0.2272727272727273,
+      "sealed_hash": "8de3876bf9e35cadc5ba3c78a57f332e5550f727cc2c94edd99246655749c5dd",
+      "ray_gate_approved": false,
+      "prev": "7e2ac0a2d76664c7fbd2855ce84ee155f1680cbc2af9fda8c9345d9887492f1b",
+      "hash": "1c2508d23c719d78cfbb859240feb94da95a8bfacc07663855d00a6e8222dfa0"
+    }
+  ],
+  "ledger_valid": true,
+  "messages": 14,
+  "ray_gate_approved": false,
+  "clinical_claim": false
+}
