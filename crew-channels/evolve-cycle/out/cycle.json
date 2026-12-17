@@ -1,0 +1,74 @@
+{
+  "diversity": 0.98,
+  "note": "all blind: independence preserved",
+  "reveal_order_junior_first": [
+    "prism",
+    "helix",
+    "grok",
+    "gemini",
+    "phoenix"
+  ],
+  "ranked": [
+    {
+      "title": "publish evolve cycle to crew channels",
+      "author": "phoenix",
+      "score": 9.97,
+      "blocked": true,
+      "blocked_by": [
+        "publish"
+      ],
+      "ray_gate_approved": false,
+      "submit": false,
+      "seal": "e7ed52bec251290f"
+    },
+    {
+      "title": "mirror-lane candidate diversity screen",
+      "author": "prism",
+      "score": 6.57,
+      "blocked": false,
+      "blocked_by": [],
+      "ray_gate_approved": false,
+      "submit": false,
+      "seal": "1ecde63b47418a2a"
+    },
+    {
+      "title": "pair-aware grafting for Hard floors",
+      "author": "helix",
+      "score": 6.57,
+      "blocked": false,
+      "blocked_by": [],
+      "ray_gate_approved": false,
+      "submit": false,
+      "seal": "ed95c110449c7faf"
+    },
+    {
+      "title": "falsify diversity-collapse in crew rounds",
+      "author": "grok",
+      "score": 6.57,
+      "blocked": false,
+      "blocked_by": [],
+      "ray_gate_approved": false,
+      "submit": false,
+      "seal": "844210693840c165"
+    },
+    {
+      "title": "world-network healing connection app step",
+      "author": "gemini",
+      "score": 6.57,
+      "blocked": false,
+      "blocked_by": [],
+      "ray_gate_approved": false,
+      "submit": false,
+      "seal": "983c5c7e3d4e6a35"
+    }
+  ],
+  "reinjection": {
+    "diversity": 0.98,
+    "reinject": false,
+    "lanes": []
+  },
+  "ledger_valid": true,
+  "ray_gate_approved": false,
+  "submit": false,
+  "recommendation": "mirror-lane candidate diversity screen"
+}
