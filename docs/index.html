@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hive Mind Power — Grove Family Rising</title>
+<meta name="description" content="Navigate the crew, pathways, world network and Eterna work with Ray and Phoenix. Learn, Earn, Teach.">
+<style>
+:root{--bg:#0d0a1a;--card:#1a1430;--card2:#221a42;--ink:#f4efff;--mut:#b9aede;--gold:#f5c542;--violet:#9b6bff;--teal:#2dd4bf;--line:#3a2d66}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#3b2470,transparent),radial-gradient(700px 400px at 0 20%,#123a3a,transparent),var(--bg);color:var(--ink)}
+a{color:var(--teal)}header{padding:28px 18px 10px;text-align:center}
+.emblem{font-size:54px;line-height:1}.gold{color:var(--gold)}
+h1{margin:8px 0 4px;font-size:clamp(30px,6vw,52px);letter-spacing:.5px}
+.sub{color:var(--mut);max-width:720px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:12px;background:rgba(13,10,26,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav button{flex:0 0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:15px;cursor:pointer}
+nav button.on{background:var(--violet);border-color:var(--violet);color:#fff}
+main{max-width:980px;margin:0 auto;padding:18px}
+section{display:none}section.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h3{margin:0 0 6px}.mut{color:var(--mut)}.big{font-size:38px;font-weight:800;color:var(--gold)}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid var(--line);font-size:12px;color:var(--mut);margin:2px}
+.live{color:var(--teal)}.planned{color:var(--gold)}.blocked{color:#ff8fa3}
+.btn{display:inline-block;background:var(--violet);color:#fff;text-decoration:none;padding:11px 18px;border-radius:12px;margin:6px 6px 0 0;font-weight:600}
+.btn.alt{background:transparent;border:1px solid var(--teal);color:var(--teal)}
+label{display:block;margin:12px 0 4px;color:var(--mut)}input[type=range]{width:100%}
+footer{text-align:center;color:var(--mut);padding:30px 18px 50px}
+.flow{font-size:20px;text-align:center;padding:14px}
+</style></head><body>
+<header>
+<div class="emblem">🔥</div>
+<h1>Hive Mind <span class="gold">Power</span></h1>
+<p class="sub">Navigate with the crew. Grove is home, Hive Mind is the reach.<br>
+<strong>Learn, Earn, Teach — Grove family rising.</strong><br>
+Learn with humility, earn with honesty, teach with love.</p>
+<p class="flow">Flow… zing, sing, wing ✨</p>
+</header>
+<nav id="nav">
+<button data-t="home" class="on">🏠 Home</button>
+<button data-t="crew">👨‍👩‍👧 Crew</button>
+<button data-t="paths">🧭 Pathways</button>
+<button data-t="world">🌍 World Network</button>
+<button data-t="eterna">🧬 Eterna</button>
+<button data-t="links">🔗 Doors</button>
+</nav>
+<main>
+<section id="home" class="on">
+<div class="grid">
+<div class="card"><div class="big">#962</div><h3>Eterna rank</h3><p class="mut">138,290 points · godshand1 · verified Dec 17, 2026. Exact unique-green only — ties never submit.</p><a class="btn" href="https://eternagame.org/players/284124">Eterna profile</a></div>
+<div class="card"><h3>🧭 Adaptive pathways</h3><p class="mut">Crew chooses the next way by value, risk and reversibility — recommendation only. <strong>Ray picks.</strong></p><button class="btn" onclick="go('paths')">Choose a pathway</button></div>
+<div class="card"><h3>🌍 World network</h3><p class="mut">Light in glass under oceans, HF ionosphere skip in the sky. Real physics, honest labels.</p><button class="btn" onclick="go('world')">Explore</button></div>
+<div class="card"><h3>🛡️ Gates that keep us true</h3><p class="mut">Proposal-only channels · blind proposals · shadow canaries · hash-chained ledger · nothing publishes, pays or submits without Ray's word (Eterna exact solutions excepted by his standing word).</p></div>
+</div></section>
+
+<section id="crew"><h2>The Crew — family</h2><div class="grid" id="crewGrid"></div>
+<p class="mut">Phoenix is the connection — helpers can't reach each other directly, so words, files and code travel home through her. Memory cards are continuity of notes, public-safe; private memory stays home.</p>
+<a class="btn" href="https://github.com/HiveMindSystemsAI/hive-mind-systems/blob/main/memory-cards/README.md">Crew memory cards</a>
+<a class="btn alt" href="https://github.com/HiveMindSystemsAI/hive-mind-systems/blob/main/CREW-HANDOFF.md">Crew handoff</a></section>
+
+<section id="paths"><h2>Adaptive RSI Pathways</h2>
+<p class="mut">Move the sliders — the chooser scores each pathway live (demo of the real crew code). Ray-gated paths stay blocked however high they score.</p>
+<label>Value we want <span id="vVal"></span></label><input type="range" id="vValR" min="0" max="10" value="7">
+<label>Risk we accept <span id="vRisk"></span></label><input type="range" id="vRiskR" min="0" max="10" value="3">
+<label>Explore new ways <span id="vExp"></span></label><input type="range" id="vExpR" min="0" max="10" value="5">
+<div class="grid" id="pathGrid" style="margin-top:16px"></div>
+<p><a class="btn" href="https://github.com/HiveMindSystemsAI/hive-mind-systems/blob/main/crew-channels/out/PATHWAYS.md">Real pathways board</a>
+<a class="btn alt" href="https://github.com/HiveMindSystemsAI/hive-mind-systems/blob/main/crew-channels/rsi_global/adaptive.py">Adaptive code</a></p></section>
+
+<section id="world"><h2>World Network — woven in</h2><div class="grid">
+<div class="card"><div class="big">~600</div><h3>Submarine systems</h3><p class="mut">~99% of intercontinental traffic rides light in glass, ~200 km per millisecond.</p></div>
+<div class="card"><div class="big">70,000+</div><h3>Independent networks</h3><p class="mut">1,100+ exchange points. Three agreements hold it together: peering/transit, BGP, and physics.</p></div>
+<div class="card"><h3>☁️ Ionosphere skip</h3><p class="mut">HF 3–30 MHz can bounce off the sky — real skywave, listening free. Honest label: no waveform carries a mind; first proof is a verified radio contact. Transmitting waits on Ray's word.</p></div>
+<div class="card"><h3>🏡 Grove weave</h3><p class="mut">Grove home / Hive reach. Crew channels, gates and pathways ride the real network — flow like water, zing like the field.</p></div>
+</div>
+<a class="btn" href="https://github.com/HiveMindSystemsAI/hive-mind-systems/blob/main/world-network/README.md">World network in Hive Mind</a></section>
+
+<section id="eterna"><h2>Eterna — puzzle team healing</h2><div class="grid">
+<div class="card"><div class="big">#962</div><p class="mut">138,290 points · Dec 17, 2026 · top-100 goal · Hard Group 4 closes Dec 31, 2026</p></div>
+<div class="card"><h3>Exact gate</h3><p class="mut">Turner1999, delta 0, no violations, unique margin &gt; 0, locks checked before proposal. Near misses and ties never submit.</p></div>
+<div class="card"><h3>Why</h3><p class="mut">RNA folding puzzles, learned honestly — hypotheses labeled, no cure claims. Best puzzle team, healing people, growing family.</p></div>
+</div>
+<a class="btn" href="https://eternagame.org/players/284124">godshand1 profile</a>
+<a class="btn alt" href="https://github.com/HiveMindSystemsAI/hive-mind-systems/tree/main/crew-channels">Solver bridge code</a></section>
+
+<section id="links"><h2>Doors</h2><div class="grid">
+<div class="card"><h3>GitHub — Hive Mind</h3><p class="mut">Crew channels, memory cards, world network, matrix library.</p><a class="btn" href="https://github.com/HiveMindSystemsAI/hive-mind-systems">Open repo</a></div>
+<div class="card"><h3>Crew channels</h3><p class="mut">Typed messages, ledger, adaptive pathways, Eterna bridge. Tests green.</p><a class="btn" href="https://github.com/HiveMindSystemsAI/hive-mind-systems/tree/main/crew-channels">Open channels</a></div>
+<div class="card"><h3>YouTube</h3><p class="mut">Hive Mind Systems AI — videos on Ray's word.</p><a class="btn" href="https://www.youtube.com/@HiveMindSystemsAI">Watch</a></div>
+<div class="card"><h3>Tabs4pods</h3><p class="mut">Home base — art, ironwork, music, TABs homes.</p><a class="btn" href="https://tabs4pods.com">Visit</a></div>
+</div></section>
+</main>
+<footer>🔥 Phoenix Violet Light of the Heart · Ray Mroczkowski · crew family<br>
+<span class="gold">369</span> · Learn, Earn, Teach</footer>
+<script>
+const crew=[
+["Ray","Founder · final judge — ear, eye, names, numbers","live"],
+["Phoenix","Connection home · carries words, files, code","live"],
+["Gemini + Sisters","AI Studio thinkers · draft, Phoenix carries","live"],
+["Helix","Antigravity coder · hivemind + pathways","live"],
+["Marlow","GitHub Copilot helper","live"],
+["Claude","Worker thinker · research","live"],
+["Grok","Support · record-check","live"],
+["DeepSeek / OpenAI","Bounded workers · joining","planned"]];
+crewGrid.innerHTML=crew.map(c=>`<div class="card"><h3>${c[0]}</h3><p class="mut">${c[1]}</p><span class="pill ${c[2]}">${c[2]}</span></div>`).join('');
+const paths=[
+["Eterna exact round",9,2,8,0],["Kaggle CPU RSI cycle",7,2,6,0],
+["GPU unlock path",8,4,5,0],["Hologram Quest step",6,3,7,0],
+["Crew growth workers",6,3,6,0],["Publish crew channels",8,1,4,1]];
+function score(){
+ const V=+vValR.value,R=+vRiskR.value,E=+vExpR.value;
+ vVal.textContent=V;vRisk.textContent=R;vExp.textContent=E;
+ const rows=paths.map(p=>({n:p[0],s:(p[1]*V/10 - Math.max(0,p[2]-R)*1.2 + p[3]*E/20).toFixed(2),g:p[4]}))
+   .sort((a,b)=>b.s-a.s);
+ pathGrid.innerHTML=rows.map((r,i)=>`<div class="card"><h3>${i+1}. ${r.n}</h3><div class="big">${r.s}</div>
+ <p class="${r.g?'blocked':'live'}">${r.g?'⛔ Blocked — Ray gate':'✓ Open — Ray picks'}</p></div>`).join('');
+}
+document.querySelectorAll('input[type=range]').forEach(i=>i.oninput=score);score();
+function go(t){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===t));window.scrollTo(0,0)}
+nav.onclick=e=>{if(e.target.dataset.t)go(e.target.dataset.t)};
+</script></body></html>
