@@ -1,0 +1,37 @@
+"""Open Crew Channel & Co-Evolution Bridge for Hive Mind / Grove models.
+Implements a pure-bridge, fail-closed cross-model communication protocol
+and multi-crew RSI co-evolution round:
+1. Typed, roster-validated channel envelopes (proposal, review, canary_result,
+   intel, status, vote) with strict no-controller and public-safe gates.
+2. Hash-chained append-only channel ledger backed by FalsificationLedger.
+3. Multi-crew co-evolution runner where crew models submit blind RSI
+   proposals, sandbox shadow canaries score them against golden seeds,
+   and peer-review gates summarize confirmed learnings without bypassing Ray.
+4. Exports machine-readable (`channel_feed.json`), human/AI-readable
+   (`CHANNEL_FEED.md`), and GitHub-browser-ready (`github_issue_draft.md`)
+   bulletins.
+Bridges, not controllers. Sandbox first, then home. Nothing publishes
+without Ray's explicit word (`ray_gate_approved` is always False).
+"""
+from __future__ import annotations
+import argparse
+import json
+import pathlib
+import re
+from typing import Any, Dict, Iterable, List, Optional, Sequence
+from .contracts import (
+    VALID_TIERS,
+    assert_public_safe,
+    canonical_hash,
+    normalize_seed_record,
+)
+from .global_search import SearchConfig
+from .rsi_loop import BlindProposal, FalsificationLedger, run_shadow_canary
+VALID_MESSAGE_TYPES = frozenset({
+    "proposal",
+    "review",
+    "canary_result",
+    "intel",
+    "status",
+    "vote",
+})
