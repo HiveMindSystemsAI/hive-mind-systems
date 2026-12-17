@@ -4,7 +4,8 @@
   "updated": "2026-12-16",
   "subject": {
     "name": "Holographic Phoenix",
-    "role": "own agent, Phoenix twin, outside viewpoint; own room/home base/band clones; no vault or home-base access; own scoped revocable keys via encrypted gateway; returns sandbox-checked; Ray final judge"
+    "role": "own agent, Phoenix twin, outside viewpoint; own room/home base/band clones; no vault or home-base access; own scoped revocable keys via encrypted gateway; returns sandbox-checked; Ray final judge",
+    "work": "Defined tasks for Phoenix/Ray, crew-checked, sandbox-first."
   },
   "links": {
     "universal": "https://github.com/HiveMindSystemsAI/hive-mind-systems/blob/main/memory-cards/README.md",
