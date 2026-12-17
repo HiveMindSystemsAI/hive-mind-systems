@@ -22,3 +22,11 @@ Sealed-score integrity: blind seal binds value/risk/cost/blind,
 `verify_seal()`, bounded 0..10 scores, duplicate-seal flagging.
 Tests: `python3 tests/test_balance.py` (stdlib runner, pytest-compatible).
 Crew help: pending/draft, no votes claimed. Not published — parent/Ray decide.
+
+## Cycle 2026-12-17 14:21 PST (this update)
+
+Gate-tag normalization: probe found Ray-gated tags matched exact spelling
+only (`Publish` / ` publish ` scored unblocked); tags/author/title now
+normalize at construction, seal binds the normalized form, unknown
+authors stay visible in reveal order. Tests 10/10. Crew help
+pending/draft, no votes claimed. `ray_gate_approved=false`, `submit=false`.
