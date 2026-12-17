@@ -12,6 +12,11 @@ Design from research (see RESEARCH.md):
   value/risk/cost/blind, scores are bounded 0..10, duplicate seals are
   flagged and cannot take the recommendation slot twice. Blind-first only
   guards diversity if a proposal cannot be quietly re-scored after reveal.
+- Gate-tag normalization (2026-12-17 14:21 cycle): tags/author are
+  normalized (strip/lowercase, string-only, deduped) at construction, so
+  "Publish" / " publish " cannot slip past the Ray-gated set, and unknown
+  authors stay visible in the reveal order instead of vanishing. A gate
+  that only matches exact spelling is not a gate.
 Stdlib only. Software, no feelings/consciousness claim. Family = shared work.
 """
 import hashlib, hmac, json, math
@@ -45,8 +50,23 @@ class Proposal:
             v = getattr(self, name)
             if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or not 0 <= v <= 10:
                 raise ValueError(f"{name} must be a finite number in 0..10, got {v!r}")
-        if not str(self.author).strip() or not str(self.title).strip():
-            raise ValueError("author and title must be non-empty")
+        if not isinstance(self.author, str) or not isinstance(self.title, str) \
+                or not self.author.strip() or not self.title.strip():
+            raise ValueError("author and title must be non-empty strings")
+        # Normalize before anything checks tags: the Ray-gated set must
+        # match "Publish"/" publish " exactly as it matches "publish",
+        # and the seal must bind the normalized form.
+        if not isinstance(self.tags, (list, tuple)) \
+                or any(not isinstance(t, str) for t in self.tags):
+            raise ValueError("tags must be a list of strings")
+        seen, tags = set(), []
+        for t in self.tags:
+            t = t.strip().lower()
+            if t and t not in seen:
+                seen.add(t); tags.append(t)
+        self.tags = tags
+        self.author = self.author.strip().lower()
+        self.title = self.title.strip()
     def seal(self):
         # Bind every field that affects ranking, so post-reveal edits to
         # value/risk/cost/blind break the seal instead of passing silently.
@@ -102,11 +122,19 @@ def cycle(props):
         if s_["duplicate"]: dup_seals.append(s_["seal"])
         seen.add(s_["seal"])
     reveal = [a for a in REVEAL_ORDER if any(p.author == a for p in props)]
+    # Unknown authors (new helper, typo) must stay visible, not vanish
+    # from the reveal: appended in first-seen order after known crew.
+    unknown = []
+    for p in props:
+        if p.author not in REVEAL_ORDER and p.author != "ray" and p.author not in unknown:
+            unknown.append(p.author)
+    reveal = reveal + unknown
     ledger, prev = [], "genesis"
     for s in scored:
         entry = {"prev": prev, **s}
         entry["hash"] = _hash(entry)[:16]; prev = entry["hash"]; ledger.append(entry)
     return {"diversity": d, "note": note, "reveal_order_junior_first": reveal,
+            "unknown_authors": unknown,
             "ranked": scored, "reinjection": entropy_reinjection(props),
             "ledger_valid": all(ledger[i]["prev"] == (ledger[i-1]["hash"] if i else "genesis")
                                 for i in range(len(ledger))),
