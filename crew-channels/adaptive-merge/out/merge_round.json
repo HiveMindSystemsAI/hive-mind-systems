@@ -1,0 +1,165 @@
+{
+ "plan": {
+  "alloc": {
+   "sa_locks_ned": 218,
+   "egap_v7": 189,
+   "quantum_tunnel": 152,
+   "botany_pair_aware": 178,
+   "chaos_wildcard": 163
+  },
+  "scores": {
+   "sa_locks_ned": 0.804,
+   "egap_v7": 0.646,
+   "quantum_tunnel": 0.441,
+   "botany_pair_aware": 0.584,
+   "chaos_wildcard": 0.502
+  },
+  "crew_brainstorm": [
+   {
+    "crew": "Phoenix",
+    "lane": "venation archive / allocator",
+    "status": "draft-pending"
+   },
+   {
+    "crew": "Gemini",
+    "lane": "phyllotaxis pair spacing",
+    "status": "draft-pending"
+   },
+   {
+    "crew": "Sisters",
+    "lane": "seed-bank dormancy seeds",
+    "status": "draft-pending"
+   },
+   {
+    "crew": "Helix",
+    "lane": "root+graft pair-aware",
+    "status": "draft-pending"
+   },
+   {
+    "crew": "Marlow",
+    "lane": "stomata budget gate",
+    "status": "draft-pending"
+   },
+   {
+    "crew": "Prism",
+    "lane": "phototropism gradient (generation blocked)",
+    "status": "draft-pending"
+   },
+   {
+    "crew": "Claude",
+    "lane": "mycorrhizal audit (worker)",
+    "status": "draft-pending"
+   },
+   {
+    "crew": "Grok",
+    "lane": "falsifiers",
+    "status": "draft-pending"
+   }
+  ],
+  "hypotheses": [
+   {
+    "id": "M1",
+    "claim": "UCB allocation beats equal split at equal evals on Hard floors",
+    "falsifier": "equal split matches/beats allocator cost over 3 cycles"
+   },
+   {
+    "id": "M2",
+    "claim": "pair-aware botany beats single-base botany (falsifier fix)",
+    "falsifier": "pair-aware cost >= single-base at equal evals on core4"
+   },
+   {
+    "id": "M3",
+    "claim": "diversity floor prevents lane collapse without hurting best cost",
+    "falsifier": "funded weak lanes never improve any floor in 5 cycles"
+   }
+  ],
+  "ray_gate_approved": false,
+  "submit": false,
+  "plan_hash": "7b22120be384d15c103254d32a75b36f4bb5d95348d8f466ec33bdf6dedd2f65"
+ },
+ "lane": "botany_pair_aware",
+ "budget_s_per_target": 25,
+ "results": [
+  {
+   "id": 6256231,
+   "title": "Some Mispairing",
+   "seq": "AGGGGGGGAGACAGCCGGGCCGCAAGAAAAAGUUCAACCA",
+   "cost": 6.9,
+   "delta": 0.9,
+   "bp": 2,
+   "evals": 15091,
+   "prior_cost": 6.9,
+   "improved": false
+  },
+  {
+   "id": 6262199,
+   "title": "Basic Boosting",
+   "seq": "ACGGGACAAAGAAAAAAGGUGCGUAGGCGAAAGGACAGGUGCAGAGACAGGACGGG",
+   "cost": 4.17,
+   "delta": 1.17,
+   "bp": 1,
+   "evals": 6258,
+   "prior_cost": 4.17,
+   "improved": false
+  },
+  {
+   "id": 7223722,
+   "title": "2-2 loop & tetraloop",
+   "seq": "AGCCGCAAGUAAUGGGGGGAAACGGACGAAAGGACACUUCGUGUAGCA",
+   "cost": 12.3,
+   "delta": 3.3,
+   "bp": 3,
+   "evals": 6054,
+   "prior_cost": 9.3,
+   "improved": false
+  },
+  {
+   "id": 6503087,
+   "title": "Depth",
+   "seq": "AGCCAAAAACGCGAAAAAAAAAAAAAAAAAAGCAUGCGGUCAAAGGUCGACGGGAAACGGAAAAGGACA",
+   "cost": 4.2,
+   "delta": 1.2,
+   "bp": 1,
+   "evals": 3874,
+   "prior_cost": 2.2,
+   "improved": false
+  },
+  {
+   "id": 7080667,
+   "title": "Tesla's Bag o' Tricks-",
+   "seq": "CACGACAGAAAACAAAACAGUGCGACGAAUAGGGGAGUG",
+   "cost": 3.0,
+   "delta": 0.0,
+   "bp": 1,
+   "evals": 7896,
+   "prior_cost": 3.0,
+   "improved": false
+  },
+  {
+   "id": 7995534,
+   "title": "Tricks of the Trade",
+   "seq": "ACAGGACGCUGUGAGGAAAACAACGACCGAAAGUGGAGCCAGCAGGAAACAGGACUGA",
+   "cost": 3.6,
+   "delta": 0.6,
+   "bp": 1,
+   "evals": 10873,
+   "prior_cost": 3.6,
+   "improved": false
+  },
+  {
+   "id": 4761309,
+   "title": "To be at Odds",
+   "seq": "GCGAGUGUAGUAGUGUUUGAGUGUAUGAUUGUUAUAGUGUAGAAGUGUGGAAGUGUAGUAGUGUUGUAGUGUAAGAGUAAUUUUGGUUAUAGGUUAUUGGUUUCUGGUUUCUGGUUAUGGGGUUAUGGUUCAAGGUUAUUGGUUUGU",
+   "cost": 7.4,
+   "delta": 1.4,
+   "bp": 2,
+   "evals": 422,
+   "prior_cost": 3.4,
+   "improved": false
+  }
+ ],
+ "exact_candidates": [],
+ "note": "ranking eval only; any delta0/bp0 must re-verify via laneC Turner1999 gate before paste",
+ "ray_gate_approved": false,
+ "submit": false
+}
