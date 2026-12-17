@@ -1,1 +1,1 @@
-"""Helix hivemind spec implemented sandbox. hypothesis_only, ray_gate false."""
+"""Hive Mind / Grove RSI crew channel. Proposal-only, ray_gate_approved=False."""
