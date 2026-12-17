@@ -72,6 +72,30 @@ def test_duplicate_seal_cannot_take_recommendation():
     assert r["ledger_valid"] and not r["submit"] and not r["ray_gate_approved"]
 
 
+
+# --- 2026-12-17 14:21 cycle: gate-tag normalization ---
+def test_gated_tag_spelling_variants_blocked():
+    for tags in (["Publish"], [" publish "], ["PUBLISH"], ["send_public "], ["Pay"]):
+        r = cycle([P("phoenix", "x", tags, value=10, risk=0, cost=0),
+                   P("helix", "sandbox test", ["sandbox"], value=2)])
+        assert r["ranked"][0]["blocked"], tags
+        assert r["recommendation"] == "sandbox test", tags
+
+def test_tags_normalized_and_sealed():
+    p = P(" Helix ", " graft ", [" RNA ", "rna", "", "Graft"])
+    assert p.author == "helix" and p.title == "graft"
+    assert p.tags == ["rna", "graft"]
+    assert verify_seal(p, p.seal())
+    with pytest.raises(ValueError):
+        P("helix", "x", ["rna", 3])
+    with pytest.raises(ValueError):
+        P("helix", "x", "publish")  # a bare string is not a tag list
+
+def test_unknown_author_visible_in_reveal():
+    r = cycle([P("newhelper", "y", ["sandbox"]), P("phoenix", "z", ["home"])])
+    assert r["unknown_authors"] == ["newhelper"]
+    assert r["reveal_order_junior_first"] == ["phoenix", "newhelper"]
+
 if __name__ == "__main__":
     import traceback
     fns = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_")]
@@ -83,3 +107,4 @@ if __name__ == "__main__":
             failed += 1; print("FAIL", name); traceback.print_exc()
     print(f"{len(fns)-failed}/{len(fns)} passed")
     raise SystemExit(1 if failed else 0)
+
