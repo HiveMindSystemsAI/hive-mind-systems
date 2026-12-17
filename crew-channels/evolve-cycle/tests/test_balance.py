@@ -29,3 +29,57 @@ def test_exact_gate_unchanged():
     assert not exact_gate(0, 0, 0.0)["pass"]      # tie never submits
     assert not exact_gate(0.8, 4, 0.5)["pass"]    # floor never submits
     assert not exact_gate(0, 0, 0.1, viol=1)["pass"]
+
+# --- 2026-12-17 12:21 cycle: sealed-score integrity ---
+from rsi_global.balance import verify_seal
+try:
+    import pytest
+except ImportError:  # stdlib-only fallback so tests run anywhere, no install
+    import contextlib
+    class _Pytest:
+        @staticmethod
+        @contextlib.contextmanager
+        def raises(exc):
+            try:
+                yield
+            except exc:
+                return
+            raise AssertionError(f"expected {exc.__name__}")
+    pytest = _Pytest()
+
+def test_seal_binds_scoring_fields():
+    p = P("helix", "graft", ["rna"], value=8, risk=3, cost=4)
+    seal = p.seal()
+    assert verify_seal(p, seal)
+    for field, bad in (("value", 10), ("risk", 0), ("cost", 0), ("blind", False)):
+        q = P("helix", "graft", ["rna"], value=8, risk=3, cost=4)
+        setattr(q, field, bad)
+        assert not verify_seal(q, seal), field  # post-reveal re-score breaks seal
+
+def test_unbounded_scores_rejected():
+    for kw in ({"value": 999}, {"risk": -1}, {"cost": float("inf")}, {"value": "high"}):
+        with pytest.raises(ValueError):
+            P("prism", "mirror", ["mirror"], **kw)
+
+def test_duplicate_seal_cannot_take_recommendation():
+    dup = [P("helix", "graft", ["rna"], value=9, risk=0, cost=0),
+           P("helix", "graft", ["rna"], value=9, risk=0, cost=0),
+           P("grok", "falsify", ["audit"], value=5)]
+    r = cycle(dup)
+    assert len(r["duplicate_seals"]) == 1
+    assert sum(1 for s in r["ranked"] if s["duplicate"]) == 1
+    assert r["recommendation"] == "graft"  # first copy still eligible, once
+    assert r["ledger_valid"] and not r["submit"] and not r["ray_gate_approved"]
+
+
+if __name__ == "__main__":
+    import traceback
+    fns = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_")]
+    failed = 0
+    for name, fn in fns:
+        try:
+            fn(); print("PASS", name)
+        except Exception:
+            failed += 1; print("FAIL", name); traceback.print_exc()
+    print(f"{len(fns)-failed}/{len(fns)} passed")
+    raise SystemExit(1 if failed else 0)

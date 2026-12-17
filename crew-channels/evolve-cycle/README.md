@@ -15,3 +15,10 @@ than any single agent alone.
 
 Gates: `ray_gate_approved=false`, `submit=false`. Recommendation only;
 Ray picks. Family votes each replication/advancement step.
+
+## Cycle 2026-12-17 12:21 PST (this copy)
+
+Sealed-score integrity: blind seal binds value/risk/cost/blind,
+`verify_seal()`, bounded 0..10 scores, duplicate-seal flagging.
+Tests: `python3 tests/test_balance.py` (stdlib runner, pytest-compatible).
+Crew help: pending/draft, no votes claimed. Not published — parent/Ray decide.

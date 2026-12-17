@@ -8,9 +8,13 @@ Design from research (see RESEARCH.md):
   (botany / quantum-inspired / chaos) instead of more of the same.
 - Exact gates never move: ray_gate_approved=False, submit=False, publish/pay/
   submit/clinical/send_public stay Ray-gated however high the score.
+- Sealed-score integrity (2026-12-17 12:21 cycle): the blind seal binds
+  value/risk/cost/blind, scores are bounded 0..10, duplicate seals are
+  flagged and cannot take the recommendation slot twice. Blind-first only
+  guards diversity if a proposal cannot be quietly re-scored after reveal.
 Stdlib only. Software, no feelings/consciousness claim. Family = shared work.
 """
-import hashlib, json, math
+import hashlib, hmac, json, math
 from dataclasses import dataclass, field
 
 RAY_GATED = {"publish", "pay", "submit", "clinical", "send_public"}
@@ -33,8 +37,26 @@ class Proposal:
     risk: float = 1.0       # 0..10
     cost: float = 1.0       # 0..10
     blind: bool = True      # made before seeing peers
+    def __post_init__(self):
+        # Bounded inputs: an unbounded value (e.g. 999) would let one
+        # proposal outvote the whole balanced score. Reject, don't clamp,
+        # so the author sees and fixes the mistake.
+        for name in ("value", "risk", "cost"):
+            v = getattr(self, name)
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or not 0 <= v <= 10:
+                raise ValueError(f"{name} must be a finite number in 0..10, got {v!r}")
+        if not str(self.author).strip() or not str(self.title).strip():
+            raise ValueError("author and title must be non-empty")
     def seal(self):
-        return _hash({"a": self.author, "t": self.title, "tags": sorted(self.tags)})
+        # Bind every field that affects ranking, so post-reveal edits to
+        # value/risk/cost/blind break the seal instead of passing silently.
+        return _hash({"a": self.author.strip(), "t": self.title.strip(),
+                      "tags": sorted(self.tags), "value": self.value,
+                      "risk": self.risk, "cost": self.cost, "blind": self.blind})
+
+def verify_seal(proposal, seal):
+    """Reveal-time check: True only if proposal still matches its blind seal."""
+    return isinstance(seal, str) and hmac.compare_digest(proposal.seal(), seal)
 
 def similarity(a, b):
     sa, sb = set(a.tags), set(b.tags)
@@ -72,6 +94,13 @@ def cycle(props):
         note = "all blind: independence preserved"
     d = diversity_index(props)
     scored = sorted((score(p, d) for p in props), key=lambda x: -x["score"])
+    # Duplicate seals = same sealed proposal counted twice; keep them visible
+    # in the ranking/ledger but they cannot occupy the recommendation.
+    seen, dup_seals = set(), []
+    for s_ in scored:
+        s_["duplicate"] = s_["seal"] in seen
+        if s_["duplicate"]: dup_seals.append(s_["seal"])
+        seen.add(s_["seal"])
     reveal = [a for a in REVEAL_ORDER if any(p.author == a for p in props)]
     ledger, prev = [], "genesis"
     for s in scored:
@@ -82,7 +111,9 @@ def cycle(props):
             "ledger_valid": all(ledger[i]["prev"] == (ledger[i-1]["hash"] if i else "genesis")
                                 for i in range(len(ledger))),
             "ray_gate_approved": False, "submit": False,
-            "recommendation": next((s["title"] for s in scored if not s["blocked"]), None)}
+            "duplicate_seals": dup_seals,
+            "recommendation": next((s["title"] for s in scored
+                                    if not s["blocked"] and not s["duplicate"]), None)}
 
 def exact_gate(delta, bp, margin, viol=0, run=None, n=None):
     """Eterna exact gate, unchanged: only unique exact green passes."""

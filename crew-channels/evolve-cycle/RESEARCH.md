@@ -57,3 +57,28 @@ Connection design only: Grove home, Hive reach, memory cards fluid,
 proposal-only channels, Ray gate. Healing = learning toward solutions
 (RNA/DNA puzzles, botany, chemistry), hypotheses labeled, qualified
 oversight gates any biological work. No cure claims.
+
+## Cycle 2026-12-17 12:21 PST — sealed-score integrity
+
+Gap found in the published `balance.py`: the blind seal hashed only
+author/title/tags, so value/risk/cost/blind could change after reveal
+without breaking the seal, and scores were unbounded (value=999 would
+outvote the balanced score). That undercuts research point 1 above
+(independence preserved only if the blind commitment actually binds).
+
+Change (this copy only, not published): seal binds value/risk/cost/blind;
+`verify_seal()` for reveal-time checking (constant-time compare);
+value/risk/cost validated finite 0..10, rejected not clamped; duplicate
+seals flagged in `cycle()` and cannot take the recommendation slot.
+Junior-first reveal, diversity index, entropy reinjection, Ray-gated
+tags, and the exact Eterna gate are unchanged.
+
+- H4 Sealed-score integrity reduces post-reveal score drift to zero in
+  crew rounds (any drift breaks `verify_seal`). Falsifier: a round where
+  a changed score still verifies, or honest proposals are rejected by
+  the 0..10 bounds in normal use.
+- Crew help this cycle: **pending/draft** — no external crew contact in
+  this lane; no votes claimed. Blind-first/junior-first order preserved
+  for when crew proposals are collected.
+- No cure/clinical claims. Gates: `ray_gate_approved=false`,
+  `submit=false`; Ray picks.

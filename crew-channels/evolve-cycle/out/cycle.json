@@ -19,7 +19,8 @@
       ],
       "ray_gate_approved": false,
       "submit": false,
-      "seal": "e7ed52bec251290f"
+      "seal": "d855cd4c5d099d9f",
+      "duplicate": false
     },
     {
       "title": "mirror-lane candidate diversity screen",
@@ -29,7 +30,8 @@
       "blocked_by": [],
       "ray_gate_approved": false,
       "submit": false,
-      "seal": "1ecde63b47418a2a"
+      "seal": "5dfe68c28498e268",
+      "duplicate": false
     },
     {
       "title": "pair-aware grafting for Hard floors",
@@ -39,7 +41,8 @@
       "blocked_by": [],
       "ray_gate_approved": false,
       "submit": false,
-      "seal": "ed95c110449c7faf"
+      "seal": "4a5e6bc452a43657",
+      "duplicate": false
     },
     {
       "title": "falsify diversity-collapse in crew rounds",
@@ -49,7 +52,8 @@
       "blocked_by": [],
       "ray_gate_approved": false,
       "submit": false,
-      "seal": "844210693840c165"
+      "seal": "ff5c885ef25e2d71",
+      "duplicate": false
     },
     {
       "title": "world-network healing connection app step",
@@ -59,7 +63,8 @@
       "blocked_by": [],
       "ray_gate_approved": false,
       "submit": false,
-      "seal": "983c5c7e3d4e6a35"
+      "seal": "794cbb52ebfe2151",
+      "duplicate": false
     }
   ],
   "reinjection": {
@@ -70,5 +75,6 @@
   "ledger_valid": true,
   "ray_gate_approved": false,
   "submit": false,
+  "duplicate_seals": [],
   "recommendation": "mirror-lane candidate diversity screen"
 }
