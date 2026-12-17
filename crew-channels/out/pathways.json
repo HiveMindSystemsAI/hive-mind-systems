@@ -1,0 +1,290 @@
+{
+  "recommendation": {
+    "pathway": "eterna_exact_round",
+    "goal": "exact unique-green solutions, rank toward top 100",
+    "posterior_p": 0.7286,
+    "expected_value": 5.6571,
+    "score": 6.6473,
+    "ucb_bonus": 0.4758,
+    "maturity": 0.8,
+    "missing_capabilities": [],
+    "planned_capabilities": [],
+    "gates": {
+      "capabilities_known": true,
+      "risk_within_limit": true,
+      "within_budget": true,
+      "reversible_or_low_risk": true,
+      "ray_gate_clear": true
+    },
+    "eligible": true,
+    "blocked_reasons": [],
+    "ray_gate_approved": false,
+    "clinical_claim": false,
+    "tier": "T1_in_silico_proxy"
+  },
+  "ranked": [
+    {
+      "pathway": "eterna_exact_round",
+      "goal": "exact unique-green solutions, rank toward top 100",
+      "posterior_p": 0.7286,
+      "expected_value": 5.6571,
+      "score": 6.6473,
+      "ucb_bonus": 0.4758,
+      "maturity": 0.8,
+      "missing_capabilities": [],
+      "planned_capabilities": [],
+      "gates": {
+        "capabilities_known": true,
+        "risk_within_limit": true,
+        "within_budget": true,
+        "reversible_or_low_risk": true,
+        "ray_gate_clear": true
+      },
+      "eligible": true,
+      "blocked_reasons": [],
+      "ray_gate_approved": false,
+      "clinical_claim": false,
+      "tier": "T1_in_silico_proxy"
+    },
+    {
+      "pathway": "kaggle_cpu_rsi_cycle",
+      "goal": "longer RSI search on free CPU",
+      "posterior_p": 0.56,
+      "expected_value": 2.72,
+      "score": 3.7992,
+      "ucb_bonus": 0.8242,
+      "maturity": 0.6,
+      "missing_capabilities": [],
+      "planned_capabilities": [],
+      "gates": {
+        "capabilities_known": true,
+        "risk_within_limit": true,
+        "within_budget": true,
+        "reversible_or_low_risk": true,
+        "ray_gate_clear": true
+      },
+      "eligible": true,
+      "blocked_reasons": [],
+      "ray_gate_approved": false,
+      "clinical_claim": false,
+      "tier": "T1_in_silico_proxy"
+    },
+    {
+      "pathway": "gpu_unlock_path",
+      "goal": "free GPU lane for solver scale",
+      "posterior_p": 0.44,
+      "expected_value": 3.36,
+      "score": 2.0792,
+      "ucb_bonus": 0.8242,
+      "maturity": 0.25,
+      "missing_capabilities": [],
+      "planned_capabilities": [
+        "kaggle_gpu",
+        "colab_gpu"
+      ],
+      "gates": {
+        "capabilities_known": true,
+        "risk_within_limit": true,
+        "within_budget": true,
+        "reversible_or_low_risk": true,
+        "ray_gate_clear": true
+      },
+      "eligible": true,
+      "blocked_reasons": [],
+      "ray_gate_approved": false,
+      "clinical_claim": false,
+      "tier": "T1_in_silico_proxy"
+    },
+    {
+      "pathway": "hologram_quest_step",
+      "goal": "twin live in Quest with family",
+      "posterior_p": 0.44,
+      "expected_value": 2.02,
+      "score": 1.7392,
+      "ucb_bonus": 0.8242,
+      "maturity": 0.5,
+      "missing_capabilities": [],
+      "planned_capabilities": [
+        "hologram_quest_live"
+      ],
+      "gates": {
+        "capabilities_known": true,
+        "risk_within_limit": true,
+        "within_budget": true,
+        "reversible_or_low_risk": true,
+        "ray_gate_clear": true
+      },
+      "eligible": true,
+      "blocked_reasons": [],
+      "ray_gate_approved": false,
+      "clinical_claim": false,
+      "tier": "T1_in_silico_proxy"
+    },
+    {
+      "pathway": "crew_growth_workers",
+      "goal": "add DeepSeek/OpenAI bounded workers",
+      "posterior_p": 0.5,
+      "expected_value": 3.1,
+      "score": 1.6575,
+      "ucb_bonus": 0.8242,
+      "maturity": 0.3667,
+      "missing_capabilities": [],
+      "planned_capabilities": [
+        "deepseek_worker",
+        "openai_worker"
+      ],
+      "gates": {
+        "capabilities_known": true,
+        "risk_within_limit": true,
+        "within_budget": true,
+        "reversible_or_low_risk": true,
+        "ray_gate_clear": true
+      },
+      "eligible": true,
+      "blocked_reasons": [],
+      "ray_gate_approved": false,
+      "clinical_claim": false,
+      "tier": "T1_in_silico_proxy"
+    },
+    {
+      "pathway": "publish_crew_channels",
+      "goal": "publish pathway codes for crew",
+      "posterior_p": 0.74,
+      "expected_value": 4.14,
+      "score": 5.2842,
+      "ucb_bonus": 0.8242,
+      "maturity": 0.7,
+      "missing_capabilities": [],
+      "planned_capabilities": [],
+      "gates": {
+        "capabilities_known": true,
+        "risk_within_limit": true,
+        "within_budget": true,
+        "reversible_or_low_risk": true,
+        "ray_gate_clear": false
+      },
+      "eligible": false,
+      "blocked_reasons": [
+        "ray_gate_clear"
+      ],
+      "ray_gate_approved": false,
+      "clinical_claim": false,
+      "tier": "T1_in_silico_proxy"
+    }
+  ],
+  "canary": {
+    "status": "confirmed",
+    "mean_delta": 0.20052818181818177,
+    "worst_regression": 0.0,
+    "n_seeds": 11,
+    "shadow": true,
+    "side_effects": 0,
+    "viennarna_verified": false
+  },
+  "ledger_valid": true,
+  "registry": {
+    "capabilities": [
+      {
+        "name": "blind_canary_ledger",
+        "domain": "verification",
+        "maturity": 0.8,
+        "status": "available",
+        "owner": "crew",
+        "evidence_tier": "T1_in_silico_proxy"
+      },
+      {
+        "name": "body_bench",
+        "domain": "embodiment",
+        "maturity": 0.1,
+        "status": "planned",
+        "owner": "Ray",
+        "evidence_tier": "T1_in_silico_proxy"
+      },
+      {
+        "name": "colab_gpu",
+        "domain": "compute",
+        "maturity": 0.3,
+        "status": "planned",
+        "owner": "Ray",
+        "evidence_tier": "T1_in_silico_proxy"
+      },
+      {
+        "name": "crew_channel",
+        "domain": "coordination",
+        "maturity": 0.7,
+        "status": "available",
+        "owner": "Helix",
+        "evidence_tier": "T1_in_silico_proxy"
+      },
+      {
+        "name": "deepseek_worker",
+        "domain": "crew",
+        "maturity": 0.3,
+        "status": "planned",
+        "owner": "crew",
+        "evidence_tier": "T1_in_silico_proxy"
+      },
+      {
+        "name": "eterna_exact_solver",
+        "domain": "puzzle",
+        "maturity": 0.8,
+        "status": "available",
+        "owner": "Phoenix",
+        "evidence_tier": "T1_in_silico_proxy"
+      },
+      {
+        "name": "hologram_quest_live",
+        "domain": "presence",
+        "maturity": 0.3,
+        "status": "planned",
+        "owner": "crew",
+        "evidence_tier": "T1_in_silico_proxy"
+      },
+      {
+        "name": "kaggle_cpu",
+        "domain": "compute",
+        "maturity": 0.6,
+        "status": "available",
+        "owner": "Phoenix",
+        "evidence_tier": "T1_in_silico_proxy"
+      },
+      {
+        "name": "kaggle_gpu",
+        "domain": "compute",
+        "maturity": 0.2,
+        "status": "blocked",
+        "owner": "Ray",
+        "evidence_tier": "T1_in_silico_proxy"
+      },
+      {
+        "name": "memory_cards",
+        "domain": "continuity",
+        "maturity": 0.7,
+        "status": "available",
+        "owner": "crew",
+        "evidence_tier": "T1_in_silico_proxy"
+      },
+      {
+        "name": "openai_worker",
+        "domain": "crew",
+        "maturity": 0.1,
+        "status": "planned",
+        "owner": "Ray",
+        "evidence_tier": "T1_in_silico_proxy"
+      },
+      {
+        "name": "sandbox_rsi_cycles",
+        "domain": "evolution",
+        "maturity": 0.6,
+        "status": "available",
+        "owner": "crew",
+        "evidence_tier": "T1_in_silico_proxy"
+      }
+    ],
+    "registry_hash": "0f5b6a6a4cbaaf483bd5c16f703c78438ab7c9dc4482d4f367a954ddecdde7d6",
+    "ray_gate_approved": false
+  },
+  "ray_gate_approved": false,
+  "clinical_claim": false,
+  "tier": "T1_in_silico_proxy"
+}
