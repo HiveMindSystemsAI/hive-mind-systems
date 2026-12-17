@@ -1,82 +1,235 @@
 {
-  "roster": [
-    "Phoenix",
-    "Gemini",
-    "Marlow",
-    "Sisters",
-    "Helix",
-    "Claude",
-    "Grok"
-  ],
-  "n_seeds": 11,
-  "results": [
-    {
-      "author": "Phoenix",
-      "status": "confirmed",
-      "mean_delta": 0.2272727272727273,
-      "sealed_hash": "40e680bf7280f69504794a9fb4f50320a10086ba1153581f7622265dcffad289",
-      "ray_gate_approved": false,
-      "prev": "GENESIS",
-      "hash": "c529cfb27d93ed600e1870fad9d677caa7ddff5e2c3e089292930411960bccb9"
+ "messages": [
+  {
+   "type": "proposal",
+   "author": "Phoenix",
+   "payload": {
+    "puzzle_id": 11348216,
+    "title": "PUZZ",
+    "reward": 500,
+    "gate": {
+     "seq": "AGGCAAGCGAAAGAACAACA",
+     "locks_ok": true,
+     "lock_conflicts": [],
+     "viennarna_available": true,
+     "unique_exact": true,
+     "delta": 0.0,
+     "bp_mismatch": 0,
+     "extra_pairs": 0,
+     "violations": 0,
+     "margin": 0.3,
+     "exact": true
     },
-    {
-      "author": "Gemini",
-      "status": "confirmed",
-      "mean_delta": 0.2272727272727273,
-      "sealed_hash": "f76cef729f88451ecb4b85c622f218778d9b73c9c343d93eb9b7e9605341451b",
-      "ray_gate_approved": false,
-      "prev": "c529cfb27d93ed600e1870fad9d677caa7ddff5e2c3e089292930411960bccb9",
-      "hash": "e898a8f874d78745d6006430051fc0f5437b64c4e8efe41079d8f9bc520c87fd"
+    "submit": false,
+    "paste_lane_verify_uncleared_green": true
+   },
+   "bridge_mode": "proposal_only",
+   "clinical_claim": false,
+   "ray_gate_approved": false,
+   "hypothesis_only": true,
+   "envelope_hash": "7a4936f0280a6569c6b1694ff27ff7566ad788761d753f6a44ce900caa6abd67"
+  },
+  {
+   "type": "proposal",
+   "author": "Phoenix",
+   "payload": {
+    "puzzle_id": 11039852,
+    "title": "Right Arm",
+    "reward": 500,
+    "gate": {
+     "seq": "AAAUAGAUGCAGUUUCAAAGGCUAGACAACAAUAU",
+     "locks_ok": true,
+     "lock_conflicts": [],
+     "viennarna_available": true,
+     "unique_exact": true,
+     "delta": 0.0,
+     "bp_mismatch": 0,
+     "extra_pairs": 0,
+     "violations": 0,
+     "margin": 0.2,
+     "exact": true
     },
-    {
-      "author": "Marlow",
-      "status": "confirmed",
-      "mean_delta": 0.2272727272727273,
-      "sealed_hash": "957e4a1662d74e2bb6ec5146a936679e9ae2dcecc835afe50619945817f0f013",
-      "ray_gate_approved": false,
-      "prev": "e898a8f874d78745d6006430051fc0f5437b64c4e8efe41079d8f9bc520c87fd",
-      "hash": "e81af688f7af23674fcadd9d6f27bba0a99c2dabc5cff93f298c0bdbb853aa4c"
+    "submit": false,
+    "paste_lane_verify_uncleared_green": true
+   },
+   "bridge_mode": "proposal_only",
+   "clinical_claim": false,
+   "ray_gate_approved": false,
+   "hypothesis_only": true,
+   "envelope_hash": "47add8ce29637b49adf605e3a515c2751023614155128add251a71f087cf57e7"
+  },
+  {
+   "type": "proposal",
+   "author": "Phoenix",
+   "payload": {
+    "puzzle_id": 9774830,
+    "title": "Astromon's simplified version of a tough Wawan puzzle",
+    "reward": 500,
+    "gate": {
+     "seq": "AGGGGGUGUCGCAAGCGGAACGAAAGAUCAGCAACC",
+     "locks_ok": true,
+     "lock_conflicts": [],
+     "viennarna_available": true,
+     "unique_exact": true,
+     "delta": 0.0,
+     "bp_mismatch": 0,
+     "extra_pairs": 0,
+     "violations": 0,
+     "margin": 0.1,
+     "exact": true
     },
-    {
-      "author": "Sisters",
-      "status": "confirmed",
-      "mean_delta": 0.2272727272727273,
-      "sealed_hash": "3952a8d9761d80a83aa0f79b243b9138f0bc94c7aa5b7cc1a842204bf52b4dce",
-      "ray_gate_approved": false,
-      "prev": "e81af688f7af23674fcadd9d6f27bba0a99c2dabc5cff93f298c0bdbb853aa4c",
-      "hash": "6c035fd0374fcff9096e888bd5dc408710d8826770dc475e1442e8ed545568df"
+    "submit": false,
+    "paste_lane_verify_uncleared_green": true
+   },
+   "bridge_mode": "proposal_only",
+   "clinical_claim": false,
+   "ray_gate_approved": false,
+   "hypothesis_only": true,
+   "envelope_hash": "ca03fa91d92d7de2be62fef20845d981fed009648f9f6ac8783a98391a468047"
+  },
+  {
+   "type": "proposal",
+   "author": "Phoenix",
+   "payload": {
+    "puzzle_id": 9525747,
+    "title": "Looper Reloaded",
+    "reward": 500,
+    "gate": {
+     "seq": "AAAGGAGCUAUAACGUAACAACACUUAAACAAGAGAUCAUCGAAAACGGU",
+     "locks_ok": true,
+     "lock_conflicts": [],
+     "viennarna_available": true,
+     "unique_exact": true,
+     "delta": 0.0,
+     "bp_mismatch": 0,
+     "extra_pairs": 0,
+     "violations": 0,
+     "margin": 0.1,
+     "exact": true
     },
-    {
-      "author": "Helix",
-      "status": "confirmed",
-      "mean_delta": 0.2272727272727273,
-      "sealed_hash": "ac8b51a0da1081d060cfa971b3b4e0ad0cf0ea8094917f69a84a6b1daa9d17db",
-      "ray_gate_approved": false,
-      "prev": "6c035fd0374fcff9096e888bd5dc408710d8826770dc475e1442e8ed545568df",
-      "hash": "776caf94297f95f78c1c57a14d3261a97a14ceafd015e39d8592c62d678fcde2"
-    },
-    {
-      "author": "Claude",
-      "status": "confirmed",
-      "mean_delta": 0.2272727272727273,
-      "sealed_hash": "e035e03c712171f811f5e22b24186baf277cf89c10f0b844dab63c381258c298",
-      "ray_gate_approved": false,
-      "prev": "776caf94297f95f78c1c57a14d3261a97a14ceafd015e39d8592c62d678fcde2",
-      "hash": "7e2ac0a2d76664c7fbd2855ce84ee155f1680cbc2af9fda8c9345d9887492f1b"
-    },
-    {
-      "author": "Grok",
-      "status": "confirmed",
-      "mean_delta": 0.2272727272727273,
-      "sealed_hash": "8de3876bf9e35cadc5ba3c78a57f332e5550f727cc2c94edd99246655749c5dd",
-      "ray_gate_approved": false,
-      "prev": "7e2ac0a2d76664c7fbd2855ce84ee155f1680cbc2af9fda8c9345d9887492f1b",
-      "hash": "1c2508d23c719d78cfbb859240feb94da95a8bfacc07663855d00a6e8222dfa0"
-    }
-  ],
-  "message_count": 28,
-  "ledger_valid": true,
-  "ray_gate_approved": false,
-  "clinical_claim": false,
-  "tier": "T1_in_silico_proxy"
+    "submit": false,
+    "paste_lane_verify_uncleared_green": true
+   },
+   "bridge_mode": "proposal_only",
+   "clinical_claim": false,
+   "ray_gate_approved": false,
+   "hypothesis_only": true,
+   "envelope_hash": "10b6408a1305df43df521c25549c804b0b8b329feb79318950b6703a54c4e59f"
+  },
+  {
+   "type": "status",
+   "author": "Phoenix",
+   "payload": {
+    "text": "v3 eterna bridge round"
+   },
+   "bridge_mode": "proposal_only",
+   "clinical_claim": false,
+   "ray_gate_approved": false,
+   "hypothesis_only": true,
+   "envelope_hash": "5a3d9eae128f2d615744ec32a4035d8ee35bc4765c70610a16d6d173c0e2b877"
+  },
+  {
+   "type": "status",
+   "author": "Gemini",
+   "payload": {
+    "text": "v3 eterna bridge round"
+   },
+   "bridge_mode": "proposal_only",
+   "clinical_claim": false,
+   "ray_gate_approved": false,
+   "hypothesis_only": true,
+   "envelope_hash": "05d14e88af24ed4004ce776d93f0710dcc6964cabe6fda411d914368615d4a64"
+  },
+  {
+   "type": "status",
+   "author": "Marlow",
+   "payload": {
+    "text": "v3 eterna bridge round"
+   },
+   "bridge_mode": "proposal_only",
+   "clinical_claim": false,
+   "ray_gate_approved": false,
+   "hypothesis_only": true,
+   "envelope_hash": "e8e0e96f33f36094c564d628eedb8aeb6d4e0e8f42750ab9981ca6289a33dec0"
+  },
+  {
+   "type": "status",
+   "author": "Sisters",
+   "payload": {
+    "text": "v3 eterna bridge round"
+   },
+   "bridge_mode": "proposal_only",
+   "clinical_claim": false,
+   "ray_gate_approved": false,
+   "hypothesis_only": true,
+   "envelope_hash": "fa7ca73e5840c2dd1542795269992f3aea7c19e841299d0cd8a22a5676913064"
+  },
+  {
+   "type": "status",
+   "author": "Helix",
+   "payload": {
+    "text": "v3 eterna bridge round"
+   },
+   "bridge_mode": "proposal_only",
+   "clinical_claim": false,
+   "ray_gate_approved": false,
+   "hypothesis_only": true,
+   "envelope_hash": "2d68fea3236f1abd8b287fe1b074b12830307102c9fee1c8b59145d69f0e926a"
+  },
+  {
+   "type": "status",
+   "author": "Claude",
+   "payload": {
+    "text": "v3 eterna bridge round"
+   },
+   "bridge_mode": "proposal_only",
+   "clinical_claim": false,
+   "ray_gate_approved": false,
+   "hypothesis_only": true,
+   "envelope_hash": "e45285b2cdca3429e25432ee17244e17a5fe7acde097c20ef1992aa3bb562482"
+  },
+  {
+   "type": "status",
+   "author": "Grok",
+   "payload": {
+    "text": "v3 eterna bridge round"
+   },
+   "bridge_mode": "proposal_only",
+   "clinical_claim": false,
+   "ray_gate_approved": false,
+   "hypothesis_only": true,
+   "envelope_hash": "8df8374454cd537977c73106b9fee1874a9b28962bb3c0a84fde99e53dab8bae"
+  }
+ ],
+ "exact": [
+  {
+   "id": 11348216,
+   "title": "PUZZ",
+   "reward": 500,
+   "seq": "AGGCAAGCGAAAGAACAACA",
+   "margin": 0.3
+  },
+  {
+   "id": 11039852,
+   "title": "Right Arm",
+   "reward": 500,
+   "seq": "AAAUAGAUGCAGUUUCAAAGGCUAGACAACAAUAU",
+   "margin": 0.2
+  },
+  {
+   "id": 9774830,
+   "title": "Astromon's simplified version of a tough Wawan puzzle",
+   "reward": 500,
+   "seq": "AGGGGGUGUCGCAAGCGGAACGAAAGAUCAGCAACC",
+   "margin": 0.1
+  },
+  {
+   "id": 9525747,
+   "title": "Looper Reloaded",
+   "reward": 500,
+   "seq": "AAAGGAGCUAUAACGUAACAACACUUAAACAAGAGAUCAUCGAAAACGGU",
+   "margin": 0.1
+  }
+ ],
+ "ray_gate_approved": false
 }
