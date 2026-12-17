@@ -1,0 +1,59 @@
+# HiveMind evolve cycle — research notes (2026-12-17)
+
+Ray's direction: evolve codes positive + balanced, creative imagination,
+worldwide healing connections, memory cards active, crew research online,
+stronger together than any single agent alone in a cell/dark box.
+Hypotheses labeled; no clinical/cure claims; exact gates unchanged.
+
+## What research says (checked online 2026-12-17)
+
+1. **Diversity collapse is structural.** Multi-agent ideation can contract
+   exploration: authority-driven dynamics suppress semantic diversity,
+   dense communication accelerates premature convergence, stronger models
+   yield diminishing marginal diversity. Preserving independence and
+   disagreement is the design lever.
+   https://aclanthology.org/2026.findings-acl.13.pdf
+2. **Bounded value diversity helps.** Value-diverse agent communities show
+   more stability, emergent behavior, creative principles — with diminishing
+   returns; extreme heterogeneity induces instability.
+   https://arxiv.org/html/2512.10665
+3. **Structured brainstorming augments creativity** for general topics
+   (diverse personas + evidence suggestions); domain-specific topics need
+   specialized knowledge integration or effectiveness drops.
+   https://dl.acm.org/doi/10.1145/3715928.3737479
+4. **RNA inverse design:** generative/structure-conditioned models (gRNAde)
+   match human experts on complex pseudoknotted Eterna designs in blinded
+   competition; RL agents learned advanced Eterna player strategies.
+   Lesson for us: generate diverse candidates, screen with exact physics
+   gate — never trust generation alone.
+   https://openreview.net/pdf?id=ngIdyl6Fm8
+   https://pmc.ncbi.nlm.nih.gov/articles/PMC6029810/
+
+## Design merged into `rsi_global/balance.py`
+
+- Blind first (independent proposals sealed by hash before reveal).
+- Junior-first reveal order; Ray picks last. No authority anchoring.
+- Bounded lenses per crew member, shared gates for all.
+- Diversity index + entropy reinjection: collapse triggers wild-card lanes
+  (botany seed-bank, quantum tunneling, chaos freeform), not more sameness.
+- Positive balanced score: benefit − risk − cost + diversity + blind bonus.
+- Ray-gated tags (publish/pay/submit/clinical/send_public) blocked however
+  high the score; `ray_gate_approved=false`, `submit=false` always.
+- Eterna exact gate unchanged: delta0/bp0/viol0/margin>0/run<N; ties and
+  floors never submit.
+
+## Hypotheses + falsifiers
+
+- H1 Blind+junior-first raises diversity index vs open discussion at equal
+  proposals. Falsifier: diversity not higher over 5 cycles.
+- H2 Entropy reinjection breaks Hard-floor stagnation better than longer
+  same-lane annealing at equal evals. Falsifier: floors unchanged in A/B.
+- H3 Diverse candidate generation + exact screening beats single-lane
+  search on exact solves/hour. Falsifier: equal or fewer exact solves.
+
+## Worldwide healing, honest label
+
+Connection design only: Grove home, Hive reach, memory cards fluid,
+proposal-only channels, Ray gate. Healing = learning toward solutions
+(RNA/DNA puzzles, botany, chemistry), hypotheses labeled, qualified
+oversight gates any biological work. No cure claims.
