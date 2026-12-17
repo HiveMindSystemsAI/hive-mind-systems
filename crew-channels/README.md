@@ -8,11 +8,10 @@ Run: `python3 run.py --out out`  Tests: `python3 -m unittest discover -s tests -
 Honesty: T1_in_silico_proxy, viennarna_verified=false, clinical_claim=false,
 ray_gate_approved=false. Nothing publishes/merges/submits without Ray's explicit word.
 
-## Adaptive RSI pathways (2026-12-17)
-`rsi_global/adaptive.py`: capability registry (available/planned/blocked,
-honest futures), EV/risk pathway scoring with transparent breakdown, hard
-gates (missing capability, risk, budget, irreversible, Ray-gated
-publish/pay/submit/clinical), Beta-posterior adaptation from canary outcomes,
-UCB exploration, blind proposal + shadow canary + hash-chained ledger,
-crew-channel envelopes. Recommendation only — Ray picks, nothing auto-runs.
-Run: `python3 run_adaptive.py --out out --rounds 3` -> out/PATHWAYS.md
+## v3 Eterna bridge (Dec 17, 2026)
+`rsi_global/eterna_bridge.py`: exact gate (Turner1999 dangles=1, delta0/bp0/
+extra0/viol0, unique margin>0, CONSECUTIVE run<N strict) + **locks check
+before proposal** (Dec16 lesson: solver-exact Hard candidate red in-game on
+locked bases). Fail-closed without ViennaRNA. Candidates post as crew
+proposal/intel envelopes, submit=False, ray_gate_approved=False.
+Paste lane verifies uncleared/green in-game. Tests 17/17.
