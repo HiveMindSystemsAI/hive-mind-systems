@@ -74,8 +74,9 @@
       "hash": "1c2508d23c719d78cfbb859240feb94da95a8bfacc07663855d00a6e8222dfa0"
     }
   ],
+  "message_count": 28,
   "ledger_valid": true,
-  "messages": 14,
   "ray_gate_approved": false,
-  "clinical_claim": false
+  "clinical_claim": false,
+  "tier": "T1_in_silico_proxy"
 }
