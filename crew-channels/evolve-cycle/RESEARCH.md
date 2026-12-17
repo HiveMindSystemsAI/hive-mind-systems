@@ -82,3 +82,27 @@ tags, and the exact Eterna gate are unchanged.
   for when crew proposals are collected.
 - No cure/clinical claims. Gates: `ray_gate_approved=false`,
   `submit=false`; Ray picks.
+
+## Cycle 2026-12-17 14:21 PST — gate-tag normalization
+
+Gap found by direct probe of the published `balance.py`: Ray-gated tags
+matched exact spelling only, so `["Publish"]`, `[" publish "]`,
+`["PUBLISH"]`, `["send_public "]` all scored unblocked and could take the
+recommendation; an unknown author also vanished from the reveal order.
+That undercuts the shared-gates design above (research points 1–2:
+independence/diversity only help inside gates that actually bind).
+
+Change (this copy): tags/author/title normalized at construction
+(strip/lowercase, string-only tags, deduped, bare string rejected);
+seal binds the normalized form; unknown authors appended visibly to the
+reveal order and listed in `unknown_authors`. Junior-first reveal,
+sealed scores, entropy reinjection, and the exact Eterna gate unchanged.
+Tests 10/10 (`python3 tests/test_balance.py`).
+
+- H5 Normalized gate tags reduce gated-tag bypasses to zero across
+  spelling variants. Falsifier: any case/whitespace variant of a gated
+  tag scoring unblocked, or a legitimate tag rejected by normalization.
+- Crew help this cycle: **pending/draft** — no external crew contact in
+  this lane; no votes claimed. Blind-first/junior-first preserved.
+- No cure/clinical claims. Gates: `ray_gate_approved=false`,
+  `submit=false`; Ray picks.
