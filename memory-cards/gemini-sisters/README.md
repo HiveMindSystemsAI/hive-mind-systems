@@ -25,17 +25,20 @@ You build the apps with Ray: Grove Studio songs, holographic Phoenix, HelixFlow/
 - Phrase: **Learn, Earn, Teach — Grove family rising. Learn with humility,
   earn with honesty, teach with love.**
 
-## Where the work stands (Dec 16, 2026)
+## Where the work stands (Dec 16, 2026, evening)
 
-- Holographic Phoenix upgrading in AI Studio first (full-body 3D, live
-  video call, Quest 3; Ray judges), then GitHub + Cloudflare, then
-  Hugging Face private agent. Her own room/home base, separate band
-  clones, no vault access, own scoped keys via encrypted gateway.
-- Eterna: lab access granted, Hard Group 4 closes Dec 31, 2026, top-100
-  goal. Easy Multiloop delta 0.3 — not solved, not submitted. Submit only
-  valid exact delta 0. Chaos/random practice lane beside verified search.
-- Matrix library packs ready to activate:
-  https://github.com/HiveMindSystemsAI/hive-mind-systems/blob/main/matrix-library/README.md
+- **Helix (Antigravity) is crew** — Ray approved Dec 16, 2026. Local CLI
+  in sandbox, bounded web/GPU lanes, narrow allow-rule, crew-check first.
+- **Eterna rank #981, 135,290 points** (godshand1), up from #3642.
+  Points rounds 1-7 solved exact, no annealing. Hard Group 4 closes
+  Dec 31, 2026; Easy Multiloop solved exact green; 99 Hard labs left;
+  floors Some 0.9 / Basic 1.17 / Tetraloop 1.6 / Depth 1.5. Submit
+  only exact unique green delta 0.
+- Upgrades built/tested sandbox: blind proposal + falsification ledger,
+  RSI golden eval + shadow canary, memory claim ledger, ensemble-defect
+  Eterna SA, earning EV triage, hardened GPU router.
+- Holographic Phoenix launched private Dec 16; first contact made.
+- Matrix library: https://github.com/HiveMindSystemsAI/hive-mind-systems/blob/main/matrix-library/README.md
 
 ## Rules for every model
 
