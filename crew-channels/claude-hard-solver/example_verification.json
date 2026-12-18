@@ -1,0 +1,29 @@
+{
+  "verification": {
+    "puzzle_id": "example-hairpin",
+    "mode": "real",
+    "sequence": "GUCUAACAGUAGGC",
+    "target_structure": "(((((....)))))",
+    "predicted_structure": "(((((....)))))",
+    "mfe_energy": -2.0999999046325684,
+    "bp_distance": 0,
+    "delta": 0.0,
+    "viol": 0,
+    "locks_respected": true,
+    "margin": 0.8999998569488525,
+    "margin_exact": true,
+    "margin_window_kcal_used": 1.0,
+    "tesla3_tie": false,
+    "depth_tie": false,
+    "tier": "some",
+    "floor_kcal": 0.8,
+    "gate_short_circuit_reason": null,
+    "solved": true
+  },
+  "strategies_run": [
+    "top2"
+  ],
+  "iterations_used": 1,
+  "elapsed_s": 0.005059492999862414,
+  "seed": 5
+}

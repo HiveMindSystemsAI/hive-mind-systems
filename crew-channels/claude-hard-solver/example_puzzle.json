@@ -1,0 +1,1 @@
+{"id":"example-hairpin","structure":"(((((....)))))","locks":{"0":"G","13":"C"},"seed":5,"max_iterations":3000,"time_budget_s":20,"tier":"some"}
