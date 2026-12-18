@@ -1,0 +1,94 @@
+{
+ "history_rows_learned": 68,
+ "analogy_weight": 0.0,
+ "weights": {
+  "pair": {
+   "alpha": 1.0,
+   "beta": 15.0,
+   "improved": 0,
+   "tied": 16,
+   "worse": 4,
+   "evals": 1854722,
+   "steps": 0,
+   "kicks": 0,
+   "mean": 0.0625
+  },
+  "chaos": {
+   "alpha": 1.0,
+   "beta": 13.0,
+   "improved": 0,
+   "tied": 12,
+   "worse": 4,
+   "evals": 101975,
+   "steps": 0,
+   "kicks": 0,
+   "mean": 0.0714
+  },
+  "woven": {
+   "alpha": 1.0,
+   "beta": 7.0,
+   "improved": 0,
+   "tied": 8,
+   "worse": 0,
+   "evals": 55418,
+   "steps": 0,
+   "kicks": 0,
+   "mean": 0.125
+  },
+  "higgs": {
+   "alpha": 1.0,
+   "beta": 7.0,
+   "improved": 0,
+   "tied": 8,
+   "worse": 0,
+   "evals": 524800,
+   "steps": 0,
+   "kicks": 0,
+   "mean": 0.125
+  },
+  "tetraloop": {
+   "alpha": 1.0,
+   "beta": 3.0,
+   "improved": 0,
+   "tied": 0,
+   "worse": 0,
+   "evals": 0,
+   "steps": 0,
+   "kicks": 0,
+   "mean": 0.25
+  },
+  "internal_ga": {
+   "alpha": 1.0,
+   "beta": 3.0,
+   "improved": 0,
+   "tied": 0,
+   "worse": 0,
+   "evals": 0,
+   "steps": 0,
+   "kicks": 0,
+   "mean": 0.25
+  },
+  "anti_tie": {
+   "alpha": 1.0,
+   "beta": 5.0,
+   "improved": 0,
+   "tied": 4,
+   "worse": 0,
+   "evals": 25554,
+   "steps": 0,
+   "kicks": 0,
+   "mean": 0.1667
+  },
+  "combined_v2": {
+   "alpha": 1.0,
+   "beta": 9.0,
+   "improved": 0,
+   "tied": 12,
+   "worse": 0,
+   "evals": 24462,
+   "steps": 0,
+   "kicks": 0,
+   "mean": 0.1
+  }
+ }
+}
