@@ -1,0 +1,158 @@
+{
+ "6503087": {
+  "title": "Depth",
+  "floor_cost": 2.2,
+  "modes": {
+   "on": {
+    "cost": 2.2,
+    "delta": 1.2,
+    "bp": 0,
+    "extra": 1,
+    "viol": 0,
+    "margin": -1.2,
+    "exact": false,
+    "evals": 3000,
+    "seq": "AGCCAAAAACGCGAAAAAAAAAAAAAAAAAAGCAUGCGGUCAAAGGUCGACGGGAAACGGAAAAGGACA"
+   },
+   "off": {
+    "cost": 2.2,
+    "delta": 1.2,
+    "bp": 0,
+    "extra": 1,
+    "viol": 0,
+    "margin": -1.2,
+    "exact": false,
+    "evals": 3000,
+    "seq": "AGCCAAAAACGCGAAAAAAAAAAAAAAAAAAGCAUGCGGUCAAAGGUCGACGGGAAACGGAAAAGGACA"
+   },
+   "shuffled": {
+    "cost": 2.2,
+    "delta": 1.2,
+    "bp": 0,
+    "extra": 1,
+    "viol": 0,
+    "margin": -1.2,
+    "exact": false,
+    "evals": 3000,
+    "seq": "AGCCAAAAACGCGAAAAAAAAAAAAAAAAAAGCAUGCGGUCAAAGGUCGACGGGAAACGGAAAAGGACA"
+   }
+  }
+ },
+ "6262199": {
+  "title": "Basic Boosting",
+  "floor_cost": 2.7,
+  "modes": {
+   "on": {
+    "cost": 2.7,
+    "delta": 1.7,
+    "bp": 0,
+    "extra": 1,
+    "viol": 0,
+    "margin": -1.7,
+    "exact": false,
+    "evals": 3000,
+    "seq": "CCGGGACAAAUAUAAAAAGUGCGUAGGCGAAAGGACAGGUGCAGAGACAGGACGGG"
+   },
+   "off": {
+    "cost": 2.7,
+    "delta": 1.7,
+    "bp": 0,
+    "extra": 1,
+    "viol": 0,
+    "margin": -1.7,
+    "exact": false,
+    "evals": 3000,
+    "seq": "CCGGGACAAAUAUAAAAAGUGCGUAGGCGAAAGGACAGGUGCAGAGACAGGACGGG"
+   },
+   "shuffled": {
+    "cost": 2.7,
+    "delta": 1.7,
+    "bp": 0,
+    "extra": 1,
+    "viol": 0,
+    "margin": -1.7,
+    "exact": false,
+    "evals": 3000,
+    "seq": "CCGGGACAAAUAUAAAAAGUGCGUAGGCGAAAGGACAGGUGCAGAGACAGGACGGG"
+   }
+  }
+ },
+ "7080667": {
+  "title": "Tesla's Bag o' Tricks-",
+  "floor_cost": 3.0,
+  "modes": {
+   "on": {
+    "cost": 3.0,
+    "delta": 0.0,
+    "bp": 1,
+    "extra": 0,
+    "viol": 0,
+    "margin": 0.0,
+    "exact": false,
+    "evals": 3000,
+    "seq": "CACGACAGAAAACAAAACAGUGCGACGAAUAGGGGAGUG"
+   },
+   "off": {
+    "cost": 3.0,
+    "delta": 0.0,
+    "bp": 1,
+    "extra": 0,
+    "viol": 0,
+    "margin": 0.0,
+    "exact": false,
+    "evals": 3000,
+    "seq": "CACGACAGAAAACAAAACAGUGCGACGAAUAGGGGAGUG"
+   },
+   "shuffled": {
+    "cost": 3.0,
+    "delta": 0.0,
+    "bp": 1,
+    "extra": 0,
+    "viol": 0,
+    "margin": 0.0,
+    "exact": false,
+    "evals": 3000,
+    "seq": "CACGACAGAAAACAAAACAGUGCGACGAAUAGGGGAGUG"
+   }
+  }
+ },
+ "6338461": {
+  "title": "Malcolm's 925th mod",
+  "floor_cost": 3.16,
+  "modes": {
+   "on": {
+    "cost": 3.16,
+    "delta": 2.16,
+    "bp": 0,
+    "extra": 1,
+    "viol": 0,
+    "margin": -2.16,
+    "exact": false,
+    "evals": 3000,
+    "seq": "AAAAGUAGUAAAAAAAAAAUCAUAAAGGAGACAAAGAAAUAAAAGUGAGAAGUUCUAUAAAA"
+   },
+   "off": {
+    "cost": 3.16,
+    "delta": 2.16,
+    "bp": 0,
+    "extra": 1,
+    "viol": 0,
+    "margin": -2.16,
+    "exact": false,
+    "evals": 3000,
+    "seq": "AAAAGUAGUAAAAAAAAAAUCAUAAAGGAGACAAAGAAAUAAAAGUGAGAAGUUCUAUAAAA"
+   },
+   "shuffled": {
+    "cost": 3.16,
+    "delta": 2.16,
+    "bp": 0,
+    "extra": 1,
+    "viol": 0,
+    "margin": -2.16,
+    "exact": false,
+    "evals": 3000,
+    "seq": "AAAAGUAGUAAAAAAAAAAUCAUAAAGGAGACAAAGAAAUAAAAGUGAGAAGUUCUAUAAAA"
+   }
+  }
+ }
+}
