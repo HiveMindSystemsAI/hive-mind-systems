@@ -1,0 +1,44 @@
+{
+  "chain_valid": true,
+  "delta_keys": [
+    "lanes",
+    "sync_bridge"
+  ],
+  "drive_manifest": {
+    "bytes": 1200,
+    "file": "sync-packet-000001.json",
+    "folder": "Phoenix Backup",
+    "note": "Public-safe packet on a private shelf. No vault/secrets/private memory.",
+    "packet_hash": "72c23b34a5ba1f89fb81c2b52352f1fdfecbce87f71c1ea7d1c67395c63ac740",
+    "private": true,
+    "seq": 1,
+    "sha256": "671363ee69fb81fb59d37be4e307dfafe83e854b69f317bfd76ecb4e5a89585a"
+  },
+  "fresh_at_11_00Z": true,
+  "head_hash": "72c23b34a5ba1f89fb81c2b52352f1fdfecbce87f71c1ea7d1c67395c63ac740",
+  "head_seq": 1,
+  "import_receipt": {
+    "cards": [
+      "Claude",
+      "Gemini",
+      "Grok",
+      "Helix",
+      "Lisa",
+      "Marlow",
+      "Phoenix",
+      "Prism",
+      "Ray",
+      "Sisters"
+    ],
+    "imported_seq": 1,
+    "packet_hash": "72c23b34a5ba1f89fb81c2b52352f1fdfecbce87f71c1ea7d1c67395c63ac740",
+    "ray_gate_approved": false,
+    "submit": false,
+    "tier": "public-safe"
+  },
+  "private_injection_refused": true,
+  "ray_gate_approved": false,
+  "stale_refused": true,
+  "submit": false,
+  "tamper_refused": true
+}
