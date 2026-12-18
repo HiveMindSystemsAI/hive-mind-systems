@@ -1,0 +1,181 @@
+"""Lane-outcome ledger + falsifier-age retire logic (evolve 2026-12-18 04:44 PST).
+
+Fresh own code, stdlib only, public-safe: no secrets, no private memory,
+no invented crew answers. Extends diversity_registry.py (commit 7550b27),
+which enforces one cycle's lane claims; this ledger is the cross-cycle
+record those claims were missing:
+
+- Append-only, hash-chained entries: each entry carries prev_hash and
+  entry_hash (sha256 of canonical JSON), so a quietly edited or dropped
+  outcome breaks verify_chain() instead of rewriting history.
+- Duplicate refusal across the ledger: the same (cycle, lane) cannot be
+  recorded twice, and two lanes cannot record the same normalized basin
+  (seed_family, structure) in the same cycle -- the registry's
+  duplicate-basin rule, now checked against recorded outcomes too.
+- Falsifier age: a hypothesis ages by distinct cycles recorded since it
+  was first seen (or since its last improvement). retire_due() reports
+  when it must retire or be retuned: consecutive tie/held streak reaching
+  retire_after (default 4, matching the registry), falsification, or
+  age reaching max_age_cycles with no improvement in between -- a
+  hypothesis that keeps "almost" improving forever still gets reviewed.
+- Honest roster: entries record lane outcomes only. Pending/blocked
+  members produce no entries and are never counted as answers here.
+
+Blind-first/diversity/falsifier: outcomes are recorded after a blind
+round reveals (never edited after), diversity is enforced by the
+duplicate-basin refusal, and every hypothesis entry must carry its
+falsifier text so age is measured against a stated, checkable claim.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+
+_OUTCOMES = ("tie", "held", "improved", "falsified")
+_SEPARATORS = re.compile(r"[\s_\-]+")
+
+
+def _norm(value, field):
+    if not isinstance(value, str) or isinstance(value, bool):
+        raise ValueError(f"{field} must be a non-empty string")
+    cleaned = _SEPARATORS.sub("-", value.strip().lower()).strip("-")
+    if not cleaned:
+        raise ValueError(f"{field} must be a non-empty string")
+    return cleaned
+
+
+def _check_count(value, field, minimum):
+    if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
+        raise ValueError(f"{field} must be an int >= {minimum}")
+    return value
+
+
+def _entry_hash(entry):
+    payload = {k: v for k, v in entry.items() if k != "entry_hash"}
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+class LaneOutcomeLedger:
+    """Append-only hash-chained record of lane outcomes per cycle."""
+
+    def __init__(self, retire_after=4, max_age_cycles=8):
+        self.retire_after = _check_count(retire_after, "retire_after", 1)
+        self.max_age_cycles = _check_count(max_age_cycles, "max_age_cycles", 1)
+        self._entries = []
+
+    def record(self, cycle, lane, hypothesis, outcome, falsifier,
+               seed_family=None, structure=None, evals=0):
+        cycle = _check_count(cycle, "cycle", 0)
+        lane = _norm(lane, "lane")
+        hypothesis = _norm(hypothesis, "hypothesis")
+        if outcome not in _OUTCOMES:
+            raise ValueError(f"outcome must be one of {_OUTCOMES}")
+        if not isinstance(falsifier, str) or not falsifier.strip():
+            raise ValueError("falsifier required: age is measured against it")
+        evals = _check_count(evals, "evals", 0)
+        basin = None
+        if (seed_family is None) != (structure is None):
+            raise ValueError("seed_family and structure come together or not at all")
+        if seed_family is not None:
+            basin = [_norm(seed_family, "seed_family"),
+                     _norm(structure, "structure")]
+        for prior in self._entries:
+            if prior["cycle"] == cycle and prior["lane"] == lane:
+                raise ValueError(
+                    f"lane {lane} already recorded in cycle {cycle} "
+                    "(append-only: no edits, no duplicates)")
+            if (basin is not None and prior["cycle"] == cycle
+                    and prior["basin"] == basin):
+                raise ValueError(
+                    f"duplicate basin {basin} in cycle {cycle} already "
+                    f"recorded by lane {prior['lane']}")
+        entry = {
+            "seq": len(self._entries),
+            "cycle": cycle,
+            "lane": lane,
+            "hypothesis": hypothesis,
+            "outcome": outcome,
+            "falsifier": falsifier.strip(),
+            "basin": basin,
+            "evals": evals,
+            "prev_hash": self._entries[-1]["entry_hash"] if self._entries else "genesis",
+        }
+        entry["entry_hash"] = _entry_hash(entry)
+        self._entries.append(entry)
+        return dict(entry)
+
+    def entries(self):
+        return [dict(e) for e in self._entries]
+
+    def verify_chain(self):
+        prev = "genesis"
+        for index, entry in enumerate(self._entries):
+            if entry["seq"] != index or entry["prev_hash"] != prev:
+                return False
+            if _entry_hash(entry) != entry["entry_hash"]:
+                return False
+            prev = entry["entry_hash"]
+        return True
+
+    def hypothesis_state(self, hypothesis):
+        """Age/streak summary for one hypothesis, or None if never recorded."""
+        key = _norm(hypothesis, "hypothesis")
+        mine = [e for e in self._entries if e["hypothesis"] == key]
+        if not mine:
+            return None
+        cycles_seen = sorted({e["cycle"] for e in mine})
+        last_improved = max(
+            (e["cycle"] for e in mine if e["outcome"] == "improved"),
+            default=None)
+        # Age = distinct recorded cycles since first sighting, or since
+        # the last improvement (an improvement earns a fresh clock).
+        anchor = last_improved if last_improved is not None else cycles_seen[0]
+        age = len([c for c in cycles_seen if c > anchor]) + (
+            0 if last_improved is not None else 1)
+        tie_streak = 0
+        for entry in reversed(mine):
+            if entry["outcome"] in ("tie", "held"):
+                tie_streak += 1
+            else:
+                break
+        return {
+            "hypothesis": key,
+            "entries": len(mine),
+            "cycles_seen": cycles_seen,
+            "age_cycles": age,
+            "tie_streak": tie_streak,
+            "last_outcome": mine[-1]["outcome"],
+            "falsified": any(e["outcome"] == "falsified" for e in mine),
+        }
+
+    def retire_due(self, hypothesis):
+        """(due: bool, reason: str) -- retire/retune decision, fail-closed."""
+        state = self.hypothesis_state(hypothesis)
+        if state is None:
+            return (False, "never recorded")
+        if state["falsified"]:
+            return (True, "falsified: retire immediately, retune needs new falsifier")
+        if state["tie_streak"] >= self.retire_after:
+            return (True, f"{state['tie_streak']} consecutive tie/held "
+                          f">= retire_after {self.retire_after}")
+        if state["age_cycles"] >= self.max_age_cycles:
+            return (True, f"falsifier age {state['age_cycles']} cycles "
+                          f">= max_age_cycles {self.max_age_cycles} "
+                          "without improvement")
+        return (False, f"age {state['age_cycles']}/{self.max_age_cycles}, "
+                       f"tie streak {state['tie_streak']}/{self.retire_after}")
+
+    def summary(self):
+        hypotheses = sorted({e["hypothesis"] for e in self._entries})
+        return {
+            "entries": len(self._entries),
+            "chain_valid": self.verify_chain(),
+            "hypotheses": {h: {**self.hypothesis_state(h),
+                               "retire_due": self.retire_due(h)[0],
+                               "retire_reason": self.retire_due(h)[1]}
+                           for h in hypotheses},
+            "ray_gate": False,
+            "submit": False,
+        }
