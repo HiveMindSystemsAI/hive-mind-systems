@@ -130,6 +130,22 @@ Decision-path hardening (08:14, probe-demonstrated bypass of the
   malformed entry -- including one whose hash was recomputed over
   wrong-typed fields.
 
+Rehashed-entry schema hardening (08:44, probe-demonstrated bypass of
+the 08:14 code):
+- verify_chain()'s schema checked identity/falsifier fields only as
+  non-empty strings, never re-applying the rules record() enforces.
+  An entry edited to carry a surrogate/bidi/ANSI/invisible falsifier
+  (or a respelt "Weaver " hypothesis that splits the tie streak and
+  un-retires) and then rehashed still verified, and entries() served
+  the poison -- the surrogate form crashing UTF-8 export again. The
+  schema now requires stored lane/hypothesis/basin parts to already
+  be in _norm() canonical form and the stored falsifier to pass
+  _check_falsifier() exactly as stored (stripped). Honest entries
+  are written that way, so nothing honest changes; a rehashed entry
+  record() could never have written is tampering. (A full-chain
+  rewrite into other canonical values remains what checkpoint pins
+  are for -- noted, not claimed solved.)
+
 Blind-first/diversity/falsifier: outcomes are recorded after a blind
 round reveals (never edited after), diversity is enforced by the
 duplicate-basin refusal, and every hypothesis entry must carry its
@@ -281,24 +297,49 @@ _ENTRY_KEYS = frozenset({
     "basin", "evals", "prev_hash", "entry_hash"})
 
 
+def _is_canonical_identity(value, field):
+    """True only for the exact spelling record() would have stored."""
+    if not isinstance(value, str) or not value:
+        return False
+    try:
+        return _norm(value, field) == value
+    except ValueError:
+        return False
+
+
 def _entry_schema_ok(entry):
-    """Exact shape record() writes; anything else is tampering."""
+    """Exact shape record() writes; anything else is tampering.
+
+    Identity fields must already be in _norm() canonical form and the
+    falsifier must pass _check_falsifier() exactly as stored: a
+    rehashed entry carrying a respelt identity ("Weaver " splitting
+    a tie streak) or a surrogate/bidi/invisible falsifier is one
+    record() could never have written, hash or no hash.
+    """
     if not isinstance(entry, dict) or set(entry) != _ENTRY_KEYS:
         return False
     for field in ("seq", "cycle", "evals"):
         value = entry[field]
         if isinstance(value, bool) or not isinstance(value, int) or value < 0:
             return False
-    for field in ("lane", "hypothesis", "falsifier",
-                  "prev_hash", "entry_hash"):
+    for field in ("lane", "hypothesis"):
+        if not _is_canonical_identity(entry[field], field):
+            return False
+    for field in ("prev_hash", "entry_hash"):
         if not isinstance(entry[field], str) or not entry[field]:
             return False
+    try:
+        if _check_falsifier(entry["falsifier"]) != entry["falsifier"]:
+            return False
+    except ValueError:
+        return False
     if entry["outcome"] not in _OUTCOMES:
         return False
     basin = entry["basin"]
     if basin is not None and not (
             isinstance(basin, list) and len(basin) == 2
-            and all(isinstance(part, str) and part for part in basin)):
+            and _is_canonical_identity(basin[0], "seed_family")
+            and _is_canonical_identity(basin[1], "structure")):
         return False
     return True
 

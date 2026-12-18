@@ -532,5 +532,73 @@ class TestDecisionPathHardening0814(unittest.TestCase):
             summary["hypotheses"]["weaver"]["tie_streak"], 4)
 
 
+class TestRehashedSchemaHardening0844(unittest.TestCase):
+    """Stored entries must be ones record() could actually have written.
+
+    Before this fix _entry_schema_ok() checked identity/falsifier
+    fields only as non-empty strings, so an entry edited to carry a
+    surrogate/bidi/ANSI/invisible falsifier -- or a respelt "Weaver "
+    hypothesis splitting the tie streak -- and then rehashed still
+    verified, and entries() served the poison.
+    """
+
+    def _rehashed(self, field, value):
+        from lane_ledger import _entry_hash
+        led = LaneOutcomeLedger()
+        for cycle in range(4):
+            led.record(cycle, "anti-tie", "weaver", "tie", F,
+                       seed_family="seed-a", structure="stem-12")
+        led._entries[-1][field] = value
+        led._entries[-1]["entry_hash"] = _entry_hash(led._entries[-1])
+        return led
+
+    def test_rehashed_poisoned_falsifier_invalid(self):
+        for bad in ("margin > 0 \ud800",          # surrogate: export crash
+                    "margin \u202e0 < nigraM",    # bidi override
+                    "ok\x1b[2K\n[ledger] improved",  # ANSI + log injection
+                    "\u200b\u200b",                # invisible-only
+                    "   ",                         # whitespace-only
+                    "  padded claim  ",            # record() stores stripped
+                    None, 42):
+            led = self._rehashed("falsifier", bad)
+            self.assertFalse(led.verify_chain(), repr(bad))
+            self.assertTrue(led.retire_due("weaver")[0], repr(bad))
+            self.assertFalse(led.summary()["chain_valid"], repr(bad))
+
+    def test_rehashed_respelt_hypothesis_cannot_unretire(self):
+        for variant in ("Weaver ", "WEAVER", "w\u0435aver", "\u3164"):
+            led = self._rehashed("hypothesis", variant)
+            self.assertFalse(led.verify_chain(), repr(variant))
+            due, reason = led.retire_due("weaver")
+            self.assertTrue(due, repr(variant))  # fail-closed, not 3/4
+            self.assertIn("does not verify", reason)
+
+    def test_rehashed_respelt_lane_and_basin_invalid(self):
+        for field, value in (("lane", "ANTI_TIE"),
+                             ("lane", "\u3164"),
+                             ("basin", ["Seed_A", "stem-12"]),
+                             ("basin", ["seed-a", "stem 12"]),
+                             ("basin", ["seed-a", "\u200b"])):
+            led = self._rehashed(field, value)
+            self.assertFalse(led.verify_chain(), f"{field}={value!r}")
+            with self.assertRaises(ValueError):
+                led.record(4, "locks", "dream", "tie", F)
+
+    def test_honest_entries_still_verify_and_decide(self):
+        led = LaneOutcomeLedger()
+        for cycle in range(4):
+            led.record(cycle, "Anti_Tie", "Weaver", "tie",
+                       "  ties 4 cycles; \u0394\u22600 \U0001f600  ",
+                       seed_family="Seed_A", structure="Stem 12")
+        self.assertTrue(led.verify_chain())
+        self.assertTrue(led.verify_checkpoint(led.checkpoint()))
+        self.assertTrue(led.retire_due("weaver")[0])
+        self.assertEqual(led.entries()[-1]["lane"], "anti-tie")
+        self.assertEqual(led.entries()[-1]["basin"], ["seed-a", "stem-12"])
+        summary = led.summary()
+        self.assertTrue(summary["chain_valid"])
+        self.assertTrue(summary["hypotheses"]["weaver"]["retire_due"])
+
+
 if __name__ == "__main__":
     unittest.main()
