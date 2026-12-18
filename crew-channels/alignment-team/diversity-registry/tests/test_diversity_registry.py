@@ -360,5 +360,79 @@ class TestInvisibleCombining1444(unittest.TestCase):
         self.assertIsNotNone(h.status("cafe"))
 
 
+class TestConfusableHomoglyph1514(unittest.TestCase):
+    """15:14 probe: Cyrillic/Greek lookalikes respelled identities
+    past every gate; lane_ledger folded them since 06:14, this
+    registry never did. Now _canonical folds the same table."""
+
+    def test_blocked_member_homoglyph_status_key_still_gates(self):
+        for key in ("\u0440rism", "pr\u0456sm", "\u0420RISM"):
+            r = BlindRound(["prism"], {key: "blocked"})
+            with self.assertRaises(ValueError):
+                r.submit("prism", "draft")
+        # Homoglyph status value folds to the real status and gates.
+        r = BlindRound(["prism"], {"prism": "bl\u043ec\u043aed"})
+        with self.assertRaises(ValueError):
+            r.submit("prism", "draft")
+
+    def test_duplicate_basin_and_lane_homoglyph_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-a", "stem-12")
+        with self.assertRaises(ValueError):
+            b.claim("lane-b", "s\u0435ed-a", "stem-12")
+        with self.assertRaises(ValueError):
+            b.claim("lane-b", "seed-\u0430", "st\u0435m-12")
+        b2 = BasinRegistry()
+        b2.claim("anti-tie", "s1", "st1")
+        with self.assertRaises(ValueError):
+            b2.claim("\u0430nti-tie", "s2", "st2")
+
+    def test_homoglyph_twin_cannot_take_second_seat_or_edit(self):
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix", "ph\u043eenix"], {})
+        r = BlindRound(["phoenix"], {"phoenix": "active"})
+        r.submit("phoenix", "first")
+        with self.assertRaises(ValueError):
+            r.submit("ph\u043eenix", "edited")
+
+    def test_retune_falsifier_homoglyph_refused(self):
+        h = HypothesisRegistry()
+        h.register("chaos", "margin never exceeds zero")
+        h.record("chaos", "falsified")
+        with self.assertRaises(ValueError):
+            h.register("chaos", "m\u0430rgin never exceeds zero")
+        self.assertEqual(
+            h.register("chaos", "a genuinely new falsifier")["version"], 2)
+
+    def test_active_hypothesis_homoglyph_matches_retired_refused(self):
+        h = HypothesisRegistry()
+        h.register("weaver", "f")
+        claim = BasinRegistry(hypotheses=h).claim(
+            "lane", "s", "st", hypothesis="w\u0435aver")
+        self.assertEqual(claim["hypothesis"], "weaver")
+        h.register("chaos", "f")
+        self.assertEqual(
+            h.record("\u0441h\u0430\u043es", "falsified")["status"],
+            "retired-falsified")
+        h2 = HypothesisRegistry(retire_after=1)
+        h2.register("weaver", "f")
+        h2.record("weaver", "tie")
+        with self.assertRaises(ValueError):
+            BasinRegistry(hypotheses=h2).claim(
+                "lane", "s", "st", hypothesis="w\u0435aver")
+
+    def test_non_lookalike_and_digit_labels_stay_distinct(self):
+        # Cyrillic zhe is not a Latin lookalike; 0/O stay distinct.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-\u0436", "stem-0")
+        b.claim("lane-b", "seed-zh", "stem-o")
+        self.assertEqual(len(b.claims()), 2)
+        # Stored proposal text is never rewritten by the fold.
+        r = BlindRound(["phoenix"], {"phoenix": "active"})
+        r.submit("phoenix", " ph\u043eenix lane ")
+        self.assertEqual(r.reveal()["proposals"]["phoenix"],
+                         "ph\u043eenix lane")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -31,6 +31,37 @@ _SEPARATORS = re.compile(r"[\s_\-\u2010-\u2015\u2212\ufe58\ufe63]+")
 # drops, plus braille blank.
 _INVISIBLE_FILLERS = "\u115f\u1160\u3164\uffa0\u2800"
 
+# Cross-script lookalikes that render as Latin letters. Exact table
+# lane_ledger.py in this directory has folded since its 06:14
+# hardening; diversity_registry never got it (15:14 probe). Applied
+# after casefold, so lowercase entries also cover capitals.
+# Non-lookalike non-Latin letters (e.g. Cyrillic zhe) stay distinct,
+# and digit lookalikes (0/O, 1/l) stay distinct by design: legitimate
+# distinct label characters, not respellings. Residual: lookalikes
+# outside the table still differ -- noted, not claimed fixed.
+_CONFUSABLES = str.maketrans({
+    # Cyrillic letters that render as Latin ones
+    "\u0430": "a", "\u0435": "e", "\u043e": "o", "\u0440": "p",
+    "\u0441": "c", "\u0445": "x", "\u0443": "y", "\u043a": "k",
+    "\u043c": "m", "\u043d": "h", "\u0442": "t", "\u0432": "b",
+    "\u0455": "s", "\u0456": "i", "\u0458": "j", "\u04bb": "h",
+    "\u0501": "d",
+    # Greek letters that render as Latin ones
+    "\u03b1": "a", "\u03b5": "e", "\u03b9": "i", "\u03ba": "k",
+    "\u03bc": "u", "\u03bd": "v", "\u03bf": "o", "\u03c1": "p",
+    "\u03c4": "t", "\u03c5": "u", "\u03c7": "x", "\u03c9": "w",
+    "\u03f2": "c",
+    # Latin-adjacent lookalikes NFKC/casefold leave alone
+    "\u0131": "i", "\u0251": "a", "\u0261": "g", "\u0269": "i",
+    # Small capitals
+    "\u1d00": "a", "\u0299": "b", "\u1d04": "c", "\u1d05": "d",
+    "\u1d07": "e", "\ua730": "f", "\u0262": "g", "\u029c": "h",
+    "\u026a": "i", "\u1d0a": "j", "\u1d0b": "k", "\u029f": "l",
+    "\u1d0d": "m", "\u0274": "n", "\u1d0f": "o", "\u1d18": "p",
+    "\u0280": "r", "\ua731": "s", "\u1d1b": "t", "\u1d1c": "u",
+    "\u1d20": "v", "\u1d21": "w", "\u028f": "y", "\u1d22": "z",
+})
+
 
 def _canonical(value):
     """NFKC + casefold, decomposed (NFKD), with invisible and
@@ -56,13 +87,24 @@ def _canonical(value):
     marks are one identity here -- the fail-closed direction for a
     gate. Stored proposal/falsifier text is never rewritten; only
     identity/comparison keys canonicalize.
+
+    15:14: cross-script homoglyphs (_CONFUSABLES, lane_ledger's exact
+    table) also fold to their Latin skeleton. NFKC/casefold leave
+    Cyrillic/Greek lookalikes untouched, so "prism" with a Cyrillic
+    er as a status key never matched "prism" and the blocked member
+    submitted; a Cyrillic-e seed claimed a duplicate basin; a lane
+    claimed twice under a Cyrillic-a spelling; "phoenix" plus its
+    Cyrillic-o twin took two expected seats and submitted twice
+    (blind-first edit bypass); a falsifier respelled with a Cyrillic
+    a passed the retune gate as new; an active hypothesis spelled
+    with a Cyrillic e read as unknown. Same fail-closed direction.
     """
     folded = unicodedata.normalize("NFKC", value).casefold()
     decomposed = unicodedata.normalize("NFKD", folded)
     kept = "".join(ch for ch in decomposed
                    if unicodedata.category(ch) not in ("Cf", "Mn", "Me")
                    and ch not in _INVISIBLE_FILLERS)
-    return unicodedata.normalize("NFC", kept)
+    return unicodedata.normalize("NFC", kept).translate(_CONFUSABLES)
 
 
 def _norm(value, field):

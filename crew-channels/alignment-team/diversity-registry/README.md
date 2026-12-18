@@ -13,7 +13,12 @@ were prose there are now enforced in code.
   format characters, combining marks (variation selectors, accents),
   and blank-rendering fillers removed — a fullwidth/zero-width/
   variation-selector/accented spelling is the same identity, the
-  same standard `lane_ledger.py` already met. A second
+  same standard `lane_ledger.py` already met. (15:14 hardening)
+  Cross-script homoglyphs (Cyrillic/Greek lookalikes, small capitals)
+  also fold to their Latin skeleton via lane_ledger's exact
+  `_CONFUSABLES` table — a Cyrillic-respelled status key, basin, lane,
+  expected seat, or falsifier is the same identity; non-lookalike
+  non-Latin letters and digit lookalikes (0/O) stay distinct. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -51,6 +56,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 36 tests.
+`python3 -m unittest discover -s tests -v` — 42 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
