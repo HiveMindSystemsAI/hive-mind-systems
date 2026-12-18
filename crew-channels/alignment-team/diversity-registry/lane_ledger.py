@@ -293,6 +293,22 @@ Report-path hardening (12:14, probe-demonstrated bypass of the
   else reads "invalid", a pin no honest checkpoint can match.
   Honest ledgers are untouched.
 
+Summary-scaling hardening (12:44, probe-demonstrated resource flaw
+in the 12:14 code):
+- summary() called hypothesis_state() plus retire_due() twice per
+  hypothesis, and each of those re-verified (schema + rehash) the
+  whole chain, so one report cost 3 x hypotheses full verifications:
+  a modest 400-entry / 400-hypothesis ledger took ~50 s to
+  summarize, and a tampered chain paid the same per-hypothesis
+  re-verification to report fail-closed. The ledger is the
+  cross-cycle record, so entries and hypotheses only grow -- the
+  report path taxed itself quadratically. summary() now verifies
+  once and computes every hypothesis state/decision from that one
+  verified snapshot (retire_due() likewise verifies once instead
+  of twice). Output, ordering, reasons, and every fail-closed
+  decision are byte-identical; only the redundant re-verification
+  is gone. No bound was added and no honest ledger changes.
+
 Blind-first/diversity/falsifier: outcomes are recorded after a blind
 round reveals (never edited after), diversity is enforced by the
 duplicate-basin refusal, and every hypothesis entry must carry its
@@ -543,6 +559,69 @@ def _state_value(obj, name):
         return None
 
 
+_CHAIN_INVALID_REASON = (
+    "ledger chain does not verify; retire/retune "
+    "fail-closed, tampered history decides nothing")
+_CONFIG_INVALID_REASON = (
+    "ledger retire config invalid; retire/retune "
+    "fail-closed")
+
+
+def _state_from_mine(key, mine):
+    """hypothesis_state() arithmetic over one verified snapshot.
+
+    Pure computation, no verification: callers must already have
+    verified the chain these entries came from (12:44 -- summary()
+    re-verifying per hypothesis made the report quadratic).
+    """
+    if not mine:
+        return None
+    cycles_seen = sorted({e["cycle"] for e in mine})
+    last_improved = max(
+        (e["cycle"] for e in mine if e["outcome"] == "improved"),
+        default=None)
+    # Age = distinct recorded cycles since first sighting, or since
+    # the last improvement (an improvement earns a fresh clock).
+    anchor = last_improved if last_improved is not None else cycles_seen[0]
+    age = len([c for c in cycles_seen if c > anchor]) + (
+        0 if last_improved is not None else 1)
+    # Streak counts distinct cycles, newest first; a cycle with any
+    # improved/falsified entry for this hypothesis breaks it.
+    tie_streak = 0
+    for cycle in sorted(cycles_seen, reverse=True):
+        outcomes = [e["outcome"] for e in mine if e["cycle"] == cycle]
+        if all(o in ("tie", "held") for o in outcomes):
+            tie_streak += 1
+        else:
+            break
+    return {
+        "hypothesis": key,
+        "entries": len(mine),
+        "cycles_seen": cycles_seen,
+        "age_cycles": age,
+        "tie_streak": tie_streak,
+        "last_outcome": mine[-1]["outcome"],
+        "falsified": any(e["outcome"] == "falsified" for e in mine),
+    }
+
+
+def _retire_decision(state, retire_after, max_age_cycles):
+    """(due, reason) from a verified state; no verification here."""
+    if state is None:
+        return (False, "never recorded")
+    if state["falsified"]:
+        return (True, "falsified: retire immediately, retune needs new falsifier")
+    if state["tie_streak"] >= retire_after:
+        return (True, f"{state['tie_streak']} consecutive tie/held "
+                      f">= retire_after {retire_after}")
+    if state["age_cycles"] >= max_age_cycles:
+        return (True, f"falsifier age {state['age_cycles']} cycles "
+                      f">= max_age_cycles {max_age_cycles} "
+                      "without improvement")
+    return (False, f"age {state['age_cycles']}/{max_age_cycles}, "
+                   f"tie streak {state['tie_streak']}/{retire_after}")
+
+
 class LaneOutcomeLedger:
     """Append-only hash-chained record of lane outcomes per cycle."""
 
@@ -717,35 +796,7 @@ class LaneOutcomeLedger:
         key = _norm(hypothesis, "hypothesis")
         mine = [e for e in LaneOutcomeLedger._stored_entries(self)
                 if e["hypothesis"] == key]
-        if not mine:
-            return None
-        cycles_seen = sorted({e["cycle"] for e in mine})
-        last_improved = max(
-            (e["cycle"] for e in mine if e["outcome"] == "improved"),
-            default=None)
-        # Age = distinct recorded cycles since first sighting, or since
-        # the last improvement (an improvement earns a fresh clock).
-        anchor = last_improved if last_improved is not None else cycles_seen[0]
-        age = len([c for c in cycles_seen if c > anchor]) + (
-            0 if last_improved is not None else 1)
-        # Streak counts distinct cycles, newest first; a cycle with any
-        # improved/falsified entry for this hypothesis breaks it.
-        tie_streak = 0
-        for cycle in sorted(cycles_seen, reverse=True):
-            outcomes = [e["outcome"] for e in mine if e["cycle"] == cycle]
-            if all(o in ("tie", "held") for o in outcomes):
-                tie_streak += 1
-            else:
-                break
-        return {
-            "hypothesis": key,
-            "entries": len(mine),
-            "cycles_seen": cycles_seen,
-            "age_cycles": age,
-            "tie_streak": tie_streak,
-            "last_outcome": mine[-1]["outcome"],
-            "falsified": any(e["outcome"] == "falsified" for e in mine),
-        }
+        return _state_from_mine(key, mine)
 
     def retire_due(self, hypothesis):
         """(due: bool, reason: str) -- retire/retune decision, fail-closed.
@@ -754,31 +805,24 @@ class LaneOutcomeLedger:
         invalid value after construction, is due immediately: neither
         may quietly un-retire a hypothesis.
         """
+        # Verify once (12:44): hypothesis_state() re-verified the
+        # whole chain a second time for the same decision. Order is
+        # preserved -- bad chain, then bad config, then the
+        # hypothesis spelling -- so every answer is unchanged.
         if not LaneOutcomeLedger.verify_chain(self):
-            return (True, "ledger chain does not verify; retire/retune "
-                          "fail-closed, tampered history decides nothing")
+            return (True, _CHAIN_INVALID_REASON)
         try:
             retire_after = _check_count(
                 _state_value(self, "retire_after"), "retire_after", 1)
             max_age_cycles = _check_count(
                 _state_value(self, "max_age_cycles"), "max_age_cycles", 1)
         except ValueError:
-            return (True, "ledger retire config invalid; retire/retune "
-                          "fail-closed")
-        state = LaneOutcomeLedger.hypothesis_state(self, hypothesis)
-        if state is None:
-            return (False, "never recorded")
-        if state["falsified"]:
-            return (True, "falsified: retire immediately, retune needs new falsifier")
-        if state["tie_streak"] >= retire_after:
-            return (True, f"{state['tie_streak']} consecutive tie/held "
-                          f">= retire_after {retire_after}")
-        if state["age_cycles"] >= max_age_cycles:
-            return (True, f"falsifier age {state['age_cycles']} cycles "
-                          f">= max_age_cycles {max_age_cycles} "
-                          "without improvement")
-        return (False, f"age {state['age_cycles']}/{max_age_cycles}, "
-                       f"tie streak {state['tie_streak']}/{retire_after}")
+            return (True, _CONFIG_INVALID_REASON)
+        key = _norm(hypothesis, "hypothesis")
+        mine = [e for e in LaneOutcomeLedger._stored_entries(self)
+                if e["hypothesis"] == key]
+        return _retire_decision(
+            _state_from_mine(key, mine), retire_after, max_age_cycles)
 
     def summary(self):
         chain_valid = LaneOutcomeLedger.verify_chain(self)
@@ -799,15 +843,39 @@ class LaneOutcomeLedger:
                     and _is_canonical_identity(e.get("hypothesis"),
                                                "hypothesis")))
         if chain_valid:
-            detail = {h: {**LaneOutcomeLedger.hypothesis_state(self, h),
-                          "retire_due": LaneOutcomeLedger.retire_due(self, h)[0],
-                          "retire_reason": LaneOutcomeLedger.retire_due(self, h)[1]}
-                      for h in hypotheses}
+            # One verification total (12:44): states/decisions come
+            # from the snapshot verified above, grouped in one pass,
+            # instead of hypothesis_state()+retire_due() x2 each
+            # re-verifying the whole chain per hypothesis.
+            try:
+                retire_after = _check_count(
+                    _state_value(self, "retire_after"), "retire_after", 1)
+                max_age_cycles = _check_count(
+                    _state_value(self, "max_age_cycles"),
+                    "max_age_cycles", 1)
+                config_reason = None
+            except ValueError:
+                config_reason = _CONFIG_INVALID_REASON
+            grouped = {}
+            for e in entries or []:
+                grouped.setdefault(e["hypothesis"], []).append(e)
+            detail = {}
+            for h in hypotheses:
+                state = _state_from_mine(h, grouped[h])
+                if config_reason is not None:
+                    due, reason = True, config_reason
+                else:
+                    due, reason = _retire_decision(
+                        state, retire_after, max_age_cycles)
+                detail[h] = {**state, "retire_due": due,
+                             "retire_reason": reason}
         else:
             # Never pair chain_valid False with retire_due False.
+            # The reason is retire_due()'s chain-invalid answer,
+            # served directly instead of re-verifying per hypothesis.
             detail = {h: {"hypothesis": h, "chain_valid": False,
                           "retire_due": True,
-                          "retire_reason": LaneOutcomeLedger.retire_due(self, h)[1]}
+                          "retire_reason": _CHAIN_INVALID_REASON}
                       for h in hypotheses}
             if invalid:
                 detail["<invalid-hypothesis>"] = {
@@ -815,9 +883,7 @@ class LaneOutcomeLedger:
                     "chain_valid": False,
                     "retire_due": True,
                     "invalid_entries": invalid,
-                    "retire_reason": "ledger chain does not verify; "
-                                     "retire/retune fail-closed, "
-                                     "tampered history decides nothing"}
+                    "retire_reason": _CHAIN_INVALID_REASON}
         return {
             "entries": len(entries) if entries is not None else -1,
             "chain_valid": chain_valid,

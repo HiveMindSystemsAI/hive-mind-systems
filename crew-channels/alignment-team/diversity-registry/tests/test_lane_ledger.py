@@ -1280,3 +1280,103 @@ class TestReportPathHardening1214(unittest.TestCase):
         self.assertEqual(empty.checkpoint(),
                          {"entries": 0, "head_hash": "genesis"})
         self.assertEqual(empty.summary()["hypotheses"], {})
+
+
+class TestSummaryScalingHardening1244(unittest.TestCase):
+    """summary() verifies once, not 3x per hypothesis.
+
+    Before this fix (probe 12:44) summary() called
+    hypothesis_state() plus retire_due() twice per hypothesis and
+    each re-verified (schema + rehash) the whole chain: a
+    400-entry / 400-hypothesis ledger took ~50 s to summarize,
+    tampered chains included. The cross-cycle record only grows,
+    so the report path taxed itself quadratically.
+    """
+
+    def _mixed(self):
+        led = LaneOutcomeLedger()
+        rows = [(0, "a", "weaver", "tie"), (0, "b", "dream", "held"),
+                (1, "a", "weaver", "tie"), (1, "b", "dream", "improved"),
+                (2, "a", "weaver", "tie"), (2, "b", "dream", "tie"),
+                (3, "a", "weaver", "tie"), (3, "b", "dream", "falsified"),
+                (4, "a", "riemann", "held")]
+        for cycle, lane, hyp, outcome in rows:
+            led.record(cycle, lane, hyp, outcome, F)
+        return led
+
+    def _count_verifies(self, led, fn):
+        original = LaneOutcomeLedger.verify_chain
+        calls = []
+
+        def counting(self):
+            calls.append(1)
+            return original(self)
+
+        LaneOutcomeLedger.verify_chain = counting
+        try:
+            result = fn()
+        finally:
+            LaneOutcomeLedger.verify_chain = original
+        return result, len(calls)
+
+    def test_summary_verifies_once_not_per_hypothesis(self):
+        led = self._mixed()
+        summary, calls = self._count_verifies(led, led.summary)
+        self.assertEqual(calls, 1)
+        self.assertTrue(summary["chain_valid"])
+        self.assertEqual(list(summary["hypotheses"]),
+                         ["dream", "riemann", "weaver"])
+        # Tampered chain: still one verification, still fail-closed.
+        led._entries[-1]["outcome"] = "improved"
+        summary, calls = self._count_verifies(led, led.summary)
+        self.assertEqual(calls, 1)
+        self.assertFalse(summary["chain_valid"])
+        self.assertTrue(all(v["retire_due"]
+                            for v in summary["hypotheses"].values()))
+
+    def test_retire_due_verifies_once(self):
+        led = self._mixed()
+        due, calls = self._count_verifies(
+            led, lambda: led.retire_due("weaver"))
+        self.assertEqual(calls, 1)
+        self.assertTrue(due[0])
+
+    def test_summary_matches_per_hypothesis_decisions(self):
+        led = self._mixed()
+        summary = led.summary()
+        for hyp, detail in summary["hypotheses"].items():
+            state = led.hypothesis_state(hyp)
+            due, reason = led.retire_due(hyp)
+            self.assertEqual(
+                detail, {**state, "retire_due": due,
+                         "retire_reason": reason}, hyp)
+        self.assertTrue(summary["hypotheses"]["weaver"]["retire_due"])
+        self.assertTrue(summary["hypotheses"]["dream"]["retire_due"])
+        self.assertFalse(summary["hypotheses"]["riemann"]["retire_due"])
+        self.assertFalse(summary["ray_gate"])
+        self.assertFalse(summary["submit"])
+
+    def test_summary_invalid_config_still_fail_closed(self):
+        led = self._mixed()
+        led.retire_after = 0  # mutated after construction
+        summary, calls = self._count_verifies(led, led.summary)
+        self.assertEqual(calls, 1)
+        self.assertTrue(summary["chain_valid"])
+        for detail in summary["hypotheses"].values():
+            self.assertTrue(detail["retire_due"])
+            self.assertIn("config invalid", detail["retire_reason"])
+            self.assertIn("tie_streak", detail)  # state still served
+        self.assertEqual(led.retire_due("weaver"),
+                         (True, summary["hypotheses"]["weaver"]
+                          ["retire_reason"]))
+
+    def test_many_hypotheses_summary_stays_correct(self):
+        led = LaneOutcomeLedger()
+        for cycle in range(60):
+            led.record(cycle, "lane-a", f"hyp-{cycle}", "tie", F)
+        summary, calls = self._count_verifies(led, led.summary)
+        self.assertEqual(calls, 1)
+        self.assertEqual(summary["entries"], 60)
+        self.assertEqual(len(summary["hypotheses"]), 60)
+        self.assertTrue(summary["chain_valid"])
+        self.assertTrue(led.verify_checkpoint(summary["checkpoint"]))
