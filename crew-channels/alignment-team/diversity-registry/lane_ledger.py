@@ -1,4 +1,5 @@
-"""Lane-outcome ledger + falsifier-age retire logic (evolve 2026-12-18 04:44 PST).
+"""Lane-outcome ledger + falsifier-age retire logic (evolve 2026-12-18 04:44 PST;
+integrity hardening 05:14 PST -- see below).
 
 Fresh own code, stdlib only, public-safe: no secrets, no private memory,
 no invented crew answers. Extends diversity_registry.py (commit 7550b27),
@@ -20,6 +21,23 @@ record those claims were missing:
   hypothesis that keeps "almost" improving forever still gets reviewed.
 - Honest roster: entries record lane outcomes only. Pending/blocked
   members produce no entries and are never counted as answers here.
+
+Integrity hardening (05:14, probe-demonstrated bypasses of the 04:44 code):
+- Backdating refused: a record for a cycle earlier than the latest
+  recorded cycle is rejected. Before, inserting an "improved" entry at
+  cycle 0 after ties at cycles 5-8 reset the tie streak and un-retired
+  a hypothesis, chain still valid.
+- Returned entries are deep copies (basin list included). Before,
+  mutating the returned basin rewrote internal history and let the
+  original duplicate basin be recorded again.
+- record() refuses to append onto a chain that no longer verifies
+  (fail-closed after tampering instead of building on it).
+- checkpoint()/verify_checkpoint(): a bare hash chain cannot detect
+  tail truncation (any valid prefix verifies), so callers pin
+  (entry count, head hash) and truncation then fails verification.
+- Tie streak counts distinct cycles, not entries: four lanes tying in
+  one cycle is one tied cycle, not retire_after. A cycle containing an
+  improved/falsified entry for the hypothesis breaks the streak.
 
 Blind-first/diversity/falsifier: outcomes are recorded after a blind
 round reveals (never edited after), diversity is enforced by the
@@ -51,6 +69,13 @@ def _check_count(value, field, minimum):
     return value
 
 
+def _copy_entry(entry):
+    copied = dict(entry)
+    if copied.get("basin") is not None:
+        copied["basin"] = list(copied["basin"])
+    return copied
+
+
 def _entry_hash(entry):
     payload = {k: v for k, v in entry.items() if k != "entry_hash"}
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
@@ -75,6 +100,15 @@ class LaneOutcomeLedger:
         if not isinstance(falsifier, str) or not falsifier.strip():
             raise ValueError("falsifier required: age is measured against it")
         evals = _check_count(evals, "evals", 0)
+        if not self.verify_chain():
+            raise ValueError(
+                "ledger chain does not verify; refusing to append "
+                "onto tampered history (fail-closed)")
+        if self._entries and cycle < max(e["cycle"] for e in self._entries):
+            raise ValueError(
+                f"backdated record refused: cycle {cycle} is earlier "
+                "than the latest recorded cycle; outcomes are "
+                "append-only in cycle order")
         basin = None
         if (seed_family is None) != (structure is None):
             raise ValueError("seed_family and structure come together or not at all")
@@ -104,10 +138,31 @@ class LaneOutcomeLedger:
         }
         entry["entry_hash"] = _entry_hash(entry)
         self._entries.append(entry)
-        return dict(entry)
+        return _copy_entry(entry)
 
     def entries(self):
-        return [dict(e) for e in self._entries]
+        return [_copy_entry(e) for e in self._entries]
+
+    def checkpoint(self):
+        """Pin (count, head) so later tail truncation is detectable."""
+        return {
+            "entries": len(self._entries),
+            "head_hash": (self._entries[-1]["entry_hash"]
+                          if self._entries else "genesis"),
+        }
+
+    def verify_checkpoint(self, checkpoint):
+        """True only if chain verifies AND matches a pinned checkpoint."""
+        if not isinstance(checkpoint, dict):
+            return False
+        count = checkpoint.get("entries")
+        head = checkpoint.get("head_hash")
+        if isinstance(count, bool) or not isinstance(count, int) or count < 0:
+            return False
+        if not isinstance(head, str) or not head:
+            return False
+        return self.verify_chain() and self.checkpoint() == {
+            "entries": count, "head_hash": head}
 
     def verify_chain(self):
         prev = "genesis"
@@ -134,9 +189,12 @@ class LaneOutcomeLedger:
         anchor = last_improved if last_improved is not None else cycles_seen[0]
         age = len([c for c in cycles_seen if c > anchor]) + (
             0 if last_improved is not None else 1)
+        # Streak counts distinct cycles, newest first; a cycle with any
+        # improved/falsified entry for this hypothesis breaks it.
         tie_streak = 0
-        for entry in reversed(mine):
-            if entry["outcome"] in ("tie", "held"):
+        for cycle in sorted(cycles_seen, reverse=True):
+            outcomes = [e["outcome"] for e in mine if e["cycle"] == cycle]
+            if all(o in ("tie", "held") for o in outcomes):
                 tie_streak += 1
             else:
                 break
@@ -172,6 +230,7 @@ class LaneOutcomeLedger:
         return {
             "entries": len(self._entries),
             "chain_valid": self.verify_chain(),
+            "checkpoint": self.checkpoint(),
             "hypotheses": {h: {**self.hypothesis_state(h),
                                "retire_due": self.retire_due(h)[0],
                                "retire_reason": self.retire_due(h)[1]}

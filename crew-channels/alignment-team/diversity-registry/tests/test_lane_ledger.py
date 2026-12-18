@@ -109,5 +109,78 @@ class TestRetireLogic(unittest.TestCase):
         self.assertTrue(summary["hypotheses"]["weaver"]["retire_due"])
 
 
+
+class TestIntegrityHardening0514(unittest.TestCase):
+    """Probe-demonstrated bypasses of the 04:44 ledger, now refused."""
+
+    def test_backdated_improved_cannot_unretire(self):
+        led = LaneOutcomeLedger()
+        for cycle in range(5, 9):
+            led.record(cycle, "lane-a", "hyp", "tie", F)
+        self.assertTrue(led.retire_due("hyp")[0])
+        with self.assertRaises(ValueError):
+            led.record(0, "lane-b", "hyp", "improved", F)
+        self.assertTrue(led.retire_due("hyp")[0])
+        self.assertTrue(led.verify_chain())
+        # Same cycle as latest is still allowed (multi-lane cycle).
+        led.record(8, "lane-b", "hyp", "tie", F)
+
+    def test_returned_basin_is_a_copy(self):
+        led = LaneOutcomeLedger()
+        entry = led.record(1, "a", "h", "tie", F,
+                           seed_family="fam", structure="s1")
+        entry["basin"][0] = "tampered"
+        led.entries()[0]["basin"][0] = "tampered-again"
+        self.assertEqual(led.entries()[0]["basin"], ["fam", "s1"])
+        self.assertTrue(led.verify_chain())
+        with self.assertRaises(ValueError):  # duplicate still refused
+            led.record(1, "b", "h2", "tie", F,
+                       seed_family="fam", structure="s1")
+
+    def test_record_refuses_tampered_chain(self):
+        led = ledger_with(["tie", "tie"])
+        led._entries[0]["outcome"] = "improved"
+        self.assertFalse(led.verify_chain())
+        with self.assertRaises(ValueError):
+            led.record(2, "anti-tie", "weaver", "tie", F)
+
+    def test_checkpoint_detects_tail_truncation(self):
+        led = ledger_with(["tie", "tie", "tie"])
+        pin = led.checkpoint()
+        self.assertTrue(led.verify_checkpoint(pin))
+        led._entries.pop()  # bare chain still verifies as a prefix...
+        self.assertTrue(led.verify_chain())
+        self.assertFalse(led.verify_checkpoint(pin))  # ...pin catches it
+        for bad in (None, {}, {"entries": True, "head_hash": "x"},
+                    {"entries": -1, "head_hash": "x"},
+                    {"entries": 2, "head_hash": ""},
+                    {"entries": "2", "head_hash": "x"}):
+            self.assertFalse(led.verify_checkpoint(bad))
+
+    def test_tie_streak_counts_cycles_not_entries(self):
+        led = LaneOutcomeLedger()
+        for lane in ("a", "b", "c", "d"):  # 4 lanes, ONE cycle
+            led.record(1, lane, "h", "tie", F)
+        self.assertEqual(led.hypothesis_state("h")["tie_streak"], 1)
+        self.assertFalse(led.retire_due("h")[0])
+        for cycle in (2, 3, 4):  # now 4 distinct tied cycles
+            led.record(cycle, "a", "h", "held", F)
+        self.assertEqual(led.hypothesis_state("h")["tie_streak"], 4)
+        self.assertTrue(led.retire_due("h")[0])
+
+    def test_mixed_cycle_breaks_streak(self):
+        led = LaneOutcomeLedger()
+        for cycle in (1, 2, 3):
+            led.record(cycle, "a", "h", "tie", F)
+        led.record(4, "a", "h", "tie", F)
+        led.record(4, "b", "h", "improved", F)
+        self.assertEqual(led.hypothesis_state("h")["tie_streak"], 0)
+        self.assertFalse(led.retire_due("h")[0])
+
+    def test_summary_carries_checkpoint(self):
+        led = ledger_with(["tie"])
+        self.assertEqual(led.summary()["checkpoint"], led.checkpoint())
+
+
 if __name__ == "__main__":
     unittest.main()
