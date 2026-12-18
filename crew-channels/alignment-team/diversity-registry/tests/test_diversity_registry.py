@@ -144,7 +144,7 @@ class TestBlindRoundStatusGate1314(unittest.TestCase):
             self.assertEqual(r.submit("helix", "lane")["submitted"], 1)
 
     def test_unknown_or_nonstring_status_refused_at_construction(self):
-        for status in ("yes", "block-ed", "pend\xading", "", None, True, 1):
+        for status in ("yes", "block-ed", "", None, True, 1):
             with self.assertRaises(ValueError, msg=repr(status)):
                 BlindRound(["prism"], {"prism": status})
 
@@ -173,6 +173,63 @@ class TestBlindRoundStatusGate1314(unittest.TestCase):
         r.submit("phoenix", "lane A")
         r.submit("helix", "lane B")
         self.assertEqual(r.reveal()["missing"], [])
+
+
+class TestUnicodeCanonicalization1344(unittest.TestCase):
+    """Invisible/fullwidth/dash-variant spellings are one identity."""
+
+    def test_duplicate_basin_unicode_spellings_refused(self):
+        for seed in ("seed\u200b-a", "seed\u2011a", "ｓｅｅｄ-a",
+                     "seed＿a", "seed\u00ad-a"):
+            b = BasinRegistry()
+            b.claim("lane-a", "seed-a", "stem-12")
+            with self.assertRaises(ValueError, msg=repr(seed)):
+                b.claim("lane-b", seed, "stem-12")
+
+    def test_lane_cannot_claim_twice_via_variant(self):
+        b = BasinRegistry()
+        b.claim("anti-tie", "s1", "st1")
+        with self.assertRaises(ValueError):
+            b.claim("anti\u200b-tie", "s2", "st2")
+        with self.assertRaises(ValueError):
+            b.claim("ａｎｔｉ-tie", "s2", "st2")
+
+    def test_blocked_member_variant_status_key_still_gates(self):
+        for key in ("ｐｒｉｓｍ", "prism\u200b", "PRISM"):
+            r = BlindRound(["prism"], {key: "blocked"})
+            with self.assertRaises(ValueError, msg=repr(key)):
+                r.submit("prism", "draft")
+        for status in ("block\u200bed", "pend\xading"):
+            r = BlindRound(["prism"], {"prism": status})
+            with self.assertRaises(ValueError, msg=repr(status)):
+                r.submit("prism", "draft")
+
+    def test_invisible_only_name_falsifier_proposal_refused(self):
+        with self.assertRaises(ValueError):
+            HypothesisRegistry().register("\u200b\ufeff", "f")
+        with self.assertRaises(ValueError):
+            HypothesisRegistry().register("x", "\u200b\u2060")
+        r = BlindRound(["phoenix"], {"phoenix": "active"})
+        with self.assertRaises(ValueError):
+            r.submit("phoenix", "\u200b\ufeff")
+        # A refused blank proposal does not burn the member's one submit.
+        self.assertEqual(r.submit("phoenix", "lane A")["submitted"], 1)
+
+    def test_casefold_identity(self):
+        h = HypothesisRegistry()
+        h.register("straße", "f")
+        self.assertIsNotNone(h.status("STRASSE"))
+        with self.assertRaises(ValueError):
+            h.register("strasse", "again")
+
+    def test_visible_content_with_format_chars_preserved(self):
+        r = BlindRound(["phoenix"], {"phoenix": "active"})
+        r.submit("phoenix", " lane\u200b A ")
+        self.assertEqual(r.reveal()["proposals"]["phoenix"], "lane\u200b A")
+        b = BasinRegistry()
+        claim = b.claim("Lane A", "Seed_A", "Stem 12")
+        self.assertEqual(claim, {"lane": "lane-a", "seed_family": "seed-a",
+                                 "structure": "stem-12", "hypothesis": None})
 
 
 if __name__ == "__main__":

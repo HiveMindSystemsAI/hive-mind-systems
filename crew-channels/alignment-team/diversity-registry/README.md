@@ -7,7 +7,10 @@ were prose there are now enforced in code.
 ## What it does (`diversity_registry.py`, stdlib only)
 
 - **Duplicate-basin refusal** — a basin is (seed family, structure),
-  normalized across case/whitespace/underscore/hyphen spellings. A second
+  normalized across case/whitespace/underscore/hyphen spellings, and
+  (13:44 hardening) Unicode variants that render the same: NFKC +
+  casefold, invisible format characters removed, Unicode dashes as
+  separators — a fullwidth/zero-width spelling is the same identity. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -19,7 +22,8 @@ were prose there are now enforced in code.
 - **Blind-first rounds** — proposals stay hidden until every expected
   member submits or the coordinator closes; no edits after submitting;
   missing members are reported missing, never as agreement. Pending or
-  blocked members cannot submit.
+  blocked members cannot submit, however their status key is spelled;
+  an invisible-only proposal is blank, never a counted answer.
 
 ## Blind-first / diversity / falsifier
 
@@ -41,6 +45,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 14 tests.
+`python3 -m unittest discover -s tests -v` — 26 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

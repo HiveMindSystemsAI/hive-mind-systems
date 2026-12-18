@@ -17,19 +17,51 @@ retuning creates a new version that must state a new falsifier.
 from __future__ import annotations
 
 import re
+import unicodedata
 
 _OUTCOMES = ("tie", "held", "improved", "falsified")
 _STATUSES = ("active", "bounded", "pending", "blocked")
-_SEPARATORS = re.compile(r"[\s_\-]+")
+# ASCII whitespace/underscore/hyphen plus Unicode dash/minus variants, so
+# "seed\u2011a" (non-breaking hyphen) is the same basin as "seed-a".
+_SEPARATORS = re.compile(r"[\s_\-\u2010-\u2015\u2212\ufe58\ufe63]+")
+
+
+def _canonical(value):
+    """NFKC + casefold, with invisible format chars (category Cf:
+    zero-width space/joiner, BOM, soft hyphen, word joiner) removed.
+
+    Without this, spelling variants that render identically bypassed
+    every gate keyed on _norm: a fullwidth status key
+    ("\uff50\uff52\uff49\uff53\uff4d": "blocked") never matched member
+    "prism", so a blocked member could submit and be counted; a
+    zero-width char in a seed/structure claimed a duplicate basin; a
+    variant lane label claimed twice. Names differing only by a format
+    char are one identity here -- the fail-closed direction for a gate.
+    """
+    folded = unicodedata.normalize("NFKC", value).casefold()
+    return "".join(ch for ch in folded
+                   if unicodedata.category(ch) != "Cf")
 
 
 def _norm(value, field):
     if not isinstance(value, str) or isinstance(value, bool):
         raise ValueError(f"{field} must be a non-empty string")
-    cleaned = _SEPARATORS.sub("-", value.strip().lower()).strip("-")
+    cleaned = _SEPARATORS.sub("-", _canonical(value).strip()).strip("-")
     if not cleaned:
         raise ValueError(f"{field} must be a non-empty string")
     return cleaned
+
+
+def _visible_text(value, field):
+    """Require real content: whitespace/format-char-only text is blank.
+
+    An invisible-only proposal ("\u200b\ufeff") previously counted as a
+    submitted answer, and an invisible-only falsifier registered.
+    The stored text is the caller's, stripped; only the check is strict.
+    """
+    if not isinstance(value, str) or not _canonical(value).strip():
+        raise ValueError(f"{field} must be a non-empty string")
+    return value.strip()
 
 
 def _check_count(value, field):
@@ -47,13 +79,12 @@ class HypothesisRegistry:
 
     def register(self, name, falsifier):
         key = _norm(name, "name")
-        if not isinstance(falsifier, str) or not falsifier.strip():
-            raise ValueError("falsifier required before running")
+        falsifier = _visible_text(falsifier, "falsifier")
         if key in self._items and self._items[key]["status"] == "active":
             raise ValueError(f"hypothesis {key} already active")
         version = self._items.get(key, {}).get("version", 0) + 1
         self._items[key] = {
-            "falsifier": falsifier.strip(), "status": "active",
+            "falsifier": falsifier, "status": "active",
             "version": version, "tie_streak": 0, "cycles": 0,
         }
         return dict(self._items[key])
@@ -169,9 +200,7 @@ class BlindRound:
             raise ValueError(f"{key} cannot submit while {self._statuses[key]}")
         if key in self._proposals:
             raise ValueError(f"{key} already submitted (blind-first: no edits)")
-        if not isinstance(proposal, str) or not proposal.strip():
-            raise ValueError("proposal must be a non-empty string")
-        self._proposals[key] = proposal.strip()
+        self._proposals[key] = _visible_text(proposal, "proposal")
         return {"submitted": len(self._proposals),
                 "expected": len(self._expected)}
 
