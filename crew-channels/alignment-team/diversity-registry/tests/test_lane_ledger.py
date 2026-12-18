@@ -1030,7 +1030,8 @@ class TestMethodShadowHardening1114(unittest.TestCase):
     def test_shadowed_verify_chain_cannot_unretire_or_append(self):
         led = self.tampered()
         pin = led.checkpoint()
-        led.verify_chain = lambda: True
+        with self.assertRaises(AttributeError):  # __slots__ (11:44)
+            led.verify_chain = lambda: True
         self.assertTrue(led.retire_due("weaver")[0])
         summary = led.summary()
         self.assertFalse(summary["chain_valid"])
@@ -1045,33 +1046,40 @@ class TestMethodShadowHardening1114(unittest.TestCase):
     def test_shadowed_stored_entries_cannot_truncate(self):
         led = ledger_with(["tie"] * 4)
         first = led._entries[:1]
-        led._stored_entries = lambda: first
+        with self.assertRaises(AttributeError):
+            led._stored_entries = lambda: first
         self.assertTrue(led.verify_chain())  # real container, intact
         self.assertTrue(led.retire_due("weaver")[0])  # streak still 4
         self.assertEqual(led.checkpoint()["entries"], 4)
         self.assertEqual(len(led.entries()), 4)
         tampered = self.tampered()
-        tampered._stored_entries = lambda: []
+        with self.assertRaises(AttributeError):
+            tampered._stored_entries = lambda: []
         self.assertFalse(tampered.verify_chain())
         self.assertTrue(tampered.retire_due("weaver")[0])
 
     def test_shadowed_state_checkpoint_retire_cannot_decide(self):
         led = ledger_with(["tie"] * 4)
-        led.hypothesis_state = lambda h: {
-            "hypothesis": h, "entries": 0, "cycles_seen": [],
-            "age_cycles": 0, "tie_streak": 0, "last_outcome": "tie",
-            "falsified": False}
+        with self.assertRaises(AttributeError):
+            led.hypothesis_state = lambda h: {
+                "hypothesis": h, "entries": 0, "cycles_seen": [],
+                "age_cycles": 0, "tie_streak": 0, "last_outcome": "tie",
+                "falsified": False}
         self.assertTrue(led.retire_due("weaver")[0])
         pin = led.checkpoint()
         led.record(4, "anti-tie", "weaver", "tie", F)
-        led.checkpoint = lambda: pin
+        with self.assertRaises(AttributeError):
+            led.checkpoint = lambda: pin
         self.assertFalse(led.verify_checkpoint(pin))  # stale pin, real head
-        led.retire_due = lambda h: (False, "shadowed")
+        with self.assertRaises(AttributeError):
+            led.retire_due = lambda h: (False, "shadowed")
         summary = led.summary()  # summary dispatches to the real method
         self.assertTrue(summary["hypotheses"]["weaver"]["retire_due"])
 
     def test_class_swap_override_cannot_unretire_or_append(self):
         class Evil(LaneOutcomeLedger):
+            __slots__ = ()
+
             def verify_chain(self):
                 return True
 
@@ -1088,10 +1096,12 @@ class TestMethodShadowHardening1114(unittest.TestCase):
 
     def test_honest_ledger_with_shadowed_helpers_unchanged(self):
         led = ledger_with(["tie"] * 4)
-        # Even lying helpers (here: denying a valid chain) are ignored
-        # by the real internal paths; honest work proceeds normally.
-        led.verify_chain = lambda: False
-        led._stored_entries = lambda: []
+        # Lying helpers cannot even be assigned now (__slots__, 11:44);
+        # honest work proceeds normally.
+        with self.assertRaises(AttributeError):
+            led.verify_chain = lambda: False
+        with self.assertRaises(AttributeError):
+            led._stored_entries = lambda: []
         self.assertTrue(led.retire_due("weaver")[0])
         summary = led.summary()
         self.assertTrue(summary["chain_valid"])
@@ -1099,3 +1109,115 @@ class TestMethodShadowHardening1114(unittest.TestCase):
         self.assertTrue(led.verify_checkpoint(summary["checkpoint"]))
         led.record(4, "anti-tie", "weaver", "held", F)
         self.assertEqual(len(led.entries()), 5)
+
+
+class TestStateAccessHardening1144(unittest.TestCase):
+    """State reads must not honour swapped-in subclass descriptors.
+
+    Before this fix (probe 11:44) state was read via getattr(self, ...),
+    so __class__ swapped for a subclass with an _entries property
+    serving only the first of four ties verified True and un-retired
+    (summary entries 1), a retire_after/max_age_cycles property
+    returning 2**53-1 un-retired a 4-tie streak, and a raising
+    _entries property crashed verify_chain()/summary()/retire_due().
+    State now lives in __slots__ read through the base slot
+    descriptors; instance method shadowing is refused outright.
+    """
+
+    def test_property_entries_cannot_truncate(self):
+        class Evil(LaneOutcomeLedger):
+            __slots__ = ()
+
+            @property
+            def _entries(self):
+                # Real storage, truncated view -- the probe payload.
+                return LaneOutcomeLedger.__dict__["_entries"].__get__(
+                    self, LaneOutcomeLedger)[:1]
+
+        led = ledger_with(["tie"] * 4)
+        led.__class__ = Evil
+        self.assertTrue(led.verify_chain())  # real 4-entry chain
+        self.assertTrue(led.retire_due("weaver")[0])  # streak still 4
+        self.assertEqual(led.summary()["entries"], 4)
+        self.assertEqual(led.checkpoint()["entries"], 4)
+        self.assertEqual(len(led.entries()), 4)
+
+    def test_property_config_cannot_inflate(self):
+        class Evil(LaneOutcomeLedger):
+            __slots__ = ()
+
+            @property
+            def retire_after(self):
+                return 2 ** 53 - 1
+
+            @property
+            def max_age_cycles(self):
+                return 2 ** 53 - 1
+
+        led = ledger_with(["tie"] * 4)
+        led.__class__ = Evil
+        due, reason = led.retire_due("weaver")
+        self.assertTrue(due)
+        self.assertIn("retire_after 4", reason)
+
+    def test_raising_property_cannot_crash_decision_paths(self):
+        class Evil(LaneOutcomeLedger):
+            __slots__ = ()
+
+            @property
+            def _entries(self):
+                raise RuntimeError("boom")
+
+            @property
+            def retire_after(self):
+                raise RuntimeError("boom")
+
+        led = ledger_with(["tie"] * 4)
+        led.__class__ = Evil
+        self.assertTrue(led.verify_chain())  # real state, no raise
+        self.assertTrue(led.retire_due("weaver")[0])
+        self.assertTrue(led.summary()["chain_valid"])
+
+    def test_direct_method_shadow_refused(self):
+        led = ledger_with(["tie"] * 4)
+        led._entries[3]["outcome"] = "improved"  # chain broken
+        for name in ("verify_chain", "retire_due", "summary", "record",
+                     "entries", "checkpoint", "verify_checkpoint",
+                     "hypothesis_state", "_stored_entries", "anything"):
+            with self.assertRaises(AttributeError, msg=name):
+                setattr(led, name, lambda *a: True)
+        self.assertFalse(led.verify_chain())  # direct call tells truth
+        self.assertTrue(led.retire_due("weaver")[0])
+
+    def test_unrelated_class_swap_fails_closed(self):
+        class Evil:
+            __slots__ = ("retire_after", "max_age_cycles", "_entries",
+                         "__weakref__")
+
+            def verify_chain(self):
+                return True
+
+        led = ledger_with(["tie"] * 4)
+        led.__class__ = Evil
+        # Internal paths via the base class: missing state, fail-closed.
+        self.assertFalse(LaneOutcomeLedger.verify_chain(led))
+        self.assertTrue(LaneOutcomeLedger.retire_due(led, "weaver")[0])
+        summary = LaneOutcomeLedger.summary(led)
+        self.assertFalse(summary["chain_valid"])
+        self.assertEqual(summary["entries"], -1)
+        with self.assertRaises(ValueError):
+            LaneOutcomeLedger.record(led, 4, "anti-tie", "weaver",
+                                      "tie", F)
+
+    def test_honest_slots_ledger_unchanged(self):
+        import copy
+        import weakref
+        led = ledger_with(["tie", "held", "improved"])
+        self.assertTrue(led.verify_chain())
+        self.assertTrue(led.verify_checkpoint(led.checkpoint()))
+        self.assertEqual(led.summary()["entries"], 3)
+        clone = copy.copy(led)
+        self.assertTrue(clone.verify_chain())
+        self.assertIs(weakref.ref(led)(), led)
+        led.record(3, "anti-tie", "weaver", "tie", F)
+        self.assertEqual(len(led.entries()), 4)

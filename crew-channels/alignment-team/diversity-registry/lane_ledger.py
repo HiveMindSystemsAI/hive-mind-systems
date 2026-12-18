@@ -252,6 +252,31 @@ Method-shadow hardening (11:14, probe-demonstrated bypass of the
   caller's own dispatch. What is protected is every entry point
   that is not itself shadowed. Honest ledgers are untouched.
 
+State-access hardening (11:44, probe-demonstrated bypass of the
+11:14 code):
+- Explicit dispatch protected the helper calls, but state was still
+  read with getattr(self, ...), which honours descriptors on a
+  swapped-in subclass: __class__ swapped for a subclass whose
+  _entries property served only the first of four ties verified
+  True and un-retired the hypothesis (summary entries 1), a
+  retire_after/max_age_cycles property returning 2**53-1 (a valid
+  count, so _check_count passed it) un-retired a 4-tie streak, and
+  a raising _entries property crashed verify_chain()/summary()/
+  retire_due() -- the "False, never raises" contract broken again.
+  State now lives in __slots__ and is read through the base class's
+  own slot descriptors, bypassing subclass properties entirely; a
+  layout-incompatible __class__ swap (unrelated class) reads as
+  missing state and fails closed. __slots__ also closes most of
+  the 11:14 residual: led.verify_chain = ... is now refused
+  (AttributeError, no instance dict to shadow into). Residual,
+  noted not claimed: swapping __class__ for a slots=() subclass
+  (or patching the class/module) still redirects a caller's own
+  direct dispatch, and a subclass that adds __dict__ can shadow
+  on its own instances -- every internal decision path stays
+  protected either way. Honest ledgers (record/entries/summary/
+  checkpoint, copy, weakref) are untouched; arbitrary attribute
+  assignment on a ledger is refused by design.
+
 Blind-first/diversity/falsifier: outcomes are recorded after a blind
 round reveals (never edited after), diversity is enforced by the
 duplicate-basin refusal, and every hypothesis entry must carry its
@@ -486,8 +511,29 @@ def _entry_hash(entry):
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
+def _state_value(obj, name):
+    """Slot value read past any subclass descriptor, or None.
+
+    getattr(obj, name) honours a property defined on a swapped-in
+    subclass (probe 11:44: truncated _entries, inflated retire
+    config, raising getter). The base class's slot descriptor reads
+    the stored value directly; unset slot or layout-incompatible
+    __class__ swap reads as None, which every caller fails closed on.
+    """
+    try:
+        return LaneOutcomeLedger.__dict__[name].__get__(
+            obj, LaneOutcomeLedger)
+    except (AttributeError, TypeError):
+        return None
+
+
 class LaneOutcomeLedger:
     """Append-only hash-chained record of lane outcomes per cycle."""
+
+    # No instance dict: method shadowing by assignment is refused,
+    # and state reads go through these slot descriptors (11:44).
+    __slots__ = ("retire_after", "max_age_cycles", "_entries",
+                 "__weakref__")
 
     def __init__(self, retire_after=4, max_age_cycles=8):
         self.retire_after = _check_count(retire_after, "retire_after", 1)
@@ -501,7 +547,7 @@ class LaneOutcomeLedger:
         iteration/length, and a tuple/str/dict/None container is one
         record() never writes -- all are tampering, fail-closed.
         """
-        entries = getattr(self, "_entries", None)
+        entries = _state_value(self, "_entries")
         return entries if type(entries) is list else None
 
     def record(self, cycle, lane, hypothesis, outcome, falsifier,
@@ -692,9 +738,9 @@ class LaneOutcomeLedger:
                           "fail-closed, tampered history decides nothing")
         try:
             retire_after = _check_count(
-                getattr(self, "retire_after", None), "retire_after", 1)
+                _state_value(self, "retire_after"), "retire_after", 1)
             max_age_cycles = _check_count(
-                getattr(self, "max_age_cycles", None), "max_age_cycles", 1)
+                _state_value(self, "max_age_cycles"), "max_age_cycles", 1)
         except ValueError:
             return (True, "ledger retire config invalid; retire/retune "
                           "fail-closed")
