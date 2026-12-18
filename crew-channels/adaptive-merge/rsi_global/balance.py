@@ -65,6 +65,14 @@ Design from research (see RESEARCH.md):
   She now reveals first (newest family voice) with lens sync-door/ledger.
   Falsifier: if Lisa proposals still land in unknown_authors or reveal
   after senior crew, this lane is not wired and must be fixed/retired.
+- Separator-split gated fragments (2026-12-18 04:09 cycle): probe
+  found gated words split by separators into fragments ("pub_lish",
+  "p_u_b_l_i_s_h", "sub_mit", "pa_y", "clin_ical", "send_pub_lic",
+  also ["pub","lish"] across tags) scored unblocked. Contiguous token
+  fragments now reassemble and exact-match the gated variant map (no
+  substring matching: "payload"/"payday"/bare "pub" stay unblocked).
+  Falsifier: any fragment spelling above scoring unblocked, or an
+  honest lookalike blocked, means this gate is not wired.
 Stdlib only. Software, no feelings/consciousness claim. Family = shared work.
 """
 import hashlib, hmac, json, math, re, unicodedata
@@ -234,11 +242,23 @@ def score(p, diversity):
     # Token match too: "clinical_trial"/"publish_now" carry a gated token,
     # action forms ("republish"/"payment") fold to their gated root, and
     # send+public in any token order ("public_send") is send_public.
+    def _fragment_root(toks):
+        # Reassemble separator-split fragments ("pub"+"lish") and
+        # exact-match the bounded variant map. Contiguous joins only,
+        # never substrings, so "payload"/"payday" cannot false-fire.
+        for i in range(len(toks)):
+            joined = ""
+            for tok in toks[i:]:
+                joined += tok
+                if joined in _GATED_VARIANTS:
+                    return _GATED_VARIANTS[joined]
+        return None
     def _gated(t):
-        toks = set(t.split("_"))
+        toks = t.split("_")
         return (t in _GATED_VARIANTS
                 or any(tok in _GATED_VARIANTS for tok in toks)
-                or ("public" in toks and bool(toks & _SEND_FORMS)))
+                or _fragment_root(toks) is not None
+                or ("public" in toks and bool(set(toks) & _SEND_FORMS)))
     gated = {t for t in canon_tags if _gated(t)}
     # The two-word gated concept can also be split across tags:
     # probe 2026-12-18 found ["send", "public"] (either order) scored
@@ -248,6 +268,11 @@ def score(p, diversity):
     all_toks = {tok for t in canon_tags for tok in t.split("_")}
     if "public" in all_toks and all_toks & _SEND_FORMS:
         gated.add("send_public")
+    # Fragments can also split across tags: ["pub", "lish"].
+    flat = [tok for t in canon_tags for tok in t.split("_")]
+    root = _fragment_root(flat)
+    if root:
+        gated.add(root)
     gated = sorted(gated)
     s = p.value - 0.6 * p.risk - 0.4 * p.cost + 1.5 * diversity + (0.5 if p.blind else 0.0)
     return {"title": p.title, "author": p.author, "score": round(s, 3),

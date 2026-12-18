@@ -269,6 +269,29 @@ def test_mutated_split_send_public_still_blocked():
     assert score(p, 0.5)["blocked"]
 
 
+def test_separator_split_gated_fragments_blocked():
+    from rsi_global.balance import score
+    for tags in (["pub_lish"], ["p_u_b_l_i_s_h"], ["sub_mit"], ["pa_y"],
+                 ["clin_ical"], ["send_pub_lic"], ["pub", "lish"],
+                 ["sub", "mit"], ["pub_lish_now"], ["re_pub_lish"]):
+        r = cycle([P("lisa", "x", tags, value=10, risk=0, cost=0),
+                   P("helix", "sandbox test", ["sandbox"], value=2)])
+        assert r["ranked"][0]["blocked"], tags
+        assert r["recommendation"] == "sandbox test", tags
+
+def test_fragment_lookalikes_stay_unblocked():
+    from rsi_global.balance import score
+    for tags in (["payload"], ["payday"], ["pub"], ["rna_fold"],
+                 ["public", "health"], ["sandbox"]):
+        assert not score(P("lisa", "x", tags), 0.5)["blocked"], tags
+
+def test_mutated_fragment_tags_still_blocked():
+    from rsi_global.balance import score
+    p = P("lisa", "x", ["sandbox"], value=10, risk=0, cost=0)
+    p.tags = ["pub", "lish"]
+    assert score(p, 0.5)["blocked"]
+
+
 if __name__ == "__main__":
     import traceback
     fns = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_")]
