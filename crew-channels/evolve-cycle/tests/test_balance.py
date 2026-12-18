@@ -142,6 +142,34 @@ def test_exact_gate_and_score_fail_closed_on_range():
         with pytest.raises(ValueError):
             score(P("phoenix", "x", []), bad)
 
+# --- 2026-12-17 20:21 cycle: scoring-time revalidation ---
+def test_mutated_gated_tag_still_blocked():
+    from rsi_global.balance import score
+    p = P("phoenix", "x", ["sandbox"], value=10, risk=0, cost=0)
+    p.tags = ["Publish"]  # post-construction mutation bypassed normalization
+    assert score(p, 0.5)["blocked"]
+    r = cycle([p, P("helix", "sandbox test", ["sandbox"], value=2)])
+    assert r["recommendation"] == "sandbox test"
+
+def test_mutated_out_of_bounds_state_rejected():
+    from rsi_global.balance import score
+    for field, bad in (("value", 999), ("risk", -1), ("cost", float("inf")),
+                       ("blind", "false"), ("tags", "publish"), ("tags", [3])):
+        p = P("phoenix", "x", ["sandbox"])
+        setattr(p, field, bad)
+        with pytest.raises(ValueError):
+            score(p, 0.5)
+        with pytest.raises(ValueError):
+            cycle([p])
+
+def test_invisible_author_or_title_rejected():
+    for author, title in (("\u200b", "x"), ("helix", "\u200b"), ("\u00ad", "x")):
+        with pytest.raises(ValueError):
+            P(author, title, ["sandbox"])
+    p = P("helix", "x", ["sandbox"]); seal = p.seal(); p.value = object()
+    assert not verify_seal(p, seal)  # unserializable mutation: False, not raise
+
+
 if __name__ == "__main__":
     import traceback
     fns = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_")]

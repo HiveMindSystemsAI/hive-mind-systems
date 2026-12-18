@@ -106,3 +106,39 @@ Tests 10/10 (`python3 tests/test_balance.py`).
   this lane; no votes claimed. Blind-first/junior-first preserved.
 - No cure/clinical claims. Gates: `ray_gate_approved=false`,
   `submit=false`; Ray picks.
+
+## Cycle 2026-12-17 20:21 PST — scoring-time revalidation
+
+Gap found by direct probe of the 18:21 copy: `Proposal` is mutable, so
+construction-time validation could be bypassed by assignment after the
+blind seal — mutating `tags=["Publish"]`, `value=999`, `risk=0`,
+`cost=0`, `blind="false"` scored 1000.25, unblocked, and took the cycle
+recommendation. A zero-width-only author also canonicalized to `""` and
+entered the reveal order as an empty unknown author. That undercuts the
+sealed-score design above (research point 1: independence only helps if
+the commitment and gates still bind at scoring/reveal time, not just at
+construction).
+
+Change (this copy only, not published): `_validate_proposal()` re-checks
+author/title visibility, value/risk/cost finite 0..10, real-bool blind,
+and string-list tags at `score()`/`cycle()` time, and canonicalizes the
+current tags for Ray-gate matching so a mutated gated tag is blocked
+rather than re-spelled past the gate; invisible-only author/title are
+rejected at construction; `verify_seal()` returns False instead of
+raising on unserializable mutated state. Blind-first, junior-first
+reveal, diversity/entropy reinjection, and the exact Eterna gate are
+unchanged. Tests 19/19 (`python3 tests/test_balance.py`).
+
+- H6 Scoring-time revalidation closes post-construction gate/bounds
+  bypasses with no honest-proposal regressions. Falsifier: any mutated
+  gated tag or out-of-bounds field scoring unblocked/unrejected, or a
+  legitimate proposal rejected by revalidation in normal use.
+- Crew help this cycle: **pending/draft** — no external crew contact in
+  this lane; no votes claimed. Blind-first/junior-first preserved.
+- No cure/clinical claims. Gates: `ray_gate_approved=false`,
+  `submit=false`; Ray picks.
+- Known remaining probe observations, not fixed this cycle (one small
+  change per cycle): morphological tag variants (`republish`,
+  `payments`, `submission`) still score unblocked, and
+  `entropy_reinjection` threshold is unbounded — candidates for a later
+  cycle, labeled unverified as gate intent until Ray/crew decide.

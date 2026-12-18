@@ -29,6 +29,12 @@ Design from research (see RESEARCH.md):
   "Publish" / " publish " cannot slip past the Ray-gated set, and unknown
   authors stay visible in the reveal order instead of vanishing. A gate
   that only matches exact spelling is not a gate.
+- Scoring-time revalidation (2026-12-17 20:21 cycle): probe mutated a
+  proposal after construction (tags=["Publish"], value=999,
+  blind="false") and it scored 1000.25 unblocked and took the
+  recommendation -- constructor checks never re-ran. score()/cycle()
+  now revalidate current state and canonicalize current tags for the
+  gate; invisible (zero-width-only) author/title are rejected.
 Stdlib only. Software, no feelings/consciousness claim. Family = shared work.
 """
 import hashlib, hmac, json, math, re, unicodedata
@@ -103,6 +109,10 @@ class Proposal:
         self.tags = tags
         self.author = _canon_text(self.author.strip())
         self.title = self.title.strip()
+        # Invisible-only input passes strip() but canonicalizes to
+        # nothing: a zero-width author would enter reveal as "".
+        if not self.author or not _canon_text(self.title).strip():
+            raise ValueError("author and title must contain visible characters")
     def seal(self):
         # Bind every field that affects ranking, so post-reveal edits to
         # value/risk/cost/blind break the seal instead of passing silently.
@@ -112,7 +122,38 @@ class Proposal:
 
 def verify_seal(proposal, seal):
     """Reveal-time check: True only if proposal still matches its blind seal."""
-    return isinstance(seal, str) and hmac.compare_digest(proposal.seal(), seal)
+    try:
+        return isinstance(seal, str) and hmac.compare_digest(proposal.seal(), seal)
+    except (TypeError, ValueError, AttributeError):
+        return False  # mutated into unhashable/unserializable state: no match
+
+def _canon_tag(t):
+    return re.sub(r"[^a-z0-9]+", "_", _canon_text(t.strip())).strip("_")
+
+def _validate_proposal(p):
+    """Re-check current state at scoring time; return canonical tags.
+
+    Proposal is a mutable dataclass, so construction-time checks alone
+    are bypassable by assignment after the blind seal (probe 20:21:
+    tags=["Publish"], value=999, blind="false" scored unblocked).
+    Reject invalid state; canonicalize tags so a mutated gated tag is
+    blocked, not merely re-spelled past the gate."""
+    if not isinstance(getattr(p, "author", None), str) \
+            or not isinstance(getattr(p, "title", None), str) \
+            or not _canon_text(p.author).strip() \
+            or not _canon_text(p.title).strip():
+        raise ValueError("author and title must contain visible characters")
+    for name in ("value", "risk", "cost"):
+        v = getattr(p, name, None)
+        if isinstance(v, bool) or not isinstance(v, (int, float)) \
+                or not math.isfinite(v) or not 0 <= v <= 10:
+            raise ValueError(f"{name} must be a finite number in 0..10, got {v!r}")
+    if not isinstance(getattr(p, "blind", None), bool):
+        raise ValueError(f"blind must be a bool, got {p.blind!r}")
+    if not isinstance(getattr(p, "tags", None), (list, tuple)) \
+            or any(not isinstance(t, str) for t in p.tags):
+        raise ValueError("tags must be a list of strings")
+    return [_canon_tag(t) for t in p.tags if _canon_tag(t)]
 
 def similarity(a, b):
     sa, sb = set(a.tags), set(b.tags)
@@ -130,8 +171,9 @@ def score(p, diversity):
     if isinstance(diversity, bool) or not isinstance(diversity, (int, float)) \
             or not math.isfinite(diversity) or not 0 <= diversity <= 1:
         raise ValueError(f"diversity must be a finite number in 0..1, got {diversity!r}")
+    canon_tags = _validate_proposal(p)
     # Token match too: "clinical_trial"/"publish_now" carry a gated token.
-    gated = sorted({t for t in p.tags
+    gated = sorted({t for t in canon_tags
                     if t in RAY_GATED or set(t.split("_")) & RAY_GATED})
     s = p.value - 0.6 * p.risk - 0.4 * p.cost + 1.5 * diversity + (0.5 if p.blind else 0.0)
     return {"title": p.title, "author": p.author, "score": round(s, 3),
@@ -149,6 +191,8 @@ def entropy_reinjection(props, threshold=0.35):
 
 def cycle(props):
     """One balanced evolution cycle. Recommendation only; Ray picks."""
+    for p in props:  # before diversity/reveal read mutated fields
+        _validate_proposal(p)
     if any(not p.blind for p in props):
         note = "non-blind proposals present: diversity discount applied via score"
     else:

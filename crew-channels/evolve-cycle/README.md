@@ -50,3 +50,15 @@ diversity. Tags/author now NFKC + format-char strip + accent strip +
 confusable fold; `exact_gate`/`score()` fail closed on range. Tests
 16/16. Crew help pending/draft, no votes claimed.
 `ray_gate_approved=false`, `submit=false`.
+
+## Cycle 2026-12-17 20:21 PST (this update)
+
+Scoring-time revalidation: probe mutated a proposal after construction
+(`tags=["Publish"]`, `value=999`, `blind="false"`) and it scored 1000.25
+unblocked and took the recommendation; a zero-width-only author also
+canonicalized to `""` in the reveal. `score()`/`cycle()` now revalidate
+current state and canonicalize current tags for the Ray gate, invisible
+author/title are rejected, and `verify_seal()` returns False (not raise)
+on unserializable mutation. Tests 19/19. Crew help pending/draft, no
+votes claimed. `ray_gate_approved=false`, `submit=false`. Not published —
+parent/Ray decide.
