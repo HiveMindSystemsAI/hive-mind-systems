@@ -307,5 +307,62 @@ class TestHomoglyphHardening0614(unittest.TestCase):
         self.assertTrue(led.verify_chain())
 
 
+class TestEmptyTextHardening0644(unittest.TestCase):
+    """Text empty after canonicalization states no claim, mints no name.
+
+    Escapes on purpose: the glyphs below are invisible. Before this
+    fix every falsifier variant here was accepted (strip() only), and
+    Hangul fillers minted an invisible lane/hypothesis/basin identity.
+    """
+
+    INVISIBLE = ("\u200b\u200b", "\u200d\u200c", "\ufeff", "\u2060",
+                 "\u00ad", "\u0301\u0301", "\u20dd", "\ufe0f",
+                 "\u00a0\t ", "...", "\u2800", "\u3164", "\u115f",
+                 "\uffa0", "\ufffc", "\U000e0041", "\u200b \u0301\ufeff")
+
+    def test_invisible_only_falsifier_refused(self):
+        led = LaneOutcomeLedger()
+        for bad in self.INVISIBLE:
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                led.record(0, "lane", "hyp", "tie", bad)
+        self.assertEqual(led.entries(), [])  # nothing slipped in
+
+    def test_honest_falsifier_still_accepted(self):
+        led = LaneOutcomeLedger()
+        honest = ("margin > 0 in 4 cycles", "\u0394\u22600",
+                  "ties; falsified if green",
+                  "\u200bpadded but real claim\u200b",
+                  "\u7a2e\u5b50\u306e\u8a66\u9a13")  # Japanese claim
+        for cycle, text in enumerate(honest):
+            entry = led.record(cycle, "lane", "hyp", "tie", text)
+            self.assertEqual(entry["falsifier"], text.strip())
+        self.assertTrue(led.verify_chain())
+
+    def test_filler_only_identity_refused_everywhere(self):
+        led = LaneOutcomeLedger()
+        for filler in ("\u3164", "\u115f", "\uffa0", "\u1160"):
+            with self.assertRaises(ValueError, msg=repr(filler)):
+                led.record(0, filler, "hyp", "tie", F)
+            with self.assertRaises(ValueError, msg=repr(filler)):
+                led.record(0, "lane", filler, "tie", F)
+            with self.assertRaises(ValueError, msg=repr(filler)):
+                led.record(0, "lane", "hyp", "tie", F,
+                           seed_family=filler, structure="stem-12")
+            with self.assertRaises(ValueError, msg=repr(filler)):
+                led.retire_due(filler)
+
+    def test_embedded_filler_folds_not_respells(self):
+        led = LaneOutcomeLedger()
+        led.record(0, "anti-tie", "weaver", "tie", F,
+                   seed_family="seed-a", structure="stem-12")
+        with self.assertRaises(ValueError):  # same lane, filler inside
+            led.record(0, "anti\u3164-tie", "h2", "tie", F)
+        with self.assertRaises(ValueError):  # same basin, filler inside
+            led.record(0, "locks", "h2", "tie", F,
+                       seed_family="seed\u115f-a", structure="stem-12")
+        self.assertEqual(
+            led.hypothesis_state("wea\u3164ver")["hypothesis"], "weaver")
+
+
 if __name__ == "__main__":
     unittest.main()

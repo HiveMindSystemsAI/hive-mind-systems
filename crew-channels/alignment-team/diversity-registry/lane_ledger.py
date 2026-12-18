@@ -63,8 +63,24 @@ Homoglyph hardening (06:14, probe-demonstrated bypass of the 05:44 code):
   they are legitimate distinct label characters, not respellings.
   Residual: lookalikes outside the table (other scripts, rarer Greek/
   Cyrillic forms) still differ -- noted, not silently claimed fixed.
-  Also observed this cycle, not yet fixed: a falsifier made only of
-  zero-width characters is accepted; next cycle's candidate.
+
+Empty-text hardening (06:44, probe-demonstrated bypass of the 06:14 code):
+- The falsifier was checked with str.strip() only, so a falsifier made
+  solely of zero-width/format characters, combining marks, variation
+  selectors, tag characters, punctuation, braille blank, or Hangul
+  fillers was accepted -- an entry aged against an invisible claim.
+  A falsifier must now carry at least one alphanumeric character after
+  canonicalization (NFKC; format/combining/control characters and
+  invisible fillers dropped), the same bar identity fields already
+  met. Symbol-only text (e.g. a lone check mark) is refused by design:
+  a falsifier is a stated, checkable claim, so it needs a letter or
+  digit. Honest text is untouched and stored as written (stripped).
+- Sibling identity fields already refused empty-after-canonicalization
+  names, except invisible Hangul fillers (U+115F/U+1160/U+3164/U+FFA0,
+  category Lo), which minted an invisible lane/hypothesis/basin
+  identity. _norm() now drops them like zero-width characters, so a
+  filler-only name is refused and a filler embedded in a name folds
+  away instead of respelling it.
 
 Blind-first/diversity/falsifier: outcomes are recorded after a blind
 round reveals (never edited after), diversity is enforced by the
@@ -110,6 +126,12 @@ _CONFUSABLES = str.maketrans({
 })
 
 
+# Invisible Hangul fillers: category Lo (so isalnum() keeps them) but
+# render as blank. Dropped wherever zero-width characters are, so they
+# cannot mint or respell an identity or pad an empty falsifier.
+_INVISIBLE_FILLERS = "\u115f\u1160\u3164\uffa0"
+
+
 def _norm(value, field):
     """Canonical identity spelling, fail-closed.
 
@@ -129,13 +151,39 @@ def _norm(value, field):
     text = unicodedata.normalize("NFKD", text)
     text = "".join(
         ch for ch in text
-        if unicodedata.category(ch) not in ("Cf", "Mn", "Me"))
+        if unicodedata.category(ch) not in ("Cf", "Mn", "Me")
+        and ch not in _INVISIBLE_FILLERS)
     text = unicodedata.normalize("NFC", text).translate(_CONFUSABLES)
     cleaned = _DASHES.sub(
         "-", "".join(ch if ch.isalnum() else "-" for ch in text)).strip("-")
     if not cleaned:
         raise ValueError(f"{field} must be a non-empty string")
     return cleaned
+
+
+def _check_falsifier(value):
+    """Falsifier text, fail-closed: a stated claim, not invisible padding.
+
+    str.strip() alone accepted zero-width-only, combining-only, and
+    filler-only falsifiers. Canonicalize like _norm() (NFKC; format,
+    combining, and control characters and invisible fillers dropped)
+    and require at least one alphanumeric character to survive -- the
+    same bar identity fields meet. Returns the text as written,
+    stripped; honest wording is never rewritten.
+    """
+    if not isinstance(value, str) or isinstance(value, bool):
+        raise ValueError("falsifier required: age is measured against it")
+    text = unicodedata.normalize("NFKC", value)
+    text = unicodedata.normalize("NFKD", text)
+    visible = "".join(
+        ch for ch in text
+        if unicodedata.category(ch) not in ("Cf", "Mn", "Me", "Cc")
+        and ch not in _INVISIBLE_FILLERS)
+    if not any(ch.isalnum() for ch in visible):
+        raise ValueError(
+            "falsifier required: age is measured against it, and "
+            "invisible/punctuation-only text states no claim")
+    return value.strip()
 
 
 def _check_count(value, field, minimum):
@@ -172,8 +220,7 @@ class LaneOutcomeLedger:
         hypothesis = _norm(hypothesis, "hypothesis")
         if outcome not in _OUTCOMES:
             raise ValueError(f"outcome must be one of {_OUTCOMES}")
-        if not isinstance(falsifier, str) or not falsifier.strip():
-            raise ValueError("falsifier required: age is measured against it")
+        falsifier = _check_falsifier(falsifier)
         evals = _check_count(evals, "evals", 0)
         if not self.verify_chain():
             raise ValueError(
