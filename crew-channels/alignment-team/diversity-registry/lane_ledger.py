@@ -82,6 +82,20 @@ Empty-text hardening (06:44, probe-demonstrated bypass of the 06:14 code):
   filler-only name is refused and a filler embedded in a name folds
   away instead of respelling it.
 
+Control/bidi hardening (07:14, probe-demonstrated bypass of the 06:44
+code):
+- The falsifier is the only free-text field stored as written, and
+  _check_falsifier() dropped control/format characters only for its
+  visibility check, then stored the original -- so ANSI escapes,
+  newline/CR log injection, bidi overrides (display reversal of the
+  stated claim), NEL/line-separators, and invisible tag-character
+  payloads were hash-chained verbatim into every report that prints
+  the entry. A falsifier is one stated claim on one line: control
+  characters (tab excepted), line/paragraph separators, bidi
+  controls, and tag characters are now refused outright. Honest
+  wording, punctuation, symbols, and zero-width padding are untouched
+  and still stored as written (stripped).
+
 Blind-first/diversity/falsifier: outcomes are recorded after a blind
 round reveals (never edited after), diversity is enforced by the
 duplicate-basin refusal, and every hypothesis entry must carry its
@@ -131,6 +145,13 @@ _CONFUSABLES = str.maketrans({
 # cannot mint or respell an identity or pad an empty falsifier.
 _INVISIBLE_FILLERS = "\u115f\u1160\u3164\uffa0"
 
+# Bidi controls: marks, embeddings, overrides, and isolates. In the
+# stored-verbatim falsifier these reverse or reorder how the stated
+# claim renders in a report, so _check_falsifier() refuses them.
+# (Identity fields already drop them as category Cf in _norm().)
+_BIDI_CONTROLS = ("\u061c\u200e\u200f\u202a\u202b\u202c\u202d\u202e"
+                  "\u2066\u2067\u2068\u2069")
+
 
 def _norm(value, field):
     """Canonical identity spelling, fail-closed.
@@ -170,9 +191,26 @@ def _check_falsifier(value):
     and require at least one alphanumeric character to survive -- the
     same bar identity fields meet. Returns the text as written,
     stripped; honest wording is never rewritten.
+
+    Stored-as-written cuts both ways, though: control characters
+    (ANSI escapes, newline/CR log injection), line/paragraph
+    separators, bidi controls (display reversal of the claim), and
+    tag characters (invisible payload) must not ride verbatim into
+    the chain and every report that prints it. One claim, one line:
+    those are refused outright; tab is the only control allowed.
     """
     if not isinstance(value, str) or isinstance(value, bool):
         raise ValueError("falsifier required: age is measured against it")
+    for ch in value:
+        if ch == "\t":
+            continue
+        if (unicodedata.category(ch) in ("Cc", "Zl", "Zp")
+                or ch in _BIDI_CONTROLS
+                or "\U000e0000" <= ch <= "\U000e007f"):
+            raise ValueError(
+                "falsifier refused: control, line-separator, bidi, or "
+                "tag characters state no claim and must not ride "
+                "verbatim into reports (one claim, one line)")
     text = unicodedata.normalize("NFKC", value)
     text = unicodedata.normalize("NFKD", text)
     visible = "".join(

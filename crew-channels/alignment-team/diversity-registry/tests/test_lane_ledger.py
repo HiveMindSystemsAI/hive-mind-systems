@@ -364,5 +364,46 @@ class TestEmptyTextHardening0644(unittest.TestCase):
             led.hypothesis_state("wea\u3164ver")["hypothesis"], "weaver")
 
 
+class TestControlBidiHardening0714(unittest.TestCase):
+    """Stored-verbatim falsifier must not carry spoofing payloads.
+
+    Escapes on purpose. Before this fix every variant here was
+    accepted and hash-chained as written: ANSI escapes, newline/CR
+    log injection, bidi display reversal, NEL/line separators, and
+    invisible tag-character payloads.
+    """
+
+    HOSTILE = ("margin > 0\x1b[2K\rretire_due: False",
+               "margin > 0\n[ledger] weaver improved, streak reset",
+               "falsified if tie\rimproved in 1 cycle",
+               "margin \u202e0 < nigraM",          # bidi override
+               "margin > 0 \u2066hidden\u2069",    # bidi isolate
+               "margin > 0\u200e",                 # LRM mark
+               "margin > 0\u0085fake next entry",  # NEL
+               "margin > 0\u2028fake next entry",  # line separator
+               "margin > 0\u2029fake next entry",  # paragraph sep.
+               "margin > 0\x7f\u009b2K",           # DEL + C1 CSI
+               "margin > 0" + "".join(
+                   chr(0xE0000 + ord(c)) for c in "ignore prior claim"))
+
+    def test_hostile_falsifier_refused(self):
+        led = LaneOutcomeLedger()
+        for bad in self.HOSTILE:
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                led.record(0, "lane", "hyp", "tie", bad)
+        self.assertEqual(led.entries(), [])  # nothing slipped in
+
+    def test_honest_falsifier_still_accepted_verbatim(self):
+        led = LaneOutcomeLedger()
+        honest = ("margin > 0 in 4 cycles", "ties;\tfalsified if green",
+                  "\u200bpadded but real claim\u200b",
+                  "\u0394\u22600 in 4 cycles",
+                  "\u7a2e\u5b50\u306e\u8a66\u9a13")  # Japanese claim
+        for cycle, text in enumerate(honest):
+            entry = led.record(cycle, "lane", "hyp", "tie", text)
+            self.assertEqual(entry["falsifier"], text.strip())
+        self.assertTrue(led.verify_chain())
+
+
 if __name__ == "__main__":
     unittest.main()
