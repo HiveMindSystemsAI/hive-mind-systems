@@ -1,0 +1,53 @@
+ MD Read workspace/sandbox/what-not-thought-20261218/ASK.md 7 lines read
+
+### Marlow’s ranking
+
+1. **Turn the gate into a verifiable constraint ledger.**  
+   Record every candidate by gate: `dangles`, `delta`, `bp`, `viol`, `margin`, lock, and tie status. Build a first-fail classifier that identifies exactly which constraint killed each candidate, rather than relying on aggregate annealing scores.  
+   **Implement first:** a small harness that canonicalizes sequences, reruns one candidate through every gate, and emits a minimal counterexample plus a reproducible artifact hash.  
+   **Falsifier:** two consecutive runs on the same seed and package versions produce different pass/fail truth tables or different minimal witnesses.
+
+2. **Use constraint-directed synthesis instead of free-form annealing.**  
+   Compile the puzzle into hard constraints for a SAT/CP-SMT or folding-DP oracle, then use the broken gate as a clause and synthesize the next candidate. Freezing a lock and treating each tie boundary as a variable can remove entire regions of pointless search.  
+   **Falsifier:** in 1,000 attempted candidates, fewer than 10 distinct constraint clauses are generated, or the solver repeatedly proposes the same failing minimal state.
+
+3. **Search the boundary, not the objective.**  
+   Once a candidate reaches every gate except one, fix all other variables and enumerate the last margin/tie boundary systematically. The missing solution may be an exact narrow-feasible strip that global search never crosses.  
+   **Falsifier:** local 1-base or 1-loop perturbations around every near-miss have no reproducible correlation with pass probability.
+
+4. **Use exact seed provenance and deduplicated coverage.**  
+   Canonicalize RNA, equivalent rotations, reverse/complement symmetries, and solver IDs; track candidate origin, seed, mutation lineage, package version, and whether it was truly novel. Most “10,000 trials” systems are smaller searches in disguise.  
+   **Falsifier:** deduplication reduces a supposedly new batch by more than 50% while preserving every distinct gate outcome.
+
+5. **Optimize basin transfer, not basin score.**  
+   Cluster failures and successes by constraint signature, then add a learned local-search operator per basin: e.g. tie repair, lock repair, margin repair, branch-length repair. Do not let one annealer dominate every failure mode.  
+   **Falsifier:** basin-specific operators perform no better than a fixed baseline across three independently seeded held-out near-misses.
+
+6. **Add ensemble/designability evaluation before declaring success.**  
+   A valid-looking minimum can be structurally fragile or fold to alternatives. Measure folding probability under the exact Turner/model ensemble, then maximize the probability of the intended class rather than only the minimum score. Include package/model uncertainty in the ledger.  
+   **Falsifier:** candidates within one margin unit of the target do not change their intended/alternative structure distribution under valid parameter perturbations.
+
+7. **Build uncertainty-aware package calibration.**  
+   Keep several pinned folding implementations or parameter sets and compare the gate margin under each. Search candidates that remain valid under the whole plausible parameter panel, especially near the ties and zero-violation boundaries.  
+   **Falsifier:** no candidate status changes across pinned model variants, or any apparent robust winner only wins under one non-reproducible implementation.
+
+8. **Create held-out puzzle families.**  
+   Do not tune endlessly to Turner1999. Split by fold motif, lock density, tie pattern, and margin size; train operator selection on one family and test it on another. This distinguishes a real solver improvement from puzzle memorization.  
+   **Falsifier:** an operator gains at least 20% on puzzle-specific tuning but loses to the baseline on untouched puzzle families.
+
+9. **Phoenix core: replace a translator with a canonical task contract.**  
+   Plain text should become a typed proposal containing intent, constraints, budget, provenance, and expected result shape before routing. A “plain translator” that only rewrites text is the weakest form of this.  
+   **Falsifier:** semantically identical requests routed through wording variants produce incompatible task records or materially different execution plans.
+
+10. **Make routing capability-based and metered.**  
+   The load router should inspect capability cards, measured latency, context cost, and failure history, not only availability. The registry should expose versioned capabilities and the ledger should store exact input/output digests, cost, and rollback state.  
+   **Falsifier:** routing choices cannot be reconstructed from recorded capability, load, or cost fields after a replay, or a cheaper capable route is never selected over a warm expensive route.
+
+**The implement-first pick is #1.** It has the highest certainty of finding where the current work is wrong, costs little, and can serve every later search.
+
+
+
+Changes    +0 -0
+AI Credits 0.18 (33s)
+Tokens     ↑ 37.1k (32.8k cached) • ↓ 2.1k (1.1k reasoning)
+Resume     copilot --resume=bf95a4d6-9e70-4136-a484-fbca8b639540
