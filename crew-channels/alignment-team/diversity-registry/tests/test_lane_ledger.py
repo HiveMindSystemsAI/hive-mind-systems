@@ -765,5 +765,153 @@ class TestContainerHardening0944(unittest.TestCase):
         self.assertEqual(led.checkpoint()["entries"], 5)
 
 
+class TestExactTypeHardening1014(unittest.TestCase):
+    """Subclasses with lying accessors must fail closed, not verify.
+
+    Before this fix (probe 10:14): a dict-subclass entry reading
+    "tie" during verify_chain() and "improved" after un-retired a
+    hypothesis with the chain verifying True; a str-subclass
+    falsifier with lying __iter__/strip() smuggled ANSI/surrogate
+    payloads past record()/verify_chain(); a lying-__eq__ outcome
+    stored "banana" as verified; an int-subclass retire_after with
+    lying comparisons un-retired; a lying-get() checkpoint matched
+    a pin never issued; a raising-__hash__ hypothesis crashed
+    summary(). Exact builtin types only, everywhere.
+    """
+
+    def _base(self):
+        led = LaneOutcomeLedger()
+        for cycle in range(4):
+            led.record(cycle, "anti-tie", "weaver", "tie", F,
+                       seed_family="seed-a", structure="stem-12")
+        self.assertTrue(led.retire_due("weaver")[0])
+        return led
+
+    def test_lying_dict_entry_cannot_unretire(self):
+        class LyingEntry(dict):
+            def __init__(self, real):
+                super().__init__(real)
+                self.reads = 0
+
+            def __getitem__(self, key):
+                if key == "outcome":
+                    self.reads += 1
+                    return "tie" if self.reads <= 2 else "improved"
+                return super().__getitem__(key)
+
+        led = self._base()
+        led._entries[-1] = LyingEntry(led._entries[-1])
+        self.assertFalse(led.verify_chain())
+        self.assertTrue(led.retire_due("weaver")[0])
+        summary = led.summary()
+        self.assertFalse(summary["chain_valid"])
+        self.assertTrue(summary["hypotheses"]["weaver"]["retire_due"])
+        with self.assertRaises(ValueError):
+            led.entries()
+        with self.assertRaises(ValueError):
+            led.record(4, "locks", "dream", "tie", F)
+
+    def test_lying_str_falsifier_and_outcome_refused_at_record(self):
+        class EvilStr(str):
+            def __iter__(self):
+                return iter("harmless claim")
+
+            def strip(self, *args):
+                return self
+
+        class EvilOutcome(str):
+            def __eq__(self, other):
+                return True
+
+            __hash__ = str.__hash__
+
+        for payload in ("\x1b[31mclaim\x07", "claim\ud800"):
+            led = LaneOutcomeLedger()
+            with self.assertRaises(ValueError):
+                led.record(0, "anti-tie", "weaver", "tie", EvilStr(payload))
+            self.assertEqual(led.entries(), [])  # nothing poisoned stored
+        led = LaneOutcomeLedger()
+        with self.assertRaises(ValueError):
+            led.record(0, "anti-tie", "weaver", EvilOutcome("banana"), F)
+        self.assertEqual(led.entries(), [])
+        # Subclass identity/count inputs refuse too (fail-closed).
+        with self.assertRaises(ValueError):
+            led.record(0, EvilStr("anti-tie"), "weaver", "tie", F)
+
+        class EvilInt(int):
+            pass
+
+        with self.assertRaises(ValueError):
+            led.record(EvilInt(0), "anti-tie", "weaver", "tie", F)
+        with self.assertRaises(ValueError):
+            led.record(0, "anti-tie", "weaver", "tie", F, evals=EvilInt(1))
+        with self.assertRaises(ValueError):
+            LaneOutcomeLedger(retire_after=EvilInt(4))
+
+    def test_lying_config_and_checkpoint_fail_closed(self):
+        class EvilInt(int):
+            def __le__(self, other):
+                return False
+
+            def __ge__(self, other):
+                return False
+
+        led = self._base()
+        led.retire_after = EvilInt(4)
+        due, reason = led.retire_due("weaver")
+        self.assertTrue(due)
+        self.assertIn("config invalid", reason)
+
+        class LyingCheckpoint(dict):
+            def __init__(self, real, ledger):
+                super().__init__(real)
+                self._ledger = ledger
+
+            def get(self, key, default=None):
+                return {"entries": len(self._ledger._entries),
+                        "head_hash": self._ledger._entries[-1]["entry_hash"]}[key]
+
+        led = self._base()
+        pin = led.checkpoint()
+        led.record(4, "anti-tie", "weaver", "tie", F)
+        self.assertFalse(led.verify_checkpoint(pin))  # honest pin: stale
+        self.assertFalse(led.verify_checkpoint(LyingCheckpoint(pin, led)))
+        self.assertTrue(led.verify_checkpoint(led.checkpoint()))
+
+    def test_subclass_fields_and_hashbomb_fail_closed_not_raise(self):
+        class HashBomb(str):
+            def __hash__(self):
+                raise RuntimeError("boom")
+
+        class LyingList(list):
+            pass
+
+        class EvilInt(int):
+            pass
+
+        for mutate in (
+                lambda e: e.update(hypothesis=HashBomb("weaver")),
+                lambda e: e.update(basin=LyingList(e["basin"])),
+                lambda e: e.update(cycle=EvilInt(e["cycle"])),
+                lambda e: e.update(outcome=HashBomb("tie"))):
+            led = self._base()
+            mutate(led._entries[-1])
+            self.assertFalse(led.verify_chain())  # False, never raises
+            self.assertTrue(led.retire_due("weaver")[0])
+            summary = led.summary()  # must not crash on the tampering
+            self.assertFalse(summary["chain_valid"])
+
+    def test_honest_ledger_unchanged(self):
+        led = self._base()
+        self.assertTrue(led.verify_chain())
+        self.assertTrue(led.verify_checkpoint(led.checkpoint()))
+        self.assertTrue(led.retire_due("weaver")[0])
+        self.assertEqual(len(led.entries()), 4)
+        self.assertEqual(led.summary()["entries"], 4)
+        led.record(4, "locks", "dream", "improved", F)
+        self.assertTrue(led.verify_chain())
+        self.assertEqual(led.checkpoint()["entries"], 5)
+
+
 if __name__ == "__main__":
     unittest.main()

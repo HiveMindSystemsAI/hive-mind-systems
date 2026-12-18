@@ -183,6 +183,28 @@ Container hardening (09:44, probe-demonstrated bypass of the
   (list("stem")/list(42)): non-list basins are served as stored,
   non-dict entries refuse. Honest ledgers are untouched.
 
+Exact-type hardening (10:14, probe-demonstrated bypass of the
+09:44 code):
+- The container fix required _entries to be exactly a list, but
+  entries and fields were still isinstance-checked, so subclasses
+  with lying accessors passed every check while serving different
+  values to the decision paths: a dict-subclass entry whose
+  outcome read "tie" during verify_chain() and "improved" after
+  un-retired a hypothesis with the chain verifying True; a
+  str-subclass falsifier with a lying __iter__/strip() smuggled
+  ANSI/BEL and unpaired-surrogate payloads past record() and
+  verify_chain() (the surrogate form crashing UTF-8 export
+  again); a str-subclass outcome with lying __eq__ stored
+  "banana" as a verified outcome; an int-subclass retire_after
+  with lying comparisons un-retired; a dict-subclass checkpoint
+  with lying get() matched a pin it was never issued; and a
+  str-subclass hypothesis with raising __hash__ crashed
+  summary(). Entries, fields, inputs, config, and checkpoints
+  must now be the exact builtin types record() writes (dict/
+  list/str/int) -- subclasses are refused at record() and are
+  tampering in stored entries. Honest plain-type ledgers (incl.
+  JSON round-trips) are untouched.
+
 Blind-first/diversity/falsifier: outcomes are recorded after a blind
 round reveals (never edited after), diversity is enforced by the
 duplicate-basin refusal, and every hypothesis entry must carry its
@@ -253,7 +275,9 @@ def _norm(value, field):
     and genuinely distinct); a value with no alphanumeric content is
     refused.
     """
-    if not isinstance(value, str) or isinstance(value, bool):
+    # Exact type: a str subclass can lie via __iter__/__eq__/__hash__
+    # about the text being canonicalized (probe 10:14).
+    if type(value) is not str:
         raise ValueError(f"{field} must be a non-empty string")
     text = unicodedata.normalize("NFKC", value).casefold()
     text = unicodedata.normalize("NFKD", text)
@@ -291,7 +315,9 @@ def _check_falsifier(value):
     stored entry then crashed every UTF-8 export/report -- a
     poisoned record. Valid text never contains them.
     """
-    if not isinstance(value, str) or isinstance(value, bool):
+    # Exact type: a str subclass with lying __iter__/strip() hid
+    # ANSI/surrogate payloads from this check (probe 10:14).
+    if type(value) is not str:
         raise ValueError("falsifier required: age is measured against it")
     for ch in value:
         if ch == "\t":
@@ -317,14 +343,16 @@ def _check_falsifier(value):
 
 
 def _check_count(value, field, minimum):
-    if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
+    # Exact type: bool and int subclasses with lying comparisons or
+    # __int__ must not pass as counts/config (probe 10:14).
+    if type(value) is not int or value < minimum:
         raise ValueError(f"{field} must be an int >= {minimum}")
     return value
 
 
 def _copy_entry(entry):
     copied = dict(entry)
-    if isinstance(copied.get("basin"), list):
+    if type(copied.get("basin")) is list:
         copied["basin"] = list(copied["basin"])
     return copied
 
@@ -336,7 +364,7 @@ _ENTRY_KEYS = frozenset({
 
 def _is_canonical_identity(value, field):
     """True only for the exact spelling record() would have stored."""
-    if not isinstance(value, str) or not value:
+    if type(value) is not str or not value:
         return False
     try:
         return _norm(value, field) == value
@@ -353,28 +381,36 @@ def _entry_schema_ok(entry):
     a tie streak) or a surrogate/bidi/invisible falsifier is one
     record() could never have written, hash or no hash.
     """
-    if not isinstance(entry, dict) or set(entry) != _ENTRY_KEYS:
+    # Exact types throughout: a dict/str/int/list subclass entry can
+    # lie to this schema and serve other values to decision paths
+    # (probe 10:14). Keys are type-checked before hashing so a
+    # raising-__hash__ key cannot crash the check either.
+    if type(entry) is not dict:
+        return False
+    if any(type(key) is not str for key in entry):
+        return False
+    if set(entry) != _ENTRY_KEYS:
         return False
     for field in ("seq", "cycle", "evals"):
         value = entry[field]
-        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        if type(value) is not int or value < 0:
             return False
     for field in ("lane", "hypothesis"):
         if not _is_canonical_identity(entry[field], field):
             return False
     for field in ("prev_hash", "entry_hash"):
-        if not isinstance(entry[field], str) or not entry[field]:
+        if type(entry[field]) is not str or not entry[field]:
             return False
     try:
         if _check_falsifier(entry["falsifier"]) != entry["falsifier"]:
             return False
     except ValueError:
         return False
-    if entry["outcome"] not in _OUTCOMES:
+    if type(entry["outcome"]) is not str or entry["outcome"] not in _OUTCOMES:
         return False
     basin = entry["basin"]
     if basin is not None and not (
-            isinstance(basin, list) and len(basin) == 2
+            type(basin) is list and len(basin) == 2
             and _is_canonical_identity(basin[0], "seed_family")
             and _is_canonical_identity(basin[1], "structure")):
         return False
@@ -410,7 +446,7 @@ class LaneOutcomeLedger:
         cycle = _check_count(cycle, "cycle", 0)
         lane = _norm(lane, "lane")
         hypothesis = _norm(hypothesis, "hypothesis")
-        if outcome not in _OUTCOMES:
+        if type(outcome) is not str or outcome not in _OUTCOMES:
             raise ValueError(f"outcome must be one of {_OUTCOMES}")
         falsifier = _check_falsifier(falsifier)
         evals = _check_count(evals, "evals", 0)
@@ -457,7 +493,7 @@ class LaneOutcomeLedger:
 
     def entries(self):
         entries = self._stored_entries()
-        if entries is None or not all(isinstance(e, dict) for e in entries):
+        if entries is None or not all(type(e) is dict for e in entries):
             raise ValueError(
                 "ledger entries container does not verify; refusing "
                 "to serve tampered history (fail-closed)")
@@ -472,19 +508,22 @@ class LaneOutcomeLedger:
         head = "genesis"
         if entries:
             last = entries[-1]
-            head = (last.get("entry_hash") if isinstance(last, dict)
-                    else None) or "invalid"
+            head = last.get("entry_hash") if type(last) is dict else None
+            if type(head) is not str or not head:
+                head = "invalid"
         return {"entries": len(entries), "head_hash": head}
 
     def verify_checkpoint(self, checkpoint):
         """True only if chain verifies AND matches a pinned checkpoint."""
-        if not isinstance(checkpoint, dict):
+        # Exact types: a dict subclass with lying get() matched a
+        # pin it was never issued (probe 10:14).
+        if type(checkpoint) is not dict:
             return False
         count = checkpoint.get("entries")
         head = checkpoint.get("head_hash")
-        if isinstance(count, bool) or not isinstance(count, int) or count < 0:
+        if type(count) is not int or count < 0:
             return False
-        if not isinstance(head, str) or not head:
+        if type(head) is not str or not head:
             return False
         return self.verify_chain() and self.checkpoint() == {
             "entries": count, "head_hash": head}
@@ -589,10 +628,10 @@ class LaneOutcomeLedger:
             return (True, "ledger chain does not verify; retire/retune "
                           "fail-closed, tampered history decides nothing")
         try:
-            _check_count(getattr(self, "retire_after", None),
-                         "retire_after", 1)
-            _check_count(getattr(self, "max_age_cycles", None),
-                         "max_age_cycles", 1)
+            retire_after = _check_count(
+                getattr(self, "retire_after", None), "retire_after", 1)
+            max_age_cycles = _check_count(
+                getattr(self, "max_age_cycles", None), "max_age_cycles", 1)
         except ValueError:
             return (True, "ledger retire config invalid; retire/retune "
                           "fail-closed")
@@ -601,22 +640,22 @@ class LaneOutcomeLedger:
             return (False, "never recorded")
         if state["falsified"]:
             return (True, "falsified: retire immediately, retune needs new falsifier")
-        if state["tie_streak"] >= self.retire_after:
+        if state["tie_streak"] >= retire_after:
             return (True, f"{state['tie_streak']} consecutive tie/held "
-                          f">= retire_after {self.retire_after}")
-        if state["age_cycles"] >= self.max_age_cycles:
+                          f">= retire_after {retire_after}")
+        if state["age_cycles"] >= max_age_cycles:
             return (True, f"falsifier age {state['age_cycles']} cycles "
-                          f">= max_age_cycles {self.max_age_cycles} "
+                          f">= max_age_cycles {max_age_cycles} "
                           "without improvement")
-        return (False, f"age {state['age_cycles']}/{self.max_age_cycles}, "
-                       f"tie streak {state['tie_streak']}/{self.retire_after}")
+        return (False, f"age {state['age_cycles']}/{max_age_cycles}, "
+                       f"tie streak {state['tie_streak']}/{retire_after}")
 
     def summary(self):
         chain_valid = self.verify_chain()
         entries = self._stored_entries()
         hypotheses = sorted({
             e["hypothesis"] for e in (entries or [])
-            if isinstance(e, dict) and isinstance(e.get("hypothesis"), str)})
+            if type(e) is dict and type(e.get("hypothesis")) is str})
         if chain_valid:
             detail = {h: {**self.hypothesis_state(h),
                           "retire_due": self.retire_due(h)[0],
