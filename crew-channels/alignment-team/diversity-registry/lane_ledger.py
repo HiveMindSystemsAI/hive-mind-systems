@@ -205,6 +205,28 @@ Exact-type hardening (10:14, probe-demonstrated bypass of the
   tampering in stored entries. Honest plain-type ledgers (incl.
   JSON round-trips) are untouched.
 
+Resource-bound hardening (10:44, probe-demonstrated bypass of the
+10:14 code):
+- No field had a size bound. A 2 MB falsifier was accepted and
+  hash-chained, and because verify_chain() revalidates + rehashes
+  every entry on every record()/retire_due()/summary() call, 20
+  verifications of that one entry took ~50 s -- one oversized
+  record taxed every later decision (and a rehashed oversized
+  stored entry verified True). A 1 MB lane name and a ligature
+  string expanding 3x under NFKC were likewise accepted. Counts
+  were unbounded too: cycle=2**70 was accepted and then locked
+  the ledger forever (every real cycle is "backdated" against
+  it), and cycle/evals=10**5000 crashed record() with Python's
+  raw int-to-string digit-limit error instead of a clean refusal.
+  Bounds now, fail-closed at record() and in the stored-entry
+  schema alike: identity input <= 1024 chars and canonical form
+  <= 256 (checked before normalization, so expansion cannot
+  amplify), falsifier <= 4096 chars, and every count (cycle,
+  evals, seq, retire config, checkpoint) <= 2**53-1, the largest
+  integer JSON consumers represent exactly -- beyond it distinct
+  cycles collapse in other languages' parsers. Honest names,
+  claims, and cycle numbers are nowhere near these bounds.
+
 Blind-first/diversity/falsifier: outcomes are recorded after a blind
 round reveals (never edited after), diversity is enforced by the
 duplicate-basin refusal, and every hypothesis entry must carry its
@@ -218,6 +240,14 @@ import re
 import unicodedata
 
 _OUTCOMES = ("tie", "held", "improved", "falsified")
+
+# Resource bounds (10:44): checked before any normalization/hashing
+# so oversized input is refused cheaply, and re-checked in the
+# stored-entry schema so a rehashed oversized entry is tampering.
+_MAX_COUNT = 2 ** 53 - 1        # largest exactly-representable JSON int
+_MAX_IDENTITY_INPUT = 1024      # raw lane/hypothesis/basin spelling
+_MAX_IDENTITY = 256             # canonical identity record() stores
+_MAX_FALSIFIER = 4096           # one stated claim, one line
 _DASHES = re.compile(r"-+")
 
 # Cross-script lookalikes folded to their Latin skeleton in _norm().
@@ -277,8 +307,10 @@ def _norm(value, field):
     """
     # Exact type: a str subclass can lie via __iter__/__eq__/__hash__
     # about the text being canonicalized (probe 10:14).
-    if type(value) is not str:
-        raise ValueError(f"{field} must be a non-empty string")
+    if type(value) is not str or len(value) > _MAX_IDENTITY_INPUT:
+        raise ValueError(
+            f"{field} must be a non-empty string of at most "
+            f"{_MAX_IDENTITY_INPUT} characters")
     text = unicodedata.normalize("NFKC", value).casefold()
     text = unicodedata.normalize("NFKD", text)
     text = "".join(
@@ -288,8 +320,9 @@ def _norm(value, field):
     text = unicodedata.normalize("NFC", text).translate(_CONFUSABLES)
     cleaned = _DASHES.sub(
         "-", "".join(ch if ch.isalnum() else "-" for ch in text)).strip("-")
-    if not cleaned:
-        raise ValueError(f"{field} must be a non-empty string")
+    if not cleaned or len(cleaned) > _MAX_IDENTITY:
+        raise ValueError(
+            f"{field} must canonicalize to 1-{_MAX_IDENTITY} characters")
     return cleaned
 
 
@@ -317,8 +350,10 @@ def _check_falsifier(value):
     """
     # Exact type: a str subclass with lying __iter__/strip() hid
     # ANSI/surrogate payloads from this check (probe 10:14).
-    if type(value) is not str:
-        raise ValueError("falsifier required: age is measured against it")
+    if type(value) is not str or len(value) > _MAX_FALSIFIER:
+        raise ValueError(
+            "falsifier required: age is measured against it, and one "
+            f"stated claim is at most {_MAX_FALSIFIER} characters")
     for ch in value:
         if ch == "\t":
             continue
@@ -344,9 +379,12 @@ def _check_falsifier(value):
 
 def _check_count(value, field, minimum):
     # Exact type: bool and int subclasses with lying comparisons or
-    # __int__ must not pass as counts/config (probe 10:14).
-    if type(value) is not int or value < minimum:
-        raise ValueError(f"{field} must be an int >= {minimum}")
+    # __int__ must not pass as counts/config (probe 10:14). Upper
+    # bound too (probe 10:44): an unbounded cycle locks the ledger
+    # against every real cycle, and a huge int crashes hashing.
+    if type(value) is not int or not minimum <= value <= _MAX_COUNT:
+        raise ValueError(
+            f"{field} must be an int between {minimum} and {_MAX_COUNT}")
     return value
 
 
@@ -393,7 +431,7 @@ def _entry_schema_ok(entry):
         return False
     for field in ("seq", "cycle", "evals"):
         value = entry[field]
-        if type(value) is not int or value < 0:
+        if type(value) is not int or not 0 <= value <= _MAX_COUNT:
             return False
     for field in ("lane", "hypothesis"):
         if not _is_canonical_identity(entry[field], field):
@@ -521,7 +559,7 @@ class LaneOutcomeLedger:
             return False
         count = checkpoint.get("entries")
         head = checkpoint.get("head_hash")
-        if type(count) is not int or count < 0:
+        if type(count) is not int or not 0 <= count <= _MAX_COUNT:
             return False
         if type(head) is not str or not head:
             return False
@@ -655,7 +693,8 @@ class LaneOutcomeLedger:
         entries = self._stored_entries()
         hypotheses = sorted({
             e["hypothesis"] for e in (entries or [])
-            if type(e) is dict and type(e.get("hypothesis")) is str})
+            if type(e) is dict and type(e.get("hypothesis")) is str
+            and len(e["hypothesis"]) <= _MAX_IDENTITY})
         if chain_valid:
             detail = {h: {**self.hypothesis_state(h),
                           "retire_due": self.retire_due(h)[0],

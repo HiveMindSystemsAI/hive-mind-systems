@@ -915,3 +915,95 @@ class TestExactTypeHardening1014(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestResourceBoundHardening1044(unittest.TestCase):
+    """Oversized fields/counts must refuse cheaply, not tax decisions.
+
+    Before this fix (probe 10:44): a 2 MB falsifier was accepted and
+    20 verify_chain() calls over it took ~50 s (every record/retire/
+    summary revalidates + rehashes), a rehashed oversized entry
+    verified True, cycle=2**70 locked the ledger against every real
+    cycle, and cycle/evals=10**5000 crashed record() with Python's
+    raw int-to-string digit-limit error.
+    """
+
+    def test_oversized_text_refused_nothing_stored(self):
+        led = LaneOutcomeLedger()
+        big_claim = "claim " + "x" * 100_000
+        with self.assertRaises(ValueError):
+            led.record(0, "lane", "hyp", "tie", big_claim)
+        with self.assertRaises(ValueError):  # 1 MB lane name
+            led.record(0, "a" * 100_000, "hyp", "tie", F)
+        with self.assertRaises(ValueError):  # ligature NFKC expansion 3x
+            led.record(0, "lane", "\ufb03" * 1_000, "tie", F)
+        with self.assertRaises(ValueError):  # oversized basin part
+            led.record(0, "lane", "hyp", "tie", F,
+                       seed_family="s" * 100_000, structure="stem-12")
+        self.assertEqual(led.entries(), [])
+        led.record(0, "lane", "hyp", "tie", F)  # ledger still usable
+        self.assertTrue(led.verify_chain())
+
+    def test_boundary_sizes_still_accepted_and_verify(self):
+        led = LaneOutcomeLedger()
+        entry = led.record(0, "a" * 256, "h" * 256, "tie", "x" * 4096)
+        self.assertEqual(len(entry["lane"]), 256)
+        self.assertEqual(len(entry["falsifier"]), 4096)
+        # Canonical expansion within bounds: 85 ligatures -> 255 chars,
+        # stored form must re-verify (schema re-runs _norm on it).
+        entry = led.record(1, "\ufb03" * 85, "hyp", "tie", F)
+        self.assertEqual(entry["lane"], "ffi" * 85)
+        self.assertTrue(led.verify_chain())
+        self.assertTrue(led.verify_checkpoint(led.checkpoint()))
+
+    def test_huge_counts_refused_cleanly_ledger_not_locked(self):
+        led = LaneOutcomeLedger()
+        for kwargs in ({"cycle": 2 ** 70}, {"cycle": 10 ** 5000}):
+            with self.assertRaises(ValueError) as ctx:
+                led.record(kwargs["cycle"], "lane", "hyp", "tie", F)
+            self.assertIn("between 0 and", str(ctx.exception))
+        with self.assertRaises(ValueError):
+            led.record(0, "lane", "hyp", "tie", F, evals=10 ** 5000)
+        with self.assertRaises(ValueError):
+            LaneOutcomeLedger(retire_after=2 ** 70)
+        with self.assertRaises(ValueError):
+            LaneOutcomeLedger(max_age_cycles=10 ** 5000)
+        self.assertEqual(led.entries(), [])
+        led.record(5, "lane", "hyp", "tie", F)  # not locked/backdated
+        self.assertTrue(led.verify_chain())
+        self.assertFalse(led.verify_checkpoint(
+            {"entries": 2 ** 70, "head_hash": "x"}))
+
+    def test_max_safe_count_accepted(self):
+        led = LaneOutcomeLedger()
+        led.record(2 ** 53 - 1, "lane", "hyp", "tie", F,
+                   evals=2 ** 53 - 1)
+        self.assertTrue(led.verify_chain())
+
+    def test_rehashed_oversized_entry_invalid(self):
+        from lane_ledger import _entry_hash
+        mutations = [
+            ("falsifier", "claim " + "x" * 100_000),
+            ("cycle", 2 ** 70),
+            ("evals", 2 ** 70),
+            ("lane", "a" * 100_000),
+            ("hypothesis", "h" * 100_000),
+        ]
+        for field, value in mutations:
+            led = ledger_with(["tie"] * 4)
+            led._entries[-1][field] = value
+            led._entries[-1]["entry_hash"] = _entry_hash(led._entries[-1])
+            self.assertFalse(led.verify_chain(), field)
+            self.assertTrue(led.retire_due("weaver")[0], field)
+            summary = led.summary()
+            self.assertFalse(summary["chain_valid"], field)
+            # Oversized tampered keys are not carried into reports.
+            self.assertTrue(all(len(h) <= 256
+                                for h in summary["hypotheses"]), field)
+
+    def test_honest_ledger_unchanged(self):
+        led = ledger_with(["tie"] * 4)
+        self.assertTrue(led.verify_chain())
+        self.assertTrue(led.verify_checkpoint(led.checkpoint()))
+        self.assertTrue(led.retire_due("weaver")[0])
+        self.assertEqual(led.summary()["entries"], 4)
