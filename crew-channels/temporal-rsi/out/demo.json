@@ -1,0 +1,44 @@
+{
+  "workflow": "eterna-cycle",
+  "activity_result": {
+    "lane": "anti-tie",
+    "candidates": 0,
+    "note": "floors stand"
+  },
+  "duplicate_was_idempotent": true,
+  "history_events": 7,
+  "history_verified": true,
+  "replay_counts": {
+    "activity_failed": 2,
+    "activity_completed": 1
+  },
+  "parked": "WAITING_RAY",
+  "resumed_after_ray_signal": true,
+  "gated_update": {
+    "accepted": false,
+    "reason": "ray_gate",
+    "ray_gate_approved": false,
+    "submit": false
+  },
+  "logical_clock_s": 7203.2505,
+  "quorum": {
+    "quorum": 0.5722222222222222,
+    "mean": 0.4222222222222222,
+    "diversity": 1.0,
+    "lanes": 9
+  },
+  "pathway": {
+    "score": 0.914492352208359,
+    "raw": 7.0,
+    "durability": 0.13064176460119414,
+    "blocked": null,
+    "ray_gate_approved": false,
+    "submit": false
+  },
+  "continue_as_new_threshold_formula": 316,
+  "continued": true,
+  "continued_history_verified": true,
+  "ray_gate_approved": false,
+  "submit": false,
+  "note": "simulation; exact unique-green gate unchanged; nothing submitted"
+}
