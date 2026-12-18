@@ -128,5 +128,52 @@ class TestBlindRound(unittest.TestCase):
             r.submit("helix", "late")
 
 
+class TestBlindRoundStatusGate1314(unittest.TestCase):
+    """Status spelling/container variants must not unblock a member."""
+
+    def test_status_spelling_variants_still_gate(self):
+        for status in ("Blocked", " blocked ", "BLOCKED", "Pending",
+                       " pending\t"):
+            r = BlindRound(["prism"], {"prism": status})
+            with self.assertRaises(ValueError, msg=status):
+                r.submit("prism", "draft")
+
+    def test_active_and_bounded_variants_can_submit(self):
+        for status in ("active", " Active ", "BOUNDED", "bounded"):
+            r = BlindRound(["helix"], {"helix": status})
+            self.assertEqual(r.submit("helix", "lane")["submitted"], 1)
+
+    def test_unknown_or_nonstring_status_refused_at_construction(self):
+        for status in ("yes", "block-ed", "pend\xading", "", None, True, 1):
+            with self.assertRaises(ValueError, msg=repr(status)):
+                BlindRound(["prism"], {"prism": status})
+
+    def test_duplicate_normalized_status_key_refused(self):
+        with self.assertRaises(ValueError):
+            BlindRound(["prism"], {"prism": "blocked", "Prism": "active"})
+        with self.assertRaises(ValueError):
+            BlindRound(["prism"], {"prism": "blocked", " prism ": "blocked"})
+
+    def test_statuses_container_and_expected_shape_fail_closed(self):
+        with self.assertRaises(ValueError):
+            BlindRound(["prism"], [("prism", "blocked")])
+        with self.assertRaises(ValueError):
+            BlindRound("phoenix")
+        with self.assertRaises(ValueError):
+            BlindRound({"phoenix": "active"})
+        with self.assertRaises(ValueError):
+            BlindRound(None)
+        with self.assertRaises(ValueError):
+            BlindRound([])
+
+    def test_roster_superset_statuses_still_allowed(self):
+        statuses = {"phoenix": "active", "helix": "bounded",
+                    "gemini": "pending", "prism": "blocked"}
+        r = BlindRound(["phoenix", "helix"], statuses)
+        r.submit("phoenix", "lane A")
+        r.submit("helix", "lane B")
+        self.assertEqual(r.reveal()["missing"], [])
+
+
 if __name__ == "__main__":
     unittest.main()

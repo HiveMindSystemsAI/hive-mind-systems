@@ -19,6 +19,7 @@ from __future__ import annotations
 import re
 
 _OUTCOMES = ("tie", "held", "improved", "falsified")
+_STATUSES = ("active", "bounded", "pending", "blocked")
 _SEPARATORS = re.compile(r"[\s_\-]+")
 
 
@@ -124,16 +125,37 @@ class BlindRound:
 
     `statuses` maps member -> active/bounded/pending/blocked. Pending or
     blocked members can never submit, and are never counted as answers.
+    Statuses are canonicalized and validated at construction: a spelling
+    variant ("Blocked", " blocked ") still gates, an unknown/non-string
+    status is refused rather than silently treated as able to submit,
+    and duplicate member keys after normalization are refused rather
+    than letting a later "active" overwrite an earlier "blocked".
     """
 
     def __init__(self, expected, statuses=None):
+        if isinstance(expected, (str, bytes, dict)) or expected is None:
+            raise ValueError("expected must be a sequence of members")
+        try:
+            expected = list(expected)
+        except TypeError:
+            raise ValueError("expected must be a sequence of members") from None
         if not expected:
             raise ValueError("expected members required")
         self._expected = [_norm(m, "member") for m in expected]
         if len(set(self._expected)) != len(self._expected):
             raise ValueError("duplicate expected member")
-        self._statuses = {_norm(k, "member"): v
-                          for k, v in (statuses or {}).items()}
+        if statuses is not None and not isinstance(statuses, dict):
+            raise ValueError("statuses must be a dict of member -> status")
+        self._statuses = {}
+        for member, status in (statuses or {}).items():
+            key = _norm(member, "member")
+            if key in self._statuses:
+                raise ValueError(f"duplicate status for member {key}")
+            canonical = _norm(status, "status")
+            if canonical not in _STATUSES:
+                raise ValueError(
+                    f"status for {key} must be one of {_STATUSES}")
+            self._statuses[key] = canonical
         self._proposals = {}
         self._closed = False
 
