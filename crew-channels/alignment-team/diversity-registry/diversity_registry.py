@@ -1,0 +1,166 @@
+"""Alignment diversity-lane registry: duplicate-basin refusal + retire-after-ties.
+
+Fresh own code, Dec 18 2026 evolve cycle 04:14 PST. Stdlib only,
+public-safe: no secrets, no private memory, no invented crew answers.
+
+Blind-first: proposals in a BlindRound stay hidden until every expected
+member has submitted (or the coordinator closes the round); nobody can
+anchor on another lane's proposal before committing their own.
+Diversity: a basin is (normalized seed_family, normalized structure);
+claiming an already-claimed basin in the same cycle is refused, however
+it is spelled (case/whitespace/underscore-vs-hyphen variants collide).
+Falsifier: a hypothesis cannot register without a stated falsifier, and
+it retires after `retire_after` consecutive tied cycles (default 4) or
+immediately when falsified. Retired hypotheses cannot claim lanes;
+retuning creates a new version that must state a new falsifier.
+"""
+from __future__ import annotations
+
+import re
+
+_OUTCOMES = ("tie", "held", "improved", "falsified")
+_SEPARATORS = re.compile(r"[\s_\-]+")
+
+
+def _norm(value, field):
+    if not isinstance(value, str) or isinstance(value, bool):
+        raise ValueError(f"{field} must be a non-empty string")
+    cleaned = _SEPARATORS.sub("-", value.strip().lower()).strip("-")
+    if not cleaned:
+        raise ValueError(f"{field} must be a non-empty string")
+    return cleaned
+
+
+def _check_count(value, field):
+    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        raise ValueError(f"{field} must be an int >= 1")
+    return value
+
+
+class HypothesisRegistry:
+    """Track hypothesis outcomes; retire after consecutive ties."""
+
+    def __init__(self, retire_after=4):
+        self.retire_after = _check_count(retire_after, "retire_after")
+        self._items = {}
+
+    def register(self, name, falsifier):
+        key = _norm(name, "name")
+        if not isinstance(falsifier, str) or not falsifier.strip():
+            raise ValueError("falsifier required before running")
+        if key in self._items and self._items[key]["status"] == "active":
+            raise ValueError(f"hypothesis {key} already active")
+        version = self._items.get(key, {}).get("version", 0) + 1
+        self._items[key] = {
+            "falsifier": falsifier.strip(), "status": "active",
+            "version": version, "tie_streak": 0, "cycles": 0,
+        }
+        return dict(self._items[key])
+
+    def record(self, name, outcome):
+        key = _norm(name, "name")
+        if outcome not in _OUTCOMES:
+            raise ValueError(f"outcome must be one of {_OUTCOMES}")
+        item = self._items.get(key)
+        if item is None:
+            raise ValueError(f"unknown hypothesis {key}")
+        if item["status"] != "active":
+            raise ValueError(f"hypothesis {key} is {item['status']}")
+        item["cycles"] += 1
+        if outcome in ("tie", "held"):
+            item["tie_streak"] += 1
+            if item["tie_streak"] >= self.retire_after:
+                item["status"] = "retired-ties"
+        elif outcome == "improved":
+            item["tie_streak"] = 0
+        else:  # falsified
+            item["status"] = "retired-falsified"
+        return dict(item)
+
+    def status(self, name):
+        item = self._items.get(_norm(name, "name"))
+        return dict(item) if item else None
+
+    def is_active(self, name):
+        item = self._items.get(_norm(name, "name"))
+        return bool(item and item["status"] == "active")
+
+
+class BasinRegistry:
+    """One cycle's lane claims; duplicate basins are refused."""
+
+    def __init__(self, hypotheses=None):
+        self.hypotheses = hypotheses
+        self._claims = {}  # (seed, structure) -> claim dict
+
+    def claim(self, lane, seed_family, structure, hypothesis=None):
+        basin = (_norm(seed_family, "seed_family"),
+                 _norm(structure, "structure"))
+        lane_key = _norm(lane, "lane")
+        if basin in self._claims:
+            raise ValueError(
+                f"duplicate basin {basin} already claimed by "
+                f"{self._claims[basin]['lane']}")
+        if any(c["lane"] == lane_key for c in self._claims.values()):
+            raise ValueError(f"lane {lane_key} already claimed a basin")
+        hyp_key = None
+        if hypothesis is not None:
+            hyp_key = _norm(hypothesis, "hypothesis")
+            if self.hypotheses is not None and not self.hypotheses.is_active(hyp_key):
+                raise ValueError(
+                    f"hypothesis {hyp_key} is not active; retired/unknown "
+                    "hypotheses cannot claim lanes")
+        claim = {"lane": lane_key, "seed_family": basin[0],
+                 "structure": basin[1], "hypothesis": hyp_key}
+        self._claims[basin] = claim
+        return dict(claim)
+
+    def claims(self):
+        return [dict(c) for c in self._claims.values()]
+
+
+class BlindRound:
+    """Blind-first proposals: hidden until all expected members submit.
+
+    `statuses` maps member -> active/bounded/pending/blocked. Pending or
+    blocked members can never submit, and are never counted as answers.
+    """
+
+    def __init__(self, expected, statuses=None):
+        if not expected:
+            raise ValueError("expected members required")
+        self._expected = [_norm(m, "member") for m in expected]
+        if len(set(self._expected)) != len(self._expected):
+            raise ValueError("duplicate expected member")
+        self._statuses = {_norm(k, "member"): v
+                          for k, v in (statuses or {}).items()}
+        self._proposals = {}
+        self._closed = False
+
+    def submit(self, member, proposal):
+        key = _norm(member, "member")
+        if self._closed:
+            raise ValueError("round is closed")
+        if key not in self._expected:
+            raise ValueError(f"{key} is not an expected member")
+        if self._statuses.get(key) in ("pending", "blocked"):
+            raise ValueError(f"{key} cannot submit while {self._statuses[key]}")
+        if key in self._proposals:
+            raise ValueError(f"{key} already submitted (blind-first: no edits)")
+        if not isinstance(proposal, str) or not proposal.strip():
+            raise ValueError("proposal must be a non-empty string")
+        self._proposals[key] = proposal.strip()
+        return {"submitted": len(self._proposals),
+                "expected": len(self._expected)}
+
+    def close(self):
+        """Coordinator closes early; missing members stay missing, not yes."""
+        self._closed = True
+
+    def reveal(self):
+        if not self._closed and len(self._proposals) < len(self._expected):
+            raise ValueError("blind-first: not all expected members submitted")
+        return {
+            "proposals": dict(self._proposals),
+            "missing": [m for m in self._expected if m not in self._proposals],
+        }

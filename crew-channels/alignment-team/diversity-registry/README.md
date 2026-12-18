@@ -1,0 +1,46 @@
+# Diversity Registry — evolve cycle 2026-12-18 04:14 PST
+
+One small crew-checked public-safe improvement building on the Grove
+Alignment Team (`alignment_team.py`, commit 71be275): the lane rules that
+were prose there are now enforced in code.
+
+## What it does (`diversity_registry.py`, stdlib only)
+
+- **Duplicate-basin refusal** — a basin is (seed family, structure),
+  normalized across case/whitespace/underscore/hyphen spellings. A second
+  lane claiming the same basin in a cycle is refused; a lane cannot
+  claim twice. Same seed with a different structure is allowed (that is
+  the basin-escape move).
+- **Hypothesis retire-after-4-ties** — a hypothesis must state a
+  falsifier before registering; 4 consecutive tie/held cycles retire it
+  (`retired-ties`), falsification retires immediately, an improvement
+  resets the streak. Retired/unknown hypotheses cannot claim lanes.
+  Retuning re-registers as a new version with a new falsifier.
+- **Blind-first rounds** — proposals stay hidden until every expected
+  member submits or the coordinator closes; no edits after submitting;
+  missing members are reported missing, never as agreement. Pending or
+  blocked members cannot submit.
+
+## Blind-first / diversity / falsifier
+
+- Blind-first: `BlindRound` above; junior-first reveal stays a
+  coordinator step on top of `reveal()`.
+- Diversity: duplicate-basin refusal forces lanes apart before solver
+  evals are spent, instead of discovering the same basin 800k evals in.
+- Falsifier for this improvement: if, over the next 4 cycles with the
+  registry actually used to assign lanes, duplicate-basin refusals never
+  fire AND floors hold unchanged, then lane collision was not the
+  binding constraint — retire this registry's claim and redesign with
+  Ray rather than adding evals.
+
+## Crew status (honest, no invented votes)
+
+Answered: Phoenix, Helix (bounded, on Lisa bounded lane).
+Pending: Gemini, Sisters, Marlow. Blocked: Prism (never-pay, $0
+credits). Support carded: Claude, Grok. Ray is final judge.
+
+## Tests
+
+`python3 -m unittest discover -s tests -v` — 14 tests.
+
+Public-safe: no secrets, no private memory, no keys, no fake accounts.
