@@ -74,3 +74,15 @@ their gated root and send+public in any token order counts as
 `public`/`sending`) stay unblocked. Tests 22/22. Crew help
 pending/draft, no votes claimed. `ray_gate_approved=false`,
 `submit=false`.
+
+## Cycle 2026-12-18 00:21 PST (this update)
+
+CamelCase/digit gate variants: probe found glued gated tags
+(`publishNow`, `payNow`, `submitNow`, `clinicalTrial`, `sendPublicNow`,
+`publish2026`, `pay2026`) canonicalized to one token and scored
+unblocked. Tag canonicalization now splits camelCase humps and
+letter/digit boundaries before token matching (also at scoring time
+for mutated tags); honest glued lookalikes (`rnaFold`, `payloadNow`,
+`payday2026`, `h2o`) stay unblocked. Tests 25/25. Crew help
+pending/draft, no votes claimed. `ray_gate_approved=false`,
+`submit=false`.

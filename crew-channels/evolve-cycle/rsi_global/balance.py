@@ -42,6 +42,12 @@ Design from research (see RESEARCH.md):
   variant map now folds action forms to their gated root; lookalikes
   that are not the action ("payload", "payday", bare "public"/"sending")
   stay unblocked, so the gate binds without swallowing honest tags.
+- CamelCase/digit gate variants (2026-12-18 00:21 cycle): probe found
+  camelCase and digit-suffixed gated tags ("publishNow", "payNow",
+  "clinicalTrial", "publish2026") canonicalized to one glued token and
+  scored unblocked. Tag canonicalization now splits camelCase humps
+  and letter/digit boundaries before token matching; honest glued
+  tags ("rnaFold", "payloadNow", "payday2026") stay unblocked.
 Stdlib only. Software, no feelings/consciousness claim. Family = shared work.
 """
 import hashlib, hmac, json, math, re, unicodedata
@@ -76,16 +82,22 @@ _CONFUSABLES = str.maketrans({
     "\u0455": "s", "\u04bb": "h", "\u03b1": "a", "\u03bf": "o",
     "\u03c1": "p", "\u03c4": "t", "\u03bd": "v", "\u03ba": "k"})
 
-def _canon_text(text):
-    """Fold a tag/author to the form the gate matches: NFKC (fullwidth
-    -> ascii), drop format chars (zero-width, soft hyphen), strip
-    accents, fold confusables, casefold. Without this, "publ\u200bish"
-    or fullwidth "publish" slip past an exact-spelling gate."""
+def _fold_text(text):
+    """NFKC (fullwidth -> ascii), drop format chars (zero-width, soft
+    hyphen), strip accents, fold confusables. Case preserved: camelCase
+    splitting needs the humps before casefold erases them."""
     t = unicodedata.normalize("NFKC", text)
     t = "".join(c for c in t if unicodedata.category(c) != "Cf")
     t = unicodedata.normalize("NFD", t)
     t = "".join(c for c in t if unicodedata.category(c) != "Mn")
-    return t.translate(_CONFUSABLES).casefold()
+    return t.translate(_CONFUSABLES)
+
+def _canon_text(text):
+    """Fold a tag/author to the form the gate matches (see _fold_text),
+    then casefold and fold confusables again so uppercase lookalikes
+    (Cyrillic capital Er) land on the same Latin letter. Without this,
+    "publ\u200bish" or fullwidth "publish" slip past an exact gate."""
+    return _fold_text(text).casefold().translate(_CONFUSABLES)
 
 def _hash(obj):
     return hashlib.sha256(json.dumps(obj, sort_keys=True).encode()).hexdigest()
@@ -120,9 +132,10 @@ class Proposal:
             raise ValueError(f"blind must be a bool, got {self.blind!r}")
         seen, tags = set(), []
         for t in self.tags:
-            # Canonicalize separators so "send-public"/"publish!" cannot
-            # slip past the gated set spelled "send_public"/"publish".
-            t = re.sub(r"[^a-z0-9]+", "_", _canon_text(t.strip())).strip("_")
+            # Canonicalize so "send-public"/"publish!"/"publishNow"
+            # cannot slip past the gated set spelled "send_public"/
+            # "publish" (see _canon_tag).
+            t = _canon_tag(t)
             if t and t not in seen:
                 seen.add(t); tags.append(t)
         self.tags = tags
@@ -147,7 +160,17 @@ def verify_seal(proposal, seal):
         return False  # mutated into unhashable/unserializable state: no match
 
 def _canon_tag(t):
-    return re.sub(r"[^a-z0-9]+", "_", _canon_text(t.strip())).strip("_")
+    """Canonical tag form the gate token-matches. Separators fold to
+    "_", and camelCase humps / letter-digit boundaries split first:
+    probe 2026-12-18 found "publishNow"/"clinicalTrial"/"publish2026"
+    glued into one token that matched no gated root and scored
+    unblocked. Splitting is bounded (no substring matching), so honest
+    glued tags like "rnaFold"/"payloadNow" stay unblocked."""
+    t = _fold_text(t.strip())
+    t = re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])"
+               r"|(?<=[A-Za-z])(?=[0-9])|(?<=[0-9])(?=[A-Za-z])", "_", t)
+    t = t.casefold().translate(_CONFUSABLES)
+    return re.sub(r"[^a-z0-9]+", "_", t).strip("_")
 
 def _validate_proposal(p):
     """Re-check current state at scoring time; return canonical tags.

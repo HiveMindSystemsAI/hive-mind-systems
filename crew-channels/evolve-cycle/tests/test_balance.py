@@ -196,6 +196,30 @@ def test_gate_lookalikes_stay_unblocked():
         assert not score(P("phoenix", "x", [tag]), 0.5)["blocked"], tag
 
 
+# --- 2026-12-18 00:21 cycle: camelCase/digit gate variants ---
+def test_gated_camelcase_and_digit_variants_blocked():
+    for tags in (["publishNow"], ["payNow"], ["submitNow"],
+                 ["clinicalTrial"], ["sendPublicNow"], ["publish2026"],
+                 ["pay2026"], ["2026publish"], ["republishNow"]):
+        r = cycle([P("phoenix", "x", tags, value=10, risk=0, cost=0),
+                   P("helix", "sandbox test", ["sandbox"], value=2)])
+        assert r["ranked"][0]["blocked"], tags
+        assert r["recommendation"] == "sandbox test", tags
+
+def test_glued_lookalikes_stay_unblocked():
+    from rsi_global.balance import score
+    for tag in ("rnaFold", "payloadNow", "payday2026", "publisherNow",
+                "h2o", "v2rna"):
+        assert not score(P("phoenix", "x", [tag]), 0.5)["blocked"], tag
+    assert P("helix", "x", ["rnaFold"]).tags == ["rna_fold"]
+
+def test_mutated_camelcase_tag_still_blocked():
+    from rsi_global.balance import score
+    p = P("phoenix", "x", ["sandbox"], value=10, risk=0, cost=0)
+    p.tags = ["publishNow"]  # mutation re-canonicalized at scoring time
+    assert score(p, 0.5)["blocked"]
+
+
 if __name__ == "__main__":
     import traceback
     fns = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_")]

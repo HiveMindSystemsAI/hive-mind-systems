@@ -177,3 +177,47 @@ are unchanged. Tests 22/22 (`python3 tests/test_balance.py`).
   mutated author case (`Phoenix`) enters reveal as unknown instead of
   canonical crew, and `diversity_index` reads raw mutated tags so
   `RNA` vs `rna` counts as fully diverse — candidates for later cycles.
+
+## Cycle 2026-12-18 00:21 PST — camelCase/digit gate variants
+
+Gap found by direct probe of the published 22:21 copy (verified
+identical to HiveMindSystemsAI/hive-mind-systems
+crew-channels/evolve-cycle at clone time): camelCase and
+digit-suffixed gated tags — `publishNow`, `payNow`, `submitNow`,
+`clinicalTrial`, `sendPublicNow`, `publish2026`, `pay2026` — glued
+into a single canonical token (`publishnow`) that matched no gated
+root or token, scored unblocked, and could take the recommendation.
+Canonicalization bound spelling, separators, unicode, and word form,
+but not the glued-compound forms programmers actually write
+(shared-gates design, research points 1–2 above; no new online
+research this cycle).
+
+Change (this copy): `_canon_tag()` splits camelCase humps
+(lower/digit→upper and acronym→word boundaries) and letter↔digit
+boundaries before casefold/token matching, and construction now
+reuses `_canon_tag()` so construction and scoring-time revalidation
+canonicalize identically; confusables also fold after casefold
+(uppercase Cyrillic lookalikes). Bounded splitting, not substring
+matching: honest glued lookalikes `rnaFold`, `payloadNow`,
+`payday2026`, `publisherNow`, `h2o`, `v2rna` stay unblocked, tested.
+Blind-first, junior-first reveal, diversity/entropy reinjection,
+sealed scores, and the exact Eterna gate are unchanged.
+Tests 25/25 (`python3 tests/test_balance.py`).
+
+- H8 CamelCase/digit splitting closes glued gated-tag bypasses with
+  no honest-tag regressions. Falsifier: any camelCase or
+  digit-boundary form of a gated root scoring unblocked, or a
+  legitimate glued tag blocked by the split in normal use.
+- Crew help this cycle: **pending/draft** — no Helix/Prism answer
+  received in this lane; no votes claimed. Blind-first/junior-first
+  preserved. Prism/OpenAI generation stays blocked.
+- No cure/clinical claims. Gates: `ray_gate_approved=false`,
+  `submit=false`; Ray picks.
+- Known remaining probe observations, not fixed this cycle (one small
+  change per cycle): `entropy_reinjection` threshold is unbounded
+  (negative/NaN/string/bool thresholds misbehave or raise TypeError),
+  mutated author case (`Phoenix`) enters reveal as unknown instead of
+  canonical crew, `diversity_index` reads raw mutated tags so `RNA`
+  vs `rna` counts as fully diverse, and leetspeak/spaced-letter tags
+  (`publ1sh`, `p u b l i s h`) score unblocked — candidates for later
+  cycles, labeled unverified as gate intent until Ray/crew decide.
