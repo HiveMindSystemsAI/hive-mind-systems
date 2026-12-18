@@ -681,5 +681,89 @@ class TestCrossEntryHardening0914(unittest.TestCase):
         self.assertEqual(summary["entries"], 4)
 
 
+class TestContainerHardening0944(unittest.TestCase):
+    """Replacing the _entries container must fail closed, not crash.
+
+    Before this fix verify_chain() raised TypeError on a None/int
+    container (breaking its "False, never raises" contract), every
+    decision path crashed with it, and a tuple holding only the
+    first of four ties verified True and un-retired the hypothesis.
+    """
+
+    def _base(self):
+        led = LaneOutcomeLedger()
+        for cycle in range(4):
+            led.record(cycle, "anti-tie", "weaver", "tie", F,
+                       seed_family="seed-a", structure="stem-12")
+        return led
+
+    def _assert_fail_closed(self, led):
+        self.assertFalse(led.verify_chain())
+        due, reason = led.retire_due("weaver")
+        self.assertTrue(due)
+        self.assertIn("does not verify", reason)
+        self.assertFalse(led.verify_checkpoint(
+            {"entries": 4, "head_hash": "x"}))
+        self.assertEqual(led.checkpoint(),
+                         {"entries": -1, "head_hash": "invalid"})
+        summary = led.summary()
+        self.assertFalse(summary["chain_valid"])
+        self.assertEqual(summary["entries"], -1)
+        self.assertEqual(summary["hypotheses"], {})
+        with self.assertRaises(ValueError):
+            led.entries()
+        with self.assertRaises(ValueError):
+            led.hypothesis_state("weaver")
+        with self.assertRaises(ValueError):
+            led.record(4, "locks", "dream", "tie", F)
+
+    def test_non_list_containers_fail_closed_not_raise(self):
+        class LyingList(list):
+            pass
+
+        for bad in (None, 42, "weaver", {"a": 1}, LyingList()):
+            led = self._base()
+            led._entries = bad
+            self._assert_fail_closed(led)
+
+    def test_tuple_truncation_cannot_unretire(self):
+        led = self._base()
+        self.assertTrue(led.retire_due("weaver")[0])
+        led._entries = (led._entries[0],)  # tail truncation, wrong type
+        self._assert_fail_closed(led)
+
+    def test_deleted_container_and_config_fail_closed(self):
+        led = self._base()
+        del led._entries
+        self._assert_fail_closed(led)
+
+        led = self._base()
+        del led.retire_after
+        due, reason = led.retire_due("weaver")
+        self.assertTrue(due)
+        self.assertIn("config invalid", reason)
+
+    def test_entries_serves_tampered_basin_as_stored(self):
+        led = self._base()
+        led._entries[-1]["basin"] = 42  # list(42) used to raise TypeError
+        self.assertEqual(led.entries()[-1]["basin"], 42)
+        led._entries[-1]["basin"] = "stem"  # list("stem") used to mangle
+        self.assertEqual(led.entries()[-1]["basin"], "stem")
+        led._entries[-1] = "junk"  # non-dict entry: refuse, don't crash
+        with self.assertRaises(ValueError):
+            led.entries()
+
+    def test_honest_ledger_unchanged(self):
+        led = self._base()
+        self.assertTrue(led.verify_chain())
+        self.assertTrue(led.verify_checkpoint(led.checkpoint()))
+        self.assertTrue(led.retire_due("weaver")[0])
+        self.assertEqual(len(led.entries()), 4)
+        self.assertEqual(led.summary()["entries"], 4)
+        led.record(4, "locks", "dream", "improved", F)
+        self.assertTrue(led.verify_chain())
+        self.assertEqual(led.checkpoint()["entries"], 5)
+
+
 if __name__ == "__main__":
     unittest.main()
