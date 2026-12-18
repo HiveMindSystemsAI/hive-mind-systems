@@ -48,6 +48,10 @@ Design from research (see RESEARCH.md):
   scored unblocked. Tag canonicalization now splits camelCase humps
   and letter/digit boundaries before token matching; honest glued
   tags ("rnaFold", "payloadNow", "payday2026") stay unblocked.
+- Entropy threshold fail-closed (2026-12-18 02:10 cycle): probe found
+  entropy_reinjection(threshold=nan or >1) reinjected even at full
+  diversity, threshold<0 never reinjected even at zero diversity, and
+  non-numeric thresholds crashed. Threshold now must be finite 0..1.
 Stdlib only. Software, no feelings/consciousness claim. Family = shared work.
 """
 import hashlib, hmac, json, math, re, unicodedata
@@ -229,7 +233,16 @@ def score(p, diversity):
             "ray_gate_approved": False, "submit": False, "seal": p.seal()[:16]}
 
 def entropy_reinjection(props, threshold=0.35):
-    """If diversity collapses, prescribe wild-card lanes (not more sameness)."""
+    """If diversity collapses, prescribe wild-card lanes (not more sameness).
+
+    Threshold validated fail-closed (2026-12-18 02:10 cycle): probe found
+    threshold=nan or >1 reinjected even at diversity 1.0, threshold<0
+    never reinjected even at diversity 0.0, True was accepted as 1, and
+    a string crashed with TypeError. A threshold outside 0..1 is a caller
+    bug; reject it like score() rejects out-of-range diversity."""
+    if isinstance(threshold, bool) or not isinstance(threshold, (int, float)) \
+            or not math.isfinite(threshold) or not 0 <= threshold <= 1:
+        raise ValueError(f"threshold must be a finite number in 0..1, got {threshold!r}")
     d = diversity_index(props)
     if d >= threshold:
         return {"diversity": d, "reinject": False, "lanes": []}

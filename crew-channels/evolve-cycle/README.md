@@ -86,3 +86,15 @@ for mutated tags); honest glued lookalikes (`rnaFold`, `payloadNow`,
 `payday2026`, `h2o`) stay unblocked. Tests 25/25. Crew help
 pending/draft, no votes claimed. `ray_gate_approved=false`,
 `submit=false`.
+
+## Cycle 2026-12-18 02:10 PST (this update)
+
+Entropy threshold fail-closed: probe found
+`entropy_reinjection(threshold=nan or >1)` reinjected wild-card lanes
+even at diversity 1.0, `threshold<0` never reinjected even at
+diversity 0.0, `True` was accepted as 1, and a string threshold
+crashed with TypeError. Threshold now must be a finite number in
+0..1 (ValueError otherwise), matching `score()` diversity validation.
+Default 0.35 and cycle behavior unchanged. Tests 28/28. Crew help
+pending/draft, no votes claimed. `ray_gate_approved=false`,
+`submit=false`.

@@ -220,6 +220,31 @@ def test_mutated_camelcase_tag_still_blocked():
     assert score(p, 0.5)["blocked"]
 
 
+# --- 2026-12-18 02:10 cycle: entropy threshold fail-closed ---
+def test_entropy_threshold_out_of_range_rejected():
+    same = [P(a, "same", ["rna"]) for a in ("phoenix", "gemini")]
+    div = [P("phoenix", "a", ["rna"]), P("gemini", "b", ["botany"])]
+    for bad in (float("nan"), float("inf"), -1, -0.1, 1.1, 2, True, "high", None):
+        with pytest.raises(ValueError):
+            entropy_reinjection(same, threshold=bad)
+        with pytest.raises(ValueError):
+            entropy_reinjection(div, threshold=bad)
+
+def test_entropy_threshold_boundaries_honest():
+    same = [P(a, "same", ["rna"]) for a in ("phoenix", "gemini")]
+    div = [P("phoenix", "a", ["rna"]), P("gemini", "b", ["botany"])]
+    assert entropy_reinjection(same, threshold=0)["reinject"] is False
+    assert entropy_reinjection(same, threshold=0.35)["reinject"] is True
+    assert entropy_reinjection(div, threshold=1)["reinject"] is False
+    assert entropy_reinjection(div)["reinject"] is False  # default unchanged
+
+def test_cycle_reinjection_unchanged():
+    same = [P(a, "same", ["rna", "anneal"]) for a in ("phoenix", "gemini", "helix")]
+    r = cycle(same)
+    assert r["reinjection"]["reinject"] is True and r["reinjection"]["lanes"]
+    assert not r["submit"] and not r["ray_gate_approved"]
+
+
 if __name__ == "__main__":
     import traceback
     fns = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_")]
