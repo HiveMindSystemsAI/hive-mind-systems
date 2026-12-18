@@ -18,7 +18,10 @@ were prose there are now enforced in code.
   falsifier before registering; 4 consecutive tie/held cycles retire it
   (`retired-ties`), falsification retires immediately, an improvement
   resets the streak. Retired/unknown hypotheses cannot claim lanes.
-  Retuning re-registers as a new version with a new falsifier.
+  Retuning re-registers as a new version and (14:14 hardening) must
+  state a falsifier no prior version used — identical or cosmetically
+  respelled falsifiers are refused, so a falsified claim cannot cycle
+  back unchanged.
 - **Blind-first rounds** — proposals stay hidden until every expected
   member submits or the coordinator closes; no edits after submitting;
   missing members are reported missing, never as agreement. Pending or
@@ -45,6 +48,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 26 tests.
+`python3 -m unittest discover -s tests -v` — 30 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

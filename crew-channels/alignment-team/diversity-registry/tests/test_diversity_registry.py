@@ -222,6 +222,52 @@ class TestUnicodeCanonicalization1344(unittest.TestCase):
         with self.assertRaises(ValueError):
             h.register("strasse", "again")
 
+    def test_retune_with_same_falsifier_refused(self):
+        # Falsified and retired-ties alike: retirement is not a
+        # revolving door back to active with the identical falsifier.
+        h = HypothesisRegistry()
+        h.register("chaos", "margin never exceeds 0")
+        h.record("chaos", "falsified")
+        with self.assertRaises(ValueError):
+            h.register("chaos", "margin never exceeds 0")
+        self.assertFalse(h.is_active("chaos"))
+        h = HypothesisRegistry(retire_after=1)
+        h.register("weaver", "ties without margin gain")
+        h.record("weaver", "tie")
+        with self.assertRaises(ValueError):
+            h.register("weaver", "ties without margin gain")
+
+    def test_retune_cosmetic_falsifier_variant_refused(self):
+        h = HypothesisRegistry()
+        h.register("chaos", "margin never exceeds 0")
+        h.record("chaos", "falsified")
+        for variant in ("  Margin  never\u200b exceeds 0. ",
+                        "margin-never_exceeds 0",
+                        "ＭＡＲＧＩＮ never exceeds 0"):
+            with self.assertRaises(ValueError):
+                h.register("chaos", variant)
+
+    def test_retune_cannot_cycle_back_to_earlier_falsifier(self):
+        h = HypothesisRegistry()
+        h.register("chaos", "falsifier A")
+        h.record("chaos", "falsified")
+        h.register("chaos", "falsifier B")
+        h.record("chaos", "falsified")
+        with self.assertRaises(ValueError):
+            h.register("chaos", "falsifier A")
+        self.assertEqual(h.register("chaos", "falsifier C")["version"], 3)
+
+    def test_retune_new_falsifier_allowed_symbols_stay_distinct(self):
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 0 never happens")
+        h.record("chaos", "falsified")
+        # Opposite symbol is a different claim, not a respelling.
+        out = h.register("chaos", "margin < 0 never happens")
+        self.assertEqual(out["version"], 2)
+        self.assertTrue(h.is_active("chaos"))
+        # A different hypothesis may use a falsifier another one used.
+        h.register("other", "margin > 0 never happens")
+
     def test_visible_content_with_format_chars_preserved(self):
         r = BlindRound(["phoenix"], {"phoenix": "active"})
         r.submit("phoenix", " lane\u200b A ")

@@ -64,6 +64,18 @@ def _visible_text(value, field):
     return value.strip()
 
 
+def _falsifier_fingerprint(value):
+    """Canonical form for comparing falsifiers across versions.
+
+    Case, extra whitespace, invisible format chars, hyphen/underscore
+    spelling, and trailing sentence punctuation do not make a falsifier
+    new; symbols are kept, so "margin > 0" and "margin < 0" stay
+    distinct claims.
+    """
+    spaced = _SEPARATORS.sub(" ", _canonical(value))
+    return " ".join(spaced.split()).rstrip(".!?;:")
+
+
 def _check_count(value, field):
     if isinstance(value, bool) or not isinstance(value, int) or value < 1:
         raise ValueError(f"{field} must be an int >= 1")
@@ -76,17 +88,32 @@ class HypothesisRegistry:
     def __init__(self, retire_after=4):
         self.retire_after = _check_count(retire_after, "retire_after")
         self._items = {}
+        # key -> fingerprints of every falsifier any version has used.
+        # Internal only: the returned item dict keeps its prior shape.
+        self._falsifier_history = {}
 
     def register(self, name, falsifier):
         key = _norm(name, "name")
         falsifier = _visible_text(falsifier, "falsifier")
         if key in self._items and self._items[key]["status"] == "active":
             raise ValueError(f"hypothesis {key} already active")
+        # Retuning must state a NEW falsifier. Without this check a
+        # falsified/retired hypothesis re-registered unchanged -- same
+        # falsifier, fresh version, active again -- so retirement was a
+        # revolving door and an already-falsified claim could cycle back
+        # in a later version. Any falsifier any prior version used,
+        # however cosmetically respelled, is refused.
+        fingerprint = _falsifier_fingerprint(falsifier)
+        if fingerprint in self._falsifier_history.get(key, ()):
+            raise ValueError(
+                f"hypothesis {key} retune must state a new falsifier; "
+                "this one was already used by a prior version")
         version = self._items.get(key, {}).get("version", 0) + 1
         self._items[key] = {
             "falsifier": falsifier, "status": "active",
             "version": version, "tie_streak": 0, "cycles": 0,
         }
+        self._falsifier_history.setdefault(key, set()).add(fingerprint)
         return dict(self._items[key])
 
     def record(self, name, outcome):
