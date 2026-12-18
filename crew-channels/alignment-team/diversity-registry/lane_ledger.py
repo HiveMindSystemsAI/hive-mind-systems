@@ -277,6 +277,22 @@ State-access hardening (11:44, probe-demonstrated bypass of the
   checkpoint, copy, weakref) are untouched; arbitrary attribute
   assignment on a ledger is refused by design.
 
+Report-path hardening (12:14, probe-demonstrated bypass of the
+11:44 code, queued since 11:14):
+- verify_chain() rejected a tampered entry, but summary() still
+  carried its hypothesis verbatim as a report key -- surrogate
+  (UTF-8 export crash), ANSI, newline log injection, bidi -- and
+  checkpoint() served a tampered entry_hash verbatim as head_hash,
+  embedded in every summary. The decision was fail-closed; the
+  report about it was poisoned. summary() now keys only canonical
+  identities record() could have written; entries whose hypothesis
+  is not one collapse under a "<invalid-hypothesis>" placeholder
+  (a spelling _norm() can never produce) with their count and
+  retire_due True. checkpoint() serves head_hash only in the
+  shape record() writes (genesis, or 64 lowercase hex); anything
+  else reads "invalid", a pin no honest checkpoint can match.
+  Honest ledgers are untouched.
+
 Blind-first/diversity/falsifier: outcomes are recorded after a blind
 round reveals (never edited after), diversity is enforced by the
 duplicate-basin refusal, and every hypothesis entry must carry its
@@ -618,7 +634,12 @@ class LaneOutcomeLedger:
         if entries:
             last = entries[-1]
             head = last.get("entry_hash") if type(last) is dict else None
-            if type(head) is not str or not head:
+            # Only the shape record() writes (sha256 hexdigest) may
+            # ride into a pin/report: a tampered entry_hash carrying
+            # surrogates/ANSI/newlines poisoned checkpoint() and
+            # every summary embedding it (probe 12:14).
+            if not (type(head) is str and len(head) == 64
+                    and all(c in "0123456789abcdef" for c in head)):
                 head = "invalid"
         return {"entries": len(entries), "head_hash": head}
 
@@ -762,10 +783,21 @@ class LaneOutcomeLedger:
     def summary(self):
         chain_valid = LaneOutcomeLedger.verify_chain(self)
         entries = LaneOutcomeLedger._stored_entries(self)
+        # Only canonical identities may key the report: a tampered
+        # hypothesis (surrogate/ANSI/newline/bidi, respelt) rode
+        # verbatim into summary keys and crashed UTF-8 export even
+        # though the chain correctly failed (probe 12:14). Entries
+        # without a canonical hypothesis are counted under a
+        # placeholder _norm() can never produce, never served raw.
         hypotheses = sorted({
             e["hypothesis"] for e in (entries or [])
-            if type(e) is dict and type(e.get("hypothesis")) is str
-            and len(e["hypothesis"]) <= _MAX_IDENTITY})
+            if type(e) is dict
+            and _is_canonical_identity(e.get("hypothesis"), "hypothesis")})
+        invalid = sum(
+            1 for e in (entries or [])
+            if not (type(e) is dict
+                    and _is_canonical_identity(e.get("hypothesis"),
+                                               "hypothesis")))
         if chain_valid:
             detail = {h: {**LaneOutcomeLedger.hypothesis_state(self, h),
                           "retire_due": LaneOutcomeLedger.retire_due(self, h)[0],
@@ -777,6 +809,15 @@ class LaneOutcomeLedger:
                           "retire_due": True,
                           "retire_reason": LaneOutcomeLedger.retire_due(self, h)[1]}
                       for h in hypotheses}
+            if invalid:
+                detail["<invalid-hypothesis>"] = {
+                    "hypothesis": "<invalid-hypothesis>",
+                    "chain_valid": False,
+                    "retire_due": True,
+                    "invalid_entries": invalid,
+                    "retire_reason": "ledger chain does not verify; "
+                                     "retire/retune fail-closed, "
+                                     "tampered history decides nothing"}
         return {
             "entries": len(entries) if entries is not None else -1,
             "chain_valid": chain_valid,

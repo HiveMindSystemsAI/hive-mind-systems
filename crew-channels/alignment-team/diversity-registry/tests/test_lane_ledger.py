@@ -1221,3 +1221,62 @@ class TestStateAccessHardening1144(unittest.TestCase):
         self.assertIs(weakref.ref(led)(), led)
         led.record(3, "anti-tie", "weaver", "tie", F)
         self.assertEqual(len(led.entries()), 4)
+
+
+class TestReportPathHardening1214(unittest.TestCase):
+    """Tampered values must not poison summary()/checkpoint() reports.
+
+    Before this fix (probe 12:14, queued since 11:14) verify_chain()
+    rejected the tampered entry but summary() carried its hypothesis
+    verbatim as a key -- surrogate (UTF-8 export crash), ANSI,
+    newline, bidi -- and checkpoint() served a tampered entry_hash
+    verbatim as head_hash inside every summary.
+    """
+
+    def _exportable(self, obj):
+        import json
+        json.dumps(obj, ensure_ascii=False).encode("utf-8")
+
+    def test_poisoned_hypothesis_never_keys_summary(self):
+        for bad in ("wea\ud800ver", "weaver\x1b[31m", "weaver\nFAKE",
+                    "weaver\u202e", "Weaver ", "WEAVER", "\u3164",
+                    "h" * 100_000, 42, None):
+            led = ledger_with(["tie"] * 4)
+            led._entries[-1]["hypothesis"] = bad
+            summary = led.summary()
+            self.assertFalse(summary["chain_valid"], repr(bad))
+            self.assertNotIn(bad, summary["hypotheses"], repr(bad))
+            placeholder = summary["hypotheses"]["<invalid-hypothesis>"]
+            self.assertTrue(placeholder["retire_due"], repr(bad))
+            self.assertEqual(placeholder["invalid_entries"], 1, repr(bad))
+            # The honest hypothesis still reports, fail-closed due.
+            self.assertTrue(
+                summary["hypotheses"]["weaver"]["retire_due"], repr(bad))
+            self._exportable(summary)
+
+    def test_poisoned_head_hash_never_served(self):
+        for bad in ("abc\ud800", "x\x1b[2K\nFAKE", "not-hex",
+                    "A" * 64, "a" * 63, "a" * 65, "", 42, None):
+            led = ledger_with(["tie"] * 4)
+            led._entries[-1]["entry_hash"] = bad
+            checkpoint = led.checkpoint()
+            self.assertEqual(checkpoint["head_hash"], "invalid", repr(bad))
+            self.assertEqual(checkpoint["entries"], 4, repr(bad))
+            self._exportable(checkpoint)
+            self._exportable(led.summary())
+            self.assertFalse(led.verify_checkpoint(checkpoint), repr(bad))
+
+    def test_honest_summary_and_checkpoint_unchanged(self):
+        led = ledger_with(["tie"] * 4)
+        summary = led.summary()
+        self.assertTrue(summary["chain_valid"])
+        self.assertEqual(list(summary["hypotheses"]), ["weaver"])
+        self.assertNotIn("<invalid-hypothesis>", summary["hypotheses"])
+        self.assertEqual(summary["checkpoint"], led.checkpoint())
+        self.assertEqual(len(led.checkpoint()["head_hash"]), 64)
+        self.assertTrue(led.verify_checkpoint(led.checkpoint()))
+        self._exportable(summary)
+        empty = LaneOutcomeLedger()
+        self.assertEqual(empty.checkpoint(),
+                         {"entries": 0, "head_hash": "genesis"})
+        self.assertEqual(empty.summary()["hypotheses"], {})
