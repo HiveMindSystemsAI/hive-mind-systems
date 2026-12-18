@@ -110,7 +110,24 @@ def _canonical(value):
 def _norm(value, field):
     if not isinstance(value, str) or isinstance(value, bool):
         raise ValueError(f"{field} must be a non-empty string")
-    cleaned = _SEPARATORS.sub("-", _canonical(value).strip()).strip("-")
+    # 15:44: every run of non-alphanumeric characters collapses to one
+    # dash -- lane_ledger.py's identity rule since its 05:44 hardening,
+    # which this registry never got (it folded only whitespace/
+    # underscore/dashes). Before, punctuation/control respellings
+    # bypassed every gate: a "prism." / "prism\x00" status key never
+    # matched member "prism", so the blocked member submitted; a
+    # "seed.a" / "seed/a" / "seed\x00a" basin duplicated "seed-a"; a
+    # lane claimed twice as "lane.a" then "lane-a"; "phoenix" plus its
+    # "phoenix." twin took two expected seats and submitted twice
+    # (blind-first edit bypass); a "weaver." twin split the tie streak
+    # and re-registered with the same falsifier. A value with no
+    # alphanumeric content ("!!!", control-only) is refused, never an
+    # invisible identity. Fail-closed tradeoff, same as lane_ledger:
+    # labels differing only by punctuation ("c++" vs "c#") are one
+    # identity here.
+    dashed = "".join(ch if ch.isalnum() else "-"
+                     for ch in _canonical(value))
+    cleaned = _SEPARATORS.sub("-", dashed).strip("-")
     if not cleaned:
         raise ValueError(f"{field} must be a non-empty string")
     return cleaned
@@ -124,7 +141,14 @@ def _visible_text(value, field):
     invisible-only falsifier registered.
     The stored text is the caller's, stripped; only the check is strict.
     """
-    if not isinstance(value, str) or not _canonical(value).strip():
+    # 15:44: require at least one alphanumeric character after
+    # canonicalization (lane_ledger's falsifier bar since 06:44).
+    # Control-only ("\x00\x01\x7f") and punctuation-only ("!!!")
+    # text previously counted as a submitted proposal / stated
+    # falsifier. Symbol-only text is refused by design: a proposal
+    # or falsifier is stated content, so it needs a letter or digit.
+    if not isinstance(value, str) or not any(
+            ch.isalnum() for ch in _canonical(value)):
         raise ValueError(f"{field} must be a non-empty string")
     return value.strip()
 
@@ -137,8 +161,20 @@ def _falsifier_fingerprint(value):
     new; symbols are kept, so "margin > 0" and "margin < 0" stay
     distinct claims.
     """
-    spaced = _SEPARATORS.sub(" ", _canonical(value))
-    return " ".join(spaced.split()).rstrip(".!?;:")
+    # 15:44: spacing/punctuation around symbols does not make a
+    # falsifier new either -- "margin>0" respelled "margin > 0"
+    # (or "fails, if..." for "fails if...") passed the retune gate.
+    # Keep only alphanumerics and claim symbols, in order, so symbol
+    # spacing and punctuation vanish but "margin > 0" vs
+    # "margin < 0" / "x != 0" vs "x = 0" stay distinct. Word-boundary
+    # respellings collide too -- the fail-closed direction.
+    kept = "".join(
+        ch for ch in _canonical(value)
+        if ch.isalnum() or ch in "<>=!+*/%&|^~"
+        or unicodedata.category(ch).startswith("S"))
+    # Trailing sentence emphasis is not part of the claim; an internal
+    # "!=" stays, so "x != 0" and "x = 0" remain distinct.
+    return kept.rstrip("!?")
 
 
 def _check_count(value, field):

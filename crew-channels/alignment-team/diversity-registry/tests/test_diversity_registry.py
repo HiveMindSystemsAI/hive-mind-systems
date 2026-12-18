@@ -434,5 +434,65 @@ class TestConfusableHomoglyph1514(unittest.TestCase):
                          "ph\u043eenix lane")
 
 
+class TestNonAlnumFolding1544(unittest.TestCase):
+    """15:44 probe: _norm folded only whitespace/underscore/dashes,
+    so punctuation/control respellings bypassed every gate;
+    lane_ledger folded every non-alphanumeric run since 05:44."""
+
+    def test_blocked_member_punct_control_status_key_still_gates(self):
+        for key in ("prism.", "prism\x00", "prism/", "prism:"):
+            r = BlindRound(["prism"], {key: "blocked"})
+            with self.assertRaises(ValueError):
+                r.submit("prism", "draft")
+
+    def test_duplicate_basin_and_lane_punct_refused(self):
+        for seed in ("seed.a", "seed/a", "seed\x00a", "seed:a"):
+            b = BasinRegistry()
+            b.claim("lane-1", "seed-a", "stem")
+            with self.assertRaises(ValueError):
+                b.claim("lane-2", seed, "stem")
+        b = BasinRegistry()
+        b.claim("lane.a", "s1", "st1")
+        with self.assertRaises(ValueError):
+            b.claim("lane-a", "s2", "st2")
+
+    def test_punct_twin_no_second_seat_no_edit_no_streak_split(self):
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix", "phoenix."], {})
+        r = BlindRound(["phoenix"], {"phoenix": "active"})
+        r.submit("phoenix", "first")
+        with self.assertRaises(ValueError):
+            r.submit("phoenix.", "edited")
+        h = HypothesisRegistry(retire_after=2)
+        h.register("weaver", "fails if margin stays flat")
+        h.record("weaver", "tie")
+        with self.assertRaises(ValueError):
+            h.register("weaver.", "fails if margin stays flat")
+        self.assertEqual(h.status("weaver.")["tie_streak"], 1)
+
+    def test_no_alnum_identity_and_text_refused(self):
+        with self.assertRaises(ValueError):
+            BlindRound(["!!!"], {})
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix"]).submit("phoenix", "\x00\x01\x7f")
+        with self.assertRaises(ValueError):
+            HypothesisRegistry().register("h", "!!!")
+
+    def test_retune_falsifier_symbol_spacing_refused(self):
+        h = HypothesisRegistry()
+        h.register("chaos", "fails if margin > 0")
+        h.record("chaos", "falsified")
+        for variant in ("fails if margin>0", "fails, if margin > 0!"):
+            with self.assertRaises(ValueError):
+                h.register("chaos", variant)
+        # Opposite claim stays distinct; stored text never rewritten.
+        self.assertEqual(
+            h.register("chaos", "fails if margin < 0")["version"], 2)
+        r = BlindRound(["phoenix"], {"phoenix": "active"})
+        r.submit("phoenix", " seed.a lane! ")
+        self.assertEqual(r.reveal()["proposals"]["phoenix"],
+                         "seed.a lane!")
+
+
 if __name__ == "__main__":
     unittest.main()

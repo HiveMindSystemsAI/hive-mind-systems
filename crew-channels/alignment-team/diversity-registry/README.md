@@ -18,7 +18,15 @@ were prose there are now enforced in code.
   also fold to their Latin skeleton via lane_ledger's exact
   `_CONFUSABLES` table — a Cyrillic-respelled status key, basin, lane,
   expected seat, or falsifier is the same identity; non-lookalike
-  non-Latin letters and digit lookalikes (0/O) stay distinct. A second
+  non-Latin letters and digit lookalikes (0/O) stay distinct.
+  (15:44 hardening) Every run of non-alphanumeric characters collapses
+  to one dash — lane_ledger's identity rule since 05:44 — so
+  punctuation/control respellings (`prism.`, `seed/a`, `seed\x00a`)
+  are the same identity too, a name with no alphanumeric content is
+  refused, control/punctuation-only proposals and falsifiers are
+  blank, and falsifier symbol spacing (`margin>0` vs `margin > 0`)
+  does not make a retune falsifier new. Labels differing only by
+  punctuation are one identity (fail-closed, same as lane_ledger). A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -56,6 +64,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 42 tests.
+`python3 -m unittest discover -s tests -v` — 47 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
