@@ -118,6 +118,30 @@ def test_exact_gate_fails_closed():
     assert not exact_gate(0, 0, float("inf"))["pass"]
     assert not exact_gate("0", 0, 0.1)["pass"]
 
+
+# --- 2026-12-17 18:21 cycle: unicode gate canonicalization ---
+def test_gated_tag_unicode_variants_blocked():
+    for tags in (["ｐｕｂｌｉｓｈ"], ["publ\u200bish"], ["publ\u00adish"],
+                 ["publísh"], ["\u0440ublish"], ["ｓｅｎｄ＿ｐｕｂｌｉｃ"]):
+        r = cycle([P("phoenix", "x", tags, value=10, risk=0, cost=0),
+                   P("helix", "sandbox test", ["sandbox"], value=2)])
+        assert r["ranked"][0]["blocked"], tags
+        assert r["recommendation"] == "sandbox test", tags
+
+def test_author_unicode_canonicalized():
+    r = cycle([P("ｐｈｏｅｎｉｘ", "x", ["sandbox"]), P("helix", "y", ["rna"])])
+    assert r["unknown_authors"] == []
+    assert r["reveal_order_junior_first"] == ["helix", "phoenix"]
+
+def test_exact_gate_and_score_fail_closed_on_range():
+    assert not exact_gate(0, 0, 0.1, run=-1, n=5)["pass"]
+    assert not exact_gate(0, 0, 0.1, run=-5, n=-1)["pass"]
+    assert not exact_gate(0, 0, 0.1, run=0, n=0)["pass"]
+    from rsi_global.balance import score
+    for bad in (999, -0.1, float("nan"), "high", True):
+        with pytest.raises(ValueError):
+            score(P("phoenix", "x", []), bad)
+
 if __name__ == "__main__":
     import traceback
     fns = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_")]
@@ -129,4 +153,3 @@ if __name__ == "__main__":
             failed += 1; print("FAIL", name); traceback.print_exc()
     print(f"{len(fns)-failed}/{len(fns)} passed")
     raise SystemExit(1 if failed else 0)
-

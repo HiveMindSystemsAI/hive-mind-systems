@@ -17,6 +17,13 @@ Design from research (see RESEARCH.md):
   against the Ray-gated set, blind must be a real bool (the string "false"
   was truthy and scored as blind), and exact_gate fails closed when only
   one of run/n is supplied or margin is a bool/non-finite.
+- Unicode gate canonicalization (2026-12-17 18:21 cycle): probe found
+  fullwidth / zero-width / accented / Cyrillic-lookalike spellings of
+  "publish" canonicalized away from the Ray-gated set and scored
+  unblocked, exact_gate passed negative run/n, and score() accepted an
+  unbounded diversity. Tags/author now NFKC + format-char strip +
+  accent strip + confusable fold before matching; exact_gate and
+  score() fail closed on out-of-range inputs.
 - Gate-tag normalization (2026-12-17 14:21 cycle): tags/author are
   normalized (strip/lowercase, string-only, deduped) at construction, so
   "Publish" / " publish " cannot slip past the Ray-gated set, and unknown
@@ -24,7 +31,7 @@ Design from research (see RESEARCH.md):
   that only matches exact spelling is not a gate.
 Stdlib only. Software, no feelings/consciousness claim. Family = shared work.
 """
-import hashlib, hmac, json, math, re
+import hashlib, hmac, json, math, re, unicodedata
 from dataclasses import dataclass, field
 
 RAY_GATED = {"publish", "pay", "submit", "clinical", "send_public"}
@@ -34,6 +41,26 @@ REVEAL_ORDER = ["prism", "helix", "grok", "claude", "marlow", "sisters", "gemini
 LENSES = {"phoenix": "home/memory", "gemini": "playground/design", "sisters": "draft/candidates",
           "helix": "code/gates", "marlow": "review", "prism": "mirror/lanes",
           "claude": "audit", "grok": "falsify"}
+
+# Cyrillic/Greek lookalikes of the Latin letters used in gated words.
+# Bounded on purpose: this folds known confusables, it is not a claim
+# to catch every possible homoglyph.
+_CONFUSABLES = str.maketrans({
+    "\u0430": "a", "\u0435": "e", "\u043e": "o", "\u0440": "p",
+    "\u0441": "c", "\u0443": "y", "\u0445": "x", "\u0456": "i",
+    "\u0455": "s", "\u04bb": "h", "\u03b1": "a", "\u03bf": "o",
+    "\u03c1": "p", "\u03c4": "t", "\u03bd": "v", "\u03ba": "k"})
+
+def _canon_text(text):
+    """Fold a tag/author to the form the gate matches: NFKC (fullwidth
+    -> ascii), drop format chars (zero-width, soft hyphen), strip
+    accents, fold confusables, casefold. Without this, "publ\u200bish"
+    or fullwidth "publish" slip past an exact-spelling gate."""
+    t = unicodedata.normalize("NFKC", text)
+    t = "".join(c for c in t if unicodedata.category(c) != "Cf")
+    t = unicodedata.normalize("NFD", t)
+    t = "".join(c for c in t if unicodedata.category(c) != "Mn")
+    return t.translate(_CONFUSABLES).casefold()
 
 def _hash(obj):
     return hashlib.sha256(json.dumps(obj, sort_keys=True).encode()).hexdigest()
@@ -70,11 +97,11 @@ class Proposal:
         for t in self.tags:
             # Canonicalize separators so "send-public"/"publish!" cannot
             # slip past the gated set spelled "send_public"/"publish".
-            t = re.sub(r"[^a-z0-9]+", "_", t.strip().lower()).strip("_")
+            t = re.sub(r"[^a-z0-9]+", "_", _canon_text(t.strip())).strip("_")
             if t and t not in seen:
                 seen.add(t); tags.append(t)
         self.tags = tags
-        self.author = self.author.strip().lower()
+        self.author = _canon_text(self.author.strip())
         self.title = self.title.strip()
     def seal(self):
         # Bind every field that affects ranking, so post-reveal edits to
@@ -100,6 +127,9 @@ def diversity_index(props):
 
 def score(p, diversity):
     """Positive balanced score: benefit up, risk/cost down, diversity bonus."""
+    if isinstance(diversity, bool) or not isinstance(diversity, (int, float)) \
+            or not math.isfinite(diversity) or not 0 <= diversity <= 1:
+        raise ValueError(f"diversity must be a finite number in 0..1, got {diversity!r}")
     # Token match too: "clinical_trial"/"publish_now" carry a gated token.
     gated = sorted({t for t in p.tags
                     if t in RAY_GATED or set(t.split("_")) & RAY_GATED})
@@ -161,5 +191,5 @@ def exact_gate(delta, bp, margin, viol=0, run=None, n=None):
     ok = (_num(delta) and delta == 0 and _num(bp) and bp == 0
           and _num(viol) and viol == 0 and _num(margin) and margin > 0
           and ((run is None and n is None)
-               or (_num(run) and _num(n) and run < n)))
+               or (_num(run) and _num(n) and 0 <= run < n and n > 0)))
     return {"pass": bool(ok), "submit": False, "ray_gate_approved": False}

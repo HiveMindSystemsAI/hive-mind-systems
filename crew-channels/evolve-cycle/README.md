@@ -40,3 +40,13 @@ canonicalize separators and token-match the Ray-gated set, `blind` must be
 a real bool, and `exact_gate` fails closed on partial/non-finite inputs.
 Tests 13/13. Crew help pending/draft, no votes claimed.
 `ray_gate_approved=false`, `submit=false`.
+
+## Cycle 2026-12-17 18:21 PST (this update)
+
+Unicode gate canonicalization: probe found fullwidth / zero-width /
+accented / Cyrillic-lookalike spellings of "publish" scored unblocked,
+`exact_gate` passed negative run/n, and `score()` accepted unbounded
+diversity. Tags/author now NFKC + format-char strip + accent strip +
+confusable fold; `exact_gate`/`score()` fail closed on range. Tests
+16/16. Crew help pending/draft, no votes claimed.
+`ray_gate_approved=false`, `submit=false`.
