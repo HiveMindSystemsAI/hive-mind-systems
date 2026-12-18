@@ -1,0 +1,134 @@
+{
+ "n_solved": 229,
+ "total_nt": 28877,
+ "pair_freq_by_context": {
+  "closing_hairpin": {
+   "GC": 0.2031,
+   "CG": 0.2637,
+   "AU": 0.1465,
+   "UA": 0.1836,
+   "GU": 0.0684,
+   "UG": 0.1348
+  },
+  "external": {
+   "GC": 0.7778,
+   "CG": 0.1111,
+   "AU": 0.0,
+   "UA": 0.0,
+   "GU": 0.0,
+   "UG": 0.1111
+  },
+  "junction": {
+   "GC": 0.1895,
+   "CG": 0.1985,
+   "AU": 0.1977,
+   "UA": 0.1649,
+   "GU": 0.1099,
+   "UG": 0.1395
+  },
+  "stacked": {
+   "GC": 0.1626,
+   "CG": 0.16,
+   "AU": 0.2207,
+   "UA": 0.208,
+   "GU": 0.1273,
+   "UG": 0.1214
+  }
+ },
+ "base_freq_by_context": {
+  "external_unpaired": {
+   "A": 0.7864,
+   "C": 0.1051,
+   "G": 0.0136,
+   "U": 0.0949
+  },
+  "hairpin_loop": {
+   "A": 0.7628,
+   "C": 0.107,
+   "G": 0.0178,
+   "U": 0.1124
+  },
+  "internal": {
+   "A": 0.7201,
+   "C": 0.1368,
+   "G": 0.0432,
+   "U": 0.0999
+  },
+  "junction_unpaired": {
+   "A": 0.757,
+   "C": 0.1246,
+   "G": 0.019,
+   "U": 0.0993
+  }
+ },
+ "stack_transition_freq": {
+  "AU": {
+   "GC": 0.2858,
+   "AU": 0.435,
+   "GU": 0.2792
+  },
+  "GC": {
+   "GC": 0.35,
+   "AU": 0.3727,
+   "GU": 0.2773
+  },
+  "GU": {
+   "GC": 0.3561,
+   "AU": 0.4695,
+   "GU": 0.1744
+  }
+ },
+ "top_tetraloop_motifs": [
+  [
+   "CAAAAG",
+   11
+  ],
+  [
+   "UAAAAA",
+   10
+  ],
+  [
+   "AAAAAU",
+   9
+  ],
+  [
+   "GAAAAC",
+   8
+  ],
+  [
+   "GGAAAC",
+   6
+  ],
+  [
+   "CGAAAG",
+   5
+  ],
+  [
+   "CAAACG",
+   5
+  ],
+  [
+   "UAAAAG",
+   4
+  ],
+  [
+   "AAAUAU",
+   4
+  ],
+  [
+   "GAAAUC",
+   4
+  ],
+  [
+   "AAUAAU",
+   3
+  ],
+  [
+   "UACAAA",
+   3
+  ]
+ ],
+ "mean_gc_pair_frac": 0.34,
+ "mean_gu_pair_frac": 0.2641,
+ "note": "aggregate counts only; no sequences/structures"
+}
