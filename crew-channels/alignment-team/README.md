@@ -65,3 +65,17 @@ checklist validator (fail-closed), falsifier registry. Stdlib only.
 Falsifier for the team itself: if floors hold unchanged for 4 more cycles
 with diversity lanes actually run, the lane design is wrong — redesign
 with Ray, do not just add evals.
+
+## Biophysical Booster lane (Dec 18, 2026)
+
+`biophysical_booster.py` — safe Python port of Ray's
+`EternaBiophysicalBooster` JS: constraint components across states,
+locks-first backtracking sampler, synthesis penalty, G-boost,
+single/2-state heuristic loss, seeded annealing. Candidate-only:
+no applet, no submit path, `exact_gate="UNVERIFIED"` unless
+independently computed exact metrics pass the unchanged gate
+(Turner1999 dangles=1, delta 0, bp 0, viol 0, margin > 0,
+run < N, locks first). JS silent-default/crash/side-effect issues
+fixed fail-closed. Loss weights are heuristics; falsifier: no
+exact-margin win vs floor-seeded baseline at equal evals =
+retire/retune. Tests 9/9 in `tests/test_biophysical_booster.py`.
