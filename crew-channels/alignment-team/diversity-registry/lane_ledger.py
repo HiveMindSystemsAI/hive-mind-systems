@@ -146,6 +146,22 @@ the 08:14 code):
   rewrite into other canonical values remains what checkpoint pins
   are for -- noted, not claimed solved.)
 
+Cross-entry hardening (09:14, probe-demonstrated bypass of the
+08:44 code):
+- verify_chain() revalidated each entry alone (schema, canonical
+  identity, falsifier) but none of the cross-entry invariants
+  record() enforces: cycles nondecreasing (no backdating), no
+  duplicate (cycle, lane), no duplicate basin within a cycle.
+  Editing the fourth tie's cycle 3 -> 0 and rehashing verified
+  True and un-retired the hypothesis (distinct tied cycles 4 -> 3,
+  the duplicate (cycle, lane) and duplicate basin record() refuses
+  riding in through the stored-entry door); duplicate-basin,
+  duplicate-(cycle, lane), and decreasing-cycle rehashes likewise
+  verified. verify_chain() now re-checks all three invariants
+  across the chain; honest ledgers satisfy them by construction
+  (multi-lane same cycle, same lane/basin in a later cycle, and
+  sparse cycle numbers all stay valid).
+
 Blind-first/diversity/falsifier: outcomes are recorded after a blind
 round reveals (never edited after), diversity is enforced by the
 duplicate-basin refusal, and every hypothesis entry must carry its
@@ -437,14 +453,33 @@ class LaneOutcomeLedger:
 
         Malformed entries (deleted keys, non-dict, wrong-typed fields,
         non-JSON values) are tampering, not exceptions for callers to
-        crash on -- the check exists to catch exactly those.
+        crash on -- the check exists to catch exactly those. The
+        cross-entry invariants record() enforces are re-checked too:
+        cycles nondecreasing, no duplicate (cycle, lane), no
+        duplicate basin within a cycle -- a rehashed backdated or
+        duplicated entry is one record() could never have written.
         """
         prev = "genesis"
+        prev_cycle = None
+        seen_lane_cycles = set()
+        seen_basin_cycles = set()
         for index, entry in enumerate(self._entries):
             if not _entry_schema_ok(entry):
                 return False
             if entry["seq"] != index or entry["prev_hash"] != prev:
                 return False
+            if prev_cycle is not None and entry["cycle"] < prev_cycle:
+                return False
+            lane_cycle = (entry["cycle"], entry["lane"])
+            if lane_cycle in seen_lane_cycles:
+                return False
+            seen_lane_cycles.add(lane_cycle)
+            if entry["basin"] is not None:
+                basin_cycle = (entry["cycle"], tuple(entry["basin"]))
+                if basin_cycle in seen_basin_cycles:
+                    return False
+                seen_basin_cycles.add(basin_cycle)
+            prev_cycle = entry["cycle"]
             try:
                 digest = _entry_hash(entry)
             except (TypeError, ValueError, UnicodeEncodeError):

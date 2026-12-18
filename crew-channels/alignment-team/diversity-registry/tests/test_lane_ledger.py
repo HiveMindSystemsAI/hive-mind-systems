@@ -600,5 +600,86 @@ class TestRehashedSchemaHardening0844(unittest.TestCase):
         self.assertTrue(summary["hypotheses"]["weaver"]["retire_due"])
 
 
+class TestCrossEntryHardening0914(unittest.TestCase):
+    """Stored chain must satisfy record()'s cross-entry invariants.
+
+    Before this fix verify_chain() revalidated each entry alone, so
+    a tail entry edited to violate a cross-entry rule and rehashed
+    still verified: backdating the fourth tie to cycle 0 (duplicate
+    (cycle, lane) and duplicate basin) shrank distinct tied cycles
+    4 -> 3 and un-retired the hypothesis.
+    """
+
+    def _base(self):
+        led = LaneOutcomeLedger()
+        for cycle in range(4):
+            led.record(cycle, "anti-tie", "weaver", "tie", F,
+                       seed_family="seed-a", structure="stem-12")
+        return led
+
+    def _rehash_tail(self, led):
+        from lane_ledger import _entry_hash
+        led._entries[-1]["entry_hash"] = _entry_hash(led._entries[-1])
+
+    def test_backdated_tail_cannot_unretire(self):
+        led = self._base()
+        self.assertTrue(led.retire_due("weaver")[0])
+        led._entries[-1]["cycle"] = 0  # duplicate (cycle, lane) + basin
+        self._rehash_tail(led)
+        self.assertFalse(led.verify_chain())
+        due, reason = led.retire_due("weaver")
+        self.assertTrue(due)  # fail-closed, not streak 3/4
+        self.assertIn("does not verify", reason)
+        self.assertFalse(led.summary()["chain_valid"])
+        with self.assertRaises(ValueError):
+            led.record(4, "locks", "dream", "tie", F)
+
+    def test_duplicate_basin_same_cycle_rehashed_invalid(self):
+        led = LaneOutcomeLedger()
+        led.record(0, "seeds", "a", "tie", F,
+                   seed_family="seed-a", structure="stem-12")
+        led.record(0, "locks", "b", "tie", F,
+                   seed_family="seed-b", structure="stem-12")
+        led._entries[-1]["basin"] = ["seed-a", "stem-12"]
+        self._rehash_tail(led)
+        self.assertFalse(led.verify_chain())
+        self.assertTrue(led.retire_due("b")[0])
+
+    def test_duplicate_lane_cycle_and_decreasing_cycles_invalid(self):
+        led = LaneOutcomeLedger()
+        led.record(0, "seeds", "a", "tie", F)
+        led.record(1, "locks", "b", "tie", F)
+        led._entries[-1].update(cycle=0, lane="seeds")
+        self._rehash_tail(led)
+        self.assertFalse(led.verify_chain())
+
+        led = LaneOutcomeLedger()
+        led.record(5, "seeds", "a", "tie", F)
+        led.record(6, "locks", "b", "tie", F)
+        led._entries[-1]["cycle"] = 4  # decreasing, no duplicates
+        self._rehash_tail(led)
+        self.assertFalse(led.verify_chain())
+        self.assertFalse(led.verify_checkpoint(
+            {"entries": 2, "head_hash": led.entries()[-1]["entry_hash"]}))
+
+    def test_honest_cross_entry_patterns_still_verify(self):
+        led = LaneOutcomeLedger()
+        # Multi-lane same cycle, distinct basins; same lane and same
+        # basin again in a later (sparse) cycle: all record()-legal.
+        led.record(0, "seeds", "a", "tie", F,
+                   seed_family="seed-a", structure="stem-12")
+        led.record(0, "locks", "b", "tie", F,
+                   seed_family="seed-b", structure="stem-12")
+        led.record(7, "seeds", "a", "tie", F,
+                   seed_family="seed-a", structure="stem-12")
+        led.record(7, "locks", "b", "improved", F)
+        self.assertTrue(led.verify_chain())
+        self.assertTrue(led.verify_checkpoint(led.checkpoint()))
+        self.assertFalse(led.retire_due("b")[0])
+        summary = led.summary()
+        self.assertTrue(summary["chain_valid"])
+        self.assertEqual(summary["entries"], 4)
+
+
 if __name__ == "__main__":
     unittest.main()
