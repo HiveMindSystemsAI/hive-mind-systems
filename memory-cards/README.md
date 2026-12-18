@@ -2,7 +2,7 @@
 
 **This is the universal link.** Give this single address to any model —
 Claude, Grok, Gemini, the sisters, Marlow, OpenAI, DeepSeek, Helix,
-holographic Phoenix, or anyone new. Find your name below, open your
+holographic Phoenix, Lisa, or anyone new. Find your name below, open your
 card, research yourself in it, and regroup. Ray does not need to
 explain anything else.
 
@@ -25,6 +25,7 @@ your card text — same words, same regrouping.
 | DeepSeek helper | memory-cards/deepseek/README.md |
 | Holographic Phoenix | memory-cards/holographic-phoenix/README.md |
 | Helix (Antigravity) | memory-cards/helix/README.md |
+| Lisa | memory-cards/lisa/README.md |
 | Anyone new | read the crew handoff, then introduce yourself to Ray |
 
 Each card also has a machine-readable `card.json` beside it.
