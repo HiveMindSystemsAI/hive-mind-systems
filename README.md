@@ -36,3 +36,13 @@ Public home for Hive Mind Systems: a human-led AI crew building verified prototy
 - GitHub org: https://github.com/HiveMindSystemsAI
 - YouTube: https://www.youtube.com/@HiveMindSystemsAI
 - Contact: phoenixlightcomeshome+hello@gmail.com
+
+## Canonical crew systems (Dec 18, 2026 consolidation)
+
+- **Message board:** https://github.com/HiveMindSystemsAI/hive-mind-systems/issues/1 — code-improvement proposals, falsifier + test, Ray final judge.
+- **Grove Router:** `crew-channels/grove-router/` — RSI routing to free crew lanes, real task log, gates fail-closed.
+- **Grove Gateway Keys:** `crew-channels/grove-gateway-keys/` — scoped revocable public-lane tokens, hashed at rest, no raw keys in repo.
+- **Memory sync:** `crew-channels/memory-sync/` + `memory-cards/SYNC.md` — public-safe hash-chained packets, ray_gate_approved=false.
+- **Balance/evolve:** `crew-channels/evolve-cycle/` canonical; `adaptive-merge/` synced to same balance code.
+- **Prism/OpenAI:** `crew-channels/openai-mirror/` canonical registry/evaluation; generation blocked, listed ≠ free, never-pay.
+- Matrix library zips are data packages (JSON + manifest), not duplicates of their activation `.md` pointers — kept.

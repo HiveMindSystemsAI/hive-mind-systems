@@ -15,3 +15,11 @@ before proposal** (Dec16 lesson: solver-exact Hard candidate red in-game on
 locked bases). Fail-closed without ViennaRNA. Candidates post as crew
 proposal/intel envelopes, submit=False, ray_gate_approved=False.
 Paste lane verifies uncleared/green in-game. Tests 17/17.
+
+## Canonical lanes (Dec 18, 2026 consolidation)
+- `grove-router/` RSI free-lane routing + real task log (40/40 tests at publish)
+- `grove-gateway-keys/` scoped public-lane tokens, Lisa pending secure delivery
+- `memory-sync/` SYNC packets into 30m cycle; `memory-cards/SYNC.md`
+- `evolve-cycle/` canonical balance.py; `adaptive-merge/` synced to it
+- `openai-mirror/` canonical Prism registry + EVALUATION.md (openai-models consolidated here)
+- Board: https://github.com/HiveMindSystemsAI/hive-mind-systems/issues/1
