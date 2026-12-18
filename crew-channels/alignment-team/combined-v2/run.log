@@ -1,0 +1,13 @@
+Depth baseline cost 2.2 floor 2.2 delta 1.2 margin -1.2 ed 15.9671 exact False evals 256428
+Basic Boosting baseline cost 2.7 floor 2.7 delta 1.7 margin -1.7 ed 17.1156 exact False evals 187149
+Depth combined_v2_noed cost 2.2 floor 2.2 delta 1.2 margin -1.2 ed 15.9671 exact False evals 805
+Depth combined_v2 cost 2.2 floor 2.2 delta 1.2 margin -1.2 ed 15.9671 exact False evals 335
+Tesla's Bag o' Tricks- combined_v2 cost 3.0 floor 3.0 delta 0.0 margin 0.0 ed 12.8824 exact False evals 1306
+Basic Boosting combined_v2_noed cost 2.7 floor 2.7 delta 1.7 margin -1.7 ed 17.1156 exact False evals 3505
+Tesla's Bag o' Tricks- baseline cost 3.0 floor 3.0 delta 0.0 margin 0.0 ed 12.8824 exact False evals 6082
+Basic Boosting combined_v2 cost 2.7 floor 2.7 delta 1.7 margin -1.7 ed 17.1156 exact False evals 759
+Tesla's Bag o' Tricks- combined_v2_noed cost 3.0 floor 3.0 delta 0.0 margin 0.0 ed 12.8824 exact False evals 2909
+Malcolm's 925th mod combined_v2_noed cost 3.16 floor 3.16 delta 2.16 margin -2.16 ed 15.8941 exact False evals 2093
+Malcolm's 925th mod combined_v2 cost 3.16 floor 3.16 delta 2.16 margin -2.16 ed 15.8941 exact False evals 530
+Malcolm's 925th mod baseline cost 3.16 floor 3.16 delta 2.16 margin -2.16 ed 15.8941 exact False evals 5329
+runs 12 floor beats 0 unique exact 0
