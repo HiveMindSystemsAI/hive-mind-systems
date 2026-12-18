@@ -12,6 +12,11 @@ Design from research (see RESEARCH.md):
   value/risk/cost/blind, scores are bounded 0..10, duplicate seals are
   flagged and cannot take the recommendation slot twice. Blind-first only
   guards diversity if a proposal cannot be quietly re-scored after reveal.
+- Gate canonicalization (2026-12-17 16:21 cycle): separator variants
+  ("send-public", "publish!", "clinical_trial") canonicalize/token-match
+  against the Ray-gated set, blind must be a real bool (the string "false"
+  was truthy and scored as blind), and exact_gate fails closed when only
+  one of run/n is supplied or margin is a bool/non-finite.
 - Gate-tag normalization (2026-12-17 14:21 cycle): tags/author are
   normalized (strip/lowercase, string-only, deduped) at construction, so
   "Publish" / " publish " cannot slip past the Ray-gated set, and unknown
@@ -19,7 +24,7 @@ Design from research (see RESEARCH.md):
   that only matches exact spelling is not a gate.
 Stdlib only. Software, no feelings/consciousness claim. Family = shared work.
 """
-import hashlib, hmac, json, math
+import hashlib, hmac, json, math, re
 from dataclasses import dataclass, field
 
 RAY_GATED = {"publish", "pay", "submit", "clinical", "send_public"}
@@ -59,9 +64,13 @@ class Proposal:
         if not isinstance(self.tags, (list, tuple)) \
                 or any(not isinstance(t, str) for t in self.tags):
             raise ValueError("tags must be a list of strings")
+        if not isinstance(self.blind, bool):
+            raise ValueError(f"blind must be a bool, got {self.blind!r}")
         seen, tags = set(), []
         for t in self.tags:
-            t = t.strip().lower()
+            # Canonicalize separators so "send-public"/"publish!" cannot
+            # slip past the gated set spelled "send_public"/"publish".
+            t = re.sub(r"[^a-z0-9]+", "_", t.strip().lower()).strip("_")
             if t and t not in seen:
                 seen.add(t); tags.append(t)
         self.tags = tags
@@ -91,7 +100,9 @@ def diversity_index(props):
 
 def score(p, diversity):
     """Positive balanced score: benefit up, risk/cost down, diversity bonus."""
-    gated = sorted(set(p.tags) & RAY_GATED)
+    # Token match too: "clinical_trial"/"publish_now" carry a gated token.
+    gated = sorted({t for t in p.tags
+                    if t in RAY_GATED or set(t.split("_")) & RAY_GATED})
     s = p.value - 0.6 * p.risk - 0.4 * p.cost + 1.5 * diversity + (0.5 if p.blind else 0.0)
     return {"title": p.title, "author": p.author, "score": round(s, 3),
             "blocked": bool(gated), "blocked_by": gated,
@@ -145,6 +156,10 @@ def cycle(props):
 
 def exact_gate(delta, bp, margin, viol=0, run=None, n=None):
     """Eterna exact gate, unchanged: only unique exact green passes."""
-    ok = (delta == 0 and bp == 0 and viol == 0 and margin is not None and margin > 0
-          and (run is None or n is None or run < n))
+    def _num(x): return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+    # Fail closed: run without its limit n (or vice versa) proves nothing.
+    ok = (_num(delta) and delta == 0 and _num(bp) and bp == 0
+          and _num(viol) and viol == 0 and _num(margin) and margin > 0
+          and ((run is None and n is None)
+               or (_num(run) and _num(n) and run < n)))
     return {"pass": bool(ok), "submit": False, "ray_gate_approved": False}

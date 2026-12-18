@@ -96,6 +96,28 @@ def test_unknown_author_visible_in_reveal():
     assert r["unknown_authors"] == ["newhelper"]
     assert r["reveal_order_junior_first"] == ["phoenix", "newhelper"]
 
+# --- 2026-12-17 16:21 cycle: gate canonicalization / fail-closed ---
+def test_gated_tag_separator_variants_blocked():
+    for tags in (["send-public"], ["send public"], ["publish!"],
+                 ["publish_now"], ["clinical_trial"], ["send__public"]):
+        r = cycle([P("phoenix", "x", tags, value=10, risk=0, cost=0),
+                   P("helix", "sandbox test", ["sandbox"], value=2)])
+        assert r["ranked"][0]["blocked"], tags
+        assert r["recommendation"] == "sandbox test", tags
+
+def test_blind_must_be_bool():
+    for bad in ("false", "true", 1, 0, None):
+        with pytest.raises(ValueError):
+            P("helix", "x", ["sandbox"], blind=bad)
+
+def test_exact_gate_fails_closed():
+    assert exact_gate(0, 0, 0.1, run=3, n=4)["pass"]
+    assert not exact_gate(0, 0, 0.1, run=99)["pass"]       # run w/o limit
+    assert not exact_gate(0, 0, 0.1, n=4)["pass"]          # limit w/o run
+    assert not exact_gate(0, 0, True)["pass"]               # bool margin
+    assert not exact_gate(0, 0, float("inf"))["pass"]
+    assert not exact_gate("0", 0, 0.1)["pass"]
+
 if __name__ == "__main__":
     import traceback
     fns = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_")]
