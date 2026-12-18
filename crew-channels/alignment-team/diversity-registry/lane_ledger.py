@@ -96,6 +96,20 @@ code):
   wording, punctuation, symbols, and zero-width padding are untouched
   and still stored as written (stripped).
 
+Surrogate hardening (07:44, probe-demonstrated bypass of the 07:14
+code):
+- A falsifier carrying an unpaired surrogate (U+D800-U+DFFF, category
+  Cs) was accepted and hash-chained: _entry_hash() uses json.dumps
+  with ensure_ascii, which escapes surrogates instead of failing, so
+  the chain verified -- but the stored entry then crashed every
+  UTF-8 export or report that printed it (UnicodeEncodeError), a
+  poisoned record that could neither be shown nor shipped. Identity
+  fields were already safe (_norm() maps surrogates to dashes, and a
+  surrogate-only name is refused). _check_falsifier() now refuses
+  category Cs outright. No honest text is lost: valid Unicode text
+  never contains unpaired surrogates (emoji and other astral
+  characters are single code points in Python 3 and stay accepted).
+
 Blind-first/diversity/falsifier: outcomes are recorded after a blind
 round reveals (never edited after), diversity is enforced by the
 duplicate-basin refusal, and every hypothesis entry must carry its
@@ -198,19 +212,24 @@ def _check_falsifier(value):
     tag characters (invisible payload) must not ride verbatim into
     the chain and every report that prints it. One claim, one line:
     those are refused outright; tab is the only control allowed.
+
+    Unpaired surrogates (category Cs) are refused too: json
+    ensure_ascii escaping let them hash-chain and verify, but the
+    stored entry then crashed every UTF-8 export/report -- a
+    poisoned record. Valid text never contains them.
     """
     if not isinstance(value, str) or isinstance(value, bool):
         raise ValueError("falsifier required: age is measured against it")
     for ch in value:
         if ch == "\t":
             continue
-        if (unicodedata.category(ch) in ("Cc", "Zl", "Zp")
+        if (unicodedata.category(ch) in ("Cc", "Cs", "Zl", "Zp")
                 or ch in _BIDI_CONTROLS
                 or "\U000e0000" <= ch <= "\U000e007f"):
             raise ValueError(
-                "falsifier refused: control, line-separator, bidi, or "
-                "tag characters state no claim and must not ride "
-                "verbatim into reports (one claim, one line)")
+                "falsifier refused: control, surrogate, line-separator, "
+                "bidi, or tag characters state no claim and must not "
+                "ride verbatim into reports (one claim, one line)")
     text = unicodedata.normalize("NFKC", value)
     text = unicodedata.normalize("NFKD", text)
     visible = "".join(

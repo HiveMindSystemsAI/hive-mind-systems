@@ -405,5 +405,48 @@ class TestControlBidiHardening0714(unittest.TestCase):
         self.assertTrue(led.verify_chain())
 
 
+class TestSurrogateHardening0744(unittest.TestCase):
+    """Unpaired surrogates must not poison the stored falsifier.
+
+    Escapes on purpose. Before this fix a falsifier carrying a lone
+    surrogate was accepted and hash-chained (json ensure_ascii
+    escapes surrogates, so the chain verified), but the stored entry
+    crashed every UTF-8 export/report with UnicodeEncodeError.
+    """
+
+    HOSTILE = ("margin > 0 \ud800",          # lone high surrogate
+               "margin > 0 \udc00",          # lone low surrogate
+               "margin > 0 \ud83d\ude00",    # pair as two code units
+               "\udfffmargin > 0")
+
+    def test_surrogate_falsifier_refused(self):
+        led = LaneOutcomeLedger()
+        for bad in self.HOSTILE:
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                led.record(0, "lane", "hyp", "tie", bad)
+        self.assertEqual(led.entries(), [])  # nothing slipped in
+
+    def test_honest_astral_and_rtl_falsifier_still_accepted(self):
+        import json
+        led = LaneOutcomeLedger()
+        honest = ("margin > 0 \U0001f600 in 4 cycles",  # emoji, 1 code point
+                  "\u05de\u05e8\u05d5\u05d5\u05d7 > 0",  # Hebrew, no bidi ctl
+                  "cafe\u0301 margin > 0")               # combining accent
+        for cycle, text in enumerate(honest):
+            entry = led.record(cycle, "lane", "hyp", "tie", text)
+            self.assertEqual(entry["falsifier"], text.strip())
+            # Stored entries must survive a UTF-8 export verbatim.
+            json.dumps(entry, ensure_ascii=False).encode("utf-8")
+        self.assertTrue(led.verify_chain())
+
+    def test_surrogate_identity_still_folds_not_poisons(self):
+        led = LaneOutcomeLedger()
+        entry = led.record(0, "la\ud800ne", "hyp", "tie", F)
+        self.assertEqual(entry["lane"], "la-ne")
+        entry["lane"].encode("utf-8")  # canonical identity is clean
+        with self.assertRaises(ValueError):
+            led.record(1, "\ud800", "hyp", "tie", F)
+
+
 if __name__ == "__main__":
     unittest.main()
