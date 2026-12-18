@@ -1,5 +1,5 @@
 """Lane-outcome ledger + falsifier-age retire logic (evolve 2026-12-18 04:44 PST;
-integrity hardening 05:14 PST -- see below).
+integrity hardening 05:14 + 05:44 PST -- see below).
 
 Fresh own code, stdlib only, public-safe: no secrets, no private memory,
 no invented crew answers. Extends diversity_registry.py (commit 7550b27),
@@ -39,6 +39,19 @@ Integrity hardening (05:14, probe-demonstrated bypasses of the 04:44 code):
   one cycle is one tied cycle, not retire_after. A cycle containing an
   improved/falsified entry for the hypothesis breaks the streak.
 
+Identity hardening (05:44, probe-demonstrated bypass of the 05:14 code):
+- _norm() canonicalizes identity spellings beyond case/space/underscore/
+  dash: NFKC + casefold, zero-width/format characters and combining
+  marks dropped, and every run of non-alphanumeric characters becomes
+  one dash. Before, "seed.a"/"seed/a", fullwidth, zero-width, and
+  accented spellings of a recorded basin were accepted as a new basin
+  in the same cycle, and respelling a retire-due hypothesis
+  ("weaver" -> accented/fullwidth/zero-width variant) reset its streak
+  to "never recorded". Variants are now the same identity everywhere
+  (lane, hypothesis, basin); a name with no alphanumeric content at
+  all is refused. Residual: cross-script homoglyphs (e.g. Cyrillic
+  lookalike letters) still differ -- noted, not silently claimed fixed.
+
 Blind-first/diversity/falsifier: outcomes are recorded after a blind
 round reveals (never edited after), diversity is enforced by the
 duplicate-basin refusal, and every hypothesis entry must carry its
@@ -49,15 +62,33 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import unicodedata
 
 _OUTCOMES = ("tie", "held", "improved", "falsified")
-_SEPARATORS = re.compile(r"[\s_\-]+")
+_DASHES = re.compile(r"-+")
 
 
 def _norm(value, field):
+    """Canonical identity spelling, fail-closed.
+
+    NFKC folds fullwidth/ligature forms, casefold folds case (incl.
+    sharp-s), format characters (zero-width space/joiner, BOM) and
+    combining marks (accents) are dropped, and any run of
+    non-alphanumeric characters collapses to one dash -- so respelling
+    a lane/hypothesis/basin cannot mint a fresh identity. Non-Latin
+    letters are kept (they are alphanumeric); a value with no
+    alphanumeric content is refused.
+    """
     if not isinstance(value, str) or isinstance(value, bool):
         raise ValueError(f"{field} must be a non-empty string")
-    cleaned = _SEPARATORS.sub("-", value.strip().lower()).strip("-")
+    text = unicodedata.normalize("NFKC", value).casefold()
+    text = unicodedata.normalize("NFKD", text)
+    text = "".join(
+        ch for ch in text
+        if unicodedata.category(ch) not in ("Cf", "Mn", "Me"))
+    text = unicodedata.normalize("NFC", text)
+    cleaned = _DASHES.sub(
+        "-", "".join(ch if ch.isalnum() else "-" for ch in text)).strip("-")
     if not cleaned:
         raise ValueError(f"{field} must be a non-empty string")
     return cleaned

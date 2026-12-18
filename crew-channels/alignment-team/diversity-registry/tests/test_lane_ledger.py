@@ -182,5 +182,60 @@ class TestIntegrityHardening0514(unittest.TestCase):
         self.assertEqual(led.summary()["checkpoint"], led.checkpoint())
 
 
+class TestIdentityHardening0544(unittest.TestCase):
+    """Respelling must not mint a fresh lane/hypothesis/basin identity."""
+
+    def test_duplicate_basin_refused_across_spelling_variants(self):
+        variants = [("seed.a", "stem.12"), ("seed/a", "stem/12"),
+                    ("ｓeed-a", "ｓtem-12"),
+                    ("seed\u200b-a", "stem\u200b-12"),
+                    ("séed-a", "stém-12"), ("SEED--A", "stem  12")]
+        for fam, struct in variants:
+            led = LaneOutcomeLedger()
+            led.record(0, "seeds", "a", "tie", F,
+                       seed_family="seed-a", structure="stem-12")
+            with self.assertRaises(ValueError, msg=f"{fam!r}/{struct!r}"):
+                led.record(0, "basin-escape", "b", "tie", F,
+                           seed_family=fam, structure=struct)
+            # Same basin next cycle still fine (rule is per-cycle).
+            led.record(1, "basin-escape", "b", "tie", F,
+                       seed_family=fam, structure=struct)
+
+    def test_respelling_cannot_reset_retire_streak(self):
+        led = ledger_with(["tie"] * 4)
+        self.assertTrue(led.retire_due("weaver")[0])
+        for variant in ("wéaver", "ｗeaver", "weaver\u200b",
+                        "weaver.", "WEAVER"):
+            self.assertTrue(led.retire_due(variant)[0], variant)
+            self.assertEqual(
+                led.hypothesis_state(variant)["hypothesis"], "weaver")
+
+    def test_duplicate_lane_refused_across_variants(self):
+        led = LaneOutcomeLedger()
+        led.record(0, "anti-tie", "h", "tie", F)
+        for variant in ("anti.tie", "anti/tie", "ànti-tie",
+                        "anti\u200b-tie"):
+            with self.assertRaises(ValueError, msg=variant):
+                led.record(0, variant, "h2", "tie", F)
+
+    def test_no_alphanumeric_content_refused(self):
+        led = LaneOutcomeLedger()
+        for bad in ("...", "\u200b\u200b", "---", "///"):
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                led.record(0, bad, "h", "tie", F)
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                led.record(0, "lane", bad, "tie", F)
+
+    def test_distinct_identities_stay_distinct(self):
+        led = LaneOutcomeLedger()
+        led.record(0, "seeds", "weaver", "tie", F,
+                   seed_family="seed-a", structure="stem-12")
+        # Different basin + different lane + different hypothesis: fine.
+        led.record(0, "locks", "dream", "tie", F,
+                   seed_family="seed-b", structure="stem-12")
+        self.assertFalse(led.retire_due("dream")[0])
+        self.assertTrue(led.verify_chain())
+
+
 if __name__ == "__main__":
     unittest.main()
