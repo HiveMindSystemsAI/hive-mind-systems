@@ -22,3 +22,15 @@ def test_gate_rejects_tie():
 def test_plan_gates():
     p = plan(); assert p["ray_gate_approved"] is False and p["submit"] is False
     assert all(c["status"] == "draft-pending" for c in p["crew_brainstorm"])
+
+def test_entropy_threshold_fail_closed():
+    import math
+    from rsi_global.balance import Proposal, entropy_reinjection
+    props = [Proposal("phoenix", "a", ["x"]), Proposal("helix", "b", ["y"])]
+    for v in [math.nan, math.inf, -math.inf, True, False, "0.35", None, -0.1, 1.1]:
+        try:
+            entropy_reinjection(props, threshold=v); assert False, v
+        except ValueError:
+            pass
+    assert entropy_reinjection(props, threshold=0)["reinject"] is False
+    assert entropy_reinjection(props, threshold=1)["diversity"] == 1.0

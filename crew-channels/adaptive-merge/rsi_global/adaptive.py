@@ -23,10 +23,15 @@ from .rsi_loop import BlindProposal, FalsificationLedger, run_shadow_canary
 RAY_GATED_TAGS = frozenset({"publish", "pay", "submit", "clinical", "send_public"})
 CAPABILITY_STATUS = frozenset({"available", "planned", "blocked"})
 
-def _unit(name, v):
-    if not (0.0 <= float(v) <= 1.0):
-        raise ValueError(f"{name} must be in [0,1], got {v}")
+def _finite(name, v, lo, hi):
+    """Bool/type first, finite, range — fail closed ValueError (2026-12-18)."""
+    if isinstance(v, bool) or not isinstance(v, (int, float)) \
+            or not math.isfinite(v) or not lo <= v <= hi:
+        raise ValueError(f"{name} must be a finite number in [{lo},{hi}], got {v!r}")
     return float(v)
+
+def _unit(name, v):
+    return _finite(name, v, 0.0, 1.0)
 
 @dataclass
 class Capability:
@@ -82,8 +87,8 @@ class Pathway:
         self.p_success = _unit("p_success", self.p_success)
         self.risk = _unit("risk", self.risk)
         self.reversibility = _unit("reversibility", self.reversibility)
-        if not (0.0 <= self.value <= 10.0 and 0.0 <= self.cost <= 10.0):
-            raise ValueError("value/cost must be in [0,10]")
+        self.value = _finite("value", self.value, 0.0, 10.0)
+        self.cost = _finite("cost", self.cost, 0.0, 10.0)
         if self.alpha == 0.0 and self.beta == 0.0:  # weak prior, strength 4
             self.alpha = 1.0 + 3.0 * self.p_success
             self.beta = 1.0 + 3.0 * (1.0 - self.p_success)
@@ -94,8 +99,9 @@ class Pathway:
         return self.alpha / (self.alpha + self.beta)
     def observe(self, success, weight=1.0):
         """Adaptive update: canary/real outcomes move the posterior."""
-        if weight <= 0:
-            raise ValueError("weight must be positive")
+        if isinstance(weight, bool) or not isinstance(weight, (int, float)) \
+                or not math.isfinite(weight) or weight <= 0:
+            raise ValueError(f"weight must be a finite positive number, got {weight!r}")
         if success:
             self.alpha += weight
         else:
@@ -114,6 +120,12 @@ class ChooserConfig:
     ucb_c: float = 0.7             # exploration strength
     max_risk: float = 0.8          # hard gate
     budget: float = 10.0           # hard gate on cost
+    def __post_init__(self):
+        for name in ("risk_lambda", "cost_lambda", "uncertainty_lambda",
+                     "reversibility_bonus", "maturity_bonus", "planned_penalty",
+                     "ucb_c", "budget"):
+            setattr(self, name, _finite(name, getattr(self, name), 0.0, 1e9))
+        self.max_risk = _unit("max_risk", self.max_risk)
 
 class PathwayChooser:
     def __init__(self, registry, config=None):

@@ -56,7 +56,13 @@ def score(p, diversity):
             "ray_gate_approved": False, "submit": False, "seal": p.seal()[:16]}
 
 def entropy_reinjection(props, threshold=0.35):
-    """If diversity collapses, prescribe wild-card lanes (not more sameness)."""
+    """If diversity collapses, prescribe wild-card lanes (not more sameness).
+
+    Threshold validated fail-closed (2026-12-18 sibling fix, matching
+    evolve-cycle 85330ab): bool/type first, finite 0..1, ValueError."""
+    if isinstance(threshold, bool) or not isinstance(threshold, (int, float)) \
+            or not math.isfinite(threshold) or not 0 <= threshold <= 1:
+        raise ValueError(f"threshold must be a finite number in 0..1, got {threshold!r}")
     d = diversity_index(props)
     if d >= threshold:
         return {"diversity": d, "reinject": False, "lanes": []}

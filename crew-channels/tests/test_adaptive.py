@@ -1,4 +1,4 @@
-import unittest
+import math, unittest
 from rsi_global.adaptive import (Capability, CapabilityRegistry, Pathway,
     PathwayChooser, ChooserConfig, default_registry, default_pathways)
 from rsi_global.crew_channel import CrewChannelBus
@@ -72,6 +72,26 @@ class TestAdaptive(unittest.TestCase):
         c = PathwayChooser(default_registry())
         self.assertEqual([e["pathway"] for e in c.rank(default_pathways())],
                          [e["pathway"] for e in c.rank(default_pathways())])
+
+    def test_sibling_validators_fail_closed(self):
+        bad = [math.nan, math.inf, -math.inf, True, False, "0.5", None, -0.1, 1.1]
+        for v in bad:
+            with self.assertRaises(ValueError): Capability("s", "x", v)
+            with self.assertRaises(ValueError): Pathway("x", "g", ["a"], 5, v)
+            with self.assertRaises(ValueError): ChooserConfig(max_risk=v)
+        for v in [math.nan, math.inf, True, "5", None, -1, 11]:
+            with self.assertRaises(ValueError): Pathway("x", "g", ["a"], v, 0.5)
+            with self.assertRaises(ValueError): Pathway("x", "g", ["a"], 5, 0.5, cost=v)
+        p = Pathway("x", "g", ["a"], 5, 0.5)
+        for w in [math.nan, math.inf, True, "1", None, 0, -1]:
+            with self.assertRaises(ValueError): p.observe(True, weight=w)
+        for kw in [dict(risk_lambda=math.nan), dict(budget=math.inf),
+                   dict(ucb_c=True), dict(cost_lambda="0.3"), dict(budget=-1)]:
+            with self.assertRaises(ValueError): ChooserConfig(**kw)
+        # boundaries honest
+        Pathway("x", "g", ["a"], 0, 0, cost=10, risk=1)
+        Pathway("y", "g", ["a"], 10, 1, cost=0, risk=0)
+        ChooserConfig(max_risk=0, budget=0); ChooserConfig(max_risk=1)
 
 if __name__ == "__main__":
     unittest.main()
