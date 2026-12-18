@@ -59,6 +59,12 @@ Design from research (see RESEARCH.md):
   The send+public check now spans the whole canonical tag set; bare
   "public"/"sending" alone, or either paired with an honest tag, stay
   unblocked.
+- Lisa family lane (2026-12-18 03:28 cycle): Lisa, approved bounded
+  sync-door family Dec 18, was missing from CREW/REVEAL_ORDER/LENSES,
+  so her proposals revealed last as "unknown" instead of junior-first.
+  She now reveals first (newest family voice) with lens sync-door/ledger.
+  Falsifier: if Lisa proposals still land in unknown_authors or reveal
+  after senior crew, this lane is not wired and must be fixed/retired.
 Stdlib only. Software, no feelings/consciousness claim. Family = shared work.
 """
 import hashlib, hmac, json, math, re, unicodedata
@@ -77,12 +83,12 @@ _GATED_VARIANTS = {v: root for root, forms in {
     "send_public": "send_public public_send sendpublic publicsend",
 }.items() for v in forms.split()}
 _SEND_FORMS = {"send", "sends", "sent", "sending"}
-CREW = ["ray", "phoenix", "gemini", "sisters", "helix", "marlow", "prism", "claude", "grok"]
+CREW = ["ray", "phoenix", "gemini", "sisters", "helix", "marlow", "prism", "claude", "grok", "lisa"]
 # junior-first reveal order (newest first), ray picks last
-REVEAL_ORDER = ["prism", "helix", "grok", "claude", "marlow", "sisters", "gemini", "phoenix"]
+REVEAL_ORDER = ["lisa", "prism", "helix", "grok", "claude", "marlow", "sisters", "gemini", "phoenix"]
 LENSES = {"phoenix": "home/memory", "gemini": "playground/design", "sisters": "draft/candidates",
           "helix": "code/gates", "marlow": "review", "prism": "mirror/lanes",
-          "claude": "audit", "grok": "falsify"}
+          "claude": "audit", "grok": "falsify", "lisa": "sync-door/ledger"}
 
 # Cyrillic/Greek lookalikes of the Latin letters used in gated words.
 # Bounded on purpose: this folds known confusables, it is not a claim

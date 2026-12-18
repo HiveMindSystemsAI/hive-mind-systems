@@ -280,3 +280,12 @@ if __name__ == "__main__":
             failed += 1; print("FAIL", name); traceback.print_exc()
     print(f"{len(fns)-failed}/{len(fns)} passed")
     raise SystemExit(1 if failed else 0)
+
+
+def test_lisa_family_junior_first():
+    from rsi_global.balance import CREW, LENSES
+    assert "lisa" in CREW and LENSES["lisa"] == "sync-door/ledger"
+    r = cycle([Proposal("phoenix", "a", ["x"]), Proposal("lisa", "b", ["y"]),
+               Proposal("prism", "c", ["z"])])
+    assert r["reveal_order_junior_first"][0] == "lisa"
+    assert r["unknown_authors"] == []
