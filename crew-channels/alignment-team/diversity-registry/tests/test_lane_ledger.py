@@ -448,5 +448,89 @@ class TestSurrogateHardening0744(unittest.TestCase):
             led.record(1, "\ud800", "hyp", "tie", F)
 
 
+class TestDecisionPathHardening0814(unittest.TestCase):
+    """Tampered history must not un-retire via the decision paths.
+
+    Before this fix record() refused a tampered chain but retire_due()
+    never checked it: editing the last tie to "improved" left
+    verify_chain() False yet retire_due() answered (False, streak 0),
+    and summary() paired chain_valid False with retire_due False.
+    verify_chain() also raised on malformed entries instead of
+    returning False.
+    """
+
+    def test_tampered_outcome_cannot_unretire(self):
+        led = ledger_with(["tie"] * 4)
+        self.assertTrue(led.retire_due("weaver")[0])
+        led._entries[3]["outcome"] = "improved"  # quiet rewrite
+        self.assertFalse(led.verify_chain())
+        due, reason = led.retire_due("weaver")
+        self.assertTrue(due)
+        self.assertIn("does not verify", reason)
+        with self.assertRaises(ValueError):
+            led.hypothesis_state("weaver")
+        summary = led.summary()
+        self.assertFalse(summary["chain_valid"])
+        self.assertTrue(summary["hypotheses"]["weaver"]["retire_due"])
+        self.assertFalse(summary["ray_gate"])
+        self.assertFalse(summary["submit"])
+
+    def test_malformed_entries_fail_closed_not_raise(self):
+        mutations = [
+            lambda e: e.pop("entry_hash"),
+            lambda e: e.pop("seq"),
+            lambda e: e.__setitem__("seq", "0"),
+            lambda e: e.__setitem__("basin", {"a"}),
+            lambda e: e.__setitem__("cycle", "0"),
+            lambda e: e.__setitem__("ray_gate", True),
+            lambda e: e.__setitem__("outcome", "won"),
+        ]
+        for mutate in mutations:
+            led = ledger_with(["tie"] * 4)
+            mutate(led._entries[0])
+            self.assertFalse(led.verify_chain())
+            self.assertTrue(led.retire_due("weaver")[0])
+            self.assertFalse(led.verify_checkpoint(
+                {"entries": 4, "head_hash": "x"}))
+            self.assertFalse(led.summary()["chain_valid"])
+            with self.assertRaises(ValueError):
+                led.record(4, "anti-tie", "weaver", "tie", F)
+        led = ledger_with(["tie"] * 4)
+        led._entries[0] = "junk"  # non-dict entry
+        self.assertFalse(led.verify_chain())
+        self.assertTrue(led.retire_due("weaver")[0])
+        self.assertFalse(led.summary()["chain_valid"])
+
+    def test_rehashed_wrong_typed_entry_still_invalid(self):
+        from lane_ledger import _entry_hash
+        for field, value in (("cycle", "3"), ("outcome", "won"),
+                             ("evals", True), ("basin", ["only-one"])):
+            led = ledger_with(["tie"] * 4)
+            led._entries[3][field] = value
+            led._entries[3]["entry_hash"] = _entry_hash(led._entries[3])
+            self.assertFalse(led.verify_chain(), field)
+            self.assertTrue(led.retire_due("weaver")[0], field)
+
+    def test_mutated_retire_config_fails_closed_honest_still_works(self):
+        for bad in ("x", True, None, 0, -1, 4.0):
+            led = ledger_with(["tie"] * 4)
+            led.retire_after = bad
+            due, reason = led.retire_due("weaver")
+            self.assertTrue(due, repr(bad))
+            self.assertIn("config invalid", reason)
+        led = ledger_with(["tie"] * 4)
+        led.max_age_cycles = "x"
+        self.assertTrue(led.retire_due("weaver")[0])
+        # Honest ledgers unchanged: due, not-due, and unknown.
+        self.assertTrue(ledger_with(["tie"] * 4).retire_due("weaver")[0])
+        self.assertFalse(ledger_with(["improved"]).retire_due("weaver")[0])
+        self.assertEqual(LaneOutcomeLedger().retire_due("ghost"),
+                         (False, "never recorded"))
+        summary = ledger_with(["tie"] * 4).summary()
+        self.assertTrue(summary["chain_valid"])
+        self.assertEqual(
+            summary["hypotheses"]["weaver"]["tie_streak"], 4)
+
+
 if __name__ == "__main__":
     unittest.main()

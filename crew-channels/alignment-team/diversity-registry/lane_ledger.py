@@ -110,6 +110,26 @@ code):
   never contains unpaired surrogates (emoji and other astral
   characters are single code points in Python 3 and stay accepted).
 
+Decision-path hardening (08:14, probe-demonstrated bypass of the
+07:44 code):
+- record() refused to append onto a tampered chain, but the decision
+  paths never checked it: editing the last "tie" to "improved" made
+  verify_chain() False yet retire_due() answered (False, streak 0) --
+  a quietly rewritten history un-retired the hypothesis, and
+  summary() reported chain_valid False beside retire_due False.
+  retire_due() now fails closed (due, with reason) whenever the chain
+  does not verify or the retire config was mutated to an invalid
+  value, hypothesis_state() refuses to summarize tampered history,
+  and summary() marks every hypothesis retire-due on a bad chain.
+- verify_chain() itself raised (KeyError/TypeError) on malformed
+  entries -- deleted keys, non-dict entries, non-JSON values --
+  instead of returning False, so verify_checkpoint()/record()/
+  summary() crashed on exactly the tampering they exist to catch.
+  It now validates the entry schema (exact keys, field types,
+  outcome vocabulary) and returns False, never raises, on any
+  malformed entry -- including one whose hash was recomputed over
+  wrong-typed fields.
+
 Blind-first/diversity/falsifier: outcomes are recorded after a blind
 round reveals (never edited after), diversity is enforced by the
 duplicate-basin refusal, and every hypothesis entry must carry its
@@ -256,6 +276,33 @@ def _copy_entry(entry):
     return copied
 
 
+_ENTRY_KEYS = frozenset({
+    "seq", "cycle", "lane", "hypothesis", "outcome", "falsifier",
+    "basin", "evals", "prev_hash", "entry_hash"})
+
+
+def _entry_schema_ok(entry):
+    """Exact shape record() writes; anything else is tampering."""
+    if not isinstance(entry, dict) or set(entry) != _ENTRY_KEYS:
+        return False
+    for field in ("seq", "cycle", "evals"):
+        value = entry[field]
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            return False
+    for field in ("lane", "hypothesis", "falsifier",
+                  "prev_hash", "entry_hash"):
+        if not isinstance(entry[field], str) or not entry[field]:
+            return False
+    if entry["outcome"] not in _OUTCOMES:
+        return False
+    basin = entry["basin"]
+    if basin is not None and not (
+            isinstance(basin, list) and len(basin) == 2
+            and all(isinstance(part, str) and part for part in basin)):
+        return False
+    return True
+
+
 def _entry_hash(entry):
     payload = {k: v for k, v in entry.items() if k != "entry_hash"}
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
@@ -324,11 +371,12 @@ class LaneOutcomeLedger:
 
     def checkpoint(self):
         """Pin (count, head) so later tail truncation is detectable."""
-        return {
-            "entries": len(self._entries),
-            "head_hash": (self._entries[-1]["entry_hash"]
-                          if self._entries else "genesis"),
-        }
+        head = "genesis"
+        if self._entries:
+            last = self._entries[-1]
+            head = (last.get("entry_hash") if isinstance(last, dict)
+                    else None) or "invalid"
+        return {"entries": len(self._entries), "head_hash": head}
 
     def verify_checkpoint(self, checkpoint):
         """True only if chain verifies AND matches a pinned checkpoint."""
@@ -344,17 +392,37 @@ class LaneOutcomeLedger:
             "entries": count, "head_hash": head}
 
     def verify_chain(self):
+        """True only for an intact chain; False, never raises, otherwise.
+
+        Malformed entries (deleted keys, non-dict, wrong-typed fields,
+        non-JSON values) are tampering, not exceptions for callers to
+        crash on -- the check exists to catch exactly those.
+        """
         prev = "genesis"
         for index, entry in enumerate(self._entries):
+            if not _entry_schema_ok(entry):
+                return False
             if entry["seq"] != index or entry["prev_hash"] != prev:
                 return False
-            if _entry_hash(entry) != entry["entry_hash"]:
+            try:
+                digest = _entry_hash(entry)
+            except (TypeError, ValueError, UnicodeEncodeError):
+                return False
+            if digest != entry["entry_hash"]:
                 return False
             prev = entry["entry_hash"]
         return True
 
     def hypothesis_state(self, hypothesis):
-        """Age/streak summary for one hypothesis, or None if never recorded."""
+        """Age/streak summary for one hypothesis, or None if never recorded.
+
+        Refuses (ValueError) on a chain that does not verify: numbers
+        computed from tampered history would read as honest state.
+        """
+        if not self.verify_chain():
+            raise ValueError(
+                "ledger chain does not verify; refusing to summarize "
+                "tampered history (fail-closed)")
         key = _norm(hypothesis, "hypothesis")
         mine = [e for e in self._entries if e["hypothesis"] == key]
         if not mine:
@@ -388,7 +456,21 @@ class LaneOutcomeLedger:
         }
 
     def retire_due(self, hypothesis):
-        """(due: bool, reason: str) -- retire/retune decision, fail-closed."""
+        """(due: bool, reason: str) -- retire/retune decision, fail-closed.
+
+        A chain that does not verify, or a retire config mutated to an
+        invalid value after construction, is due immediately: neither
+        may quietly un-retire a hypothesis.
+        """
+        if not self.verify_chain():
+            return (True, "ledger chain does not verify; retire/retune "
+                          "fail-closed, tampered history decides nothing")
+        try:
+            _check_count(self.retire_after, "retire_after", 1)
+            _check_count(self.max_age_cycles, "max_age_cycles", 1)
+        except ValueError:
+            return (True, "ledger retire config invalid; retire/retune "
+                          "fail-closed")
         state = self.hypothesis_state(hypothesis)
         if state is None:
             return (False, "never recorded")
@@ -405,15 +487,26 @@ class LaneOutcomeLedger:
                        f"tie streak {state['tie_streak']}/{self.retire_after}")
 
     def summary(self):
-        hypotheses = sorted({e["hypothesis"] for e in self._entries})
+        chain_valid = self.verify_chain()
+        hypotheses = sorted({
+            e["hypothesis"] for e in self._entries
+            if isinstance(e, dict) and isinstance(e.get("hypothesis"), str)})
+        if chain_valid:
+            detail = {h: {**self.hypothesis_state(h),
+                          "retire_due": self.retire_due(h)[0],
+                          "retire_reason": self.retire_due(h)[1]}
+                      for h in hypotheses}
+        else:
+            # Never pair chain_valid False with retire_due False.
+            detail = {h: {"hypothesis": h, "chain_valid": False,
+                          "retire_due": True,
+                          "retire_reason": self.retire_due(h)[1]}
+                      for h in hypotheses}
         return {
             "entries": len(self._entries),
-            "chain_valid": self.verify_chain(),
+            "chain_valid": chain_valid,
             "checkpoint": self.checkpoint(),
-            "hypotheses": {h: {**self.hypothesis_state(h),
-                               "retire_due": self.retire_due(h)[0],
-                               "retire_reason": self.retire_due(h)[1]}
-                           for h in hypotheses},
+            "hypotheses": detail,
             "ray_gate": False,
             "submit": False,
         }
