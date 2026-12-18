@@ -1,0 +1,24 @@
+jobs=20 budget_s=20.0 equal per variant/target
+baseline Depth cost 2.2 floor 2.2 delta 1.2 bp 0 extra 1 margin -1.2 unique_exact False evals 691602
+combined Depth cost 2.2 floor 2.2 delta 1.2 bp 0 extra 1 margin -1.2 unique_exact False evals 1258
+chaos Basic Boosting cost 2.7 floor 2.7 delta 1.7 bp 0 extra 1 margin -1.7 unique_exact False evals 3860
+woven Depth cost 2.2 floor 2.2 delta 1.2 bp 0 extra 1 margin -1.2 unique_exact False evals 1047
+chaos Depth cost 2.2 floor 2.2 delta 1.2 bp 0 extra 1 margin -1.2 unique_exact False evals 4365
+baseline Basic Boosting cost 2.7 floor 2.7 delta 1.7 bp 0 extra 1 margin -1.7 unique_exact False evals 621854
+higgs Depth cost 2.2 floor 2.2 delta 1.2 bp 0 extra 1 margin -1.2 unique_exact False evals 165747
+woven Basic Boosting cost 2.7 floor 2.7 delta 1.7 bp 0 extra 1 margin -1.7 unique_exact False evals 3833
+higgs Basic Boosting cost 2.7 floor 2.7 delta 1.7 bp 0 extra 1 margin -1.7 unique_exact False evals 252592
+baseline Tesla's Bag o' Tricks- cost 3.0 floor 3.0 delta 0.0 bp 1 extra 0 margin 0.0 unique_exact False evals 10181
+woven Tesla's Bag o' Tricks- cost 3.0 floor 3.0 delta 0.0 bp 1 extra 0 margin 0.0 unique_exact False evals 16618
+combined Tesla's Bag o' Tricks- cost 3.0 floor 3.0 delta 0.0 bp 1 extra 0 margin 0.0 unique_exact False evals 4805
+combined Basic Boosting cost 2.7 floor 2.7 delta 1.7 bp 0 extra 1 margin -1.7 unique_exact False evals 3360
+chaos Tesla's Bag o' Tricks- cost 3.0 floor 3.0 delta 0.0 bp 1 extra 0 margin 0.0 unique_exact False evals 9469
+higgs Tesla's Bag o' Tricks- cost 3.0 floor 3.0 delta 0.0 bp 1 extra 0 margin 0.0 unique_exact False evals 82255
+baseline Malcolm's 925th mod cost 3.16 floor 3.16 delta 2.16 bp 0 extra 1 margin -2.16 unique_exact False evals 3409
+chaos Malcolm's 925th mod cost 3.16 floor 3.16 delta 2.16 bp 0 extra 1 margin -2.16 unique_exact False evals 3545
+higgs Malcolm's 925th mod cost 3.16 floor 3.16 delta 2.16 bp 0 extra 1 margin -2.16 unique_exact False evals 12206
+woven Malcolm's 925th mod cost 3.16 floor 3.16 delta 2.16 bp 0 extra 1 margin -2.16 unique_exact False evals 2746
+combined Malcolm's 925th mod cost 3.16 floor 3.16 delta 2.16 bp 0 extra 1 margin -2.16 unique_exact False evals 2797
+UNIQUE-EXACT []
+BEAT-FLOOR []
+TOTAL-EVALS 1897549
