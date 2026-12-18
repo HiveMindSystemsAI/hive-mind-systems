@@ -35,12 +35,31 @@ Design from research (see RESEARCH.md):
   recommendation -- constructor checks never re-ran. score()/cycle()
   now revalidate current state and canonicalize current tags for the
   gate; invisible (zero-width-only) author/title are rejected.
+- Morphological gate variants (2026-12-17 22:21 cycle): probe found
+  action forms of gated words ("republish", "publishing", "payment",
+  "submission", "resubmit", "clinically") and compound reorderings
+  ("public_send", "sendpublic") scored unblocked. An explicit bounded
+  variant map now folds action forms to their gated root; lookalikes
+  that are not the action ("payload", "payday", bare "public"/"sending")
+  stay unblocked, so the gate binds without swallowing honest tags.
 Stdlib only. Software, no feelings/consciousness claim. Family = shared work.
 """
 import hashlib, hmac, json, math, re, unicodedata
 from dataclasses import dataclass, field
 
 RAY_GATED = {"publish", "pay", "submit", "clinical", "send_public"}
+# Explicit action-form variants of the gated roots (bounded on purpose:
+# substring matching would block honest tags like "payload"/"payday").
+_GATED_VARIANTS = {v: root for root, forms in {
+    "publish": "publish publishes published publishing republish "
+               "republishes republished republishing",
+    "pay": "pay pays paid paying payment payments repay repayment repayments",
+    "submit": "submit submits submitted submitting submission submissions "
+              "resubmit resubmits resubmitted resubmitting resubmission",
+    "clinical": "clinical clinically",
+    "send_public": "send_public public_send sendpublic publicsend",
+}.items() for v in forms.split()}
+_SEND_FORMS = {"send", "sends", "sent", "sending"}
 CREW = ["ray", "phoenix", "gemini", "sisters", "helix", "marlow", "prism", "claude", "grok"]
 # junior-first reveal order (newest first), ray picks last
 REVEAL_ORDER = ["prism", "helix", "grok", "claude", "marlow", "sisters", "gemini", "phoenix"]
@@ -172,9 +191,15 @@ def score(p, diversity):
             or not math.isfinite(diversity) or not 0 <= diversity <= 1:
         raise ValueError(f"diversity must be a finite number in 0..1, got {diversity!r}")
     canon_tags = _validate_proposal(p)
-    # Token match too: "clinical_trial"/"publish_now" carry a gated token.
-    gated = sorted({t for t in canon_tags
-                    if t in RAY_GATED or set(t.split("_")) & RAY_GATED})
+    # Token match too: "clinical_trial"/"publish_now" carry a gated token,
+    # action forms ("republish"/"payment") fold to their gated root, and
+    # send+public in any token order ("public_send") is send_public.
+    def _gated(t):
+        toks = set(t.split("_"))
+        return (t in _GATED_VARIANTS
+                or any(tok in _GATED_VARIANTS for tok in toks)
+                or ("public" in toks and bool(toks & _SEND_FORMS)))
+    gated = sorted({t for t in canon_tags if _gated(t)})
     s = p.value - 0.6 * p.risk - 0.4 * p.cost + 1.5 * diversity + (0.5 if p.blind else 0.0)
     return {"title": p.title, "author": p.author, "score": round(s, 3),
             "blocked": bool(gated), "blocked_by": gated,

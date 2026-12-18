@@ -170,6 +170,32 @@ def test_invisible_author_or_title_rejected():
     assert not verify_seal(p, seal)  # unserializable mutation: False, not raise
 
 
+# --- 2026-12-17 22:21 cycle: morphological gate variants ---
+def test_gated_action_forms_blocked():
+    for tags in (["republish"], ["publishing"], ["published"], ["payment"],
+                 ["payments"], ["paying"], ["submission"], ["submitting"],
+                 ["resubmit"], ["clinically"], ["republish_now"],
+                 ["payment_plan"], ["submission_ready"]):
+        r = cycle([P("phoenix", "x", tags, value=10, risk=0, cost=0),
+                   P("helix", "sandbox test", ["sandbox"], value=2)])
+        assert r["ranked"][0]["blocked"], tags
+        assert r["recommendation"] == "sandbox test", tags
+
+def test_send_public_compound_variants_blocked():
+    for tags in (["public_send"], ["sendpublic"], ["publicsend"],
+                 ["sending_public"], ["public_sending"]):
+        r = cycle([P("phoenix", "x", tags, value=10, risk=0, cost=0),
+                   P("helix", "sandbox test", ["sandbox"], value=2)])
+        assert r["ranked"][0]["blocked"], tags
+        assert r["recommendation"] == "sandbox test", tags
+
+def test_gate_lookalikes_stay_unblocked():
+    from rsi_global.balance import score
+    for tag in ("payload", "payday", "public", "sending", "publisher",
+                "submitter", "sandbox"):
+        assert not score(P("phoenix", "x", [tag]), 0.5)["blocked"], tag
+
+
 if __name__ == "__main__":
     import traceback
     fns = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_")]

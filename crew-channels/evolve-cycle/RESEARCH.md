@@ -142,3 +142,38 @@ unchanged. Tests 19/19 (`python3 tests/test_balance.py`).
   `payments`, `submission`) still score unblocked, and
   `entropy_reinjection` threshold is unbounded — candidates for a later
   cycle, labeled unverified as gate intent until Ray/crew decide.
+
+## Cycle 2026-12-17 22:21 PST — morphological gate variants
+
+Gap found by direct probe of the 20:21 copy (the candidate flagged last
+cycle): action forms of Ray-gated roots — `republish`, `publishing`,
+`published`, `payment(s)`, `paying`, `submission`, `submitting`,
+`resubmit`, `clinically` — and compound reorderings `public_send` /
+`sendpublic` all scored unblocked and could take the recommendation.
+Canonicalization bound spelling, separators, and unicode, but not word
+form; a gate that binds only the dictionary form is still not a gate
+(shared-gates design, research points 1–2 above).
+
+Change (this copy): explicit bounded `_GATED_VARIANTS` map folds action
+forms to their gated root (token-level too: `republish_now`,
+`payment_plan`); send-family + `public` tokens in any order count as
+`send_public`. Deliberately not substring matching: honest lookalikes
+`payload`, `payday`, `publisher`, `submitter`, and bare `public` /
+`sending` stay unblocked, tested. Blind-first, junior-first reveal,
+diversity/entropy reinjection, sealed scores, and the exact Eterna gate
+are unchanged. Tests 22/22 (`python3 tests/test_balance.py`).
+
+- H7 Action-form folding closes gated-word bypasses with no honest-tag
+  regressions. Falsifier: any action form of a gated root scoring
+  unblocked, or a legitimate non-action tag blocked by the variant map
+  in normal use.
+- Crew help this cycle: **pending/draft** — no external crew contact in
+  this lane; no votes claimed. Blind-first/junior-first preserved.
+- No cure/clinical claims. Gates: `ray_gate_approved=false`,
+  `submit=false`; Ray picks.
+- Known remaining probe observations, not fixed this cycle (one small
+  change per cycle): `entropy_reinjection` threshold is unbounded
+  (negative/NaN/string thresholds misbehave or raise TypeError),
+  mutated author case (`Phoenix`) enters reveal as unknown instead of
+  canonical crew, and `diversity_index` reads raw mutated tags so
+  `RNA` vs `rna` counts as fully diverse — candidates for later cycles.

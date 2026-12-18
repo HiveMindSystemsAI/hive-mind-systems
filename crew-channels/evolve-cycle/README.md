@@ -62,3 +62,15 @@ author/title are rejected, and `verify_seal()` returns False (not raise)
 on unserializable mutation. Tests 19/19. Crew help pending/draft, no
 votes claimed. `ray_gate_approved=false`, `submit=false`. Not published —
 parent/Ray decide.
+
+## Cycle 2026-12-17 22:21 PST (this update)
+
+Morphological gate variants: probe found action forms of Ray-gated words
+(`republish`, `publishing`, `payment`, `submission`, `resubmit`,
+`clinically`) and compound reorderings (`public_send`, `sendpublic`)
+scored unblocked. An explicit bounded variant map folds action forms to
+their gated root and send+public in any token order counts as
+`send_public`; honest lookalikes (`payload`, `payday`, bare
+`public`/`sending`) stay unblocked. Tests 22/22. Crew help
+pending/draft, no votes claimed. `ray_gate_approved=false`,
+`submit=false`.
