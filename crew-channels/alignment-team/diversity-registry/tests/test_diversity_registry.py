@@ -278,5 +278,87 @@ class TestUnicodeCanonicalization1344(unittest.TestCase):
                                  "structure": "stem-12", "hypothesis": None})
 
 
+class TestInvisibleCombining1444(unittest.TestCase):
+    """Mn/Me marks and blank fillers are not a fresh identity.
+
+    13:44 dropped only Cf; variation selectors / combining marks
+    (Mn/Me) and Hangul/braille fillers (Lo/So) still bypassed every
+    gate keyed on _canonical. Same standard as lane_ledger.py.
+    """
+
+    VARIANTS = ("prism\ufe0f", "prism\u034f", "prism\u3164",
+                "prism\uffa0", "prism\u2800", "pr\u00edsm",
+                "pri\u0301sm", "prism\U000e0100")
+
+    def test_blocked_member_mark_variant_status_key_still_gates(self):
+        for key in self.VARIANTS:
+            r = BlindRound(["prism"], {key: "blocked"})
+            with self.assertRaises(ValueError, msg=repr(key)):
+                r.submit("prism", "draft")
+        # Status value respelled the same way canonicalizes and gates.
+        r = BlindRound(["prism"], {"prism": "blocked\ufe0f"})
+        with self.assertRaises(ValueError):
+            r.submit("prism", "draft")
+
+    def test_duplicate_basin_and_lane_mark_variants_refused(self):
+        for seed in ("seed-a\ufe0f", "seed-a\u3164", "s\u00e9ed-a",
+                     "seed-a\u034f", "seed-a\u2800"):
+            b = BasinRegistry()
+            b.claim("lane-a", "seed-a", "stem-12")
+            with self.assertRaises(ValueError, msg=repr(seed)):
+                b.claim("lane-b", seed, "stem-12")
+        b = BasinRegistry()
+        b.claim("anti-tie", "s1", "st1")
+        with self.assertRaises(ValueError):
+            b.claim("anti-tie\ufe0f", "s2", "st2")
+
+    def test_invisible_only_proposal_and_falsifier_refused(self):
+        for blank in ("\ufe0f\U000e0100", "\u3164\uffa0", "\u2800",
+                      "\u0301\u034f"):
+            r = BlindRound(["phoenix"], {"phoenix": "active"})
+            with self.assertRaises(ValueError, msg=repr(blank)):
+                r.submit("phoenix", blank)
+            # A refused blank does not burn the one submit.
+            self.assertEqual(r.submit("phoenix", "lane A")["submitted"], 1)
+            with self.assertRaises(ValueError, msg=repr(blank)):
+                HypothesisRegistry().register("x", blank)
+
+    def test_retune_falsifier_mark_variant_refused(self):
+        for variant in ("margin never exceeds 0\ufe0f",
+                        "m\u00e1rgin never exceeds 0",
+                        "margin never exceeds 0\u3164"):
+            h = HypothesisRegistry()
+            h.register("chaos", "margin never exceeds 0")
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError, msg=repr(variant)):
+                h.register("chaos", variant)
+            self.assertFalse(h.is_active("chaos"))
+
+    def test_active_hypothesis_mark_variant_matches(self):
+        # Identity folding cuts both ways: the active hypothesis is
+        # found under its mark-variant spelling, the retired one is
+        # still refused under it.
+        h = HypothesisRegistry()
+        h.register("weaver", "f")
+        b = BasinRegistry(hypotheses=h)
+        claim = b.claim("lane", "s1", "st1", hypothesis="weaver\ufe0f")
+        self.assertEqual(claim["hypothesis"], "weaver")
+        h2 = HypothesisRegistry(retire_after=1)
+        h2.register("weaver", "f")
+        h2.record("weaver", "tie")
+        b2 = BasinRegistry(hypotheses=h2)
+        with self.assertRaises(ValueError):
+            b2.claim("lane", "s1", "st1", hypothesis="weaver\ufe0f")
+
+    def test_accented_content_still_visible_and_stored_verbatim(self):
+        r = BlindRound(["phoenix"], {"phoenix": "active"})
+        r.submit("phoenix", " caf\u00e9 lane ")
+        self.assertEqual(r.reveal()["proposals"]["phoenix"],
+                         "caf\u00e9 lane")
+        h = HypothesisRegistry()
+        h.register("caf\u00e9", "f")
+        self.assertIsNotNone(h.status("cafe"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -26,21 +26,43 @@ _STATUSES = ("active", "bounded", "pending", "blocked")
 _SEPARATORS = re.compile(r"[\s_\-\u2010-\u2015\u2212\ufe58\ufe63]+")
 
 
+# Blank-rendering letters (category Lo/So, so neither Cf nor Mn drops
+# them): Hangul fillers and braille blank. Same set lane_ledger.py
+# drops, plus braille blank.
+_INVISIBLE_FILLERS = "\u115f\u1160\u3164\uffa0\u2800"
+
+
 def _canonical(value):
-    """NFKC + casefold, with invisible format chars (category Cf:
-    zero-width space/joiner, BOM, soft hyphen, word joiner) removed.
+    """NFKC + casefold, decomposed (NFKD), with invisible and
+    non-spacing marks removed: format chars (Cf: zero-width
+    space/joiner, BOM, soft hyphen), combining marks (Mn/Me:
+    variation selectors, combining grapheme joiner, accents), and
+    blank-rendering fillers (_INVISIBLE_FILLERS). Recomposed (NFC).
 
     Without this, spelling variants that render identically bypassed
-    every gate keyed on _norm: a fullwidth status key
-    ("\uff50\uff52\uff49\uff53\uff4d": "blocked") never matched member
-    "prism", so a blocked member could submit and be counted; a
-    zero-width char in a seed/structure claimed a duplicate basin; a
-    variant lane label claimed twice. Names differing only by a format
-    char are one identity here -- the fail-closed direction for a gate.
+    every gate keyed on _norm: a fullwidth status key never matched
+    member "prism", so a blocked member could submit and be counted;
+    a zero-width char in a seed/structure claimed a duplicate basin;
+    a variant lane label claimed twice. Dropping only Cf (13:44)
+    left the same bypass open through Mn/Me and filler spellings
+    (14:44 probe): "prism" + variation selector / Hangul filler /
+    accented i as a status key never matched "prism", so the blocked
+    member submitted; "seed-a" + variation selector claimed a
+    duplicate basin; a variation-selector- or filler-only proposal
+    or falsifier counted as stated content; a falsifier respelled
+    with a variation selector or accent passed the retune gate as
+    new. Accent-folding (cafe == cafe-with-acute) matches
+    lane_ledger.py in this directory. Names differing only by such
+    marks are one identity here -- the fail-closed direction for a
+    gate. Stored proposal/falsifier text is never rewritten; only
+    identity/comparison keys canonicalize.
     """
     folded = unicodedata.normalize("NFKC", value).casefold()
-    return "".join(ch for ch in folded
-                   if unicodedata.category(ch) != "Cf")
+    decomposed = unicodedata.normalize("NFKD", folded)
+    kept = "".join(ch for ch in decomposed
+                   if unicodedata.category(ch) not in ("Cf", "Mn", "Me")
+                   and ch not in _INVISIBLE_FILLERS)
+    return unicodedata.normalize("NFC", kept)
 
 
 def _norm(value, field):
@@ -53,10 +75,11 @@ def _norm(value, field):
 
 
 def _visible_text(value, field):
-    """Require real content: whitespace/format-char-only text is blank.
+    """Require real content: whitespace/invisible-only text is blank.
 
-    An invisible-only proposal ("\u200b\ufeff") previously counted as a
-    submitted answer, and an invisible-only falsifier registered.
+    An invisible-only proposal (zero-width, variation-selector, or
+    filler-only) previously counted as a submitted answer, and an
+    invisible-only falsifier registered.
     The stored text is the caller's, stripped; only the check is strict.
     """
     if not isinstance(value, str) or not _canonical(value).strip():

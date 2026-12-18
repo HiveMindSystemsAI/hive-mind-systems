@@ -8,9 +8,12 @@ were prose there are now enforced in code.
 
 - **Duplicate-basin refusal** — a basin is (seed family, structure),
   normalized across case/whitespace/underscore/hyphen spellings, and
-  (13:44 hardening) Unicode variants that render the same: NFKC +
-  casefold, invisible format characters removed, Unicode dashes as
-  separators — a fullwidth/zero-width spelling is the same identity. A second
+  Unicode variants that render the same: NFKC + casefold, Unicode
+  dashes as separators, and (13:44 + 14:44 hardening) invisible
+  format characters, combining marks (variation selectors, accents),
+  and blank-rendering fillers removed — a fullwidth/zero-width/
+  variation-selector/accented spelling is the same identity, the
+  same standard `lane_ledger.py` already met. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -48,6 +51,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 30 tests.
+`python3 -m unittest discover -s tests -v` — 36 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
