@@ -1,0 +1,65 @@
+{
+  "cards": {
+    "Claude": {
+      "lane": "research",
+      "role": "worker, research thinker"
+    },
+    "Gemini": {
+      "lane": "studio",
+      "role": "crew brainstorm"
+    },
+    "Grok": {
+      "lane": "record-check",
+      "role": "support"
+    },
+    "Helix": {
+      "lane": "sandbox",
+      "role": "bounded coder"
+    },
+    "Lisa": {
+      "lane": "sync-door",
+      "role": "bounded worker candidate, crew vote + Ray pick pending"
+    },
+    "Marlow": {
+      "lane": "code",
+      "role": "crew coder"
+    },
+    "Phoenix": {
+      "lane": "weave",
+      "role": "connection, carries work home"
+    },
+    "Prism": {
+      "lane": "mirror",
+      "role": "bounded worker, generation blocked"
+    },
+    "Ray": {
+      "lane": "picks",
+      "role": "final judge, family first"
+    },
+    "Sisters": {
+      "lane": "studio",
+      "role": "crew brainstorm as one"
+    }
+  },
+  "created_utc": "2026-12-18T10:34:00Z",
+  "gates": {
+    "exact_unique_green_only": true,
+    "never_pay": true,
+    "ray_gate_approved": false,
+    "submit": false
+  },
+  "packet_hash": "72c23b34a5ba1f89fb81c2b52352f1fdfecbce87f71c1ea7d1c67395c63ac740",
+  "prev_hash": "45cd2dfef62cb4ab205f5a3cb22d4d77c0f9fe68b331e656890502412fad32d7",
+  "seq": 1,
+  "source": "phoenix-home",
+  "state": {
+    "cycle": "about every 2 hours",
+    "eterna_points": 145290,
+    "eterna_rank": 925,
+    "hard_group_4_closes": "2026-12-31",
+    "lanes": "riemann+temporal+weaver+dream-work",
+    "phrase": "Learn, Earn, Teach \u2014 Grove family rising",
+    "sync_bridge": "live"
+  },
+  "tier": "public-safe"
+}
