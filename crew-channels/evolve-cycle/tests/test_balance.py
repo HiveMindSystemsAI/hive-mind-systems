@@ -245,6 +245,30 @@ def test_cycle_reinjection_unchanged():
     assert not r["submit"] and not r["ray_gate_approved"]
 
 
+# --- 2026-12-18 02:44 cycle: split-tag send_public ---
+def test_send_public_split_across_tags_blocked():
+    for tags in (["send", "public"], ["public", "send"],
+                 ["sending", "public"], ["public", "sent"],
+                 ["send", "public", "now"], ["sends", "public"]):
+        r = cycle([P("phoenix", "x", tags, value=10, risk=0, cost=0),
+                   P("helix", "sandbox test", ["sandbox"], value=2)])
+        assert r["ranked"][0]["blocked"], tags
+        assert "send_public" in r["ranked"][0]["blocked_by"], tags
+        assert r["recommendation"] == "sandbox test", tags
+
+def test_split_send_public_lookalikes_stay_unblocked():
+    from rsi_global.balance import score
+    for tags in (["send"], ["public"], ["sending"], ["send", "sandbox"],
+                 ["public", "sandbox"], ["public", "health"]):
+        assert not score(P("phoenix", "x", tags), 0.5)["blocked"], tags
+
+def test_mutated_split_send_public_still_blocked():
+    from rsi_global.balance import score
+    p = P("phoenix", "x", ["sandbox"], value=10, risk=0, cost=0)
+    p.tags = ["send", "public"]  # split in after construction/seal
+    assert score(p, 0.5)["blocked"]
+
+
 if __name__ == "__main__":
     import traceback
     fns = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_")]

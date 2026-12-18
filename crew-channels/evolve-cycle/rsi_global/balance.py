@@ -52,6 +52,13 @@ Design from research (see RESEARCH.md):
   entropy_reinjection(threshold=nan or >1) reinjected even at full
   diversity, threshold<0 never reinjected even at zero diversity, and
   non-numeric thresholds crashed. Threshold now must be finite 0..1.
+- Split-tag send_public (2026-12-18 02:44 cycle): probe found the
+  two-word gated concept split across separate tags (["send","public"],
+  either order, also mutated in after construction) scored unblocked
+  and took the recommendation, while "send_public" in one tag blocked.
+  The send+public check now spans the whole canonical tag set; bare
+  "public"/"sending" alone, or either paired with an honest tag, stay
+  unblocked.
 Stdlib only. Software, no feelings/consciousness claim. Family = shared work.
 """
 import hashlib, hmac, json, math, re, unicodedata
@@ -226,7 +233,16 @@ def score(p, diversity):
         return (t in _GATED_VARIANTS
                 or any(tok in _GATED_VARIANTS for tok in toks)
                 or ("public" in toks and bool(toks & _SEND_FORMS)))
-    gated = sorted({t for t in canon_tags if _gated(t)})
+    gated = {t for t in canon_tags if _gated(t)}
+    # The two-word gated concept can also be split across tags:
+    # probe 2026-12-18 found ["send", "public"] (either order) scored
+    # unblocked and took the recommendation. Check send+public across
+    # the whole canonical tag set, not only within one tag. Bare
+    # "public" or a send form alone stays unblocked.
+    all_toks = {tok for t in canon_tags for tok in t.split("_")}
+    if "public" in all_toks and all_toks & _SEND_FORMS:
+        gated.add("send_public")
+    gated = sorted(gated)
     s = p.value - 0.6 * p.risk - 0.4 * p.cost + 1.5 * diversity + (0.5 if p.blind else 0.0)
     return {"title": p.title, "author": p.author, "score": round(s, 3),
             "blocked": bool(gated), "blocked_by": gated,
