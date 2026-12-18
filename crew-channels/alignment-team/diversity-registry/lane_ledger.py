@@ -49,8 +49,22 @@ Identity hardening (05:44, probe-demonstrated bypass of the 05:14 code):
   ("weaver" -> accented/fullwidth/zero-width variant) reset its streak
   to "never recorded". Variants are now the same identity everywhere
   (lane, hypothesis, basin); a name with no alphanumeric content at
-  all is refused. Residual: cross-script homoglyphs (e.g. Cyrillic
-  lookalike letters) still differ -- noted, not silently claimed fixed.
+  all is refused.
+
+Homoglyph hardening (06:14, probe-demonstrated bypass of the 05:44 code):
+- _norm() also folds known cross-script lookalikes (Cyrillic/Greek
+  letters that render as Latin ones, dotless i, script alpha/g, small
+  capitals) to their Latin skeleton. Before, "weaver" respelled with
+  a Cyrillic e read as "never recorded" (retire streak reset), a
+  duplicate basin spelled with a Cyrillic a was accepted in the same
+  cycle, and a duplicate lane spelled with a Cyrillic o was accepted.
+  Non-lookalike non-Latin letters (e.g. Japanese, Cyrillic zhe) stay
+  distinct, and digit lookalikes (0/O, 1/l) stay distinct by design:
+  they are legitimate distinct label characters, not respellings.
+  Residual: lookalikes outside the table (other scripts, rarer Greek/
+  Cyrillic forms) still differ -- noted, not silently claimed fixed.
+  Also observed this cycle, not yet fixed: a falsifier made only of
+  zero-width characters is accepted; next cycle's candidate.
 
 Blind-first/diversity/falsifier: outcomes are recorded after a blind
 round reveals (never edited after), diversity is enforced by the
@@ -67,17 +81,47 @@ import unicodedata
 _OUTCOMES = ("tie", "held", "improved", "falsified")
 _DASHES = re.compile(r"-+")
 
+# Cross-script lookalikes folded to their Latin skeleton in _norm().
+# Keys are written as escapes on purpose: the literal glyphs are
+# indistinguishable from the Latin letters they fold to. Applied after
+# casefold + combining-mark stripping, so only lowercase/base forms are
+# needed (uppercase and accented variants reach here already folded).
+_CONFUSABLES = str.maketrans({
+    # Cyrillic letters that render as Latin ones
+    "\u0430": "a", "\u0435": "e", "\u043e": "o", "\u0440": "p",
+    "\u0441": "c", "\u0445": "x", "\u0443": "y", "\u043a": "k",
+    "\u043c": "m", "\u043d": "h", "\u0442": "t", "\u0432": "b",
+    "\u0455": "s", "\u0456": "i", "\u0458": "j", "\u04bb": "h",
+    "\u0501": "d",
+    # Greek letters that render as Latin ones
+    "\u03b1": "a", "\u03b5": "e", "\u03b9": "i", "\u03ba": "k",
+    "\u03bc": "u", "\u03bd": "v", "\u03bf": "o", "\u03c1": "p",
+    "\u03c4": "t", "\u03c5": "u", "\u03c7": "x", "\u03c9": "w",
+    "\u03f2": "c",
+    # Latin-adjacent lookalikes NFKC/casefold leave alone
+    "\u0131": "i", "\u0251": "a", "\u0261": "g", "\u0269": "i",
+    # Small capitals
+    "\u1d00": "a", "\u0299": "b", "\u1d04": "c", "\u1d05": "d",
+    "\u1d07": "e", "\ua730": "f", "\u0262": "g", "\u029c": "h",
+    "\u026a": "i", "\u1d0a": "j", "\u1d0b": "k", "\u029f": "l",
+    "\u1d0d": "m", "\u0274": "n", "\u1d0f": "o", "\u1d18": "p",
+    "\u0280": "r", "\ua731": "s", "\u1d1b": "t", "\u1d1c": "u",
+    "\u1d20": "v", "\u1d21": "w", "\u028f": "y", "\u1d22": "z",
+})
+
 
 def _norm(value, field):
     """Canonical identity spelling, fail-closed.
 
     NFKC folds fullwidth/ligature forms, casefold folds case (incl.
     sharp-s), format characters (zero-width space/joiner, BOM) and
-    combining marks (accents) are dropped, and any run of
-    non-alphanumeric characters collapses to one dash -- so respelling
-    a lane/hypothesis/basin cannot mint a fresh identity. Non-Latin
-    letters are kept (they are alphanumeric); a value with no
-    alphanumeric content is refused.
+    combining marks (accents) are dropped, known cross-script
+    lookalikes fold to their Latin skeleton (_CONFUSABLES), and any
+    run of non-alphanumeric characters collapses to one dash -- so
+    respelling a lane/hypothesis/basin cannot mint a fresh identity.
+    Non-lookalike non-Latin letters are kept (they are alphanumeric
+    and genuinely distinct); a value with no alphanumeric content is
+    refused.
     """
     if not isinstance(value, str) or isinstance(value, bool):
         raise ValueError(f"{field} must be a non-empty string")
@@ -86,7 +130,7 @@ def _norm(value, field):
     text = "".join(
         ch for ch in text
         if unicodedata.category(ch) not in ("Cf", "Mn", "Me"))
-    text = unicodedata.normalize("NFC", text)
+    text = unicodedata.normalize("NFC", text).translate(_CONFUSABLES)
     cleaned = _DASHES.sub(
         "-", "".join(ch if ch.isalnum() else "-" for ch in text)).strip("-")
     if not cleaned:

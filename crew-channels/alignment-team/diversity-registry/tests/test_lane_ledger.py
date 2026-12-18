@@ -237,5 +237,75 @@ class TestIdentityHardening0544(unittest.TestCase):
         self.assertTrue(led.verify_chain())
 
 
+class TestHomoglyphHardening0614(unittest.TestCase):
+    """Cross-script lookalikes must not mint a fresh identity either.
+
+    Escapes on purpose: Cyrillic/Greek glyphs below render identically
+    to the Latin letters they respell.
+    """
+
+    def test_homoglyph_respelling_cannot_reset_retire_streak(self):
+        led = ledger_with(["tie"] * 4)
+        self.assertTrue(led.retire_due("weaver")[0])
+        for variant in ("w\u0435aver",        # Cyrillic e
+                        "w\u03b5aver",        # Greek epsilon
+                        "WE\u0410VER",        # Cyrillic capital A
+                        "we\u04d3ver"):       # Cyrillic a with diaeresis
+            self.assertTrue(led.retire_due(variant)[0], repr(variant))
+            self.assertEqual(
+                led.hypothesis_state(variant)["hypothesis"], "weaver")
+
+    def test_duplicate_basin_refused_across_homoglyphs(self):
+        led = LaneOutcomeLedger()
+        led.record(0, "seeds", "a", "tie", F,
+                   seed_family="seed-a", structure="stem-12")
+        for fam, struct in (("seed-\u0430", "stem-12"),   # Cyrillic a
+                            ("seed-a", "st\u0435m-12"),   # Cyrillic e
+                            ("seed-\u03b1", "stem-12")):  # Greek alpha
+            with self.assertRaises(ValueError, msg=f"{fam!r}/{struct!r}"):
+                led.record(0, "basin-escape", "b", "tie", F,
+                           seed_family=fam, structure=struct)
+        # Same basin next cycle still fine (rule is per-cycle).
+        led.record(1, "basin-escape", "b", "tie", F,
+                   seed_family="seed-\u0430", structure="stem-12")
+
+    def test_duplicate_lane_refused_across_homoglyphs(self):
+        led = LaneOutcomeLedger()
+        led.record(0, "locks", "h", "tie", F)
+        for variant in ("l\u043ecks",    # Cyrillic o
+                        "l\u03bfcks",    # Greek omicron
+                        "l\u03cccks",    # Greek omicron with tonos
+                        "\u029focks"):   # small-capital L
+            with self.assertRaises(ValueError, msg=repr(variant)):
+                led.record(0, variant, "h2", "tie", F)
+
+    def test_dotless_i_is_same_identity(self):
+        led = LaneOutcomeLedger()
+        led.record(0, "anti-tie", "h", "tie", F)
+        with self.assertRaises(ValueError):
+            led.record(0, "ant\u0131-tie", "h2", "tie", F)  # dotless i
+
+    def test_non_lookalike_non_latin_stays_distinct(self):
+        led = LaneOutcomeLedger()
+        led.record(0, "seeds", "weaver", "tie", F,
+                   seed_family="seed-a", structure="stem-12")
+        # Japanese basin and Cyrillic-zhe hypothesis are genuinely
+        # different identities, not respellings: accepted, not merged.
+        led.record(0, "\u7a2e\u5b50", "\u0436\u0444\u0434", "tie", F,
+                   seed_family="\u7a2e\u5b50", structure="stem-12")
+        self.assertIsNotNone(led.hypothesis_state("\u0436\u0444\u0434"))
+        self.assertIsNone(led.hypothesis_state("weaver-2"))
+        self.assertTrue(led.verify_chain())
+
+    def test_digit_lookalikes_stay_distinct(self):
+        # 0/O and 1/l are legitimate distinct label characters.
+        led = LaneOutcomeLedger()
+        led.record(0, "seeds", "a", "tie", F,
+                   seed_family="seed-o", structure="stem-l2")
+        led.record(0, "locks", "b", "tie", F,
+                   seed_family="seed-0", structure="stem-12")
+        self.assertTrue(led.verify_chain())
+
+
 if __name__ == "__main__":
     unittest.main()
