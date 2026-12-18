@@ -227,6 +227,31 @@ Resource-bound hardening (10:44, probe-demonstrated bypass of the
   cycles collapse in other languages' parsers. Honest names,
   claims, and cycle numbers are nowhere near these bounds.
 
+Method-shadow hardening (11:14, probe-demonstrated bypass of the
+10:44 code):
+- Every hardening above guarded the stored data, but internal calls
+  dispatched through the instance (self.verify_chain() etc.), so
+  assigning a lying helper onto the instance -- or swapping
+  __class__ for a subclass overriding one -- subverted every
+  decision path that trusted it: a shadowed verify_chain returning
+  True un-retired a tampered hypothesis (retire_due False, summary
+  chain_valid True beside retire_due False) and let record()
+  append onto the tampered chain; a shadowed _stored_entries
+  serving a truncated prefix verified True and un-retired; a
+  shadowed hypothesis_state reset the streak; a shadowed
+  checkpoint made a stale pin verify; a shadowed retire_due made
+  summary() report not-due. Internal dispatch now names the class
+  explicitly (LaneOutcomeLedger.verify_chain(self) and likewise
+  for _stored_entries/hypothesis_state/retire_due/checkpoint), so
+  instance attributes and __class__ swaps cannot redirect the
+  checks -- the same exact-type stance as 10:14, applied to
+  dispatch: a subclass override is tampering, not extension.
+  Residual, noted not claimed: a method that is itself shadowed
+  still lies when a caller invokes it directly (led.verify_chain()
+  after led.verify_chain = ...); no in-object code can fix the
+  caller's own dispatch. What is protected is every entry point
+  that is not itself shadowed. Honest ledgers are untouched.
+
 Blind-first/diversity/falsifier: outcomes are recorded after a blind
 round reveals (never edited after), diversity is enforced by the
 duplicate-basin refusal, and every hypothesis entry must carry its
@@ -488,11 +513,11 @@ class LaneOutcomeLedger:
             raise ValueError(f"outcome must be one of {_OUTCOMES}")
         falsifier = _check_falsifier(falsifier)
         evals = _check_count(evals, "evals", 0)
-        if not self.verify_chain():
+        if not LaneOutcomeLedger.verify_chain(self):
             raise ValueError(
                 "ledger chain does not verify; refusing to append "
                 "onto tampered history (fail-closed)")
-        entries = self._stored_entries()  # plain list: chain verified
+        entries = LaneOutcomeLedger._stored_entries(self)  # plain list: chain verified
         if entries and cycle < max(e["cycle"] for e in entries):
             raise ValueError(
                 f"backdated record refused: cycle {cycle} is earlier "
@@ -530,7 +555,7 @@ class LaneOutcomeLedger:
         return _copy_entry(entry)
 
     def entries(self):
-        entries = self._stored_entries()
+        entries = LaneOutcomeLedger._stored_entries(self)
         if entries is None or not all(type(e) is dict for e in entries):
             raise ValueError(
                 "ledger entries container does not verify; refusing "
@@ -539,7 +564,7 @@ class LaneOutcomeLedger:
 
     def checkpoint(self):
         """Pin (count, head) so later tail truncation is detectable."""
-        entries = self._stored_entries()
+        entries = LaneOutcomeLedger._stored_entries(self)
         if entries is None:
             # Sentinel no honest pin can match (count -1, head invalid).
             return {"entries": -1, "head_hash": "invalid"}
@@ -563,7 +588,7 @@ class LaneOutcomeLedger:
             return False
         if type(head) is not str or not head:
             return False
-        return self.verify_chain() and self.checkpoint() == {
+        return LaneOutcomeLedger.verify_chain(self) and LaneOutcomeLedger.checkpoint(self) == {
             "entries": count, "head_hash": head}
 
     def verify_chain(self):
@@ -579,7 +604,7 @@ class LaneOutcomeLedger:
         A replaced/deleted _entries container is tampering too:
         False, never a TypeError out of the decision paths.
         """
-        entries = self._stored_entries()
+        entries = LaneOutcomeLedger._stored_entries(self)
         if entries is None:
             return False
         prev = "genesis"
@@ -618,12 +643,12 @@ class LaneOutcomeLedger:
         Refuses (ValueError) on a chain that does not verify: numbers
         computed from tampered history would read as honest state.
         """
-        if not self.verify_chain():
+        if not LaneOutcomeLedger.verify_chain(self):
             raise ValueError(
                 "ledger chain does not verify; refusing to summarize "
                 "tampered history (fail-closed)")
         key = _norm(hypothesis, "hypothesis")
-        mine = [e for e in self._stored_entries()
+        mine = [e for e in LaneOutcomeLedger._stored_entries(self)
                 if e["hypothesis"] == key]
         if not mine:
             return None
@@ -662,7 +687,7 @@ class LaneOutcomeLedger:
         invalid value after construction, is due immediately: neither
         may quietly un-retire a hypothesis.
         """
-        if not self.verify_chain():
+        if not LaneOutcomeLedger.verify_chain(self):
             return (True, "ledger chain does not verify; retire/retune "
                           "fail-closed, tampered history decides nothing")
         try:
@@ -673,7 +698,7 @@ class LaneOutcomeLedger:
         except ValueError:
             return (True, "ledger retire config invalid; retire/retune "
                           "fail-closed")
-        state = self.hypothesis_state(hypothesis)
+        state = LaneOutcomeLedger.hypothesis_state(self, hypothesis)
         if state is None:
             return (False, "never recorded")
         if state["falsified"]:
@@ -689,27 +714,27 @@ class LaneOutcomeLedger:
                        f"tie streak {state['tie_streak']}/{retire_after}")
 
     def summary(self):
-        chain_valid = self.verify_chain()
-        entries = self._stored_entries()
+        chain_valid = LaneOutcomeLedger.verify_chain(self)
+        entries = LaneOutcomeLedger._stored_entries(self)
         hypotheses = sorted({
             e["hypothesis"] for e in (entries or [])
             if type(e) is dict and type(e.get("hypothesis")) is str
             and len(e["hypothesis"]) <= _MAX_IDENTITY})
         if chain_valid:
-            detail = {h: {**self.hypothesis_state(h),
-                          "retire_due": self.retire_due(h)[0],
-                          "retire_reason": self.retire_due(h)[1]}
+            detail = {h: {**LaneOutcomeLedger.hypothesis_state(self, h),
+                          "retire_due": LaneOutcomeLedger.retire_due(self, h)[0],
+                          "retire_reason": LaneOutcomeLedger.retire_due(self, h)[1]}
                       for h in hypotheses}
         else:
             # Never pair chain_valid False with retire_due False.
             detail = {h: {"hypothesis": h, "chain_valid": False,
                           "retire_due": True,
-                          "retire_reason": self.retire_due(h)[1]}
+                          "retire_reason": LaneOutcomeLedger.retire_due(self, h)[1]}
                       for h in hypotheses}
         return {
             "entries": len(entries) if entries is not None else -1,
             "chain_valid": chain_valid,
-            "checkpoint": self.checkpoint(),
+            "checkpoint": LaneOutcomeLedger.checkpoint(self),
             "hypotheses": detail,
             "ray_gate": False,
             "submit": False,
