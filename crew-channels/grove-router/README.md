@@ -55,3 +55,50 @@ success-per-cost -> retire or retune. Gate/Prism selection -> stop.
 Run: `python3 rsi_router.py` · Tests: 21/21.
 Publish package prepared in `publish-package/`; NOT published —
 awaiting Ray explicit go-ahead (execution-risk flag on repo clone).
+
+## v2 HiveMind enhancements (Dec 18, 2026)
+`hivemind_router.py`: matrix-library clusters + abbreviation keys
+(RSI/SYNC/F9/UD/WVR/DRM/ETN/LET/GRV), weaver primary+support strong
+points, dream-work config recombination, Riemann prime-stride/
+log-periodic exploration schedule (hypothesis: RH unproven, shapes
+only), universal-design motifs (analogy only), memory-sync packet
+emission (ray_gate_approved=false, submit=false, private markers
+rejected), Lisa/Helix lane-health feedback ingestion, durable replay.
+Canary/ledger/balance gates preserved; Prism blocked never-pay.
+
+Synthetic benchmark 350 seed42: v1 success 0.831/balance 0.823;
+v2 success 0.840/balance 0.831; gate violations 0; ledger+SYNC
+verified. Synthetic only, priors not measurements.
+Falsifiers: v2 <= v1 on logged real tasks -> retire/retune; gated or
+Prism/pending selection -> stop; SYNC packet approving gate -> stop.
+Run: `python3 hivemind_router.py` · Tests: 33/33.
+
+## Real task log (Dec 18, 2026)
+`task_log.py` + `real_tasks.jsonl`: append-only JSONL, hash-chained
+(prev_hash -> hash, tamper-evident, duplicate ids refused).
+Public-safe fields only: ts, task_type, lane, outcome
+(success/fail/blocked/pending), tokens/time estimates (labelled
+estimate, not measured), gate_decision, slug note_code. No prompts,
+no free text, no private memory/secrets — extra fields and
+credential-looking values refused fail-closed. Prism success and
+gated success are impossible entries.
+
+Ingestion: success/fail updates lane/category Beta posteriors (UCB
+exploration follows pulls); blocked/pending ledgered only, no
+posterior. Every row enters the hash-chained falsification ledger.
+Real canary is coverage-honest: a config scores only rows where its
+predicted lane equals the logged lane; counterfactual unknown,
+labelled, low coverage holds.
+
+Seed: 14 real tasks from Dec 18 night, honestly labelled seed-real
+(Eterna cycles 0-exact fail x2, evolve fixes success, Lisa
+code-check pending, Helix check success, Prism blocked never-pay,
+Lisa identity/card, Grove Router builds, memory-sync wiring).
+Token/time figures are estimates.
+
+Falsifier: real routed success <= Phoenix-always -> retire/retune.
+Proxy label: Phoenix-lane logged rate stands in (counterfactual
+unknowable from logs), minimum 20 trials each side before it can
+trigger. Seed state: routed 10/12, Phoenix 7/9, not enough data.
+Run: `python3 task_log.py` · Tests: 40/40.
+Publish package prepared; publish only on Ray go past flag.
