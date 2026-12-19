@@ -3533,9 +3533,11 @@ class TestScore0714(unittest.TestCase):
                       "struct")
         self.assertEqual(out["seed_family"], "seed-10")
         # Lookalikes are not the score unit, and a
-        # trailing remainder / per score / a word between
-        # units stay distinct (residual, not claimed
-        # fixed). The noun/verb folds fail-closed:
+        # digit trailing remainder / per score / a word
+        # between units stay distinct (residual, not
+        # claimed fixed; the spelled cardinal remainder
+        # folds at 07:44). The noun/verb folds
+        # fail-closed:
         # score margin is 20-margin, final score is
         # final-20, like gross margin.
         for lane, seed, norm in (
@@ -3547,7 +3549,7 @@ class TestScore0714(unittest.TestCase):
                  "seed-scorecard"),
                 ("lane-j", "seed-prismscore",
                  "seed-prismscore"),
-                ("lane-k", "seed-four score and seven",
+                ("lane-k", "seed-four score and 7",
                  "seed-80-and-7"),
                 ("lane-l", "seed-500 per score",
                  "seed-500-per-20"),
@@ -3566,6 +3568,147 @@ class TestScore0714(unittest.TestCase):
         self.assertEqual(out["version"], 2)
         self.assertEqual(out["falsifier"],
                          "margin > half a score")
+
+
+class TestCountRemainder0744(unittest.TestCase):
+    """07:44 (Dec 19): a trailing cardinal remainder
+    after a count unit folds to its exact sum.
+
+    The residual named at 07:14: four score folds to
+    80 and seven to 7, but "four score and seven"
+    (87) folded piecewise to 80-and-7 (probe: every
+    gate accepted four score and seven / a dozen and
+    one / a gross and one respellings). Now "and"
+    plus a spelled cardinal right after a count
+    phrase adds exactly; a fraction remainder (a
+    dozen and a half -- 12.5 or 18) stays piecewise.
+    """
+
+    FORMS = (
+        ("four score and seven", "87"),
+        ("three score and ten", "70"),
+        ("score and seven", "27"),
+        ("a dozen and one", "13"),
+        ("two dozen and three", "27"),
+        ("a gross and one", "145"),
+        ("baker's dozen and one", "14"),
+        ("dozen dozen and one", "145"),
+        ("half a dozen and one", "7"),
+        ("one and a half score and seven", "37"),
+        ("four score and seven and a half", "87.5"),
+        ("four score and seven point five", "87.5"),
+        ("four score and seven percent", "0.87"),
+        ("four score and seven/2", "43.5"),
+        ("four-score-and-seven", "87"),
+        ("FOUR SCORE AND SEVEN", "87"),
+        ("2 dozen and three", "27"),
+        ("1 and a half dozen and one", "19"),
+    )
+
+    def test_remainder_folds_to_sum(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError, msg=spelling):
+                b.claim("lane-z", f"seed-{spelling}", "struct")
+
+    def test_duplicate_basin_and_lane_remainder_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-87", "seed-87", "struct-13")
+        with self.assertRaises(ValueError):
+            b.claim("lane-z", "seed-four score and seven",
+                    "struct-a dozen and one")
+        with self.assertRaises(ValueError):
+            b.claim("lane-four score and seven",
+                    "seed-2", "struct-2")
+        b.claim("lane-145", "seed-3", "struct-3")
+        with self.assertRaises(ValueError):
+            b.claim("lane-a gross and one", "seed-4",
+                    "struct-4")
+
+    def test_blocked_member_remainder_key_still_gates(self):
+        for member, key in (
+                ("prism-87", "prism-four score and seven"),
+                ("prism-13", "prism-a dozen and one"),
+                ("prism-145", "prism-a gross and one")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_remainder_refused(self):
+        for plain, spelling in (
+                ("margin > 87",
+                 "margin > four score and seven"),
+                ("margin > 13", "margin > a dozen and one"),
+                ("margin > -87",
+                 "margin > negative four score and seven")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError, msg=spelling):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats_remainder(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-87", "falsifier one")
+        h.record("box-87", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-four score and seven",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-four score and seven",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-87"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-87",
+                        "phoenix-four score and seven"])
+
+    def test_distinct_values_and_words_stay_distinct(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-87", "struct")
+        out = b.claim("lane-z", "seed-four score and eight",
+                      "struct")
+        self.assertEqual(out["seed_family"], "seed-88")
+        out = b.claim("lane-y", "seed-a dozen and one",
+                      "struct")
+        self.assertEqual(out["seed_family"], "seed-13")
+        # Lookalikes and the unclaimed remainder forms
+        # stay piecewise (residual, not claimed fixed):
+        # a fraction remainder has no one exact reading,
+        # a digit remainder and a second count phrase
+        # are not the spelled cardinal remainder, and a
+        # comma list is not a remainder.
+        for lane, seed, norm in (
+                ("lane-e", "seed-scores and seven",
+                 "seed-scores-and-7"),
+                ("lane-f", "seed-four scores and seven",
+                 "seed-4-scores-and-7"),
+                ("lane-g", "seed-four score and seventh",
+                 "seed-80-and-7"),
+                ("lane-h", "seed-a dozen and a half",
+                 "seed-12-and-0-5"),
+                ("lane-i", "seed-four score, and seven",
+                 "seed-80-and-7"),
+                ("lane-j",
+                 "seed-four score and seven dozen",
+                 "seed-80-and-84"),
+                ("lane-k", "seed-four score and a dozen",
+                 "seed-80-and-12"),
+                ("lane-l", "seed-four score and 7",
+                 "seed-80-and-7"),
+                ("lane-m", "seed-1 and a half and seven",
+                 "seed-1-5-and-7")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm, msg=seed)
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 87")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > a dozen and one")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"],
+                         "margin > a dozen and one")
 
 
 if __name__ == "__main__":

@@ -335,9 +335,27 @@ were prose there are now enforced in code.
   `scored`, `scoring`, `scorecard`, joined
   `prismscore`) stay distinct. The noun/verb folds
   fail-closed (`score margin` is `20-margin`, `final
-  score` is `final-20`), like `gross margin`. A
-  trailing remainder (`four score and seven` = 87)
-  and per-score phrasing stay distinct — residual.
+  score` is `final-20`), like `gross margin`.
+  (07:44 Dec 19 hardening) A trailing cardinal
+  remainder after a count unit folds to its exact
+  sum: `four score and seven` folded piecewise to
+  `80-and-7` — `prism-four score and seven` was a
+  different identity from `prism-87` and a blocked
+  member submitted under that status key, and a
+  falsified `margin > 87` retuned as `> four score
+  and seven` — now `and` plus a spelled cardinal
+  right after a count phrase adds exactly (`a dozen
+  and one` = 13, `a gross and one` = 145, `two dozen
+  and three` = 27, `four score and seven and a half`
+  = 87.5), and the digits flow through the numeric
+  passes (`four score and seven percent` = 0.87),
+  while distinct values and lookalikes (`scores and
+  seven`, `four score and seventh`, a comma list
+  `four score, and seven`) stay distinct. A fraction
+  remainder (`a dozen and a half` — 12.5 or 18), a
+  digit remainder (`four score and 7`), a second
+  count phrase as remainder, and per-score phrasing
+  stay distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
