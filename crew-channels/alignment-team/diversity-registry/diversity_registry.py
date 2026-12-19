@@ -2206,6 +2206,95 @@ def _canonical(value):
     (firsts, firstly), and Vai/runic
     homoglyphs still differ -- noted, not
     claimed fixed.
+
+    14:44 (Dec 19): per plus an ordinal
+    coefficient plus a scale/count word folds
+    to its exact quotient. The residual named
+    at 13:14/13:44/14:14: "480 per 2 hundred"
+    divided, but "480 per 2nd hundred" and the
+    spelled "480 per second hundred" folded
+    piecewise to 480-per-200 (probe: all 24
+    gate trials accepted), and a sign was
+    dropped entirely -- "480 per -2nd hundred",
+    "480 per minus second hundred", and "480
+    per +2nd hundred" all folded to the same
+    unsigned 480-per-200, a wrong identity: a
+    status key "prism-480 per 2nd hundred"
+    never matched member "prism-2.4" and the
+    blocked member submitted; seed/struct
+    spelled that way duplicated
+    seed-2.4/struct-2.4; a lane claimed twice
+    as lane-480 per 2nd hundred; a falsified
+    "margin > 2.4" retuned as "> 480 per 2nd
+    hundred" (fingerprint
+    "margin>480per200"); an ordinal-coefficient
+    twin split the tie streak; "phoenix-2.4"
+    plus its twin took two blind seats (same
+    for 480 per second hundred = 2.4, 480 per
+    minus 2nd hundred = -2.4, and 480 per -2nd
+    hundred = -2.4). Now a number plus (parts)
+    per plus an ordinal coefficient -- a digit
+    ordinal (plain, decimal, or thousands-
+    grouped, any suffix fail-closed: per 2nd
+    hundred, per 0.5th hundred, per 1,000th
+    hundred) or a spelled ordinal phrase (per
+    second hundred, per twenty-fourth hundred,
+    per hundredth hundred, per one hundred and
+    first hundred) -- plus a scale word, scale
+    words composing by multiplying (per 2nd
+    hundred thousand, per 2nd thousand
+    hundred), or a count unit (per 2nd dozen =
+    20, per second pair, per 2nd century),
+    divides exactly: 480 per 2nd hundred =
+    2.4, 480 per second hundred = 2.4, 480 per
+    minus 2nd hundred = -2.4, 480 per -2nd
+    hundred = -2.4, signed or unsigned, hyphen
+    joining, a spelled or percent numerator
+    too (four hundred eighty per 2nd hundred =
+    2.4, 60% per 2nd hundred = 0.003), chained
+    per (480 per 2nd hundred per pair = 1.2),
+    and the quotient flows through the numeric
+    passes (480 per 2nd hundred percent =
+    0.024), carried to the per-count pass as
+    the same sentinel exact value (stripped
+    from caller text first, so a forged
+    sentinel spells back piecewise and a
+    literal per 200 stays piecewise). Distinct
+    values (2.4 vs 480 per 3rd hundred, > 2.4
+    vs > -2.4 in the fingerprint) stay
+    distinct, and lookalikes stay piecewise: a
+    bare per 2nd hundred with no numerator, per
+    0th hundred, per zeroth hundred, plurals/
+    denominators (per 2nd hundreds, per 2nd
+    hundredth, per second hundredth), a
+    literal per 200, a hyphen/count tail (per
+    2nd hundred-rate, per 2nd hundred dozen),
+    a fraction/percent-sign tail (per 2nd
+    hundred/2, per 2nd hundred%), a double
+    sign, a fraction ordinal coefficient (per
+    1/2th hundred), and a remainder after the
+    divisor (per 2nd hundred and one =
+    2-4-and-1 in canonical form). Residual: a
+    digit-coefficient denominator divisor (480
+    per 2 hundredth), a grouped fraction
+    coefficient (480 per 1,000/2 hundred), a
+    signed space-grouped plain divisor with
+    no scale/count word (480 per minus
+    1 000), a fraction remainder (a dozen and
+    a half -- 12.5 or 18, no one exact
+    reading), a second count phrase as
+    remainder, a digit fraction remainder, a
+    thousands-grouped digit remainder, crossed
+    P, squared second screen, squared
+    CJK/katakana, prefix Arabic percent, hex
+    floats (0x1.8p1), exponents past 999,
+    dotted version chains, the numeral reading
+    of "mix" (1009), a bare scale word
+    (hundred alone, hundred and first),
+    oh-for-zero, ordinal plurals/adverbs
+    (firsts, firstly), and Vai/runic
+    homoglyphs still differ -- noted, not
+    claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -3132,6 +3221,111 @@ def _fold_number_words(text):
                     if symbol_end is not None \
                     else joined(i, k)
 
+            def ordinal_coeff_divisor(coeff, k,
+                                      coeff_end):
+                # Ordinal coefficient plus a scale/
+                # count word (14:44): per 2nd
+                # hundred / per second hundred =
+                # 200 as a divisor, per 2nd dozen
+                # = 24 -- the phrase alone folds
+                # to a literal per 200 / per 2-12,
+                # which stays piecewise, so the
+                # exact value rides the same
+                # sentinel, signed or unsigned.
+                # Scale words compose by
+                # multiplying (per 2nd hundred
+                # thousand), like the digit-
+                # coefficient scale divisor;
+                # count units compose too (per
+                # second dozen dozen), like the
+                # spelled coefficient count
+                # divisor. Not claimed: a zero
+                # coefficient (per 0th hundred,
+                # per zeroth hundred), a plural
+                # or denominator lookalike (per
+                # 2nd hundreds, per 2nd
+                # hundredth -- k is neither a
+                # scale word nor a count unit),
+                # a hyphen/count/denominator
+                # tail after a scale word (per
+                # 2nd hundred-rate, per 2nd
+                # hundred dozen), or a fraction
+                # or percent-sign tail (per 2nd
+                # hundred/2, per 2nd hundred%).
+                # A remainder after the divisor
+                # follows the quotient, as with
+                # the other per divisors.
+                if not coeff or k >= len(tokens):
+                    return None
+                gap = text[coeff_end:tokens[k][1]]
+                if not (gap.isspace()
+                        or gap in ("-", "_")):
+                    return None
+                if word(k) in ("hundred",
+                               *_NUMBER_SCALES):
+                    def ord_scale(w):
+                        return 100 if w == "hundred" \
+                            else _NUMBER_SCALES[w]
+                    value = coeff * ord_scale(word(k))
+                    k += 1
+                    while word(k) in (
+                            "hundred",
+                            *_NUMBER_SCALES) \
+                            and (text[tokens[k - 1][2]:
+                                      tokens[k][1]]
+                                 .isspace()
+                                 or text[tokens[k - 1][2]:
+                                         tokens[k][1]]
+                                 in ("-", "_")):
+                        value *= ord_scale(word(k))
+                        k += 1
+                    end = tokens[k - 1][2]
+                    tail = text[end:end + 2]
+                    hyphen_tail = k < len(tokens) and \
+                        text[end:tokens[k][1]] \
+                        in ("-", "_") \
+                        and word(k) not in (
+                            "percent", "permille",
+                            "per", "part", "parts")
+                    stem_tail = word(k) is not None \
+                        and word(k).startswith((
+                            "dozen", "gross", "score",
+                            "pair", "century", "myriad",
+                            "baker", "hundred",
+                            "thousand", "million",
+                            "billion", "trillion",
+                            "quadrillion"))
+                    if hyphen_tail or stem_tail \
+                            or denominator(k) is not None \
+                            or count_unit(k) is not None \
+                            or tail[:1].isalnum() \
+                            or tail[:1] in (
+                                "/", "\u2044", "\u2215",
+                                "\u00f7", "%", "\u066a",
+                                "\u2030", "\u2031", ":") \
+                            or (len(tail) == 2
+                                and tail[0] in ".,_'"
+                                and tail[1].isdigit()):
+                        return None
+                    return (sign * value, k, end)
+                unit = count_unit(k)
+                if unit is not None:
+                    value, k = coeff * unit[0], unit[1]
+                    while True:
+                        nxt = count_unit(k)
+                        if nxt is None or not (
+                                text[tokens[k - 1][2]:
+                                     tokens[k][1]]
+                                .isspace()
+                                or text[tokens[k - 1][2]:
+                                        tokens[k][1]]
+                                in ("-", "_")):
+                            break
+                        value, k = value * nxt[0], nxt[1]
+                    return (sign * value, k,
+                            tokens[k - 1][2])
+                return None
+
             unit = count_unit(s)
             if numerator and not signed \
                     and unit is not None \
@@ -3660,7 +3854,17 @@ def _fold_number_words(text):
                         ord_value = Fraction(
                             re.sub(r"[ ,_']", "",
                                    digit_ord.group(1)))
-                        if ord_value \
+                        # Ordinal coefficient plus a
+                        # scale/count word (14:44):
+                        # per 2nd hundred, per
+                        # 1,000th hundred, per 2nd
+                        # dozen -- claimed here,
+                        # before the bare digit-
+                        # ordinal claim below refuses
+                        # the composing tail.
+                        divisor = ordinal_coeff_divisor(
+                            ord_value, k, end)
+                        if divisor is None and ord_value \
                                 and not composing \
                                 and not hyphen_tail \
                                 and not tail[:1].isalnum() \
@@ -3716,7 +3920,26 @@ def _fold_number_words(text):
                     # joining refuses it). Per myriad
                     # stays the permille-word divisor.
                     parsed = ordinal_at(s)
-                    if parsed is None and word(s) in (
+                    if parsed is not None \
+                            and parsed[0] \
+                            and divisor_joined(parsed[1]):
+                        # Ordinal coefficient plus a
+                        # scale/count word (14:44):
+                        # per second hundred, per
+                        # twenty-fourth hundred, per
+                        # second dozen -- claimed
+                        # here, before the bare
+                        # ordinal claim below refuses
+                        # the composing tail. A bare
+                        # scale word is not an ordinal
+                        # phrase, so per hundred
+                        # hundred stays piecewise.
+                        divisor = ordinal_coeff_divisor(
+                            parsed[0], parsed[1],
+                            tokens[parsed[1] - 1][2])
+                    if divisor is None \
+                            and parsed is None \
+                            and word(s) in (
                             "hundred", *_NUMBER_SCALES):
                         # Compound bare-scale divisor
                         # (12:44): per hundred thousand
@@ -3756,7 +3979,9 @@ def _fold_number_words(text):
                                 value += tail_ord[0]
                                 k = tail_ord[1]
                         parsed = (Fraction(value), k)
-                    if parsed is not None and parsed[0] \
+                    if divisor is None \
+                            and parsed is not None \
+                            and parsed[0] \
                             and divisor_joined(parsed[1]):
                         value, k = parsed
                         hyphen_tail = k < len(tokens) and \
