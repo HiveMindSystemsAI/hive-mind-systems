@@ -819,6 +819,44 @@ def _canonical(value):
     per-billion words, parts-per-thousand phrasing, and
     Vai/runic homoglyphs still differ -- noted, not
     claimed fixed.
+
+    03:44 (Dec 19): ordinals fold to their value. The
+    ordinal residual named at 03:14: 1st/first is the value
+    1 and twenty-first is 21, but the suffix/word survived
+    as letters (probe): a status key "prism-1st" (or
+    "prism-first", "prism-twenty-first") never matched
+    member "prism-1" and the blocked member submitted;
+    seed/struct spelled 1st/first duplicated seed-1/
+    struct-1; a lane claimed twice as lane-first; a
+    falsified "margin > 1" retuned as "margin > 1st" and
+    "> first" (fingerprint "margin>1st"/"margin>first"); a
+    first twin split the tie streak; "phoenix-1" plus its
+    1st twin took two blind seats. Now a digit ordinal
+    suffix (1st, 2nd, 3rd, 4th, 01st, 1,000th, 1.5th, a
+    wrong suffix like 1th too -- fail-closed) and a spelled
+    ordinal phrase (zeroth..nineteenth, twentieth..
+    ninetieth, twenty-first, hundredth/thousandth, one
+    hundred and first, an optional sign word) fold to
+    their exact value, before the fraction phrase so
+    ninety-ninth is 99 not 90/9, while a numerator form
+    (one third / a third = 1/3, one hundredth = 0.01) is
+    not an ordinal phrase and stays a fraction, and before
+    the percent passes so
+    first percent = 0.01; distinct values (1 vs second,
+    > 1 vs > second) stay distinct, and lookalike or
+    plural words (firstly, secondly, thirds, 1stly, a
+    number word joined onto letters) are not an ordinal
+    token and stay words. Fail-closed tradeoff: an ordinal
+    label is one identity with its value (second the time
+    unit included). Residual: crossed P, squared second
+    screen, squared CJK/katakana, prefix Arabic percent,
+    hex floats (0x1.8p1), exponents past 999, dotted
+    version chains, roman numerals as letters (X), a bare
+    scale word (hundred alone, hundred and first), dozen,
+    oh-for-zero, per-million/per-billion words,
+    parts-per-thousand phrasing, ordinal plurals/adverbs
+    (firsts, firstly), and Vai/runic homoglyphs still
+    differ -- noted, not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -1062,9 +1100,11 @@ _NUMBER_SIGNS = {"negative": -1, "minus": -1, "plus": 1}
 # quarters = 3/4, twenty-one hundredths = 21/100. Singular and
 # plural both name the denominator after a numerator; bare
 # half/quarter (and a/an + denominator: a third, an eighth)
-# name the unit fraction. Bare plurals (quarters, halves) and
-# bare ordinal-shaped words (third, eighth) stay words -- no
-# numerator, no exact value claimed. Compound denominators
+# name the unit fraction. Bare plurals (quarters, halves)
+# stay words -- no numerator, no exact value claimed; a bare
+# ordinal-shaped word (third, eighth) is not a fraction
+# either (03:44: it folds as the ordinal 3/8 instead).
+# Compound denominators
 # twenty-first..ninety-ninth parse in _fold_number_words.
 _FRACTION_DENOMINATORS = {}
 for _den_word, _den_value in (
@@ -1087,7 +1127,8 @@ for _den_word, _den_value in (
         _FRACTION_DENOMINATORS[_den_word + "s"] = _den_value
 # Unit ordinals, only as the tail of a compound denominator
 # (twenty-first = 21): standalone first/second are ordinals,
-# not fraction denominators, and stay residual.
+# not fraction denominators (03:44: they fold as ordinals in
+# _fold_number_words, before the fraction phrase).
 _FRACTION_UNIT_ORDINALS = {}
 for _ord_word, _ord_value in (
         ("first", 1), ("second", 2), ("third", 3),
@@ -1095,6 +1136,33 @@ for _ord_word, _ord_value in (
         ("seventh", 7), ("eighth", 8), ("ninth", 9)):
     _FRACTION_UNIT_ORDINALS[_ord_word] = _ord_value
     _FRACTION_UNIT_ORDINALS[_ord_word + "s"] = _ord_value
+# Spelled ordinals (03:44): first = 1, twentieth = 20,
+# twenty-first = 21, hundredth = 100, one hundred and
+# first = 101. Singular only -- plurals/adverbs (firsts,
+# firstly, thirds) stay words, like fifties/fiftyish. A
+# numerator plus a denominator word stays a fraction (one
+# third = 1/3, two hundredth = 0.02): a numerator form is
+# not an ordinal phrase, so the fraction phrase claims it
+# and the ordinal reading of that ambiguous form stays
+# residual.
+_ORDINAL_UNITS = {
+    "zeroth": 0, "first": 1, "second": 2, "third": 3,
+    "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7,
+    "eighth": 8, "ninth": 9, "tenth": 10, "eleventh": 11,
+    "twelfth": 12, "thirteenth": 13, "fourteenth": 14,
+    "fifteenth": 15, "sixteenth": 16, "seventeenth": 17,
+    "eighteenth": 18, "nineteenth": 19,
+}
+_ORDINAL_TENS = {
+    "twentieth": 20, "thirtieth": 30, "fortieth": 40,
+    "fiftieth": 50, "sixtieth": 60, "seventieth": 70,
+    "eightieth": 80, "ninetieth": 90,
+}
+_ORDINAL_SCALES = {
+    "hundredth": 100, "thousandth": 10 ** 3,
+    "millionth": 10 ** 6, "billionth": 10 ** 9,
+    "trillionth": 10 ** 12, "quadrillionth": 10 ** 15,
+}
 _WORD_TOKEN = re.compile(r"[a-z]+")
 
 
@@ -1241,6 +1309,50 @@ def _fold_number_words(text):
             return None
         return value / den[0], den[1]
 
+    def ordinal_tail(i):
+        # An ordinal under 100 at i: twenty-first, first,
+        # twentieth. Zeroth is not a tail (one hundred
+        # zeroth is not a phrase).
+        if word(i) in _NUMBER_TENS \
+                and word(i + 1) in _ORDINAL_UNITS \
+                and 1 <= _ORDINAL_UNITS[word(i + 1)] <= 9 \
+                and joined(i, i + 2):
+            return (_NUMBER_TENS[word(i)]
+                    + _ORDINAL_UNITS[word(i + 1)], i + 2)
+        if word(i) in _ORDINAL_UNITS \
+                and _ORDINAL_UNITS[word(i)] >= 1:
+            return _ORDINAL_UNITS[word(i)], i + 1
+        if word(i) in _ORDINAL_TENS:
+            return _ORDINAL_TENS[word(i)], i + 1
+        return None
+
+    def ordinal_at(i):
+        # A spelled ordinal phrase at i (03:44): a tail
+        # (first, twenty-first), zeroth, a bare scale ordinal
+        # (hundredth), or a cardinal prefix of 100+ plus an
+        # optional "and" plus a tail (one hundred and first,
+        # two thousand twenty-first, one hundred
+        # twenty-first -- the cardinal consumes the twenty,
+        # the tail adds the first).
+        tail = ordinal_tail(i)
+        if tail is not None:
+            return Fraction(tail[0]), tail[1]
+        if word(i) == "zeroth":
+            return Fraction(0), i + 1
+        if word(i) in _ORDINAL_SCALES:
+            return Fraction(_ORDINAL_SCALES[word(i)]), i + 1
+        parsed = cardinal(i)
+        if parsed is None:
+            return None
+        value, k = parsed
+        if value.denominator != 1 or value < 100:
+            return None
+        m = k + 1 if word(k) == "and" and joined(k, k + 1) else k
+        tail = ordinal_tail(m)
+        if tail is None or not joined(i, tail[1]):
+            return None
+        return value + tail[0], tail[1]
+
     out, copied, i = [], 0, 0
     while i < len(tokens):
         start = tokens[i][1]
@@ -1279,10 +1391,18 @@ def _fold_number_words(text):
         if word(i) in _NUMBER_SIGNS and i + 1 < len(tokens) \
                 and joined(i, i + 2):
             sign, j = _NUMBER_SIGNS[word(i)], i + 1
-        # Fraction phrase first (one half, a third, half), so
-        # the numerator never folds alone leaving the
-        # denominator as a word.
-        parsed = fraction_at(j)
+        # Ordinal phrase first (03:44: first, twenty-first,
+        # ninety-ninth), so twenty/ninety never folds alone
+        # or as a fraction numerator (ninety-ninth is 99,
+        # not 90/9; the fraction spelling is plural, ninety
+        # ninths). A numerator form is not an ordinal phrase
+        # (one third, a third, two hundredth), so the
+        # fraction phrase still claims it next, before the
+        # cardinal -- the numerator never folds alone leaving
+        # the denominator as a word.
+        parsed = ordinal_at(j)
+        if parsed is None:
+            parsed = fraction_at(j)
         if parsed is None:
             parsed = cardinal(j)
             if parsed is not None:
@@ -1308,6 +1428,23 @@ def _fold_number_words(text):
     out.append(text[copied:])
     return "".join(out)
 
+
+# One digit ordinal token (03:44): integer or decimal plus
+# st/nd/rd/th (1st, 2nd, 3rd, 4th, 1.5th). Any of the four
+# suffixes folds after any number -- a wrong suffix (1th,
+# 2st) is still an ordinal respelling, fail-closed. Casefold
+# and confusables already ran, so 1ST and a Cyrillic-s
+# spelling fold too. Guards: a slash/dot before the digits
+# keeps fractions and dotted chains (1/2nd, 1.5.2th)
+# untouched, a digit-letter pair before them keeps radix/
+# scientific tails (0x10th, 1e3rd) untouched, and the
+# trailing guard keeps lookalikes (1stly, 1stone) words.
+# A thousands group folds through the thousands pass after
+# this (1,000th -> 1,000 -> 1000).
+_ORDINAL_SUFFIX = re.compile(
+    r"(?<![0-9./\u2044\u2215\u00f7])(?<![0-9][a-z])"
+    r"([0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:st|nd|rd|th)"
+    r"(?![0-9a-z])(?!\.[0-9])")
 
 # A digit coefficient plus a scale word (02:44): 500 thousand
 # = 500000, 1.5 million = 1500000. Guards keep dotted chains
@@ -1336,6 +1473,11 @@ def _normalize_numbers(text):
     # pass repeats so 5 hundred thousand folds 500 thousand
     # -> 500000.
     text = _fold_number_words(text)
+    # After number words, before digit-scale/thousands/
+    # percent, so 1st thousand folds 1 thousand -> 1000,
+    # 1,000th folds 1,000 -> 1000, and 50th percent folds
+    # 50 percent -> 0.5.
+    text = _ORDINAL_SUFFIX.sub(r"\1", text)
     for _ in range(4):
         folded = _DIGIT_SCALE.sub(_digit_scale_skeleton, text)
         if folded == text:

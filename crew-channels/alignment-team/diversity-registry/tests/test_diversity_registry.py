@@ -2481,13 +2481,13 @@ class TestNumberWords0244(unittest.TestCase):
                            ("lane-h", "seed-none"),
                            ("lane-i", "seed-hundred"),
                            ("lane-j", "seed-hundreds"),
-                           ("lane-k", "seed-prismfifty"),
-                           ("lane-m", "seed-first"),
-                           ("lane-n", "seed-1st")):
+                           ("lane-k", "seed-prismfifty")):
             out = b.claim(lane, seed, "struct")
             self.assertEqual(out["seed_family"], seed, msg=seed)
         # Fraction words fold since 03:14 (one half = 0.5);
-        # covered by TestFractionWords0314 below.
+        # covered by TestFractionWords0314 below. Ordinals
+        # fold since 03:44 (first/1st = 1); covered by
+        # TestOrdinals0344 below.
         out = b.claim("lane-l", "seed-one half", "struct")
         self.assertEqual(out["seed_family"], "seed-0-5")
         # Distinct falsifier still allowed, stored verbatim.
@@ -2583,14 +2583,13 @@ class TestFractionWords0314(unittest.TestCase):
         self.assertEqual(out["seed_family"], "seed-0-25")
         # Lookalike / numerator-less words are not a fraction
         # phrase and stay words.
+        # (seed-third/first/1st folded as ordinals since
+        # 03:44; covered by TestOrdinals0344 below.)
         for lane, seed in (("lane-d", "seed-halfway"),
                            ("lane-e", "seed-quarterly"),
                            ("lane-f", "seed-halves"),
                            ("lane-g", "seed-quarters"),
-                           ("lane-h", "seed-third"),
-                           ("lane-i", "seed-halved"),
-                           ("lane-j", "seed-first"),
-                           ("lane-k", "seed-1st")):
+                           ("lane-i", "seed-halved")):
             out = b.claim(lane, seed, "struct")
             self.assertEqual(out["seed_family"], seed, msg=seed)
         h = HypothesisRegistry()
@@ -2600,6 +2599,110 @@ class TestFractionWords0314(unittest.TestCase):
         self.assertEqual(out["version"], 2)
         self.assertEqual(out["falsifier"],
                          "margin > one quarter")
+
+
+class TestOrdinals0344(unittest.TestCase):
+    """03:44 (Dec 19): ordinals fold to their value.
+
+    1st/first is 1 and twenty-first is 21, but the
+    suffix/word survived as letters -- the ordinal residual
+    named at 03:14.
+    """
+
+    FORMS = (
+        ("1st", "1"), ("2nd", "2"), ("3rd", "3"), ("4th", "4"),
+        ("11th", "11"), ("21st", "21"), ("1ST", "1"),
+        ("01st", "1"), ("1th", "1"), ("2st", "2"),
+        ("1,000th", "1000"), ("1.5th", "1.5"), ("0th", "0"),
+        ("first", "1"), ("second", "2"), ("third", "3"),
+        ("twentieth", "20"), ("twenty-first", "21"),
+        ("twenty first", "21"), ("ninety-ninth", "99"),
+        ("hundredth", "100"), ("thousandth", "1000"),
+        ("zeroth", "0"), ("one hundred and first", "101"),
+        ("one hundred twenty-first", "121"),
+        ("two thousand twenty-first", "2021"),
+        ("first percent", "0.01"), ("50th percent", "0.5"),
+        ("1st thousand", "1000"),
+        ("fir\u0455t", "1"),  # Cyrillic dze renders s
+        ("1\u0455t", "1"),
+    )
+
+    def test_ordinals_fold_to_value(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError, msg=spelling):
+                b.claim("lane-c", f"seed-{spelling}", "struct")
+
+    def test_duplicate_basin_and_lane_ordinal_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-1", "seed-1", "struct-21")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-1st", "struct-twenty-first")
+        with self.assertRaises(ValueError):
+            b.claim("lane-first", "seed-2", "struct-2")
+
+    def test_blocked_member_ordinal_key_still_gates(self):
+        for member, key in (("prism-1", "prism-1st"),
+                            ("prism-1", "prism-first"),
+                            ("prism-21", "prism-twenty-first")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_ordinal_refused(self):
+        for plain, spelling in (
+                ("margin > 1", "margin > 1st"),
+                ("margin > 1", "margin > first"),
+                ("margin > 21", "margin > twenty-first"),
+                ("margin > -1", "margin > negative first")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError, msg=spelling):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats_ordinal(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-1", "falsifier one")
+        h.record("box-1", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-first", "falsifier one")
+        self.assertEqual(
+            h.record("box-1st", "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-1"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-1", "phoenix-1st"])
+
+    def test_distinct_values_and_words_stay_distinct(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-1", "struct")
+        out = b.claim("lane-c", "seed-second", "struct")
+        self.assertEqual(out["seed_family"], "seed-2")
+        # Lookalike/plural words are not an ordinal token.
+        for lane, seed in (("lane-d", "seed-firstly"),
+                           ("lane-e", "seed-secondly"),
+                           ("lane-f", "seed-thirds"),
+                           ("lane-g", "seed-firsts"),
+                           ("lane-h", "seed-1stly"),
+                           ("lane-i", "seed-1stone")):
+            out = b.claim(lane, seed, "struct")
+            self.assertEqual(out["seed_family"], seed, msg=seed)
+        # A numerator plus denominator stays a fraction,
+        # not the ordinal reading.
+        out = b.claim("lane-j", "seed-a third", "struct")
+        self.assertEqual(out["seed_family"],
+                         "seed-0-3333333333333333")
+        out = b.claim("lane-k", "seed-two hundredth", "struct")
+        self.assertEqual(out["seed_family"], "seed-0-02")
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 1")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > second")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"], "margin > second")
 
 
 if __name__ == "__main__":

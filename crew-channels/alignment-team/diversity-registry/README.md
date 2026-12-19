@@ -219,7 +219,21 @@ were prose there are now enforced in code.
   half/quarter, `a third`, `one and a half`, an optional
   sign word) folds to its exact value, while distinct
   values and lookalike or numerator-less words (`halfway`,
-  `quarterly`, bare `thirds`) stay distinct.
+  `quarterly`, bare `thirds`) stay distinct. (03:44 Dec 19
+  hardening) Ordinals fold to their value: 1st/first is 1
+  and twenty-first is 21 but the suffix/word survived as
+  letters — `prism-1st` was a different identity from
+  `prism-1` and a blocked member submitted under that
+  status key, and a falsified `margin > 1` retuned as
+  `margin > first` — now a digit ordinal suffix (1st,
+  01st, 1,000th, 1.5th, a wrong suffix like 1th too) and a
+  spelled ordinal phrase (zeroth..nineteenth, twentieth..
+  ninetieth, twenty-first, hundredth, one hundred and
+  first, an optional sign word) fold to their exact value
+  (before the fraction phrase, so ninety-ninth is 99 not
+  90/9, while one third stays the fraction 1/3), while
+  distinct values and lookalike or plural words (`firstly`,
+  `thirds`, `1stly`) stay distinct.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -276,6 +290,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 185 tests.
+`python3 -m unittest discover -s tests -v` — 191 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
