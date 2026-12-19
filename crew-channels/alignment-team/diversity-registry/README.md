@@ -246,7 +246,20 @@ were prose there are now enforced in code.
   values and lookalike words (`500 per mill`,
   `500 per millionth`, `500 ppmx`, bare `ppm`) stay
   distinct; `ppt` stays spelled (per thousand in some
-  fields, per trillion in others).
+  fields, per trillion in others). (04:44 Dec 19
+  hardening) Uppercase roman numerals fold to their
+  value: fifty folds to 50 but `L` survived as a letter —
+  `prism-L` was a different identity from `prism-50` and a
+  blocked member submitted under that status key, and a
+  falsified `margin > 50` retuned as `margin > L` — now a
+  delimited uppercase canonical roman token (I/V/X/L/C/
+  D/M, 1..3999, fullwidth/circled/squared/accented
+  capitals and capital homoglyphs included) folds to its
+  exact value before casefold, while distinct values and
+  lowercase letters/words (`lane-c`, variable `x`, `mix`,
+  lowercase `iv`/`xl`), non-canonical runs (`IIII`, `IC`,
+  `MMMM`), and joined or digit/dot-adjacent spellings
+  (`prismL`, `L50`, `5L`) stay distinct.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -303,6 +316,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 197 tests.
+`python3 -m unittest discover -s tests -v` — 203 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

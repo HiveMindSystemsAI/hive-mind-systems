@@ -241,19 +241,100 @@ _CONFUSABLES.update(
 # ua, which renders (and now maps to) "u". 19:44: Armenian capital
 # tiwn/liwn join it -- glyphs S/L, casefolding to small forms that
 # are not s/l lookalikes.
+# 04:44 (Dec 19): capital homoglyphs of the roman letters
+# I/V/X/L/C/D/M map to the UPPERCASE letter here, before
+# casefold, so a delimited token spelled with them folds as
+# a roman numeral (below) while a joined spelling still
+# casefolds to the same lowercase skeleton as before
+# (Cyrillic capital Es inside a word is still "c"). Their
+# lowercase forms keep the _CONFUSABLES mapping, so a
+# lowercase label (lane-c, variable x) is not a numeral.
 # Residual: homoglyphs in other scripts (Vai, runic, ...)
 # still differ -- noted, not claimed fixed.
 _CAPITAL_CONFUSABLES = str.maketrans({
     "\u0392": "b",  # Beta
     "\u0396": "z",  # Zeta
     "\u0397": "h",  # Eta
-    "\u039c": "m",  # Mu
+    "\u039c": "M",  # Mu, glyph M (roman thousand)
     "\u039d": "n",  # Nu
     "\u03a5": "y",  # Upsilon
     "\u2ca8": "y",  # Coptic capital ua
     "\u054f": "s",  # Armenian capital tiwn, glyph S
-    "\u053c": "l",  # Armenian capital liwn, glyph L
+    "\u053c": "L",  # Armenian capital liwn, glyph L (roman fifty)
+    # Cyrillic capitals with roman-letter glyphs
+    "\u0406": "I", "\u0421": "C", "\u041c": "M", "\u0425": "X",
+    # Greek capitals with roman-letter glyphs (Mu above)
+    "\u0399": "I", "\u03a7": "X",
+    # Coptic capitals with roman-letter glyphs
+    "\u2c92": "I", "\u2c98": "M", "\u2ca4": "C", "\u2caa": "X",
+    # Cherokee capitals with roman-letter glyphs (small
+    # Cherokee casefolds UP to these, then _CONFUSABLES
+    # maps them lowercase -- the case distinction holds;
+    # Cherokee i/l glyphs are small letters, so they keep
+    # the lowercase _CONFUSABLES mapping and stay labels)
+    "\u13e4": "V", "\u13de": "L",
+    "\u13df": "C", "\u13a0": "D", "\u13b7": "M",
+    # Lisu unicase letters: the glyphs ARE Latin capitals
+    "\ua4f2": "I", "\ua4e6": "V", "\ua4eb": "X", "\ua4e1": "L",
+    "\ua4da": "C", "\ua4d3": "D", "\ua4df": "M",
+    # Small capitals with roman-letter glyphs
+    "\u026a": "I", "\u1d20": "V", "\u029f": "L",
+    "\u1d04": "C", "\u1d05": "D", "\u1d0d": "M",
 })
+# Negative circled / negative squared / regional-indicator
+# letters: NFKC already respells the circled/squared forms
+# to the uppercase letter, so these fold the same way
+# instead of to the lowercase skeleton _CONFUSABLES gives.
+# All 26, not just the roman letters, so an all-enclosed
+# word (PRISM) reaches the roman pass as letters and its
+# internal I/M do not fold as delimited numerals.
+_CAPITAL_CONFUSABLES.update(
+    {base + i: chr(ord("A") + i)
+     for base in (0x1F150, 0x1F170, 0x1F1E6)
+     for i in range(26)})
+
+
+# One uppercase roman-numeral token (04:44): a run of
+# I/V/X/L/C/D/M standing alone -- not joined onto letters
+# or digits (prismL, L50, 5L stay words, like prismfifty),
+# not dot-adjacent (.L, L.5 stay as spelled, so no decimal
+# is half-folded). Uppercase only: roman numerals are
+# conventionally uppercase, and the lowercase letters are
+# honest labels (lane-c, variable x, mix, cm) that must
+# stay distinct -- so this runs before casefold, after
+# _CAPITAL_CONFUSABLES, and fullwidth/circled/squared/
+# accented capitals reach it as ASCII via NFKC/NFKD.
+# Only the canonical spelling folds (1..3999): IIII, IC,
+# VV, LL, MMMM and other non-canonical runs stay words.
+_ROMAN_TOKEN = re.compile(
+    r"(?<![^\W_])(?<!\.)([IVXLCDM]+)(?![^\W_])(?!\.[0-9])")
+_ROMAN_VALUES = {"I": 1, "V": 5, "X": 10, "L": 50,
+                 "C": 100, "D": 500, "M": 1000}
+_ROMAN_CANONICAL = (
+    (1000, "M"), (900, "CM"), (500, "D"), (400, "CD"),
+    (100, "C"), (90, "XC"), (50, "L"), (40, "XL"),
+    (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I"))
+
+
+def _roman_skeleton(match):
+    token = match.group(1)
+    value = 0
+    for i, ch in enumerate(token):
+        digit = _ROMAN_VALUES[ch]
+        if i + 1 < len(token) and digit < _ROMAN_VALUES[token[i + 1]]:
+            value -= digit
+        else:
+            value += digit
+    if not 1 <= value <= 3999:
+        return token
+    rest, canonical = value, ""
+    for amount, spelling in _ROMAN_CANONICAL:
+        while rest >= amount:
+            canonical += spelling
+            rest -= amount
+    # Non-canonical spellings (IIII for 4, IC for 99) have
+    # no single agreed reading here and stay as spelled.
+    return str(value) if canonical == token else token
 
 
 def _numeric_skeleton(ch):
@@ -895,6 +976,42 @@ def _canonical(value):
     ordinal plurals/adverbs (firsts, firstly), and
     Vai/runic homoglyphs still differ -- noted, not
     claimed fixed.
+
+    04:44 (Dec 19): uppercase roman numerals fold to
+    their value. The roman residual named since 02:44:
+    fifty folds to 50 but L survived as a letter (probe):
+    a status key "prism-L" (or "prism-XL", "prism-XCIX")
+    never matched member "prism-50"/"prism-40"/
+    "prism-99" and the blocked member submitted;
+    seed/struct spelled L/XL duplicated seed-50/
+    struct-40; a lane claimed twice as lane-L; a
+    falsified "margin > 50" retuned as "margin > L"
+    (fingerprint "margin>l"); an L twin split the tie
+    streak; "phoenix-50" plus its L twin took two blind
+    seats. Now a delimited uppercase canonical roman
+    token (I/V/X/L/C/D/M, 1..3999, fullwidth/circled/
+    squared/accented capitals and capital homoglyphs
+    included) folds to its exact value before casefold,
+    so L% = 0.5 and L/2 = 25 through the numeric passes;
+    distinct values (50 vs LX, > 50 vs > XL) stay
+    distinct, and lowercase letters/words (lane-c,
+    variable x, mix, cm, lowercase iv/xl), non-canonical
+    runs (IIII, IC, VV, LL, MMMM), and joined or
+    digit/dot-adjacent spellings (prismL, L50, 5L, .L,
+    L.5) stay as spelled -- the lowercase label is the
+    honest one, so only the conventional uppercase
+    numeral folds. Fail-closed tradeoff: an uppercase
+    canonical token that is also an acronym (CD, MD, CM,
+    MM, XL, MIX) is one identity with its value.
+    Residual: crossed P, squared second screen, squared
+    CJK/katakana, prefix Arabic percent, hex floats
+    (0x1.8p1), exponents past 999, dotted version chains,
+    lowercase roman numerals (iv, xl), a bare scale word
+    (hundred alone, hundred and first), dozen,
+    oh-for-zero, parts-per-thousand phrasing, ppt,
+    ordinal plurals/adverbs (firsts, firstly), and
+    Vai/runic homoglyphs still differ -- noted, not
+    claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -907,7 +1024,14 @@ def _canonical(value):
         for ch in decomposed
         if unicodedata.category(ch) not in ("Cf", "Mn", "Me")
         and ch not in _INVISIBLE_FILLERS)
-    folded = kept.translate(_CAPITAL_CONFUSABLES).casefold()
+    # 04:44: uppercase roman numerals fold before casefold
+    # erases the case that marks them as numerals (L is 50,
+    # lowercase l is a label); the digits then flow through
+    # _normalize_numbers like any typed number (L% = 0.5,
+    # L/2 = 25, L per million = 0.00005).
+    folded = _ROMAN_TOKEN.sub(
+        _roman_skeleton,
+        kept.translate(_CAPITAL_CONFUSABLES)).casefold()
     return _normalize_numbers(
         unicodedata.normalize("NFC", folded).translate(_CONFUSABLES))
 

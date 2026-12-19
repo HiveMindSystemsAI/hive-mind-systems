@@ -847,7 +847,9 @@ class TestGreekCapitalConfusables1814(unittest.TestCase):
 
     def test_duplicate_basin_and_lane_greek_capital_refused(self):
         b = BasinRegistry()
-        b.claim("lane-h", "seed-m", "struct-b")
+        # 04:44: delimited capital Mu is the roman M (1000);
+        # joined (prisMu) it still folds to m, below.
+        b.claim("lane-h", "seed-1000", "struct-b")
         with self.assertRaises(ValueError):
             b.claim("lane-x", "seed-" + self.MU, "struct-" + self.BETA)
         with self.assertRaises(ValueError):
@@ -933,10 +935,12 @@ class TestCopticConfusables1844(unittest.TestCase):
         with self.assertRaises(ValueError):
             b.claim("lane-" + self.HATE, "seed-2", "struct-2")
         # Capital ua (glyph Y) duplicates seed-y; capitals of the
-        # small lookalikes fold through casefold (capital mi = M).
+        # small lookalikes fold through casefold (04:44: a
+        # delimited capital mi is the roman M, 1000).
         b.claim("lane-y", "seed-y", "struct-y")
         with self.assertRaises(ValueError):
             b.claim("lane-z", "seed-" + self.UA_CAP, "struct-y")
+        b.claim("lane-q", "seed-1000", "struct-b")
         with self.assertRaises(ValueError):
             b.claim("lane-w", "seed-\u2c98", "struct-b")
 
@@ -1015,15 +1019,21 @@ class TestLisuConfusables1914(unittest.TestCase):
 
     def test_every_upright_lisu_letter_folds(self):
         self.assertEqual(len(self.UPRIGHT), 25)
+        # 04:44: a delimited Lisu roman glyph (capital shape)
+        # folds to the numeral value, not the lowercase label.
+        roman = {"c": "100", "d": "500", "i": "1", "l": "50",
+                 "m": "1000", "v": "5", "x": "10"}
         for latin, lisu in self.UPRIGHT.items():
             b = BasinRegistry()
-            b.claim("lane-a", "seed-" + latin, "struct")
+            b.claim("lane-a", "seed-" + roman.get(latin, latin),
+                    "struct")
             with self.assertRaises(ValueError, msg=latin):
                 b.claim("lane-b", "seed-" + lisu, "struct")
 
     def test_duplicate_basin_and_lane_lisu_refused(self):
         b = BasinRegistry()
-        b.claim("lane-h", "seed-m", "struct-b")
+        # 04:44: delimited Lisu M is the roman M (1000).
+        b.claim("lane-h", "seed-1000", "struct-b")
         with self.assertRaises(ValueError):
             b.claim("lane-x", "seed-" + self.M, "struct-" + self.B)
         with self.assertRaises(ValueError):
@@ -1127,8 +1137,9 @@ class TestArmenianConfusables1944(unittest.TestCase):
             b.claim("lane-x", "seed-" + self.O, "struct-" + self.U)
         with self.assertRaises(ValueError):
             b.claim("lane-" + self.H, "seed-2", "struct-2")
-        # Capital tiwn/liwn glyphs S/L duplicate seed-s/struct-l.
-        b.claim("lane-s", "seed-s", "struct-l")
+        # Capital tiwn/liwn glyphs S/L duplicate seed-s and
+        # (04:44) the roman L, struct-50.
+        b.claim("lane-s", "seed-s", "struct-50")
         with self.assertRaises(ValueError):
             b.claim("lane-y", "seed-" + self.S_CAP,
                     "struct-" + self.L_CAP)
@@ -1210,9 +1221,15 @@ class TestCherokeeConfusables2014(unittest.TestCase):
                   0x13B6: "g", 0x13D5: "s", 0x13DD: "l"}
 
     def test_every_cherokee_lookalike_folds(self):
+        # 04:44: delimited Cherokee capital roman glyphs
+        # (C/D/L/M/V) fold to the numeral value; the small
+        # i/d/l glyphs stay lowercase labels.
+        roman = {0x13DF: "100", 0x13A0: "500", 0x13DE: "50",
+                 0x13B7: "1000", 0x13E4: "5"}
         for cp, latin in self.LOOKALIKES.items():
             b = BasinRegistry()
-            b.claim("lane-a", "seed-" + latin, "struct")
+            b.claim("lane-a", "seed-" + roman.get(cp, latin),
+                    "struct")
             with self.assertRaises(ValueError, msg=hex(cp)):
                 b.claim("lane-b", "seed-" + chr(cp), "struct")
         # Small letters casefold up to the capital form, so the
@@ -1224,7 +1241,8 @@ class TestCherokeeConfusables2014(unittest.TestCase):
 
     def test_duplicate_basin_and_lane_cherokee_refused(self):
         b = BasinRegistry()
-        b.claim("lane-h", "seed-m", "struct-p")
+        # 04:44: delimited Cherokee M glyph is roman M (1000).
+        b.claim("lane-h", "seed-1000", "struct-p")
         with self.assertRaises(ValueError):
             b.claim("lane-x", "seed-" + self.M, "struct-" + self.P)
         with self.assertRaises(ValueError):
@@ -1378,17 +1396,23 @@ class TestEnclosedLetters2114(unittest.TestCase):
     BASES = (0x1F150, 0x1F170, 0x1F1E6)
 
     def test_every_enclosed_letter_folds(self):
+        # 04:44: a delimited enclosed roman capital folds to
+        # the numeral value, like the circled form via NFKC.
+        roman = {"c": "100", "d": "500", "i": "1", "l": "50",
+                 "m": "1000", "v": "5", "x": "10"}
         for base in self.BASES:
             for i in range(26):
                 latin = chr(ord("a") + i)
                 b = BasinRegistry()
-                b.claim("lane-a", "seed-" + latin, "struct")
+                b.claim("lane-a",
+                        "seed-" + roman.get(latin, latin), "struct")
                 with self.assertRaises(ValueError, msg=hex(base + i)):
                     b.claim("lane-c", "seed-" + chr(base + i), "struct")
 
     def test_duplicate_basin_and_lane_enclosed_refused(self):
         b = BasinRegistry()
-        b.claim("lane-b", "seed-b", "struct-d")
+        # 04:44: delimited enclosed D is the roman D (500).
+        b.claim("lane-b", "seed-b", "struct-500")
         with self.assertRaises(ValueError):
             b.claim("lane-c", "seed-" + self.B, "struct-" + self.D)
         with self.assertRaises(ValueError):
@@ -2807,6 +2831,115 @@ class TestPerMillionWords0414(unittest.TestCase):
         out = h.register("chaos", "margin > 250 ppm")
         self.assertEqual(out["version"], 2)
         self.assertEqual(out["falsifier"], "margin > 250 ppm")
+
+
+class TestRomanNumerals0444(unittest.TestCase):
+    """04:44 (Dec 19): uppercase roman numerals fold.
+
+    fifty folds to 50 but L survived as a letter -- the
+    roman residual named since 02:44. Uppercase only:
+    lowercase letters are honest labels (lane-c, x, mix).
+    """
+
+    FORMS = (
+        ("L", "50"), ("X", "10"), ("C", "100"), ("I", "1"),
+        ("V", "5"), ("D", "500"), ("M", "1000"),
+        ("IV", "4"), ("IX", "9"), ("XL", "40"), ("LX", "60"),
+        ("XCIX", "99"), ("CD", "400"), ("CM", "900"),
+        ("MMXXVI", "2026"), ("MMMCMXCIX", "3999"),
+        ("\uff2c", "50"),       # fullwidth L
+        ("\u24c1", "50"),       # circled L
+        ("\u0421", "100"),      # Cyrillic capital Es, glyph C
+        ("\u03a7", "10"),       # Greek capital Chi, glyph X
+        ("\u039c", "1000"),     # Greek capital Mu, glyph M
+        ("\u053c", "50"),       # Armenian capital liwn, glyph L
+        ("L%", "0.5"), ("L percent", "0.5"),
+        ("L/2", "25"), ("2/L", "0.04"),
+        ("L per million", "0.00005"),
+    )
+
+    def test_roman_numerals_fold_to_value(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError, msg=spelling):
+                b.claim("lane-c", f"seed-{spelling}", "struct")
+
+    def test_duplicate_basin_and_lane_roman_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-50", "seed-50", "struct-40")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-L", "struct-XL")
+        with self.assertRaises(ValueError):
+            b.claim("lane-L", "seed-2", "struct-2")
+        with self.assertRaises(ValueError):
+            b.claim("lane-fifty", "seed-3", "struct-3")
+
+    def test_blocked_member_roman_key_still_gates(self):
+        for member, key in (
+                ("prism-50", "prism-L"),
+                ("prism-40", "prism-XL"),
+                ("prism-99", "prism-XCIX")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_roman_refused(self):
+        for plain, spelling in (
+                ("margin > 50", "margin > L"),
+                ("margin > 40", "margin > XL"),
+                ("margin > -50", "margin > -L")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError, msg=spelling):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats_roman(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-50", "falsifier one")
+        h.record("box-50", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-L", "falsifier one")
+        self.assertEqual(
+            h.record("box-L", "tie")["status"], "retired-ties")
+        self.assertFalse(h.is_active("box-50"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-50", "phoenix-L"])
+
+    def test_distinct_values_and_words_stay_distinct(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-50", "struct")
+        out = b.claim("lane-c", "seed-LX", "struct")   # 60
+        self.assertEqual(out["seed_family"], "seed-60")
+        out = b.claim("lane-d", "seed-XL", "struct")   # 40
+        self.assertEqual(out["seed_family"], "seed-40")
+        # Lowercase letters/words are honest labels, not
+        # numerals; non-canonical runs and joined or
+        # digit/dot-adjacent spellings stay as spelled.
+        for lane, seed, norm in (
+                ("lane-e", "seed-l", "seed-l"),
+                ("lane-f", "seed-c", "seed-c"),
+                ("lane-g", "seed-x", "seed-x"),
+                ("lane-h", "seed-mix", "seed-mix"),
+                ("lane-i", "seed-iv", "seed-iv"),
+                ("lane-j", "seed-xl", "seed-xl"),
+                ("lane-k", "seed-IIII", "seed-iiii"),
+                ("lane-l", "seed-IC", "seed-ic"),
+                ("lane-m", "seed-MMMM", "seed-mmmm"),
+                ("lane-n", "seed-LL", "seed-ll"),
+                ("lane-o", "seed-prismL", "seed-prisml"),
+                ("lane-p", "seed-L50", "seed-l50"),
+                ("lane-q", "seed-5L", "seed-5l")):
+            out = b.claim(lane, seed, "struct")
+            self.assertEqual(out["seed_family"], norm, msg=seed)
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 50")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > l")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"], "margin > l")
 
 
 if __name__ == "__main__":
