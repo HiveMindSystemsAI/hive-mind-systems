@@ -2369,9 +2369,9 @@ class TestPermilleWord0214(unittest.TestCase):
         out = b.claim("lane-f", "seed-500 permilleage", "struct")
         self.assertEqual(out["seed_family"],
                          "seed-500-permilleage")
+        # 04:14: per-million folds to its value now.
         out = b.claim("lane-g", "seed-500 per million", "struct")
-        self.assertEqual(out["seed_family"],
-                         "seed-500-per-million")
+        self.assertEqual(out["seed_family"], "seed-0-0005")
         # Distinct falsifier still allowed, stored verbatim.
         h = HypothesisRegistry()
         h.register("chaos", "margin > 0.5")
@@ -2703,6 +2703,110 @@ class TestOrdinals0344(unittest.TestCase):
         out = h.register("chaos", "margin > second")
         self.assertEqual(out["version"], 2)
         self.assertEqual(out["falsifier"], "margin > second")
+
+
+class TestPerMillionWords0414(unittest.TestCase):
+    """04:14 (Dec 19): per-million/per-billion words fold.
+
+    500 per million is 0.0005 and 500 ppm likewise, but
+    the words survived as letters -- the per-million
+    residual named at 02:14.
+    """
+
+    FORMS = (
+        ("500 per million", "0.0005"),
+        ("500 per-million", "0.0005"),
+        ("500 permillion", "0.0005"),
+        ("500ppm", "0.0005"),
+        ("500 ppm", "0.0005"),
+        ("500 parts per million", "0.0005"),
+        ("500 part per million", "0.0005"),
+        ("500 per millions", "0.0005"),
+        ("five hundred per million", "0.0005"),
+        ("1/2 per million", "0.0000005"),
+        ("500 per billion", "0.0000005"),
+        ("500 ppb", "0.0000005"),
+        ("500 per trillion", "0.0000000005"),
+        ("1 per quadrillion", "0.000000000000001"),
+        ("500 p\u0440m", "0.0005"),  # Cyrillic er renders p
+    )
+
+    def test_per_scale_words_fold_to_value(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError, msg=spelling):
+                b.claim("lane-c", f"seed-{spelling}", "struct")
+
+    def test_duplicate_basin_and_lane_per_million_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-0.0005", "seed-0.0005", "struct-0.0000005")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-500 per million",
+                    "struct-500 per billion")
+        with self.assertRaises(ValueError):
+            b.claim("lane-500 ppm", "seed-2", "struct-2")
+
+    def test_blocked_member_per_million_key_still_gates(self):
+        for member, key in (
+                ("prism-0.0005", "prism-500 per million"),
+                ("prism-0.0005", "prism-500 ppm"),
+                ("prism-0.0000005", "prism-500 per billion")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_per_million_refused(self):
+        for plain, spelling in (
+                ("margin > 0.0005", "margin > 500 per million"),
+                ("margin > 0.0005", "margin > 500 ppm"),
+                ("margin > 0.0000005",
+                 "margin > 500 per billion")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError, msg=spelling):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats_per_million(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-0.0005", "falsifier one")
+        h.record("box-0.0005", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-500 per million", "falsifier one")
+        self.assertEqual(
+            h.record("box-500 ppm", "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-0.0005"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-0.0005", "phoenix-500 ppm"])
+
+    def test_distinct_values_and_words_stay_distinct(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-0.0005", "struct")
+        out = b.claim("lane-c", "seed-250 per million", "struct")
+        self.assertEqual(out["seed_family"], "seed-0-00025")
+        out = b.claim("lane-d", "seed-500 per billion", "struct")
+        self.assertEqual(out["seed_family"], "seed-0-0000005")
+        # Lookalike words are not the per-scale word; ppt is
+        # ambiguous (per thousand vs per trillion) and a bare
+        # ppm has no number -- both stay as spelled.
+        for lane, seed, norm in (
+                ("lane-e", "seed-500 per mill", "seed-500-per-mill"),
+                ("lane-f", "seed-500 ppmx", "seed-500-ppmx"),
+                ("lane-g", "seed-500 ppt", "seed-500-ppt"),
+                ("lane-h", "seed-ppm", "seed-ppm")):
+            out = b.claim(lane, seed, "struct")
+            self.assertEqual(out["seed_family"], norm, msg=seed)
+        out = b.claim("lane-i", "seed-500 per millionth", "struct")
+        self.assertNotEqual(out["seed_family"], "seed-0-0005")
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 0.0005")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > 250 ppm")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"], "margin > 250 ppm")
 
 
 if __name__ == "__main__":

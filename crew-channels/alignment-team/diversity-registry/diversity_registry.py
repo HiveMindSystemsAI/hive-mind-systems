@@ -857,6 +857,44 @@ def _canonical(value):
     parts-per-thousand phrasing, ordinal plurals/adverbs
     (firsts, firstly), and Vai/runic homoglyphs still
     differ -- noted, not claimed fixed.
+
+    04:14 (Dec 19): per-million/per-billion words fold to
+    their value. The per-million residual named at 02:14:
+    500 per million is the value 0.0005 and 500 ppm
+    likewise, but the words survived as letters (probe):
+    a status key "prism-500 per million" (or "prism-500
+    ppm", "prism-500 per billion") never matched member
+    "prism-0.0005"/"prism-0.0000005" and the blocked
+    member submitted; seed/struct spelled 500 per
+    million duplicated seed-0.0005/struct-0.0005; a lane
+    claimed twice as lane-500 ppm; a falsified
+    "margin > 0.0005" retuned as "> 500 per million"
+    (fingerprint "margin>500permillion"); a per-million
+    twin split the tie streak; "phoenix-0.0005" plus its
+    ppm twin took two blind seats. Now a number plus
+    (parts) per million/billion/trillion/quadrillion
+    (joined, spaced, or hyphenated, plural allowed) or
+    ppm/ppb folds to its exact value, after mixed/
+    fractions so 1/2 per million = 0.0000005; distinct
+    values (0.0005 vs 250 per million, > 0.0005 vs
+    > 250 ppm) stay distinct, and lookalike words
+    (500 per mill, 500 per millionth, 500 ppmx, a bare
+    ppm with no number) are not the per-scale word and
+    stay words. ppt is left as spelled: it names parts
+    per thousand in some fields and per trillion in
+    others, so no single exact value. Fail-closed
+    tradeoff: a per-million label is one identity with
+    its value. Residual: crossed P, squared second
+    screen, squared CJK/katakana, prefix Arabic percent,
+    hex floats (0x1.8p1), exponents past 999, dotted
+    version chains, roman numerals as letters (X -- a
+    bare letter is also an honest label, so folding it
+    would collide real names), a bare scale word
+    (hundred alone, hundred and first), dozen,
+    oh-for-zero, parts-per-thousand phrasing, ppt,
+    ordinal plurals/adverbs (firsts, firstly), and
+    Vai/runic homoglyphs still differ -- noted, not
+    claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -1061,6 +1099,33 @@ _PERMILLE_WORD = re.compile(
 
 def _permille_word_skeleton(match):
     divisor = 10000 if "myriad" in match.group(2) else 1000
+    return _value_skeleton(Fraction(match.group(1)) / divisor)
+
+
+# One per-scale-word token (04:14): number, optional space or
+# hyphen, (parts) per million/billion/trillion/quadrillion
+# (joined, spaced, or hyphenated, plural allowed) or the
+# abbreviations ppm (per million) / ppb (per billion) --
+# casefolded and confusable-folded by the time this runs, so
+# a Cyrillic-e spelling folds too. ppt stays as spelled: it
+# names parts per thousand in some fields, per trillion in
+# others. The trailing guard keeps lookalike words (per
+# mill, per millionth, ppmx) from half-folding; guards also
+# keep dotted chains and separator-joined pairs untouched.
+_PER_SCALE_WORD = re.compile(
+    r"(?<![0-9.])(?<!\d[,_'])"
+    r"([0-9]+(?:\.[0-9]+)?|\.[0-9]+)[ \-]*"
+    r"(?:(?:parts?[ \-]*)?per[ \-]*"
+    r"(million|billion|trillion|quadrillion)s?|(ppm|ppb))"
+    r"(?![0-9a-z%\u066a\u2030\u2031])")
+_PER_SCALE_DIVISORS = {"million": 10 ** 6, "billion": 10 ** 9,
+                       "trillion": 10 ** 12,
+                       "quadrillion": 10 ** 15,
+                       "ppm": 10 ** 6, "ppb": 10 ** 9}
+
+
+def _per_scale_word_skeleton(match):
+    divisor = _PER_SCALE_DIVISORS[match.group(2) or match.group(3)]
     return _value_skeleton(Fraction(match.group(1)) / divisor)
 
 
@@ -1507,6 +1572,10 @@ def _normalize_numbers(text):
     # After mixed/fractions, so 1 1/2 permille -> 0.0015 and
     # 1/2 permille -> 0.0005.
     text = _PERMILLE_WORD.sub(_permille_word_skeleton, text)
+    # After mixed/fractions, so 1/2 per million -> 0.0000005
+    # and five hundred per million (number words already
+    # folded to 500) -> 0.0005.
+    text = _PER_SCALE_WORD.sub(_per_scale_word_skeleton, text)
 
     def repl(match):
         whole, frac, bare, plain = match.groups()

@@ -233,7 +233,20 @@ were prose there are now enforced in code.
   (before the fraction phrase, so ninety-ninth is 99 not
   90/9, while one third stays the fraction 1/3), while
   distinct values and lookalike or plural words (`firstly`,
-  `thirds`, `1stly`) stay distinct.
+  `thirds`, `1stly`) stay distinct. (04:14 Dec 19
+  hardening) Per-million/per-billion words fold to their
+  value: 500 per million is 0.0005 and 500 ppm likewise
+  but the words survived as letters — `prism-500 per
+  million` was a different identity from `prism-0.0005`
+  and a blocked member submitted under that status key,
+  and a falsified `margin > 0.0005` retuned as
+  `margin > 500 per million` — now a number plus
+  (parts) per million/billion/trillion/quadrillion or
+  ppm/ppb folds to its exact value, while distinct
+  values and lookalike words (`500 per mill`,
+  `500 per millionth`, `500 ppmx`, bare `ppm`) stay
+  distinct; `ppt` stays spelled (per thousand in some
+  fields, per trillion in others).
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -290,6 +303,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 191 tests.
+`python3 -m unittest discover -s tests -v` — 197 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
