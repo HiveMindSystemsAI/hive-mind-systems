@@ -383,6 +383,29 @@ were prose there are now enforced in code.
   The ordinary noun/adjective folds fail-closed
   (`pair of shoes` is `2-of-shoes`, `myriad colors`
   is `10000-colors`), like `gross margin`.
+  (08:44 Dec 19 hardening) A digit remainder after
+  a count unit folds to its exact sum: `four score
+  and seven` folded to 87, but `four score and 7`
+  folded piecewise to `80-and-7` — `prism-four
+  score and 7` was a different identity from
+  `prism-87` and a blocked member submitted under
+  that status key, and a falsified `margin > 87`
+  retuned as `> four score and 7` — now `and` plus
+  a plain digit number right after a count phrase
+  adds exactly (`two dozen and 3` = 27, `a century
+  and 1` = 101, `a myriad and 1` = 10001, `4 score
+  and 7` = 87, `four score and 7.5` = 87.5, `four
+  score and 7 and a half` = 87.5), and the sum
+  flows through the numeric passes (`four score
+  and 7 percent` = 0.87), while distinct values
+  and lookalikes (`four score and 8`, a comma list
+  `four score, and 7`, `four score and 7 dozen`,
+  `four score and 7th`, `four score and 7/2`) stay
+  distinct. A fraction remainder (`a dozen and a
+  half` — 12.5 or 18), a second count phrase as
+  remainder, a digit fraction remainder, and per
+  count-unit phrasing (`500 per pair`) stay
+  distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -439,6 +462,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 245 tests.
+`python3 -m unittest discover -s tests -v` — 251 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

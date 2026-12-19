@@ -1338,6 +1338,61 @@ def _canonical(value):
     ordinal plurals/adverbs (firsts, firstly), and
     Vai/runic homoglyphs still differ -- noted, not
     claimed fixed.
+
+    08:44 (Dec 19): a digit remainder after a count
+    unit folds to its exact sum. The residual named
+    at 07:44/08:14: four score and seven folds to
+    87, but "four score and 7" folded piecewise to
+    80-and-7 (probe, all gates accepted): a status
+    key "prism-four score and 7" (or "prism-two
+    dozen and 3", "prism-a century and 1") never
+    matched member "prism-87" (resp. 27, 101) and
+    the blocked member submitted; seed/struct
+    spelled that way duplicated seed-87/struct-87;
+    a lane claimed twice as lane-four score and 7;
+    a falsified "margin > 87" retuned as "> four
+    score and 7" (fingerprint "margin>80and7"); a
+    digit-remainder twin split the tie streak;
+    "phoenix-87" plus its twin took two blind seats.
+    Now "and" plus a plain digit number right after
+    a count phrase adds exactly, like the cardinal
+    remainder (07:44): four score and 7 = 87, two
+    dozen and 3 = 27, a dozen and 1 = 13, a gross
+    and 1 = 145, a pair and 1 = 3, a century and 1
+    = 101, a myriad and 1 = 10001, with a digit,
+    decimal, or mixed coefficient too (4 score and
+    7 = 87, 2 dozen and 3 = 27, 1 and a half dozen
+    and 1 = 19), a decimal or bare-decimal remainder
+    (four score and 7.5 = 87.5, and .5 = 80.5), a
+    mixed remainder (four score and 7 and a half =
+    87.5), and the sum flows through the numeric
+    passes (four score and 7 percent = 0.87, a pair
+    and 1 percent = 0.03). Distinct values (87 vs
+    four score and 8, > 87 vs > two dozen and 3)
+    stay distinct, and lookalikes stay piecewise: a
+    comma list (four score, and 7), a second count
+    phrase (four score and 7 dozen / and a dozen),
+    a digit ordinal (four score and 7th), a digit
+    fraction (four score and 7/2), a digit scale
+    phrase (four score and 7 thousand), a fraction
+    phrase (four score and 7 quarters), and scores
+    and 7. Residual: crossed P, squared second
+    screen, squared CJK/katakana, prefix Arabic
+    percent, hex floats (0x1.8p1), exponents past
+    999, dotted version chains, the numeral reading
+    of "mix" (1009), a bare scale word (hundred
+    alone, hundred and first), a fraction remainder
+    (a dozen and a half -- 12.5 or 18, no one exact
+    reading), a second count phrase as remainder
+    (four score and seven dozen, four score and a
+    dozen, four score and 7 dozen), a digit fraction
+    remainder (four score and 7/2), a
+    thousands-grouped digit remainder (a dozen and
+    1,000), per count-unit phrasing (500 per pair,
+    500 per century), oh-for-zero, ordinal
+    plurals/adverbs (firsts, firstly), and Vai/runic
+    homoglyphs still differ -- noted, not claimed
+    fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -1982,27 +2037,88 @@ def _fold_number_words(text):
         return None
 
     def count_remainder(k):
-        # (add, next) for a trailing cardinal remainder
-        # at k, where word(k) is "and" right after a
-        # count unit (07:44): four score and seven = 87,
-        # a dozen and one = 13, a gross and one = 145.
+        # (add, next, end) for a trailing remainder at
+        # k, where word(k) is "and" right after a count
+        # unit (07:44): four score and seven = 87, a
+        # dozen and one = 13, a gross and one = 145.
         # The remainder is a spelled cardinal, optionally
         # mixed (seven and a half) or point-decimal
-        # (seven point five), joined by whitespace or a
-        # single hyphen/underscore throughout -- a comma
-        # (four score, and seven) is a list, not a
-        # remainder. Not claimed, folding piecewise as
-        # before: a fraction remainder (a dozen and a
-        # half -- 12.5 or 18, no one exact reading), a
-        # digit remainder (four score and 7), a second
+        # (seven point five), or a plain digit number
+        # (08:44: four score and 7 = 87, two dozen and
+        # 3 = 27, four score and 7.5 = 87.5, four score
+        # and .5 = 80.5, four score and 7 and a half =
+        # 87.5), joined by whitespace or a single
+        # hyphen/underscore throughout -- a comma (four
+        # score, and seven / and 7) is a list, not a
+        # remainder. "end" is the character offset just
+        # past the remainder (a digit remainder has no
+        # word token of its own, so next is k + 1).
+        # Not claimed, folding piecewise as before: a
+        # fraction remainder (a dozen and a half --
+        # 12.5 or 18, no one exact reading), a second
         # count phrase (four score and seven dozen /
-        # and a dozen), and a fraction phrase (four
-        # score and seven quarters).
+        # and a dozen / and 7 dozen), a fraction phrase
+        # (four score and seven quarters / and 7
+        # quarters), a digit fraction (four score and
+        # 7/2), a digit scale phrase (four score and 7
+        # thousand), a digit ordinal (four score and
+        # 7th), and a thousands-grouped digit remainder
+        # (a dozen and 1,000).
         if word(k) != "and" or k == 0:
+            return None
+        if not joined(k - 1, k + 1):
             return None
         parsed = cardinal(k + 1)
         if parsed is None:
-            return None
+            # Digit remainder (08:44): digits right
+            # after the "and", with the same joining.
+            match = re.match(
+                r"(?:\s+|[-_])"
+                r"([0-9]+(?:\.[0-9]+)?|\.[0-9]+)",
+                text[tokens[k][2]:])
+            if match is None:
+                return None
+            end = tokens[k][2] + match.end()
+            tail = text[end:end + 2]
+            if tail[:1].isalnum() \
+                    or (len(tail) == 2 and tail[0] in ".,_'"
+                        and tail[1].isdigit()) \
+                    or tail[:1] in ("/", "\u2044",
+                                     "\u2215", "\u00f7"):
+                return None
+            value, m = Fraction(match.group(1)), k + 1
+            # A following count unit / denominator /
+            # scale word / point makes the digits a
+            # coefficient or decimal head, not a plain
+            # remainder (and 7 dozen, and 7 thousand,
+            # and 7 quarters, and 7 point five).
+            if m < len(tokens) and (
+                    text[end:tokens[m][1]].isspace()
+                    or text[end:tokens[m][1]]
+                    in ("-", "_")):
+                if count_unit(m) is not None \
+                        or denominator(m) is not None \
+                        or word(m) in _NUMBER_SCALES \
+                        or word(m) in ("hundred", "point"):
+                    return None
+                # Mixed digit remainder: and 7 and a
+                # half = 87.5, like seven and a half.
+                # A count unit after the fraction is
+                # ambiguous ((7.5 dozen) vs 7 + half a
+                # dozen), so that form is not claimed.
+                if value.denominator == 1 \
+                        and word(m) == "and":
+                    frac = fraction_at(m + 1)
+                    if frac is not None \
+                            and joined(m, frac[1]):
+                        unit = count_unit(frac[1])
+                        if unit is not None and joined(
+                                m, unit[1]):
+                            return None
+                        value = value + frac[0]
+                        end = tokens[frac[1] - 1][2]
+                        m = frac[1]
+            return value, m, end
         value, m = parsed
         if value.denominator == 1 and word(m) == "and" \
                 and joined(k, m + 1):
@@ -2017,7 +2133,7 @@ def _fold_number_words(text):
             return None
         if not joined(k - 1, m):
             return None
-        return value, m
+        return value, m, tokens[m - 1][2]
 
     def count_phrase_at(i):
         # Count units compose (05:44): a phrase followed
@@ -2026,8 +2142,9 @@ def _fold_number_words(text):
         # score dozen = dozen score = 240 (07:14), two
         # dozen dozen = 288, half a dozen dozen = 72.
         # A word in between (dozen eggs dozen) breaks it.
-        # A trailing cardinal remainder then adds (07:44:
-        # four score and seven = 87).
+        # A trailing remainder then adds (07:44:
+        # four score and seven = 87; 08:44: four score
+        # and 7 = 87). Returns (value, next, end).
         parsed = count_phrase_once(i)
         if parsed is None:
             return None
@@ -2038,9 +2155,10 @@ def _fold_number_words(text):
                 break
             value, k = value * unit[0], unit[1]
         remainder = count_remainder(k)
-        if remainder is not None and joined(i, remainder[1]):
-            return value + remainder[0], remainder[1]
-        return value, k
+        if remainder is not None and joined(i, k + 1):
+            return (value + remainder[0], remainder[1],
+                    remainder[2])
+        return value, k, tokens[k - 1][2]
 
     out, copied, i = [], 0, 0
     while i < len(tokens):
@@ -2094,14 +2212,15 @@ def _fold_number_words(text):
                         break
                     multiplier, k = multiplier * nxt[0], nxt[1]
                 value = coeff[0] * multiplier
-                # Trailing cardinal remainder (07:44:
-                # 2 dozen and three = 27).
+                # Trailing remainder (07:44: 2 dozen
+                # and three = 27; 08:44: 2 dozen and
+                # 3 = 27).
+                end = tokens[k - 1][2]
                 remainder = count_remainder(k)
                 if remainder is not None \
-                        and joined(i, remainder[1]):
-                    value, k = value + remainder[0], \
-                        remainder[1]
-                end = tokens[k - 1][2]
+                        and joined(i, k + 1):
+                    value, k, end = value + remainder[0], \
+                        remainder[1], remainder[2]
                 if not (end < len(text) and text[end].isalnum()):
                     out.append(text[copied:coeff[1]])
                     out.append(_value_skeleton(value))
@@ -2141,18 +2260,20 @@ def _fold_number_words(text):
                             break
                         value, k = value * unit[0], unit[1]
                         composed = True
-                    # Trailing cardinal remainder after a
-                    # composed unit only (07:44: 1 and a
-                    # half dozen and one = 19; a bare
-                    # 1 and a half and seven is no count
-                    # phrase and stays piecewise).
+                    # Trailing remainder after a composed
+                    # unit only (07:44: 1 and a half
+                    # dozen and one = 19; 08:44: ... and
+                    # 1 = 19; a bare 1 and a half and
+                    # seven is no count phrase and stays
+                    # piecewise).
+                    end = tokens[k - 1][2]
                     if composed:
                         remainder = count_remainder(k)
                         if remainder is not None \
-                                and joined(i, remainder[1]):
-                            value, k = value + remainder[0], \
-                                remainder[1]
-                    end = tokens[k - 1][2]
+                                and joined(i, k + 1):
+                            value, k, end = \
+                                value + remainder[0], \
+                                remainder[1], remainder[2]
                     if not (end < len(text)
                             and text[end].isalnum()):
                         out.append(text[copied:digit.start(1)])
@@ -2198,8 +2319,12 @@ def _fold_number_words(text):
         if parsed is None:
             i += 1
             continue
-        value, k = parsed
-        end = tokens[k - 1][2]
+        value, k = parsed[0], parsed[1]
+        # A count phrase carries its own end offset
+        # (08:44: a digit remainder ends past its
+        # digits, not past a word token).
+        end = parsed[2] if len(parsed) > 2 \
+            else tokens[k - 1][2]
         if end < len(text) and text[end].isalnum():
             i += 1
             continue
