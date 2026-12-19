@@ -5445,7 +5445,7 @@ class TestPerDigitCoefficientScaleDivisor1314(
                 ("lane-h", "seed-480 per 2 hundreds",
                  "seed-480-per-2-hundreds"),
                 ("lane-i", "seed-480 per 2 hundredth",
-                 "seed-480-per-0-02"),
+                 "seed-24000"),
                 ("lane-j", "seed-480 per 200",
                  "seed-480-per-200"),
                 ("lane-k",
@@ -5467,9 +5467,9 @@ class TestPerDigitCoefficientScaleDivisor1314(
                  "seed-2-4-of-eggs"),
                 ("lane-r",
                  "seed-480 per -2 hundredth",
-                 "seed-480-per-0-02"),
+                 "seed-24000"),
                 ("lane-s", "seed-480 per -2 half",
-                 "seed-480-per-1"),
+                 "seed-480"),
                 ("lane-t", "seed-480 per -0 dozen",
                  "seed-480-per-0"),
                 ("lane-u",
@@ -5663,7 +5663,7 @@ class TestPerThousandsGroupedDigitOrdinal1344(
                 ("lane-u", "seed-480 per 2nd hundred",
                  "seed-2-4"),
                 ("lane-v", "seed-480 per 2 hundredth",
-                 "seed-480-per-0-02"),
+                 "seed-24000"),
                 ("lane-x",
                  "seed-480 per \ue0011000:1\ue001",
                  "seed-480-per-1000-1")):
@@ -5862,7 +5862,7 @@ class TestPerThousandsGroupedCoefficient1414(
                  "seed-480-per-1000-hundreds"),
                 ("lane-k",
                  "seed-480 per 1,000 hundredth",
-                 "seed-480-per-1-0"),
+                 "seed-48"),
                 ("lane-l", "seed-480 per 1,000",
                  "seed-480-per-1000"),
                 ("lane-m",
@@ -5894,13 +5894,13 @@ class TestPerThousandsGroupedCoefficient1414(
                  "seed-2-4"),
                 ("lane-u",
                  "seed-480 per 2 hundredth",
-                 "seed-480-per-0-02"),
+                 "seed-24000"),
                 ("lane-v",
                  "seed-480 per -1,000 hundredth",
-                 "seed-480-per-1-0"),
+                 "seed-48"),
                 ("lane-w",
                  "seed-480 per -1,000 half",
-                 "seed-480-per-1-0"),
+                 "seed-0-96"),
                 ("lane-x", "seed-1,000 hundred",
                  "seed-1000-hundred"),
                 ("lane-y",
@@ -6125,7 +6125,7 @@ class TestPerOrdinalCoefficientScale1444(
                  "seed-2-4-of-eggs"),
                 ("lane-t",
                  "seed-480 per 2 hundredth",
-                 "seed-480-per-0-02"),
+                 "seed-24000"),
                 ("lane-u",
                  "seed-480 per 1,000/2 hundred",
                  "seed-480-per-5"),
@@ -6144,6 +6144,230 @@ class TestPerOrdinalCoefficientScale1444(
         self.assertEqual(
             out["falsifier"],
             "margin > 480 per 3rd hundred")
+
+
+class TestPerDigitCoefficientDenominator1514(
+        unittest.TestCase):
+    # 15:14: per plus a digit coefficient plus a
+    # denominator word (480 per 2 hundredth =
+    # 24000, 480 per minus 2 hundredth = -24000)
+    # folds to its exact quotient, signed or
+    # unsigned, like the spelled form (480 per
+    # two hundredths) and the digit-coefficient
+    # scale divisor (480 per 2 hundred).
+    FORMS = (
+        ("480 per 2 hundredth", "24000"),
+        ("480 per 2 hundredths", "24000"),
+        ("480 per minus 2 hundredth", "-24000"),
+        ("480 per -2 hundredth", "-24000"),
+        ("480 per plus 2 hundredth", "24000"),
+        ("480 per +2 hundredth", "24000"),
+        ("480-per-2-hundredth", "24000"),
+        ("480 parts per 2 hundredth", "24000"),
+        ("four hundred eighty per 2 hundredth",
+         "24000"),
+        ("480 per 2 hundredth percent", "240"),
+        ("60% per 2 hundredth", "30"),
+        ("480 per 2 hundredth per pair", "12000"),
+        ("480 per 2 hundredth per 2 hundredth",
+         "1200000"),
+        ("480 per 2 thousandth", "240000"),
+        ("480 per 2 tenth", "2400"),
+        ("480 per 2 half", "480"),
+        ("480 per 3 quarters", "640"),
+        ("480 per 24 hundredth", "2000"),
+        ("480 per 1,000 hundredth", "48"),
+        ("480 per 1 000 hundredth", "48"),
+        ("480 per minus 1 000 hundredth", "-48"),
+        ("480 per 0.5 hundredth", "96000"),
+        ("480 per .5 hundredth", "96000"),
+        ("480 per 2.0 hundredth", "24000"),
+        ("480 per 1/2 hundredth", "96000"),
+        ("480 per 1 1/2 hundredth", "32000"),
+        ("480 per 2 twenty-first", "5040"),
+        ("480 per 2 third", "720"),
+        ("480 per 2 millionth", "240000000"),
+    )
+
+    def test_digit_coefficient_denominator_folds(
+            self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}",
+                    "struct")
+            with self.assertRaises(ValueError,
+                                   msg=spelling):
+                b.claim("lane-z", f"seed-{spelling}",
+                        "struct")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-24000", "seed-24000",
+                "struct-24000")
+        with self.assertRaises(ValueError):
+            b.claim("lane-z",
+                    "seed-480 per 2 hundredth",
+                    "struct-480 per 2 hundredth")
+        with self.assertRaises(ValueError):
+            b.claim("lane-480 per 2 hundredths",
+                    "seed-3", "struct-3")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-24000",
+                 "prism-480 per 2 hundredth"),
+                ("prism-24000",
+                 "prism-480 per 2 hundredths"),
+                ("prism--24000",
+                 "prism-480 per minus 2 hundredth"),
+                ("prism--24000",
+                 "prism-480 per -2 hundredth")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 24000",
+                 "margin > 480 per 2 hundredth"),
+                ("margin > 24000",
+                 "margin > 480 per 2 hundredths"),
+                ("margin > -24000",
+                 "margin > 480 per minus 2 "
+                 "hundredth"),
+                ("margin > -24000",
+                 "margin > 480 per -2 hundredth")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling):
+                h.register("chaos", spelling)
+        # The fingerprint keeps the unary minus:
+        # > -24000 and > 24000 are distinct claims.
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > -24000")
+        h.record("chaos", "falsified")
+        out = h.register(
+            "chaos", "margin > 480 per 2 hundredth")
+        self.assertEqual(out["version"], 2)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-24000", "falsifier one")
+        h.record("box-24000", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-480 per 2 hundredth",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-480 per 2 hundredths",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-24000"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-24000",
+                 "phoenix-480 per 2 hundredth"])
+
+    def test_distinct_values_and_words_stay_distinct(
+            self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-24000", "struct")
+        out = b.claim("lane-z",
+                      "seed-480 per 3 hundredth",
+                      "struct")
+        self.assertEqual(out["seed_family"],
+                         "seed-16000")
+        # The sign no longer drops (480 per -2
+        # hundredth and 480 per +2 hundredth were
+        # the same unsigned 480-per-0-02, now
+        # -24000 resp. 24000), and a coefficient
+        # before an unclaimed phrase stays
+        # piecewise, never a wrong quotient.
+        out = b.claim(
+            "lane-b", "seed-480 per -2 hundredth",
+            "struct-b")
+        self.assertEqual(out["seed_family"],
+                         "seed-24000")
+        # Lookalikes stay piecewise: a bare per
+        # 2 hundredth, per 0 hundredth, per 1/0
+        # hundredth, a first/second lookalike
+        # (per 2 first, per 2 second), a literal
+        # per 0.02, a hyphen/count tail (per 2
+        # hundredth-rate, per 2 hundredth
+        # dozen), a fraction/percent-sign tail
+        # (per 2 hundredth/2, per 2 hundredth%),
+        # a double sign, a malformed group (per
+        # 1,00 hundredth), a count phrase after
+        # the denominator (per 2 half a dozen),
+        # a remainder after the divisor, the
+        # next residuals (per 2nd hundredth,
+        # per 1,000/2 hundred), and a forged
+        # sentinel (stripped, never a divisor).
+        for lane, seed, norm in (
+                ("lane-e", "seed-per 2 hundredth",
+                 "seed-per-0-02"),
+                ("lane-f", "seed-480 per 0 hundredth",
+                 "seed-480-per-0"),
+                ("lane-g",
+                 "seed-480 per 1/0 hundredth",
+                 "seed-480-per-1-0"),
+                ("lane-h", "seed-480 per 2 first",
+                 "seed-480-per-2-1"),
+                ("lane-i", "seed-480 per 2 second",
+                 "seed-480-per-2-2"),
+                ("lane-j", "seed-480 per 0.02",
+                 "seed-480-per-0-02"),
+                ("lane-k",
+                 "seed-480 per 2 hundredth-rate",
+                 "seed-480-per-0-02-rate"),
+                ("lane-l",
+                 "seed-480 per 2 hundredth dozen",
+                 "seed-480-per-0-02-12"),
+                ("lane-m",
+                 "seed-480 per 2 hundredth/2",
+                 "seed-480-per-0-01"),
+                ("lane-n",
+                 "seed-480 per 2 hundredth%",
+                 "seed-480-per-0-0002"),
+                ("lane-o",
+                 "seed-480 per minus -2 hundredth",
+                 "seed-480-per-minus-0-02"),
+                ("lane-p",
+                 "seed-480 per 1,00 hundredth",
+                 "seed-480-per-1-0"),
+                ("lane-q",
+                 "seed-480 per 2 half a dozen",
+                 "seed-480-per-1-12"),
+                ("lane-r",
+                 "seed-480 per 2nd hundredth",
+                 "seed-480-per-2100"),
+                ("lane-s",
+                 "seed-480 per 1,000/2 hundred",
+                 "seed-480-per-5"),
+                ("lane-t",
+                 "seed-480 per 2 hundredth and one",
+                 "seed-24000-and-1"),
+                ("lane-u",
+                 "seed-480 per 2 hundredth of eggs",
+                 "seed-24000-of-eggs"),
+                ("lane-v",
+                 "seed-480 per \ue0011:50\ue001",
+                 "seed-480-per-1-50")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm,
+                             msg=seed)
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 24000")
+        h.record("chaos", "falsified")
+        out = h.register(
+            "chaos", "margin > 480 per 3 hundredth")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(
+            out["falsifier"],
+            "margin > 480 per 3 hundredth")
+
 
 
 if __name__ == "__main__":
