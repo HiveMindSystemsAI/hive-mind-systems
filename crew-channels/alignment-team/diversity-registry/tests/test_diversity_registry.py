@@ -1087,5 +1087,103 @@ class TestLisuConfusables1914(unittest.TestCase):
         self.assertEqual(out["falsifier"], f"fails if {self.M}argin < 0")
 
 
+
+class TestArmenianConfusables1944(unittest.TestCase):
+    """19:44 probe: Armenian homoglyphs. The confusables table
+    covered Cyrillic/Greek/Coptic/Lisu but not Armenian, whose
+    small letters render as Latin ones (ghnoqu, dotless j, w, t,
+    n, p) and whose capitals tiwn/liwn render S/L, so an Armenian
+    respelling was a different identity at every gate."""
+
+    N = "\u0578"      # Armenian small vo, glyph n
+    O = "\u0585"      # Armenian small oh, glyph o
+    U = "\u057d"      # Armenian small seh, glyph u
+    H = "\u0570"      # Armenian small ho, glyph h
+    S_CAP = "\u054f"  # Armenian capital tiwn, glyph S
+    L_CAP = "\u053c"  # Armenian capital liwn, glyph L
+    SMALL = {"w": "\u0561", "t": "\u0565", "q": "\u0566",
+             "h": "\u0570", "j": "\u0575", "n": "\u0578",
+             "u": "\u057d", "g": "\u0581", "p": "\u0584",
+             "o": "\u0585"}
+
+    def test_every_armenian_lookalike_folds(self):
+        for latin, arm in self.SMALL.items():
+            b = BasinRegistry()
+            b.claim("lane-a", "seed-" + latin, "struct")
+            with self.assertRaises(ValueError, msg=latin):
+                b.claim("lane-b", "seed-" + arm, "struct")
+        # Ra is a second n skeleton; capitals fold through casefold.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-n", "struct")
+        with self.assertRaises(ValueError):
+            b.claim("lane-b", "seed-\u057c", "struct")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-\u0548", "struct")  # capital vo
+
+    def test_duplicate_basin_and_lane_armenian_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-h", "seed-o", "struct-u")
+        with self.assertRaises(ValueError):
+            b.claim("lane-x", "seed-" + self.O, "struct-" + self.U)
+        with self.assertRaises(ValueError):
+            b.claim("lane-" + self.H, "seed-2", "struct-2")
+        # Capital tiwn/liwn glyphs S/L duplicate seed-s/struct-l.
+        b.claim("lane-s", "seed-s", "struct-l")
+        with self.assertRaises(ValueError):
+            b.claim("lane-y", "seed-" + self.S_CAP,
+                    "struct-" + self.L_CAP)
+
+    def test_blocked_member_armenian_status_key_still_gates(self):
+        r = BlindRound(["phoenix", "prism"],
+                       statuses={"phoe" + self.N + "ix": "blocked"})
+        with self.assertRaises(ValueError):
+            r.submit("phoenix", "proposal")
+        # Status word spelled with Armenian oh gates as blocked.
+        r = BlindRound(["prism"],
+                       statuses={"prism": "bl" + self.O + "cked"})
+        with self.assertRaises(ValueError):
+            r.submit("prism", "proposal")
+
+    def test_retune_same_falsifier_armenian_refused(self):
+        for original, variant in (
+                ("fails if none > 0", f"fails if {self.N}one > 0"),
+                ("fails if ghost lanes tie",
+                 f"fails if \u0581host lanes tie")):
+            h = HypothesisRegistry()
+            h.register("chaos", original)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError, msg=repr(variant)):
+                h.register("chaos", variant)
+
+    def test_hypothesis_twin_and_blind_seats_armenian_refused(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("none", "falsifier one")
+        h.record("none", "tie")
+        with self.assertRaises(ValueError):
+            h.register(self.N + "one", "falsifier one")
+        self.assertEqual(
+            h.record(self.N + "one", "tie")["status"], "retired-ties")
+        self.assertFalse(h.is_active("none"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix", "phoe" + self.N + "ix"])
+
+    def test_nonlookalike_armenian_stays_distinct(self):
+        # Ben/da/zhe are not Latin letters; small tiwn is not s.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-\u0562", "struct")   # small ben
+        out = b.claim("lane-b", "seed-b", "struct")
+        self.assertEqual(out["seed_family"], "seed-b")
+        b.claim("lane-c", "seed-\u057f", "struct")   # small tiwn
+        out = b.claim("lane-d", "seed-s", "struct")
+        self.assertEqual(out["seed_family"], "seed-s")
+        # Distinct falsifier still allowed, stored verbatim.
+        h = HypothesisRegistry()
+        h.register("chaos", "fails if none > 0")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", f"fails if {self.N}one < 0")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"], f"fails if {self.N}one < 0")
+
+
 if __name__ == "__main__":
     unittest.main()

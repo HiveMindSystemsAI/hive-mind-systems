@@ -62,7 +62,15 @@ were prose there are now enforced in code.
   except Q) render exactly as Latin — an all-Lisu `PRISM` status
   key never matched member `prism` and a blocked member submitted
   — now they fold to their Latin letter, while the turned
-  (upside-down) forms and tone marks stay distinct. A second
+  (upside-down) forms and tone marks stay distinct. (19:44
+  hardening) Armenian homoglyphs fold too: its small letters
+  render as Latin ones (`ցհոօզս` = ghnoqu, `յ` a dotless j, `ա` w,
+  `ե` t, `ռ` n, `ք` p) and capitals `Տ`/`Լ` render S/L, so a
+  `phoeոix` status key never matched member `phoenix` and a
+  blocked member submitted — now the eleven small lookalikes
+  fold (capitals through casefold, capital tiwn/liwn to s/l
+  before it), while non-lookalike Armenian (ben, da, zhe) stays
+  distinct. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -118,6 +126,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 89 tests.
+`python3 -m unittest discover -s tests -v` — 95 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

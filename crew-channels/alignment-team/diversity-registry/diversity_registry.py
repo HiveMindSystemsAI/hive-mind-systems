@@ -86,6 +86,18 @@ _CONFUSABLES = str.maketrans({
     "\ua4e3": "r", "\ua4e2": "s", "\ua4d4": "t", "\ua4f4": "u",
     "\ua4e6": "v", "\ua4ea": "w", "\ua4eb": "x", "\ua4ec": "y",
     "\ua4dc": "z",
+    # Armenian letters that render as Latin ones (19:44 probe).
+    # The UTS #39 whole-script confusables list puts Armenian small
+    # gim/za/ho/yi/vo/ra/seh/co/keh/oh against Latin; the rendered
+    # skeletons are ցհոօզս = ghnoqu, յ a dotless j, ա w, ե t,
+    # ռ n, ք p (font-dependent p/f; p chosen). Capitals casefold
+    # to these small forms, so they fold too -- except capital
+    # tiwn/liwn, whose glyphs are S/L while their small forms are
+    # not (see _CAPITAL_CONFUSABLES). Non-lookalike Armenian
+    # (ben, da, zhe, sha) stays distinct, like other scripts.
+    "\u0561": "w", "\u0565": "t", "\u0566": "q", "\u0570": "h",
+    "\u0575": "j", "\u0578": "n", "\u057c": "n", "\u057d": "u",
+    "\u0581": "g", "\u0584": "p", "\u0585": "o",
     # Latin-adjacent lookalikes NFKC/casefold leave alone
     "\u0131": "i", "\u0251": "a", "\u0261": "g", "\u0269": "i",
     # Small capitals
@@ -107,9 +119,11 @@ _CONFUSABLES = str.maketrans({
 # is a visual skeleton: the capital impersonates a Latin capital in
 # an all-caps label, the lowercase does not impersonate m/n/y.
 # 18:44: Coptic capital ua joins it -- glyph Y, casefolds to small
-# ua, which renders (and now maps to) "u".
-# Residual: capital homoglyphs in other scripts (Armenian,
-# Cherokee, ...) still differ -- noted, not claimed fixed.
+# ua, which renders (and now maps to) "u". 19:44: Armenian capital
+# tiwn/liwn join it -- glyphs S/L, casefolding to small forms that
+# are not s/l lookalikes.
+# Residual: capital homoglyphs in other scripts (Cherokee, ...)
+# still differ -- noted, not claimed fixed.
 _CAPITAL_CONFUSABLES = str.maketrans({
     "\u0392": "b",  # Beta
     "\u0396": "z",  # Zeta
@@ -118,6 +132,8 @@ _CAPITAL_CONFUSABLES = str.maketrans({
     "\u039d": "n",  # Nu
     "\u03a5": "y",  # Upsilon
     "\u2ca8": "y",  # Coptic capital ua
+    "\u054f": "s",  # Armenian capital tiwn, glyph S
+    "\u053c": "l",  # Armenian capital liwn, glyph L
 })
 
 
@@ -241,6 +257,24 @@ def _canonical(value):
     are not Latin letters and stay distinct. Residual:
     Armenian/Cherokee homoglyphs and the prior residuals still
     differ -- noted, not claimed fixed.
+
+    19:44: Armenian homoglyphs fold too. The confusables table
+    covered Cyrillic/Greek/Coptic/Lisu but not Armenian, whose
+    small letters render as Latin ones (ցհոօզս = ghnoqu, յ a
+    dotless j, ա w, ե t, ռ n, ք p) and whose capitals tiwn/liwn
+    render S/L (probe): a status key "phoe" + Armenian vo + "ix"
+    -- visually "phoenix" -- never matched member "phoenix", so
+    the blocked member submitted; seed/struct spelled with
+    Armenian oh/seh duplicated seed-o/struct-u; a lane claimed
+    twice under Armenian ho; a falsified "fails if none > 0"
+    retuned as Armenian-vo "none"; an Armenian twin split the tie
+    streak; "phoenix" plus its Armenian twin took two blind
+    seats; and capital tiwn/liwn duplicated seed-s/struct-l.
+    Now the eleven small lookalikes fold in _CONFUSABLES
+    (capitals through casefold) and capital tiwn/liwn fold to
+    "s"/"l" before casefold, while non-lookalike Armenian (ben,
+    da, zhe) stays distinct. Residual: Cherokee homoglyphs and
+    the prior residuals still differ -- noted, not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
