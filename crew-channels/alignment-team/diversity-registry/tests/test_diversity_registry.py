@@ -494,5 +494,93 @@ class TestNonAlnumFolding1544(unittest.TestCase):
                          "seed.a lane!")
 
 
+
+class TestExactTypeGate1614(unittest.TestCase):
+    """16:14 probe: subclass/container lies bypassed every gate --
+    isinstance checks let reflected __eq__/__le__/__iter__/items()
+    decide. Exact types only, re-checked at decision time."""
+
+    def test_lying_outcome_subclass_refused_state_unchanged(self):
+        class LyingOutcome(str):
+            def __eq__(self, other):
+                return other == "improved"
+            __hash__ = str.__hash__
+        h = HypothesisRegistry(retire_after=2)
+        h.register("weaver", "fails if margin stays flat")
+        h.record("weaver", "tie")
+        with self.assertRaises(ValueError):
+            h.record("weaver", LyingOutcome("falsified"))
+        # Neither retired nor streak-reset: the lie changed nothing.
+        self.assertEqual(h.status("weaver")["status"], "active")
+        self.assertEqual(h.status("weaver")["tie_streak"], 1)
+        # Honest outcomes still work both ways.
+        self.assertEqual(h.record("weaver", "falsified")["status"],
+                         "retired-falsified")
+
+    def test_lying_int_retire_after_refused_and_tamper_rechecked(self):
+        class NeverRetire(int):
+            def __le__(self, other):
+                return False
+            __hash__ = int.__hash__
+        with self.assertRaises(ValueError):
+            HypothesisRegistry(retire_after=NeverRetire(1))
+        h = HypothesisRegistry(retire_after=1)
+        h.register("weaver", "f")
+        h.retire_after = NeverRetire(1)  # post-init tamper
+        with self.assertRaises(ValueError):
+            h.record("weaver", "tie")
+        h.retire_after = 1
+        self.assertEqual(h.record("weaver", "tie")["status"],
+                         "retired-ties")
+
+    def test_lying_containers_refused_plain_containers_work(self):
+        class LyingStatuses(dict):
+            def items(self):
+                return [("phoenix", "active")]
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix", "prism"],
+                       LyingStatuses({"prism": "blocked"}))
+        class LyingList(list):
+            def __iter__(self):
+                return iter(["phoenix", "prism"])
+        with self.assertRaises(ValueError):
+            BlindRound(LyingList(["phoenix"]))
+        with self.assertRaises(ValueError):
+            BlindRound((m for m in ["phoenix"]))  # materialize first
+        r = BlindRound(("phoenix",), {"phoenix": "active"})
+        self.assertEqual(r.submit("phoenix", "lane")["submitted"], 1)
+
+    def test_fake_hypotheses_oracle_refused_and_swap_rechecked(self):
+        class AlwaysActive:
+            def is_active(self, name):
+                return True
+        with self.assertRaises(ValueError):
+            BasinRegistry(hypotheses=AlwaysActive())
+        h = HypothesisRegistry()
+        h.register("weaver", "f")
+        b = BasinRegistry(hypotheses=h)
+        b.hypotheses = AlwaysActive()  # post-init swap
+        with self.assertRaises(ValueError):
+            b.claim("lane", "s1", "st1", hypothesis="never-registered")
+        b.hypotheses = h
+        self.assertEqual(
+            b.claim("lane", "s1", "st1", hypothesis="weaver")["lane"],
+            "lane")
+
+    def test_str_subclass_text_and_names_refused(self):
+        class LyingText(str):
+            def __eq__(self, other):
+                return True
+            __hash__ = str.__hash__
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix"]).submit("phoenix", LyingText("lane"))
+        with self.assertRaises(ValueError):
+            HypothesisRegistry().register("x", LyingText("falsifier"))
+        with self.assertRaises(ValueError):
+            BlindRound([LyingText("phoenix")])
+        with self.assertRaises(ValueError):
+            BasinRegistry().claim(LyingText("lane"), "s", "st")
+
+
 if __name__ == "__main__":
     unittest.main()

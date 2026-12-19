@@ -108,7 +108,10 @@ def _canonical(value):
 
 
 def _norm(value, field):
-    if not isinstance(value, str) or isinstance(value, bool):
+    # 16:14: exact type, not isinstance -- a str subclass can override
+    # __eq__/__hash__/strip and lie to every comparison downstream
+    # (see record()'s outcome, the one field compared raw).
+    if type(value) is not str:
         raise ValueError(f"{field} must be a non-empty string")
     # 15:44: every run of non-alphanumeric characters collapses to one
     # dash -- lane_ledger.py's identity rule since its 05:44 hardening,
@@ -147,7 +150,7 @@ def _visible_text(value, field):
     # text previously counted as a submitted proposal / stated
     # falsifier. Symbol-only text is refused by design: a proposal
     # or falsifier is stated content, so it needs a letter or digit.
-    if not isinstance(value, str) or not any(
+    if type(value) is not str or not any(
             ch.isalnum() for ch in _canonical(value)):
         raise ValueError(f"{field} must be a non-empty string")
     return value.strip()
@@ -178,7 +181,12 @@ def _falsifier_fingerprint(value):
 
 
 def _check_count(value, field):
-    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+    # 16:14: exact int (bool already excluded by type identity). An
+    # int subclass overriding __le__ made `tie_streak >= retire_after`
+    # always False, so a hypothesis with retire_after=1 never retired
+    # through 5 ties (probe). Reflected subclass comparisons decide
+    # the gate unless the type is exact.
+    if type(value) is not int or value < 1:
         raise ValueError(f"{field} must be an int >= 1")
     return value
 
@@ -219,7 +227,16 @@ class HypothesisRegistry:
 
     def record(self, name, outcome):
         key = _norm(name, "name")
-        if outcome not in _OUTCOMES:
+        # 16:14: outcome is compared raw, so a str subclass whose
+        # __eq__ claims "improved" turned a recorded "falsified" into
+        # a streak reset -- the falsified hypothesis stayed active
+        # (probe); the mirror image retired a "tie" as falsified.
+        # Exact str only, then the membership check decides.
+        # retire_after is re-validated here too: it is a public
+        # attribute, and post-init assignment of a lying int subclass
+        # must not reopen the never-retire bypass.
+        _check_count(self.retire_after, "retire_after")
+        if type(outcome) is not str or outcome not in _OUTCOMES:
             raise ValueError(f"outcome must be one of {_OUTCOMES}")
         item = self._items.get(key)
         if item is None:
@@ -250,6 +267,12 @@ class BasinRegistry:
     """One cycle's lane claims; duplicate basins are refused."""
 
     def __init__(self, hypotheses=None):
+        # 16:14: exact HypothesisRegistry or None. Any duck-typed
+        # object with is_active() returning True let an unknown /
+        # retired hypothesis claim a lane (probe); the gate must
+        # consult the real registry, not a caller-supplied oracle.
+        if hypotheses is not None and type(hypotheses) is not HypothesisRegistry:
+            raise ValueError("hypotheses must be a HypothesisRegistry or None")
         self.hypotheses = hypotheses
         self._claims = {}  # (seed, structure) -> claim dict
 
@@ -263,6 +286,11 @@ class BasinRegistry:
                 f"{self._claims[basin]['lane']}")
         if any(c["lane"] == lane_key for c in self._claims.values()):
             raise ValueError(f"lane {lane_key} already claimed a basin")
+        # Re-check at decision time: self.hypotheses is public, and
+        # swapping in a fake after construction must not reopen it.
+        if (self.hypotheses is not None
+                and type(self.hypotheses) is not HypothesisRegistry):
+            raise ValueError("hypotheses must be a HypothesisRegistry or None")
         hyp_key = None
         if hypothesis is not None:
             hyp_key = _norm(hypothesis, "hypothesis")
@@ -292,18 +320,21 @@ class BlindRound:
     """
 
     def __init__(self, expected, statuses=None):
-        if isinstance(expected, (str, bytes, dict)) or expected is None:
-            raise ValueError("expected must be a sequence of members")
-        try:
-            expected = list(expected)
-        except TypeError:
-            raise ValueError("expected must be a sequence of members") from None
+        # 16:14: exact list/tuple and exact dict only. A list subclass
+        # overriding __iter__ minted an expected seat for a member
+        # never listed, and a dict subclass overriding items() hid
+        # the {"prism": "blocked"} entry so the blocked member
+        # submitted (probe). Generators/custom iterables are refused
+        # too -- materialize a plain list first. Fail-closed tradeoff.
+        if type(expected) not in (list, tuple):
+            raise ValueError("expected must be a list or tuple of members")
+        expected = list(expected)
         if not expected:
             raise ValueError("expected members required")
         self._expected = [_norm(m, "member") for m in expected]
         if len(set(self._expected)) != len(self._expected):
             raise ValueError("duplicate expected member")
-        if statuses is not None and not isinstance(statuses, dict):
+        if statuses is not None and type(statuses) is not dict:
             raise ValueError("statuses must be a dict of member -> status")
         self._statuses = {}
         for member, status in (statuses or {}).items():

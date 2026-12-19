@@ -43,6 +43,14 @@ were prose there are now enforced in code.
   missing members are reported missing, never as agreement. Pending or
   blocked members cannot submit, however their status key is spelled;
   an invisible-only proposal is blank, never a counted answer.
+  (16:14 hardening) Exact types only at every gate: a `str` subclass
+  outcome whose `__eq__` claimed "improved" turned a recorded
+  "falsified" into a streak reset, an `int` subclass `retire_after`
+  never retired, a `dict` subclass `statuses` hid the blocked entry,
+  a `list` subclass minted an unlisted seat, and a duck-typed fake
+  hypotheses oracle let unknown hypotheses claim lanes — all refused
+  now, with `retire_after`/`hypotheses` re-checked at decision time
+  against post-init tampering. Materialize plain list/tuple/dict.
 
 ## Blind-first / diversity / falsifier
 
@@ -64,6 +72,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 47 tests.
+`python3 -m unittest discover -s tests -v` — 52 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
