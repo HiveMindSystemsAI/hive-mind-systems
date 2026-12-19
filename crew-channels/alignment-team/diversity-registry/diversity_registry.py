@@ -645,6 +645,35 @@ def _canonical(value):
     Arabic percent, hex spellings (0x10), exponents past 999,
     dotted version chains, and Vai/runic homoglyphs still
     differ -- noted, not claimed fixed.
+
+    01:14 (Dec 19): radix spellings fold to their value. The
+    hex residual named since 17:44: 0x10 is the value 16,
+    0b1010 is 10, and 0o17 is 15, but the numeric fold folded
+    only the leading zero and the radix letters survived as a
+    letter-plus-digits identity (probe): a status key
+    "prism0x10" never matched member "prism16" and the blocked
+    member submitted; seed/struct spelled 0x10/0b1010
+    duplicated seed-16/struct-10; a lane claimed twice as
+    lane0x10; a falsified "margin > 16" retuned as
+    "margin > 0x10" and "> 10" as "> 0b1010"; a radix twin
+    split the tie streak; "phoenix16" plus its radix twin
+    took two blind seats. Now _normalize_numbers folds a
+    0x/0b/0o literal to its exact value, before scientific
+    notation (0x1e3 is hex 483, not 0x1000) and before
+    fractions/percent so 0x10/2 = 8 and 0x10% = 0.16;
+    distinct values (16 vs 0x11, > 16 vs > 0x11) stay
+    distinct, a prefix with no valid digits (0xZZ) or an
+    invalid digit for the radix (0b2, 0o8) is not a literal
+    and stays a word, dotted chains (0x10.5) are left
+    untouched, and literals past 999 digits are left as
+    spelled rather than expanding into a huge identity.
+    Fail-closed tradeoff: a radix-looking label (0x10) is one
+    identity with its value (16). Residual: crossed P,
+    squared second screen, squared CJK/katakana, mixed
+    numbers (1 1/2), the percent word (50 percent), prefix
+    Arabic percent, hex floats (0x1.8p1), exponents past 999,
+    dotted version chains, and Vai/runic homoglyphs still
+    differ -- noted, not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -765,9 +794,37 @@ def _scientific_skeleton(match):
     return _value_skeleton(mantissa / 10 ** -exponent)
 
 
+# One radix literal (01:14): 0x hex, 0b binary, 0o octal (prefix
+# and hex digits already casefolded and confusable-folded by the
+# time this runs, so a Cyrillic-kha spelling folds too). The
+# trailing-digit guard keeps an invalid digit for the radix
+# (0b10102, 0o178) from half-folding; a prefix with no valid
+# digits (0xZZ) never matches. Guards keep dotted chains
+# (0x10.5) and separator-joined pairs untouched.
+_RADIX = re.compile(
+    r"(?<![0-9.])(?<!\d[,_'])"
+    r"0(?:x([0-9a-f]+)|b([01]+)|o([0-7]+))"
+    r"(?![0-9])(?!\.[0-9])")
+
+
+def _radix_skeleton(match):
+    for digits, base in zip(match.groups(), (16, 2, 8)):
+        if digits is not None:
+            break
+    if len(digits) > 999:
+        # Left as spelled: expanding a thousand-digit literal
+        # would mint a huge identity from one token.
+        return match.group(0)
+    return str(int(digits, base))
+
+
 def _normalize_numbers(text):
     text = _THOUSANDS.sub(
         lambda m: re.sub(r"[ ,_']", "", m.group(1)), text)
+    # After thousands, before scientific/fractions/percent, so
+    # 0x1e3 folds as hex 483 (not 0x1000), 0x10/2 -> 8, and
+    # 0x10% -> 0.16.
+    text = _RADIX.sub(_radix_skeleton, text)
     # After thousands (1,000e3 -> 1000e3), before fractions and
     # percent, so 1e3/2 folds 1000/2 -> 500 (not 1e(3/2)) and
     # 1e3% folds 1000% -> 10 (not 1e0.03).

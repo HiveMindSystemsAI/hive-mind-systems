@@ -162,7 +162,18 @@ were prose there are now enforced in code.
   `margin>1e3`, the exponent sign dropped) — now a
   mantissa-e-exponent token folds to its exact value, while
   distinct values, bare-e words (`1east`), dotted chains,
-  and exponents past 999 stay distinct. A second
+  and exponents past 999 stay distinct. (01:14 Dec 19
+  hardening) Radix spellings fold to their value: 0x10 is
+  16, 0b1010 is 10, and 0o17 is 15, but the radix letters
+  survived as a letter-plus-digits identity — `prism0x10`
+  was a different identity from `prism16` and a blocked
+  member submitted under that status key, and a falsified
+  `margin > 16` retuned as `margin > 0x10` — now a
+  0x/0b/0o literal folds to its exact value (before
+  scientific notation, so `0x1e3` is hex 483), while
+  distinct values, invalid-digit words (`0xZZ`, `0b2`),
+  dotted chains, and literals past 999 digits stay
+  distinct. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -218,6 +229,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 155 tests.
+`python3 -m unittest discover -s tests -v` — 161 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

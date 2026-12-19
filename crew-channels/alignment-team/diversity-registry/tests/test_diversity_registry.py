@@ -2089,5 +2089,98 @@ class TestScientificSpellings0044(unittest.TestCase):
         self.assertEqual(out["falsifier"], "margin > 2e3")
 
 
+class TestRadixSpellings0114(unittest.TestCase):
+    """01:14 (Dec 19): radix spellings fold to their value.
+
+    0x10 is the value 16, 0b1010 is 10, and 0o17 is 15, but
+    the numeric fold folded only the leading zero and the
+    radix letters survived as a letter-plus-digits identity
+    -- the hex residual named since 17:44.
+    """
+
+    # (spelling, value) across radix forms.
+    FORMS = (
+        ("0x10", "16"), ("0X10", "16"), ("0xff", "255"),
+        ("0xFF", "255"), ("0x010", "16"), ("0x0", "0"),
+        ("0b1010", "10"), ("0B1010", "10"), ("0b0", "0"),
+        ("0o17", "15"), ("0O17", "15"), ("0o0", "0"),
+        ("0x1e3", "483"),  # hex digits, not scientific 0x1000
+        ("0x10/2", "8"), ("0x10%", "0.16"),
+        ("0\u044510", "16"),  # Cyrillic kha renders x
+    )
+
+    def test_radix_spellings_fold_to_value(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError, msg=spelling):
+                b.claim("lane-c", f"seed-{spelling}", "struct")
+
+    def test_duplicate_basin_and_lane_radix_refused(self):
+        b = BasinRegistry()
+        b.claim("lane16", "seed-16", "struct-10")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-0x10", "struct-0b1010")
+        with self.assertRaises(ValueError):
+            b.claim("lane0x10", "seed-2", "struct-2")
+
+    def test_blocked_member_radix_status_key_still_gates(self):
+        r = BlindRound(["phoenix", "prism16"],
+                       statuses={"prism0x10": "blocked"})
+        with self.assertRaises(ValueError):
+            r.submit("prism16", "proposal")
+
+    def test_retune_same_falsifier_radix_refused(self):
+        for spelling, value in (("0x10", "16"),
+                                ("0b1010", "10"),
+                                ("0o17", "15")):
+            h = HypothesisRegistry()
+            h.register("chaos", f"margin > {value}")
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError, msg=spelling):
+                h.register("chaos", f"margin > {spelling}")
+
+    def test_hypothesis_twin_and_blind_seats_radix_refused(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box16", "falsifier one")
+        h.record("box16", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box0x10", "falsifier one")
+        self.assertEqual(
+            h.record("box0x10", "tie")["status"], "retired-ties")
+        self.assertFalse(h.is_active("box16"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix16", "phoenix0x10"])
+
+    def test_distinct_values_and_words_stay_distinct(self):
+        # Distinct radix values are distinct identities.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-16", "struct")
+        out = b.claim("lane-c", "seed-0x11", "struct")  # 17
+        self.assertEqual(out["seed_family"], "seed-17")
+        # A prefix with no valid digits is a word, not a literal.
+        out = b.claim("lane-d", "seed-0xZZ", "struct")
+        self.assertEqual(out["seed_family"], "seed-0xzz")
+        # An invalid digit for the radix is not half-folded.
+        out = b.claim("lane-e", "seed-0b10102", "struct")
+        self.assertEqual(out["seed_family"], "seed-0b10102")
+        out = b.claim("lane-f", "seed-0o8", "struct")
+        self.assertEqual(out["seed_family"], "seed-0o8")
+        # Dotted chains are not half-folded.
+        out = b.claim("lane-g", "seed-0x10.5", "struct")
+        self.assertEqual(out["seed_family"], "seed-0x10-5")
+        # Literals past 999 digits stay as spelled.
+        out = b.claim("lane-h", "seed-0x" + "f" * 1001, "struct")
+        self.assertEqual(out["seed_family"],
+                         "seed-0x" + "f" * 1001)
+        # Distinct falsifier still allowed, stored verbatim.
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 16")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > 0x11")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"], "margin > 0x11")
+
+
 if __name__ == "__main__":
     unittest.main()
