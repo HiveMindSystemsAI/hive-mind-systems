@@ -71,6 +71,21 @@ _CONFUSABLES = str.maketrans({
     "\u2c93": "i", "\u2c95": "k", "\u2c99": "m", "\u2c9b": "n",
     "\u2c9f": "o", "\u2ca3": "p", "\u2ca5": "c", "\u2ca7": "t",
     "\u2ca9": "u", "\u2cad": "x", "\u2cb1": "w",
+    # Lisu (Fraser) upright letters (19:14 probe). The Fraser
+    # alphabet is built from Latin capitals upright and turned; the
+    # 25 upright forms (every Latin capital except Q, which Fraser
+    # does not use) render exactly as those capitals, so a whole
+    # label can be respelled in Lisu (all-Lisu PRISM) as a different
+    # identity. Lisu is unicase (Lo, no casefold), so these fold
+    # here directly. The turned forms (upside-down A/B/C/...) and
+    # tone marks are not Latin letters and stay distinct.
+    "\ua4ee": "a", "\ua4d0": "b", "\ua4da": "c", "\ua4d3": "d",
+    "\ua4f0": "e", "\ua4dd": "f", "\ua4d6": "g", "\ua4e7": "h",
+    "\ua4f2": "i", "\ua4d9": "j", "\ua4d7": "k", "\ua4e1": "l",
+    "\ua4df": "m", "\ua4e0": "n", "\ua4f3": "o", "\ua4d1": "p",
+    "\ua4e3": "r", "\ua4e2": "s", "\ua4d4": "t", "\ua4f4": "u",
+    "\ua4e6": "v", "\ua4ea": "w", "\ua4eb": "x", "\ua4ec": "y",
+    "\ua4dc": "z",
     # Latin-adjacent lookalikes NFKC/casefold leave alone
     "\u0131": "i", "\u0251": "a", "\u0261": "g", "\u0269": "i",
     # Small capitals
@@ -93,8 +108,8 @@ _CONFUSABLES = str.maketrans({
 # an all-caps label, the lowercase does not impersonate m/n/y.
 # 18:44: Coptic capital ua joins it -- glyph Y, casefolds to small
 # ua, which renders (and now maps to) "u".
-# Residual: capital homoglyphs in other scripts (Armenian, Cherokee,
-# Lisu, ...) still differ -- noted, not claimed fixed.
+# Residual: capital homoglyphs in other scripts (Armenian,
+# Cherokee, ...) still differ -- noted, not claimed fixed.
 _CAPITAL_CONFUSABLES = str.maketrans({
     "\u0392": "b",  # Beta
     "\u0396": "z",  # Zeta
@@ -191,8 +206,8 @@ def _canonical(value):
     mark-dropping now run before casefold so accented capitals
     (Eta with tonos) fold too. Lowercase Greek keeps its prior
     mapping (mu -> "u"), so mu vs m stay distinct. Residual:
-    capital homoglyphs in other scripts (Armenian, Cherokee,
-    Lisu) still differ -- noted, not claimed fixed.
+    capital homoglyphs in other scripts (Armenian, Cherokee)
+    still differ -- noted, not claimed fixed.
 
     18:44: Coptic homoglyphs fold too. The confusables table covered
     Cyrillic and Greek lookalikes but not Coptic, a Greek-derived
@@ -210,6 +225,22 @@ def _canonical(value):
     ua stays "u" and non-lookalike Coptic (gamma, pi, phi) stays
     distinct. Residual: Armenian/Cherokee/Lisu homoglyphs and the
     prior residuals still differ -- noted, not claimed fixed.
+
+    19:14: Lisu (Fraser) upright letters fold too. The Fraser
+    alphabet is Latin capitals upright and turned, and the
+    confusables table covered neither (probe): "pris" + Lisu ma
+    (U+A4DF, glyph M, visually "prism") -- and even an all-Lisu
+    PRISM status key -- never matched member "prism", so the
+    blocked member submitted; seed/struct spelled with Lisu
+    ma/ba duplicated a basin; a lane claimed twice under Lisu xa
+    (glyph H); a falsified "margin > 0" retuned as Lisu-Ma
+    "Margin > 0"; a Lisu twin split the tie streak; "member" plus
+    its Lisu twin took two blind seats. Now the 25 upright forms
+    (every Latin capital except Q, unused in Fraser) fold to their
+    Latin letter; the turned (upside-down) forms and tone marks
+    are not Latin letters and stay distinct. Residual:
+    Armenian/Cherokee homoglyphs and the prior residuals still
+    differ -- noted, not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))

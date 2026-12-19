@@ -56,7 +56,13 @@ were prose there are now enforced in code.
   blocked member submitted under that status key — now the fifteen
   small lookalikes fold (capitals through casefold, capital ua to
   `y` before it), while non-lookalike Coptic (gamma, pi, phi) and
-  small ua vs `y` stay distinct. A second
+  small ua vs `y` stay distinct. (19:14 hardening) Lisu (Fraser)
+  upright letters fold too: the Fraser alphabet is Latin capitals
+  upright and turned, so the 25 upright forms (every capital
+  except Q) render exactly as Latin — an all-Lisu `PRISM` status
+  key never matched member `prism` and a blocked member submitted
+  — now they fold to their Latin letter, while the turned
+  (upside-down) forms and tone marks stay distinct. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -112,6 +118,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 83 tests.
+`python3 -m unittest discover -s tests -v` — 89 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

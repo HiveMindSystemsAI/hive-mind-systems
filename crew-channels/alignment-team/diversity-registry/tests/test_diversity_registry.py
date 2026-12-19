@@ -993,5 +993,99 @@ class TestCopticConfusables1844(unittest.TestCase):
         self.assertEqual(out["falsifier"], f"fails if {self.MI}argin < 0")
 
 
+class TestLisuConfusables1914(unittest.TestCase):
+    """19:14 probe: Lisu (Fraser) upright letters are Latin capital
+    glyphs (25 of 26; no Q in Fraser), unicase Lo with no casefold,
+    so a Lisu respelling -- even a whole all-Lisu PRISM -- was a
+    different identity at every gate. Turned forms stay distinct."""
+
+    M = "\ua4df"   # Lisu ma, glyph M
+    B = "\ua4d0"   # Lisu ba, glyph B
+    H = "\ua4e7"   # Lisu xa, glyph H
+    # Every upright form folds to its Latin capital's lowercase.
+    UPRIGHT = {
+        "a": "\ua4ee", "b": "\ua4d0", "c": "\ua4da", "d": "\ua4d3",
+        "e": "\ua4f0", "f": "\ua4dd", "g": "\ua4d6", "h": "\ua4e7",
+        "i": "\ua4f2", "j": "\ua4d9", "k": "\ua4d7", "l": "\ua4e1",
+        "m": "\ua4df", "n": "\ua4e0", "o": "\ua4f3", "p": "\ua4d1",
+        "r": "\ua4e3", "s": "\ua4e2", "t": "\ua4d4", "u": "\ua4f4",
+        "v": "\ua4e6", "w": "\ua4ea", "x": "\ua4eb", "y": "\ua4ec",
+        "z": "\ua4dc",
+    }
+
+    def test_every_upright_lisu_letter_folds(self):
+        self.assertEqual(len(self.UPRIGHT), 25)
+        for latin, lisu in self.UPRIGHT.items():
+            b = BasinRegistry()
+            b.claim("lane-a", "seed-" + latin, "struct")
+            with self.assertRaises(ValueError, msg=latin):
+                b.claim("lane-b", "seed-" + lisu, "struct")
+
+    def test_duplicate_basin_and_lane_lisu_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-h", "seed-m", "struct-b")
+        with self.assertRaises(ValueError):
+            b.claim("lane-x", "seed-" + self.M, "struct-" + self.B)
+        with self.assertRaises(ValueError):
+            b.claim("lane-" + self.H, "seed-2", "struct-2")
+
+    def test_blocked_member_lisu_status_key_still_gates(self):
+        r = BlindRound(["prism", "phoenix"],
+                       statuses={"pris" + self.M: "blocked"})
+        with self.assertRaises(ValueError):
+            r.submit("prism", "proposal")
+        # Whole label respelled in Lisu upright glyphs: PRISM.
+        prism_lisu = "".join(self.UPRIGHT[c] for c in "prism")
+        r = BlindRound(["prism", "phoenix"],
+                       statuses={prism_lisu: "blocked"})
+        with self.assertRaises(ValueError):
+            r.submit("prism", "proposal")
+        # Status word spelled with Lisu ba gates as blocked.
+        r = BlindRound(["prism"], statuses={"prism": self.B + "locked"})
+        with self.assertRaises(ValueError):
+            r.submit("prism", "proposal")
+
+    def test_retune_same_falsifier_lisu_refused(self):
+        for original, variant in (
+                ("fails if margin > 0", f"fails if {self.M}argin > 0"),
+                ("fails if blocked lanes tie",
+                 f"fails if {self.B}locked lanes tie")):
+            h = HypothesisRegistry()
+            h.register("chaos", original)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError, msg=repr(variant)):
+                h.register("chaos", variant)
+
+    def test_hypothesis_twin_and_blind_seats_lisu_refused(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("margin", "falsifier one")
+        h.record("margin", "tie")
+        with self.assertRaises(ValueError):
+            h.register(self.M + "argin", "falsifier one")
+        self.assertEqual(
+            h.record(self.M + "argin", "tie")["status"], "retired-ties")
+        self.assertFalse(h.is_active("margin"))
+        with self.assertRaises(ValueError):
+            BlindRound(["member", self.M + "ember"])
+
+    def test_turned_lisu_stays_distinct(self):
+        # Turned (upside-down) A/P and tone marks are not Latin
+        # letters; they stay distinct identities.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-\ua4ef", "struct")   # turned A
+        out = b.claim("lane-b", "seed-a", "struct")
+        self.assertEqual(out["seed_family"], "seed-a")
+        b.claim("lane-c", "seed-\ua4d2", "struct")   # turned P
+        out = b.claim("lane-d", "seed-p", "struct")
+        self.assertEqual(out["seed_family"], "seed-p")
+        # Distinct falsifier still allowed, stored verbatim.
+        h = HypothesisRegistry()
+        h.register("chaos", "fails if margin > 0")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", f"fails if {self.M}argin < 0")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"], f"fails if {self.M}argin < 0")
+
+
 if __name__ == "__main__":
     unittest.main()
