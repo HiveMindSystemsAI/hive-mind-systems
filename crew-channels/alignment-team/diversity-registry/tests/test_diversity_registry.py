@@ -1280,5 +1280,89 @@ class TestCherokeeConfusables2014(unittest.TestCase):
         self.assertEqual(out["falsifier"], f"{self.M}{self.A}rgin < 0")
 
 
+
+class TestCanadianConfusables2044(unittest.TestCase):
+    """20:44 probe: Canadian Aboriginal homoglyphs. The
+    confusables table covered Cyrillic/Greek/Coptic/Lisu/
+    Armenian/Cherokee but not Canadian syllabics, six of which
+    render as Latin small letters (ka/aivilik b = b, ko = d,
+    sayisi yi/hk/full stop = x), so a Canadian respelling was a
+    different identity at every gate."""
+
+    B = "\u1472"   # Canadian ka, glyph b
+    D = "\u146f"   # Canadian ko, glyph d
+    X = "\u1541"   # Canadian sayisi yi, glyph x
+    X2 = "\u157d"  # Canadian hk, glyph x
+    LOOKALIKES = {0x1472: "b", 0x15AF: "b", 0x146F: "d",
+                  0x1541: "x", 0x157D: "x", 0x166E: "x"}
+
+    def test_every_canadian_lookalike_folds(self):
+        for cp, latin in self.LOOKALIKES.items():
+            b = BasinRegistry()
+            b.claim("lane-a", "seed-" + latin, "struct")
+            with self.assertRaises(ValueError, msg=hex(cp)):
+                b.claim("lane-c", "seed-" + chr(cp), "struct")
+
+    def test_duplicate_basin_and_lane_canadian_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-b", "seed-b", "struct-d")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-" + self.B, "struct-" + self.D)
+        with self.assertRaises(ValueError):
+            b.claim("lane-" + self.B, "seed-2", "struct-2")
+
+    def test_blocked_member_canadian_status_key_still_gates(self):
+        r = BlindRound(["phoenix", "prism"],
+                       statuses={"phoeni" + self.X: "blocked"})
+        with self.assertRaises(ValueError):
+            r.submit("phoenix", "proposal")
+        # Full stop (Po) folds to x, not vanishing punctuation.
+        r = BlindRound(["phoenix"],
+                       statuses={"phoeni\u166e": "blocked"})
+        with self.assertRaises(ValueError):
+            r.submit("phoenix", "proposal")
+        # Status word spelled with Canadian ka gates as blocked.
+        r = BlindRound(["prism"],
+                       statuses={"prism": self.B + "locked"})
+        with self.assertRaises(ValueError):
+            r.submit("prism", "proposal")
+
+    def test_retune_same_falsifier_canadian_refused(self):
+        h = HypothesisRegistry()
+        h.register("chaos", "box > 0")
+        h.record("chaos", "falsified")
+        with self.assertRaises(ValueError):
+            h.register("chaos", f"{self.B}o{self.X} > 0")
+
+    def test_hypothesis_twin_and_blind_seats_canadian_refused(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box", "falsifier one")
+        h.record("box", "tie")
+        with self.assertRaises(ValueError):
+            h.register(self.B + "o" + self.X, "falsifier one")
+        self.assertEqual(
+            h.record(self.B + "o" + self.X, "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix", "phoeni" + self.X2])
+
+    def test_nonlookalike_canadian_stays_distinct(self):
+        # A/ki/ta are not Latin letters.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-\u140a", "struct")   # a
+        out = b.claim("lane-c", "seed-a", "struct")
+        self.assertEqual(out["seed_family"], "seed-a")
+        b.claim("lane-d", "seed-\u146d", "struct")   # ki
+        out = b.claim("lane-e", "seed-k", "struct")
+        self.assertEqual(out["seed_family"], "seed-k")
+        # Distinct falsifier still allowed, stored verbatim.
+        h = HypothesisRegistry()
+        h.register("chaos", "box > 0")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", f"{self.B}o{self.X} < 0")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"], f"{self.B}o{self.X} < 0")
+
 if __name__ == "__main__":
     unittest.main()

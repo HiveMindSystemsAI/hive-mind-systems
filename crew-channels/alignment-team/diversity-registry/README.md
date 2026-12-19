@@ -78,7 +78,14 @@ were prose there are now enforced in code.
   member submitted — now the 33 capital-form lookalikes fold
   (Cherokee small letters casefold up to the capital form, so
   both cases fold), while non-lookalike Cherokee (ka, he, qua)
-  and digit lookalikes (se = 4, wv = 6) stay distinct. A second
+  and digit lookalikes (se = 4, wv = 6) stay distinct. (20:44
+  hardening) Canadian Aboriginal homoglyphs fold too: six
+  syllabics render as Latin small letters (ka/aivilik b = b,
+  ko = d, sayisi yi/hk/full stop = x), so a `phoeniᕁ` status
+  key never matched member `phoenix` and a blocked member
+  submitted — now the six fold (full stop included: as
+  punctuation it used to vanish, leaving `phoeni`), while
+  non-lookalike syllabics (a, ki, ta) stay distinct. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -134,6 +141,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 101 tests.
+`python3 -m unittest discover -s tests -v` — 107 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

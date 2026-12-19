@@ -121,6 +121,19 @@ _CONFUSABLES = str.maketrans({
     "\u13d2": "r", "\u13bd": "y", "\u13d4": "w", "\u13e3": "g",
     "\u13e9": "g", "\u13f3": "g", "\u13b6": "g", "\u13d5": "s",
     "\u13dd": "l",
+    # Canadian Aboriginal syllabics that render as Latin ones
+    # (20:44 probe). The Unicode confusables data maps exactly
+    # six syllabics to Latin small letters: ka and aivilik b
+    # render b, ko renders d, and sayisi yi / hk / full stop
+    # render x -- so "phoeni" + sayisi yi (visually "phoenix")
+    # was a different identity at every gate, and full stop
+    # (category Po) vanished as punctuation, normalizing
+    # "phoeni" + full stop to plain "phoeni". Canadian syllabics
+    # are unicase (Lo/Po, no casefold), so these fold here
+    # directly. Non-lookalike syllabics (a, ki, ta, ...) stay
+    # distinct, like other scripts.
+    "\u1472": "b", "\u15af": "b", "\u146f": "d",
+    "\u1541": "x", "\u157d": "x", "\u166e": "x",
     # Latin-adjacent lookalikes NFKC/casefold leave alone
     "\u0131": "i", "\u0251": "a", "\u0261": "g", "\u0269": "i",
     # Small capitals
@@ -145,7 +158,7 @@ _CONFUSABLES = str.maketrans({
 # ua, which renders (and now maps to) "u". 19:44: Armenian capital
 # tiwn/liwn join it -- glyphs S/L, casefolding to small forms that
 # are not s/l lookalikes.
-# Residual: homoglyphs in other scripts (Canadian Aboriginal, ...)
+# Residual: homoglyphs in other scripts (Vai, ...)
 # still differ -- noted, not claimed fixed.
 _CAPITAL_CONFUSABLES = str.maketrans({
     "\u0392": "b",  # Beta
@@ -318,6 +331,25 @@ def _canonical(value):
     while non-lookalike Cherokee (ka, he, qua) and the digit
     lookalikes (se = 4, wv = 6) stay distinct. Residual:
     Canadian Aboriginal homoglyphs and the prior residuals
+    still differ -- noted, not claimed fixed.
+
+    20:44: Canadian Aboriginal homoglyphs fold too. The
+    confusables table covered Cyrillic/Greek/Coptic/Lisu/
+    Armenian/Cherokee but not Canadian syllabics, six of which
+    the Unicode confusables data maps to Latin small letters
+    (ka/aivilik b render b, ko renders d, sayisi yi/hk/full
+    stop render x) -- probe: a status key "phoeni" + sayisi yi
+    (visually "phoenix") never matched member "phoenix", so the
+    blocked member submitted; seed/struct spelled with ka/ko
+    duplicated seed-b/struct-d; a lane claimed twice under ka;
+    a falsified "box > 0" retuned as Canadian "box > 0"; a
+    Canadian twin split the tie streak; "phoenix" plus its
+    Canadian twin took two blind seats. Full stop is category
+    Po, so it also vanished as punctuation ("phoeni" + full
+    stop normalized to "phoeni") until it folds to "x" here.
+    The six lookalikes fold in _CONFUSABLES (unicase, no
+    casefold), while non-lookalike syllabics (a, ki, ta) stay
+    distinct. Residual: Vai homoglyphs and the prior residuals
     still differ -- noted, not claimed fixed.
     """
     decomposed = unicodedata.normalize(
