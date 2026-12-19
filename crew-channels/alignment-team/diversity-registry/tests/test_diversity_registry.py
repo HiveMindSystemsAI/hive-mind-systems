@@ -1523,11 +1523,109 @@ class TestEnclosedDigits2144(unittest.TestCase):
         b.claim("lane-a", "seed-1", "struct")
         out = b.claim("lane-c", "seed-\u2777", "struct")  # neg circled 2
         self.assertEqual(out["seed_family"], "seed-2")
-        # Non-enclosed number forms are not folded (residual):
-        # Ethiopic digit one and CJK one stay their own identity.
-        out = b.claim("lane-d", "seed-\u1369", "struct")
-        self.assertEqual(out["seed_family"], "seed-\u1369")
+        # CJK number ideographs (category Lo) are not folded
+        # (residual); Ethiopic numbers fold since 22:14, covered
+        # by TestNumberForms2214 below.
         out = b.claim("lane-e", "seed-\u4e00", "struct")
+        self.assertEqual(out["seed_family"], "seed-\u4e00")
+        # Distinct falsifier still allowed, stored verbatim.
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 0")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", f"margin > {self.ONE}")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"], f"margin > {self.ONE}")
+
+
+class TestNumberForms2214(unittest.TestCase):
+    """22:14: every Unicode number character folds to its value.
+
+    Nd digit scripts folded at 17:14 and enclosed digits at
+    21:44, but No/Nl number forms NFKC leaves as themselves
+    (Ethiopic/Tamil/Malayalam numbers, early/late-form Roman
+    numerals, ideographic zero, Tibetan half digits, runic
+    number symbols, ...) survived as a distinct identity at
+    every gate -- the residual named in the 21:44 note.
+    """
+
+    ONE = "\u1369"    # Ethiopic digit one (No)
+    TEN = "\u1372"    # Ethiopic number ten (No)
+    ZERO = "\u3007"   # ideographic number zero (Nl)
+    HALF = "\u0f2a"   # Tibetan digit half one, 0.5 (No)
+    # (code point, numeric value) across scripts and both
+    # remaining number categories.
+    FORMS = (
+        (0x1369, 1), (0x1372, 10), (0x137B, 100), (0x137C, 10000),
+        (0x0BF0, 10), (0x0BF1, 100), (0x0BF2, 1000),   # Tamil
+        (0x0D70, 10), (0x0D71, 100),                   # Malayalam
+        (0x2180, 1000), (0x2181, 5000), (0x2185, 6),
+        (0x2186, 50),                                  # Roman forms
+        (0x3007, 0), (0x16EE, 17),                     # ideo 0, runic
+        (0x17F1, 1), (0x10107, 1),                     # Khmer, Aegean
+        (0x0F2A, 0.5), (0x0F2B, 1.5),                  # Tibetan half
+        (0x10140, 0.25),                               # Greek quarter
+    )
+
+    def test_number_forms_fold_to_value(self):
+        for cp, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError, msg=hex(cp)):
+                b.claim("lane-c", "seed-" + chr(cp), "struct")
+
+    def test_duplicate_basin_and_lane_number_form_refused(self):
+        b = BasinRegistry()
+        b.claim("lane1", "seed-1", "struct-10")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-" + self.ONE,
+                    "struct-" + self.TEN)
+        with self.assertRaises(ValueError):
+            b.claim("lane" + self.ONE, "seed-2", "struct-2")
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-10", "struct")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-\u0bf0", "struct")  # Tamil ten
+
+    def test_blocked_member_number_form_status_key_still_gates(self):
+        r = BlindRound(["phoenix", "prism1"],
+                       statuses={"prism" + self.ONE: "blocked"})
+        with self.assertRaises(ValueError):
+            r.submit("prism1", "proposal")
+
+    def test_retune_same_falsifier_number_form_refused(self):
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 0")
+        h.record("chaos", "falsified")
+        with self.assertRaises(ValueError):
+            h.register("chaos", f"margin > {self.ZERO}")
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 0.5")
+        h.record("chaos", "falsified")
+        with self.assertRaises(ValueError):
+            h.register("chaos", f"margin > {self.HALF}")
+
+    def test_hypothesis_twin_and_blind_seats_number_form_refused(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box1", "falsifier one")
+        h.record("box1", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box" + self.ONE, "falsifier one")
+        self.assertEqual(
+            h.record("box" + self.ONE, "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box1"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix1", "phoenix" + self.ONE])
+
+    def test_distinct_values_and_letter_numbers_stay_distinct(self):
+        # Distinct number-form values are distinct identities.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-1", "struct")
+        out = b.claim("lane-c", "seed-\u136a", "struct")  # Ethiopic 2
+        self.assertEqual(out["seed_family"], "seed-2")
+        # Number ideographs in letter categories are not folded
+        # (residual): CJK one stays its own identity.
+        out = b.claim("lane-d", "seed-\u4e00", "struct")
         self.assertEqual(out["seed_family"], "seed-\u4e00")
         # Distinct falsifier still allowed, stored verbatim.
         h = HypothesisRegistry()

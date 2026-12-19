@@ -174,8 +174,11 @@ _CONFUSABLES.update(
 # as "margin > negative-circled 0". Fold each to its numeric
 # value, the same skeleton NFKC already gives the circled
 # forms; _normalize_numbers then treats the value as a number.
-# Non-enclosed number forms (Ethiopic/Tamil numbers, CJK number
-# ideographs) stay distinct -- residual, noted not claimed fixed.
+# (22:14: _canonical now folds every remaining No/Nl character
+# to its numeric value before this table is reached, so these
+# entries are belt-and-braces; non-number letter forms such as
+# CJK number ideographs, category Lo, stay distinct -- residual,
+# noted not claimed fixed.)
 _CONFUSABLES.update(
     {0x24EB + i: str(11 + i) for i in range(10)})   # neg circled 11-20
 _CONFUSABLES.update(
@@ -215,6 +218,26 @@ _CAPITAL_CONFUSABLES = str.maketrans({
     "\u054f": "s",  # Armenian capital tiwn, glyph S
     "\u053c": "l",  # Armenian capital liwn, glyph L
 })
+
+
+def _numeric_skeleton(ch):
+    """ASCII spelling of a Unicode number character's value.
+
+    Integral values spell as integers (Ethiopic ten -> "10",
+    early-form Roman thousand -> "1000"); fractional values as
+    the shortest decimal that round-trips the float value
+    (Tibetan half one -> "0.5"; a non-terminating fraction such
+    as Greek two-thirds -> "0.6666666666666666", so it collides
+    with that typed decimal -- fail-closed, like every fold
+    here). Distinct values keep distinct skeletons.
+    """
+    try:
+        value = unicodedata.numeric(ch)
+    except (TypeError, ValueError):
+        return ch
+    if value == int(value):
+        return str(int(value))
+    return repr(value)
 
 
 def _canonical(value):
@@ -434,12 +457,36 @@ def _canonical(value):
     distinct. Residual: Vai/runic homoglyphs, squared words,
     and the prior residuals still differ -- noted, not claimed
     fixed.
+
+    22:14: every Unicode number character folds to its value.
+    Nd digit scripts folded at 17:14 and enclosed digits at
+    21:44, but the other two number categories -- No (other)
+    and Nl (letter) -- that NFKC leaves as themselves survived
+    as a distinct identity (probe): Ethiopic/Tamil/Malayalam
+    numbers, early/late-form Roman numerals, ideographic zero,
+    Tibetan half digits, Aegean/Greek/Cuneiform numbers, runic
+    number symbols, Khmer lek attak -- 950 characters in all.
+    A status key "prism" + Ethiopic one never matched member
+    "prism1" and the blocked member submitted; seed/struct
+    spelled with Ethiopic 1/10 duplicated seed-1/struct-10; a
+    lane claimed twice under Ethiopic one; a falsified
+    "margin > 0" retuned as "margin > ideographic zero" and
+    "> 0.5" as "> Tibetan half one"; a twin split the tie
+    streak; "phoenix1" plus its Ethiopic twin took two blind
+    seats. Now Nd/No/Nl all fold via _numeric_skeleton, so the
+    number categories share one identity rule; distinct values
+    (1 vs Ethiopic 2, > 0 vs > Ethiopic 1) stay distinct.
+    Residual: number words/ideographs in letter categories
+    (CJK one, category Lo), vulgar fractions NFKC respells as
+    "1/2" (fraction spelling, prior residual), Vai/runic
+    homoglyphs, and squared words still differ -- noted, not
+    claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
     kept = "".join(
-        str(unicodedata.digit(ch))
-        if unicodedata.category(ch) == "Nd" else ch
+        _numeric_skeleton(ch)
+        if unicodedata.category(ch) in ("Nd", "No", "Nl") else ch
         for ch in decomposed
         if unicodedata.category(ch) not in ("Cf", "Mn", "Me")
         and ch not in _INVISIBLE_FILLERS)

@@ -102,9 +102,18 @@ were prose there are now enforced in code.
   category-No characters, so `prism` + dingbat negative-circled
   1 was a different identity from `prism1` and a blocked member
   submitted under that status key — now the 61 enclosed forms
-  fold to their numeric value, while distinct values and
-  non-enclosed number forms (Ethiopic/Tamil numbers, CJK number
-  ideographs) stay distinct. A second
+  fold to their numeric value, while distinct values stay
+  distinct. (22:14 hardening) Every Unicode number character
+  folds to its value: Nd digit scripts and enclosed digits
+  already folded, but the other number categories (No/Nl) NFKC
+  leaves as themselves — Ethiopic/Tamil/Malayalam numbers,
+  early/late-form Roman numerals, ideographic zero, Tibetan
+  half digits, runic number symbols, 950 characters in all —
+  survived as a distinct identity, so `prism` + Ethiopic one
+  was a different identity from `prism1` and a blocked member
+  submitted under that status key — now Nd/No/Nl share one
+  numeric-skeleton fold, while distinct values and number
+  ideographs in letter categories (CJK one) stay distinct. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -160,6 +169,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 119 tests.
+`python3 -m unittest discover -s tests -v` — 125 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
