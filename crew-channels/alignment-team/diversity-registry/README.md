@@ -593,6 +593,42 @@ were prose there are now enforced in code.
   a fraction remainder, a second count phrase
   as remainder, and a digit fraction remainder
   stay distinct — residual.
+  (12:14 Dec 19 hardening) Per plus a signed or
+  unsigned ordinal or bare-scale divisor folds
+  to its exact quotient: `480 per half`
+  divided, but `480 per twenty-fourth`, `480
+  per hundred`, `480 per minus twenty-fourth`,
+  and `480 per minus hundred` folded piecewise
+  to `480-per-24` / `480-per-hundred` —
+  `prism-480 per twenty-fourth` was a different
+  identity from `prism-20` and a blocked member
+  submitted under that status key, and a
+  falsified `margin > 20` retuned as `> 480 per
+  twenty-fourth` — now a number plus (parts)
+  per plus an ordinal phrase or a single bare
+  scale word divides exactly (`480 per
+  twenty-fourth` = 20, the ordinal 24 never
+  twenty fourths; `480 per hundred` = `480 per
+  hundredth` = 4.8, `480 per thousandth` =
+  0.48, `480 per minus thousand` = -0.48),
+  signed or unsigned, carried to the division
+  pass as the same sentinel exact value,
+  stripped from caller text first (so a literal
+  `per 24` / `per 100` stays piecewise and a
+  forged sentinel cannot mint a divisor), and
+  the quotient flows through the numeric passes
+  (`480 per hundred percent` = 0.048, `60% per
+  hundred` = 0.006), while distinct values and
+  lookalikes (`480 per twenty-fifth`, a bare
+  `per hundred`, `per zeroth`, `per firsts`,
+  `per hundreds`, `per first-rate`, `per
+  hundred dozen`, a remainder after the
+  divisor) stay distinct. A digit-ordinal
+  divisor (`480 per 24th`), a compound
+  bare-scale divisor (`480 per hundred
+  thousand`), a fraction remainder, a second
+  count phrase as remainder, and a digit
+  fraction remainder stay distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -649,6 +685,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 287 tests.
+`python3 -m unittest discover -s tests -v` — 293 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

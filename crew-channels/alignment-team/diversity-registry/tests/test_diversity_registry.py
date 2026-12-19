@@ -2828,8 +2828,11 @@ class TestPerMillionWords0414(unittest.TestCase):
                 ("lane-h", "seed-ppm", "seed-ppm")):
             out = b.claim(lane, seed, "struct")
             self.assertEqual(out["seed_family"], norm, msg=seed)
-        out = b.claim("lane-i", "seed-500 per millionth", "struct")
-        self.assertNotEqual(out["seed_family"], "seed-0-0005")
+        # 12:14: per millionth is the ordinal
+        # 1000000 divisor, so it duplicates 0.0005.
+        with self.assertRaises(ValueError):
+            b.claim("lane-i", "seed-500 per millionth",
+                    "struct")
         h = HypothesisRegistry()
         h.register("chaos", "margin > 0.0005")
         h.record("chaos", "falsified")
@@ -3300,8 +3303,10 @@ class TestPartsPerThousand0614(unittest.TestCase):
         for lane, seed, norm in (
                 ("lane-e", "seed-500 pptx", "seed-500-pptx"),
                 ("lane-f", "seed-ppt", "seed-ppt"),
-                ("lane-g", "seed-500 parts per thousandth",
-                 "seed-500-parts-per-1000")):
+                # 12:14: per thousandth divides too
+                # (125/1000 = 0.125).
+                ("lane-g", "seed-125 parts per thousandth",
+                 "seed-0-125")):
             out = b.claim(lane, seed, "struct")
             self.assertEqual(out["seed_family"], norm, msg=seed)
         h = HypothesisRegistry()
@@ -4331,9 +4336,10 @@ class TestPerSpelledCardinal1014(unittest.TestCase):
         # Lookalikes and residuals stay piecewise: a
         # literal per 24, a bare per twenty-four, per
         # zero, per twenty-fourx, a remainder after
-        # the divisor, a fraction/ordinal
-        # divisor, a bare scale word, and a forged
-        # sentinel (stripped, never a divisor).
+        # the divisor, and a forged sentinel
+        # (stripped, never a divisor). A fraction/
+        # ordinal/bare-scale divisor folds to its
+        # quotient since 11:44/12:14 (lane-k/l/n).
         for lane, seed, norm in (
                 ("lane-e", "seed-480 per 24",
                  "seed-480-per-24"),
@@ -4352,12 +4358,12 @@ class TestPerSpelledCardinal1014(unittest.TestCase):
                 ("lane-k", "seed-480 per half",
                  "seed-960"),
                 ("lane-l", "seed-480 per twenty-fourth",
-                 "seed-480-per-24"),
+                 "seed-20"),
                 ("lane-m",
                  "seed-480 per twenty hundredths",
                  "seed-2400"),
                 ("lane-n", "seed-480 per hundred",
-                 "seed-480-per-hundred"),
+                 "seed-4-8"),
                 ("lane-o",
                  "seed-480 per \ue00124:1\ue001",
                  "seed-480-per-24-1"),
@@ -4485,11 +4491,12 @@ class TestPerSignedDivisor1044(unittest.TestCase):
         # literal per 24, a bare per minus
         # twenty-four, per minus zero / per -0, per
         # minus twenty-fourx, a remainder after the
-        # divisor, a double sign, a signed
-        # ordinal/bare-scale divisor, and a forged
+        # divisor, a double sign, and a forged
         # signed sentinel (stripped, never a
         # divisor). A signed fraction divisor folds
-        # to its quotient since 11:14 (lane-l/n).
+        # to its quotient since 11:14 (lane-l/n),
+        # a signed ordinal/bare-scale divisor
+        # since 12:14 (lane-m/o).
         for lane, seed, norm in (
                 ("lane-e", "seed-480 per 24",
                  "seed-480-per-24"),
@@ -4512,13 +4519,13 @@ class TestPerSignedDivisor1044(unittest.TestCase):
                  "seed-960"),
                 ("lane-m",
                  "seed-480 per minus twenty-fourth",
-                 "seed-480-per-24"),
+                 "seed-20"),
                 ("lane-n",
                  "seed-480 per minus twenty "
                  "hundredths",
                  "seed-2400"),
                 ("lane-o", "seed-480 per minus hundred",
-                 "seed-480-per-minus-hundred"),
+                 "seed-4-8"),
                 ("lane-p",
                  "seed-480 per \ue001-24:1\ue001",
                  "seed-480-per-24-1"),
@@ -4647,11 +4654,12 @@ class TestPerSignedFractionDivisor1114(unittest.TestCase):
         # bare per minus
         # half, per minus zero / per -0/2 / per -1/0,
         # per minus halfx, a remainder after the
-        # divisor, a double sign, a slash chain, a
-        # signed ordinal/bare-scale divisor (per minus
-        # twenty-fourth is the ordinal 24, never
-        # twenty fourths), and a forged signed
-        # sentinel (stripped, never a divisor).
+        # divisor, a double sign, a slash chain,
+        # and a forged signed sentinel (stripped,
+        # never a divisor). A signed ordinal/
+        # bare-scale divisor folds since 12:14
+        # (lane-n/o; per minus twenty-fourth is
+        # the ordinal 24, never twenty fourths).
         for lane, seed, norm in (
                 ("lane-e", "seed-480 per half",
                  "seed-960"),
@@ -4674,9 +4682,9 @@ class TestPerSignedFractionDivisor1114(unittest.TestCase):
                  "seed-480-per-1-2-3"),
                 ("lane-n",
                  "seed-480 per minus twenty-fourth",
-                 "seed-480-per-24"),
+                 "seed-20"),
                 ("lane-o", "seed-480 per minus hundred",
-                 "seed-480-per-minus-hundred"),
+                 "seed-4-8"),
                 ("lane-p",
                  "seed-480 per \ue001-1:2\ue001",
                  "seed-480-per-1-2"),
@@ -4800,11 +4808,12 @@ class TestPerUnsignedFractionDivisor1144(unittest.TestCase):
         # bare per half, per zero / per 0/2 / per
         # 1/0, per halfx, a remainder after the
         # divisor, a slash chain, a literal decimal
-        # divisor (per 0.5, like per 24), a signed
-        # or unsigned ordinal/bare-scale divisor
-        # (per twenty-fourth is the ordinal 24,
-        # never twenty fourths), and a forged
-        # sentinel (stripped, never a divisor).
+        # divisor (per 0.5, like per 24), and a
+        # forged sentinel (stripped, never a
+        # divisor). A signed or unsigned ordinal/
+        # bare-scale divisor folds since 12:14
+        # (lane-m/n/o/p; per twenty-fourth is the
+        # ordinal 24, never twenty fourths).
         for lane, seed, norm in (
                 ("lane-e", "seed-per half",
                  "seed-per-0-5"),
@@ -4825,15 +4834,15 @@ class TestPerUnsignedFractionDivisor1144(unittest.TestCase):
                  "seed-480-per-0-5"),
                 ("lane-m",
                  "seed-480 per twenty-fourth",
-                 "seed-480-per-24"),
+                 "seed-20"),
                 ("lane-n", "seed-480 per hundred",
-                 "seed-480-per-hundred"),
+                 "seed-4-8"),
                 ("lane-o",
                  "seed-480 per minus twenty-fourth",
-                 "seed-480-per-24"),
+                 "seed-20"),
                 ("lane-p",
                  "seed-480 per minus hundred",
-                 "seed-480-per-minus-hundred"),
+                 "seed-4-8"),
                 ("lane-q",
                  "seed-480 per \ue0011:2\ue001",
                  "seed-480-per-1-2"),
@@ -4852,6 +4861,207 @@ class TestPerUnsignedFractionDivisor1144(unittest.TestCase):
         self.assertEqual(out["version"], 2)
         self.assertEqual(out["falsifier"],
                          "margin > 480 per quarter")
+
+
+class TestPerOrdinalBareScaleDivisor1214(unittest.TestCase):
+    # 12:14: per plus a signed or unsigned ordinal
+    # or bare-scale divisor folds to its exact
+    # quotient (480 per twenty-fourth = 20, the
+    # ordinal 24 never twenty fourths; 480 per
+    # hundred = 4.8), like per fraction divisor
+    # (11:14/11:44).
+    FORMS = (
+        ("480 per twenty-fourth", "20"),
+        ("480 per hundred", "4.8"),
+        ("480 per minus twenty-fourth", "-20"),
+        ("480 per minus hundred", "-4.8"),
+        ("480 per first", "480"),
+        ("480 per second", "240"),
+        ("480 per third", "160"),
+        ("480 per hundredth", "4.8"),
+        ("480 per thousandth", "0.48"),
+        ("500 per millionth", "0.0005"),
+        ("480 per minus thousand", "-0.48"),
+        ("480 per minus million", "-0.00048"),
+        ("480-per-twenty-fourth", "20"),
+        ("480 parts per hundred", "4.8"),
+        ("four hundred eighty per twenty-fourth",
+         "20"),
+        ("four hundred eighty per hundred", "4.8"),
+        ("480 per twenty-fourth percent", "0.2"),
+        ("480 per hundred percent", "0.048"),
+        ("60% per twenty-fourth", "0.025"),
+        ("60% per hundred", "0.006"),
+        ("60% per thousand", "0.0006"),
+        ("480 per twenty-fourth per pair", "10"),
+        ("480 per hundred per pair", "2.4"),
+        ("480 per plus twenty-fourth", "20"),
+        ("480 per -twenty-fourth", "-20"),
+        ("480 per plus hundred", "4.8"),
+        ("480 per -hundred", "-4.8"),
+        ("480 per negative hundred", "-4.8"),
+    )
+
+    def test_per_ordinal_bare_scale_divisor_folds(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError, msg=spelling):
+                b.claim("lane-z", f"seed-{spelling}", "struct")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-4.8", "seed-20", "struct-4.8")
+        with self.assertRaises(ValueError):
+            b.claim("lane-z", "seed-480 per twenty-fourth",
+                    "struct-480 per hundred")
+        with self.assertRaises(ValueError):
+            b.claim("lane-480 per hundred",
+                    "seed-3", "struct-3")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-20",
+                 "prism-480 per twenty-fourth"),
+                ("prism-4.8", "prism-480 per hundred"),
+                ("prism--20",
+                 "prism-480 per minus "
+                 "twenty-fourth"),
+                ("prism--4.8",
+                 "prism-480 per minus hundred")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 20",
+                 "margin > 480 per twenty-fourth"),
+                ("margin > 4.8",
+                 "margin > 480 per hundred"),
+                ("margin > -20",
+                 "margin > 480 per minus "
+                 "twenty-fourth"),
+                ("margin > -4.8",
+                 "margin > 480 per minus hundred")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError, msg=spelling):
+                h.register("chaos", spelling)
+        # The fingerprint keeps the unary minus:
+        # > -20 and > 20 are distinct claims.
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > -20")
+        h.record("chaos", "falsified")
+        out = h.register(
+            "chaos", "margin > 480 per twenty-fourth")
+        self.assertEqual(out["version"], 2)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-20", "falsifier one")
+        h.record("box-20", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-480 per twenty-fourth",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-480 per twenty-fourth",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-20"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-4.8",
+                        "phoenix-480 per hundred"])
+
+    def test_distinct_values_and_words_stay_distinct(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-20", "struct")
+        out = b.claim("lane-z",
+                      "seed-480 per twenty-fifth",
+                      "struct")
+        self.assertEqual(out["seed_family"], "seed-19-2")
+        # Lookalikes stay piecewise: a bare per
+        # twenty-fourth / per hundred, per zeroth,
+        # per twenty-fourthx / hundredx, plurals
+        # (per firsts, per hundreds), a literal
+        # per 24 / per 100, a hyphen/count/scale/
+        # denominator tail (per first-rate, per
+        # hundred dozen, per hundred thousand, per
+        # twenty-fourth quarters), a double sign,
+        # a bare scale word alone (hundred), a
+        # remainder after the divisor, and a
+        # forged sentinel (stripped, never a
+        # divisor). Per twenty fourths is the
+        # fraction 20/4, a different quotient.
+        for lane, seed, norm in (
+                ("lane-e", "seed-per twenty-fourth",
+                 "seed-per-24"),
+                ("lane-f", "seed-per hundred",
+                 "seed-per-hundred"),
+                ("lane-g", "seed-480 per zeroth",
+                 "seed-480-per-0"),
+                ("lane-h",
+                 "seed-480 per twenty-fourthx",
+                 "seed-480-per-20-fourthx"),
+                ("lane-i", "seed-480 per hundredx",
+                 "seed-480-per-hundredx"),
+                ("lane-j", "seed-480 per firsts",
+                 "seed-480-per-firsts"),
+                ("lane-k", "seed-480 per hundreds",
+                 "seed-480-per-hundreds"),
+                ("lane-l", "seed-480 per 24",
+                 "seed-480-per-24"),
+                ("lane-m", "seed-480 per 100",
+                 "seed-480-per-100"),
+                ("lane-n", "seed-480 per first-rate",
+                 "seed-480-per-1-rate"),
+                ("lane-o",
+                 "seed-480 per hundred dozen",
+                 "seed-480-per-hundred-12"),
+                ("lane-p",
+                 "seed-480 per hundred thousand",
+                 "seed-480-per-hundred-thousand"),
+                ("lane-q",
+                 "seed-480 per twenty-fourth "
+                 "quarters",
+                 "seed-480-per-24-quarters"),
+                ("lane-r",
+                 "seed-480 per minus -twenty-fourth",
+                 "seed-480-per-minus-24"),
+                ("lane-s",
+                 "seed-480 per minus -hundred",
+                 "seed-480-per-minus-hundred"),
+                ("lane-t", "seed-hundred",
+                 "seed-hundred"),
+                ("lane-u",
+                 "seed-hundred per hundred",
+                 "seed-hundred-per-100"),
+                ("lane-v",
+                 "seed-480 per twenty-fourth "
+                 "and one",
+                 "seed-20-and-1"),
+                ("lane-w",
+                 "seed-480 per hundred of eggs",
+                 "seed-4-8-of-eggs"),
+                ("lane-x",
+                 "seed-480 per twenty fourths",
+                 "seed-96"),
+                ("lane-y",
+                 "seed-480 per \ue001100:1\ue001",
+                 "seed-480-per-100-1")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm, msg=seed)
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 20")
+        h.record("chaos", "falsified")
+        out = h.register(
+            "chaos", "margin > 480 per twenty-fifth")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(
+            out["falsifier"],
+            "margin > 480 per twenty-fifth")
 
 
 if __name__ == "__main__":

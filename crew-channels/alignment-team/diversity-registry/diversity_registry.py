@@ -1788,6 +1788,78 @@ def _canonical(value):
     oh-for-zero, ordinal plurals/adverbs (firsts,
     firstly), and Vai/runic homoglyphs still differ
     -- noted, not claimed fixed.
+
+    12:14 (Dec 19): per plus a signed or unsigned
+    ordinal or bare-scale divisor folds to its
+    exact quotient. The residual named at 11:44:
+    "480 per half" divides, but "480 per
+    twenty-fourth", "480 per hundred", "480 per
+    minus twenty-fourth", and "480 per minus
+    hundred" folded piecewise to 480-per-24 /
+    480-per-hundred (probe, all 24 gate trials
+    accepted): a status key "prism-480 per
+    twenty-fourth" (or "prism-480 per hundred",
+    "prism-480 per minus twenty-fourth",
+    "prism-480 per minus hundred") never matched
+    member "prism-20" (resp. 4.8, -20, -4.8) and
+    the blocked member submitted; seed/struct
+    spelled that way duplicated
+    seed-20/struct-20; a lane claimed twice as
+    lane-480 per twenty-fourth; a falsified
+    "margin > 20" retuned as "> 480 per
+    twenty-fourth" (fingerprint
+    "margin>480per24"); an ordinal twin split the
+    tie streak; "phoenix-20" plus its twin took
+    two blind seats. Now a number plus (parts)
+    per plus an ordinal phrase or a single bare
+    scale word divides exactly -- 480 per
+    twenty-fourth = 20 (the ordinal 24, never
+    twenty fourths = 5; per twenty fourths stays
+    the fraction quotient 96), 480 per hundred =
+    480 per hundredth = 4.8, 480 per first = 480,
+    480 per thousandth = 0.48, 500 per millionth
+    = 0.0005, 480 per minus thousand = -0.48 --
+    signed or unsigned, hyphen joining, a spelled
+    or percent numerator too (four hundred eighty
+    per hundred = 4.8, 60% per hundred = 0.006,
+    60% per thousand = 0.0006), chained per (480
+    per hundred per pair = 2.4), and the quotient
+    flows through the numeric passes (480 per
+    hundred percent = 0.048), carried to the
+    per-count pass as the same sentinel exact
+    value (stripped from caller text first, so a
+    forged sentinel spells back piecewise). A
+    fraction divisor still claims first (480 per
+    one twenty-fourth = 11520). Distinct values
+    (20 vs 480 per twenty-fifth, > 20 vs > -20 in
+    the fingerprint) stay distinct, and
+    lookalikes stay piecewise: a bare per
+    twenty-fourth / per hundred with no
+    numerator, per zeroth, per twenty-fourthx /
+    hundredx, plurals (per firsts, per hundreds),
+    a literal per 24 / per 100, a hyphen/count/
+    scale/denominator tail (per first-rate, per
+    hundred dozen, per hundred thousand, per
+    twenty-fourth quarters), a double sign, a
+    bare scale word alone (hundred), and a
+    remainder after the divisor (480 per hundred
+    and one = 4-8-and-1 in canonical form).
+    Residual: a digit-ordinal divisor (480 per
+    24th, per minus 24th), a compound bare-scale
+    divisor (480 per hundred thousand, per
+    hundred and first), a fraction remainder (a
+    dozen and a half -- 12.5 or 18, no one exact
+    reading), a second count phrase as remainder,
+    a digit fraction remainder, a
+    thousands-grouped digit remainder, crossed P,
+    squared second screen, squared CJK/katakana,
+    prefix Arabic percent, hex floats (0x1.8p1),
+    exponents past 999, dotted version chains, the
+    numeral reading of "mix" (1009), a bare scale
+    word (hundred alone, hundred and first),
+    oh-for-zero, ordinal plurals/adverbs (firsts,
+    firstly), and Vai/runic homoglyphs still differ
+    -- noted, not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -2957,9 +3029,9 @@ def _fold_number_words(text):
                         # minus twenty-fourth = the
                         # ordinal 24, not twenty fourths
                         # = 5; per one hundred
-                        # twenty-fourth) is the ordinal
-                        # residual, never a fraction
-                        # divisor.
+                        # twenty-fourth) is an ordinal
+                        # divisor (12:14), never a
+                        # fraction divisor.
                         ordinal = ordinal_at(s)
                         if parsed is not None \
                                 and parsed[0] \
@@ -3000,6 +3072,73 @@ def _fold_number_words(text):
                                     sign * value, k,
                                     tokens[k - 1][2])
                 if divisor is None and unit is None:
+                    # Ordinal / bare-scale divisor
+                    # (12:14): per twenty-fourth, per
+                    # minus twenty-fourth, per first,
+                    # per hundredth, per one hundred
+                    # and first, per hundred, per
+                    # minus hundred, per minus
+                    # thousand -- the ordinal alone
+                    # would fold to a literal per 24,
+                    # which stays piecewise, and a
+                    # bare scale word alone stays a
+                    # word (per hundred) or reaches
+                    # only the unsigned per-scale
+                    # pass (per thousand), so the
+                    # exact value rides the same
+                    # sentinel, signed or unsigned.
+                    # A fraction divisor was claimed
+                    # above (per one twenty-fourth =
+                    # 11520, per twenty fourths = 96),
+                    # and an ordinal phrase consuming
+                    # as much as a fraction reading
+                    # is the ordinal (per
+                    # twenty-fourth = 20, never
+                    # twenty fourths). Not claimed:
+                    # zeroth (no exact quotient), a
+                    # plural/adverb (per firsts, per
+                    # hundreds), a hyphen-joined or
+                    # count/scale/denominator tail
+                    # the phrase did not consume
+                    # (per first-rate, per hundred
+                    # dozen, per hundred thousand,
+                    # per twenty-fourth quarters), or
+                    # a double sign (per minus
+                    # -twenty-fourth -- the phrase
+                    # joining refuses it). Per myriad
+                    # stays the permille-word divisor.
+                    parsed = ordinal_at(s)
+                    if parsed is None and word(s) in (
+                            "hundred", *_NUMBER_SCALES):
+                        parsed = (Fraction(
+                            100 if word(s) == "hundred"
+                            else _NUMBER_SCALES[word(s)]),
+                            s + 1)
+                    if parsed is not None and parsed[0] \
+                            and divisor_joined(parsed[1]):
+                        value, k = parsed
+                        hyphen_tail = k < len(tokens) and \
+                            text[tokens[k - 1][2]:
+                                 tokens[k][1]] in ("-", "_") \
+                            and word(k) not in (
+                                "percent", "permille",
+                                "per", "part", "parts")
+                        stem_tail = word(k) is not None \
+                            and word(k).startswith((
+                                "dozen", "gross", "score",
+                                "pair", "century",
+                                "myriad", "baker",
+                                "hundred", "thousand",
+                                "million", "billion",
+                                "trillion",
+                                "quadrillion"))
+                        if not (
+                                hyphen_tail or stem_tail
+                                or denominator(k) is not None
+                                or count_unit(k) is not None):
+                            divisor = (sign * value, k,
+                                       tokens[k - 1][2])
+                if divisor is None and unit is None:
                     # Spelled cardinal divisor (10:14):
                     # per twenty-four, per a hundred,
                     # per two point five, per two and a
@@ -3009,17 +3148,12 @@ def _fold_number_words(text):
                     # same sentinel. Signed (10:44):
                     # per minus twenty-four, per
                     # -twenty-four. Not claimed: zero
-                    # (no exact quotient) or an
-                    # ordinal divisor (per
-                    # twenty-fourth, per minus
-                    # twenty-fourth -- a longer
-                    # fraction or ordinal phrase wins;
-                    # a fraction divisor, signed or
+                    # (no exact quotient); a longer
+                    # fraction or ordinal phrase wins
+                    # (a fraction divisor, signed or
                     # unsigned, was claimed above,
-                    # 11:14/11:44), or a bare scale
-                    # word (per hundred, per minus
-                    # hundred; per thousand is the
-                    # per-scale pass).
+                    # 11:14/11:44, and an ordinal /
+                    # bare-scale divisor at 12:14).
                     parsed = cardinal(s)
                     if parsed is not None and parsed[0] \
                             and divisor_joined(parsed[1]):
