@@ -740,5 +740,95 @@ class TestDigitScriptFold1714(unittest.TestCase):
         self.assertEqual(out["falsifier"], "fails if margin > \u0661")
 
 
+class TestNumericValueFold1744(unittest.TestCase):
+    """17:44 probe: leading zeros / decimal trailing zeros / bare
+    decimal point respelled the same numeric value as a different
+    identity at every gate, while the falsifier fingerprint dropped
+    "." and "-" so 1.5 fingerprinted as 15 and -1 as 1."""
+
+    def retune_refused(self, original, variant):
+        h = HypothesisRegistry()
+        h.register("chaos", original)
+        h.record("chaos", "falsified")
+        with self.assertRaises(ValueError, msg=repr(variant)):
+            h.register("chaos", variant)
+
+    def retune_allowed(self, original, variant):
+        h = HypothesisRegistry()
+        h.register("chaos", original)
+        h.record("chaos", "falsified")
+        out = h.register("chaos", variant)
+        self.assertEqual(out["version"], 2, msg=repr(variant))
+        self.assertEqual(out["falsifier"], variant)  # stored verbatim
+
+    def test_duplicate_basin_and_lane_leading_zeros_refused(self):
+        b = BasinRegistry()
+        b.claim("lane1", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b.claim("lane-b", "seed-01", "struct-01")
+        with self.assertRaises(ValueError):
+            b.claim("lane01", "seed-2", "struct-2")
+        # Decimal spelling of the same seed value is the same basin.
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-1.0", "struct-1.00")
+
+    def test_blocked_member_leading_zero_status_key_still_gates(self):
+        r = BlindRound(["prism1", "phoenix"],
+                       statuses={"prism01": "blocked"})
+        with self.assertRaises(ValueError):
+            r.submit("prism1", "proposal")
+
+    def test_retune_same_numeric_value_refused(self):
+        for original, variant in (
+                ("fails if margin > 1", "fails if margin > 01"),
+                ("fails if margin > 1", "fails if margin > 1.0"),
+                ("fails if margin > 1", "fails if margin > +1"),
+                ("fails if margin > 0", "fails if margin > -0"),
+                ("fails if margin > 0.5", "fails if margin > .50"),
+                ("fails if margin > 1000", "fails if margin > 1,000"),
+                ("fails if margin > 1000", "fails if margin > 1_000"),
+                ("fails if margin > 1000", "fails if margin > 1 000"),
+                ("fails if 1 of 2 lanes tie",
+                 "fails if 01 of 02 lanes tie")):
+            self.retune_refused(original, variant)
+
+    def test_hypothesis_twin_leading_zero_same_identity(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("weaver1", "falsifier one")
+        h.record("weaver1", "tie")
+        with self.assertRaises(ValueError):
+            h.register("weaver01", "falsifier one")
+        self.assertEqual(
+            h.record("weaver01", "tie")["status"], "retired-ties")
+        self.assertFalse(h.is_active("weaver1"))
+
+    def test_blind_twin_seats_leading_zero_refused(self):
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix1", "phoenix01"])
+
+    def test_distinct_numeric_values_stay_distinct(self):
+        b = BasinRegistry()
+        b.claim("lane01", "seed-01", "struct")
+        out = b.claim("lane02", "seed-02", "struct")
+        self.assertEqual(out["seed_family"], "seed-2")
+        # 1.5 is not 15, in a basin or a falsifier.
+        out = b.claim("lane-c", "seed-1.5", "struct")
+        self.assertEqual(out["seed_family"], "seed-1-5")
+        b.claim("lane-d", "seed-15", "struct")
+        for original, variant in (
+                ("fails if margin > 01", "fails if margin > 02"),
+                ("fails if margin > 1.5", "fails if margin > 15"),
+                ("fails if margin > 1", "fails if margin > -1"),
+                ("fails if margin > -0.5", "fails if margin > 0.5"),
+                ("fails if margin > 1.05", "fails if margin > 1.5")):
+            self.retune_allowed(original, variant)
+
+    def test_hyphenation_still_not_a_new_falsifier(self):
+        self.retune_refused("well-known margin > 0",
+                            "well known margin > 0")
+        self.retune_refused("fails if margin - 1 stays",
+                            "fails if margin \u2212 1 stays")
+
+
 if __name__ == "__main__":
     unittest.main()

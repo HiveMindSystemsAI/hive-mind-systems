@@ -114,6 +114,25 @@ def _canonical(value):
     lookalikes (0/O, 1/l) stay distinct by design. Residual: number
     words/ideographs (e.g. CJK one, category Lo) and lookalikes
     outside _CONFUSABLES still differ -- noted, not claimed fixed.
+
+    17:44: numeric value, not digit spelling, is the identity
+    (_normalize_numbers). Leading zeros, decimal trailing zeros, and
+    a bare decimal point respelled the same value as a different
+    identity at every gate (probe): "seed-01"/"struct-01" duplicated
+    "seed-1"/"struct-1", lane01 claimed after lane1, a status key
+    "prism01" never matched member "prism1" so the blocked member
+    submitted, a falsified "margin > 1" retuned as "> 01" and
+    "> 1.0" (and "> 0.5" as "> .50") as a supposedly new falsifier,
+    a "weaver01" twin split the tie streak, and "phoenix1" plus
+    "phoenix01" took two expected seats. Thousands groups
+    (1,000 / 1_000 / 1 000) fold too, so normalizing a trailing
+    group can never turn 1,000 into 1,0. Distinct values stay
+    distinct (01 vs 02, 1.5 vs 15); identifiers where a leading
+    zero is significant (a zip-style code) are one identity with
+    its unpadded spelling here -- the fail-closed direction.
+    Residual: scientific/hex/fraction/percent spellings (1e3,
+    0x10, 1/2, 50%) and dotted version chains (1.5.2) still
+    differ -- noted, not claimed fixed.
     """
     folded = unicodedata.normalize("NFKC", value).casefold()
     decomposed = unicodedata.normalize("NFKD", folded)
@@ -123,7 +142,37 @@ def _canonical(value):
         for ch in decomposed
         if unicodedata.category(ch) not in ("Cf", "Mn", "Me")
         and ch not in _INVISIBLE_FILLERS)
-    return unicodedata.normalize("NFC", kept).translate(_CONFUSABLES)
+    return _normalize_numbers(
+        unicodedata.normalize("NFC", kept).translate(_CONFUSABLES))
+
+
+# Thousands groups first (1,000 / 1_000 / 1 000 / 1'000 -> 1000), so
+# the numeric pass below never strips a trailing group's zeros.
+_THOUSANDS = re.compile(r"(?<![0-9.])([0-9]{1,3}(?:[ ,_'][0-9]{3})+)(?![0-9])")
+# One numeric token: integer, decimal, or bare decimal (.5). Guards
+# keep dotted version chains (1.5.2) and separator-joined pairs
+# (1,05 / 1_0) untouched rather than half-normalized.
+_NUMERIC = re.compile(
+    r"(?<![0-9.])(?<!\d[,_'])"
+    r"(?:([0-9]+)\.([0-9]+)|\.([0-9]+)|([0-9]+))"
+    r"(?![0-9])(?!\.[0-9])(?![,_'][0-9])")
+
+
+def _normalize_numbers(text):
+    text = _THOUSANDS.sub(
+        lambda m: re.sub(r"[ ,_']", "", m.group(1)), text)
+
+    def repl(match):
+        whole, frac, bare, plain = match.groups()
+        if plain is not None:
+            return plain.lstrip("0") or "0"
+        if bare is not None:
+            whole, frac = "0", bare
+        whole = whole.lstrip("0") or "0"
+        frac = frac.rstrip("0")
+        return f"{whole}.{frac}" if frac else whole
+
+    return _NUMERIC.sub(repl, text)
 
 
 def _norm(value, field):
@@ -233,6 +282,19 @@ def _falsifier_fingerprint(value):
     # outside _CONFUSABLES still differ -- noted, not claimed fixed.
     # (17:14: non-ASCII decimal-digit scripts now fold in _canonical,
     # so "margin > <U+0660>" no longer passes as a new falsifier.)
+    # 17:44: the decimal point and the unary sign are part of the
+    # claim value. Dropping "." fingerprinted "margin > 1.5" as
+    # ">15" -- a distinct falsifier refused as already used -- and
+    # dropping "-" fingerprinted "> -1" as ">1"; keeping "+" made
+    # "> +1" a supposedly new falsifier for "> 1" (probe). Now a
+    # point between digits survives (sentence periods still drop),
+    # a unary minus after an operator/opening is marked with a
+    # sentinel that caller text cannot forge (stripped first), a
+    # unary plus in the same position drops, and -0 is 0. Hyphens
+    # elsewhere ("well-known", "margin - 1") still drop as before,
+    # so hyphenation never makes a falsifier new. Residual: a
+    # signed value after a word ("below -1") and exponent signs
+    # (1e-3) still fingerprint unsigned -- fail-closed, noted.
     # Fold before _canonical: NFKD decomposes the negated relations
     # ("\u2260" -> "=" + combining long solidus overlay U+0338, an Mn
     # mark _canonical drops), which would erase the negation and
@@ -245,8 +307,15 @@ def _falsifier_fingerprint(value):
                       (">\u0338", "!>"), ("~\u0338", "!~")):
         text = text.replace(seq, repl)
     folded = _canonical(text.translate(_SYMBOL_FOLD))
+    folded = folded.replace("\ue000", "")
+    folded = re.sub(r"(^|[<>=!+*/%&|^~(,\[:;])\s*\+\s*(?=[0-9])",
+                    r"\1", folded)
+    folded = re.sub(r"(^|[<>=!+*/%&|^~(,\[:;])\s*-\s*(?=[0-9])",
+                    "\\1\ue000", folded)
+    folded = re.sub(r"\ue0000(?![0-9.])", "0", folded)
+    folded = re.sub(r"(?<![0-9])\.|\.(?![0-9])", "", folded)
     kept = "".join(ch for ch in folded
-                   if ch.isalnum() or ch in "<>=!+*/%&|^~")
+                   if ch.isalnum() or ch in "<>=!+*/%&|^~.\ue000")
     # Trailing sentence emphasis is not part of the claim; an internal
     # "!=" stays, so "x != 0" and "x = 0" remain distinct.
     return kept.rstrip("!?")

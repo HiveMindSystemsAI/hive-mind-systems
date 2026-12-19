@@ -33,7 +33,16 @@ were prose there are now enforced in code.
   `seed-١` duplicated `seed-1`, `lane١` claimed twice, a falsified
   `margin > 0` retuned as `margin > ٠`, and a digit-script twin took
   a second blind seat; distinct values (`1` vs `٢`) and digit
-  lookalikes (0/O) stay distinct. A second
+  lookalikes (0/O) stay distinct. (17:44 hardening) Numeric value,
+  not digit spelling, is the identity: leading zeros, decimal
+  trailing zeros, and a bare decimal point (`seed-01`, `margin >
+  1.0`, `> .50`) respelled the same value past every gate, a
+  `prism01` status key let blocked `prism1` submit, and the
+  falsifier fingerprint dropped `.`/`-` so `1.5` fingerprinted as
+  `15` and `-1` as `1` — now numeric tokens normalize to value
+  (thousands groups folded first), the fingerprint keeps a point
+  between digits and a unary sign, and distinct values (`01` vs
+  `02`, `1.5` vs `15`, `> 1` vs `> -1`) stay distinct. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -89,6 +98,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 64 tests.
+`python3 -m unittest discover -s tests -v` — 71 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
