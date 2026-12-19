@@ -2014,6 +2014,89 @@ def _canonical(value):
     ordinal plurals/adverbs (firsts, firstly),
     and Vai/runic homoglyphs still differ --
     noted, not claimed fixed.
+
+    13:44 (Dec 19): per plus a thousands-grouped
+    digit-ordinal divisor folds to its exact
+    quotient. The residual named at 12:44/13:14:
+    "480 per 1000th" divided, but "480 per
+    1,000th", "480 per 1,024th", and "480 per
+    minus 1,000th" folded piecewise to
+    480-per-1000 / 480-per-1024 /
+    480-per-minus-1000 (probe: all 12 gate trials
+    accepted; the ungrouped forms were refused),
+    and the space-grouped signed form claimed
+    only its head group -- "480 per minus 1 000th"
+    folded to 480-0, a wrong identity: a status
+    key "prism-480 per 1,000th" never matched
+    member "prism-0.48" and the blocked member
+    submitted; seed/struct spelled that way
+    duplicated seed-0.48/struct-0.48; a lane
+    claimed twice as lane-480 per 1,000th; a
+    falsified "margin > 0.48" retuned as "> 480
+    per 1,000th" (fingerprint
+    "margin>480per1000"); a grouped-ordinal twin
+    split the tie streak; "phoenix-0.48" plus its
+    twin took two blind seats (same for 480 per
+    minus 1,000th = -0.48). Now a number plus
+    (parts) per plus a thousands-grouped digit
+    ordinal -- the same grouping the thousands
+    pass folds standalone (1,000th = 1000):
+    comma, underscore, apostrophe, or space
+    groups of three, multi-group and a decimal
+    tail included (per 1,000,000th, per
+    1 000 000th, per 1,000.0th), any suffix,
+    fail-closed -- divides exactly: 480 per
+    1,000th = 0.48, 480 per 1,024th = 0.46875,
+    480 per minus 1,000th = -0.48, 480 per
+    -1,000th = -0.48, signed or unsigned, hyphen
+    joining, a spelled or percent numerator too
+    (four hundred eighty per 1,000th = 0.48,
+    60% per 1,000th = 0.0006), chained per (480
+    per 1,000th per pair = 0.24), and the
+    quotient flows through the numeric passes
+    (480 per 1,000th percent = 0.0048), carried
+    to the per-count pass as the same sentinel
+    exact value (stripped from caller text
+    first, so a forged sentinel spells back
+    piecewise and a literal per 1,000 stays
+    piecewise). A signed plain digit divisor
+    never claims only the head group of a
+    space-grouped ordinal (per minus 1 000th is
+    -1000, never -1 plus a remainder). Distinct
+    values (0.48 vs 480 per 2,000th, > 0.48 vs
+    > -0.48 in the fingerprint) stay distinct,
+    and lookalikes stay piecewise: a bare per
+    1,000th with no numerator, per 0,000th,
+    malformed groups (per 1,00th, per 1,0000th,
+    per 10,00th), plurals/lookalikes (per
+    1,000ths, per 1,000thx), a literal per
+    1,000, a hyphen/count/scale tail (per
+    1,000th-rate, per 1,000th dozen, per
+    1,000th thousand), a fraction/percent-sign
+    tail (per 1,000th/2, per 1,000th%), a
+    double sign, and a remainder after the
+    divisor (per 1,000th and one = 0-48-and-1
+    in canonical form). Residual: a
+    digit-ordinal coefficient scale divisor
+    (480 per 2nd hundred), a digit-coefficient
+    denominator divisor (480 per 2 hundredth),
+    a thousands-grouped coefficient (480 per
+    1,000 hundred), a signed space-grouped plain
+    divisor with no ordinal suffix (480 per
+    minus 1 000), a fraction remainder (a dozen
+    and a half -- 12.5 or 18, no one exact
+    reading), a second count phrase as
+    remainder, a digit fraction remainder, a
+    thousands-grouped digit remainder, crossed
+    P, squared second screen, squared
+    CJK/katakana, prefix Arabic percent, hex
+    floats (0x1.8p1), exponents past 999, dotted
+    version chains, the numeral reading of
+    "mix" (1009), a bare scale word (hundred
+    alone, hundred and first), oh-for-zero,
+    ordinal plurals/adverbs (firsts, firstly),
+    and Vai/runic homoglyphs still differ --
+    noted, not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -3156,9 +3239,30 @@ def _fold_number_words(text):
                             r"[ ]+[0-9]+\s*"
                             r"[/\u2044\u2215\u00f7]\s*[0-9]",
                             text[end:])
+                        # A space-grouped ordinal tail
+                        # (per minus 1 000th) is one
+                        # thousands-grouped digit
+                        # ordinal divisor (13:44),
+                        # never the head group alone
+                        # plus a remainder -- claiming
+                        # -1 folded it to 480-0. The
+                        # digit-ordinal branch below
+                        # claims the whole grouped
+                        # form; a grouped plain form
+                        # with no suffix stays as it
+                        # was.
+                        grouped_ord_tail = re.match(
+                            r" [0-9]{3}"
+                            r"(?:[ ,_'][0-9]{3})*"
+                            r"(?:\.[0-9]+)?"
+                            r"(?:st|nd|rd|th)"
+                            r"(?![0-9a-z])",
+                            text[end:])
                         if Fraction(plain.group(1)) \
                                 and not composing \
                                 and mixed_tail is None \
+                                and grouped_ord_tail \
+                                is None \
                                 and not tail[:1].isalnum() \
                                 and tail[:1] not in (
                                     "/", "\u2044",
@@ -3347,14 +3451,29 @@ def _fold_number_words(text):
                     # tail (per 24ths, per 24thx), a
                     # hyphen/count/scale/denominator
                     # tail (per 24th-rate, per 24th
-                    # dozen), a fraction/percent/
-                    # thousands tail (per 24th/2,
-                    # per 1,000th), or a double sign
+                    # dozen), a fraction/percent tail
+                    # (per 24th/2), or a double sign
                     # (per minus -24th -- the digit
-                    # match refuses it).
+                    # match refuses it). A
+                    # thousands-grouped form is
+                    # claimed too (13:44: per
+                    # 1,000th, per minus 1,024th,
+                    # per 1 000 000th, per
+                    # 1,000.0th) -- the same grouping
+                    # the thousands pass folds
+                    # standalone, comma, underscore,
+                    # apostrophe, or space groups of
+                    # three; a malformed group (per
+                    # 1,00th, per 1,0000th) matches
+                    # neither alternative and stays
+                    # piecewise.
                     digit_ord = re.match(
                         digit_prefix
-                        + r"([0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
+                        + r"([0-9]{1,3}"
+                        r"(?:[ ,_'][0-9]{3})+"
+                        r"(?:\.[0-9]+)?"
+                        r"|[0-9]+(?:\.[0-9]+)?"
+                        r"|\.[0-9]+)"
                         r"(?:st|nd|rd|th)",
                         text[digit_at:])
                     if digit_ord is not None:
@@ -3396,7 +3515,10 @@ def _fold_number_words(text):
                             and word(k) not in (
                                 "percent", "permille",
                                 "per", "part", "parts")
-                        if Fraction(digit_ord.group(1)) \
+                        ord_value = Fraction(
+                            re.sub(r"[ ,_']", "",
+                                   digit_ord.group(1)))
+                        if ord_value \
                                 and not composing \
                                 and not hyphen_tail \
                                 and not tail[:1].isalnum() \
@@ -3412,8 +3534,7 @@ def _fold_number_words(text):
                                          and tail[1]
                                          .isdigit()):
                             divisor = (
-                                sign * Fraction(
-                                    digit_ord.group(1)),
+                                sign * ord_value,
                                 k, end)
                 if divisor is None and unit is None \
                         and not symbol_coeff:
