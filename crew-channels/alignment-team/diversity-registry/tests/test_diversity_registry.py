@@ -1364,5 +1364,87 @@ class TestCanadianConfusables2044(unittest.TestCase):
         self.assertEqual(out["version"], 2)
         self.assertEqual(out["falsifier"], f"{self.B}o{self.X} < 0")
 
+class TestEnclosedLetters2114(unittest.TestCase):
+    """21:14 probe: enclosed Latin letters NFKC does not fold.
+    Circled/squared capitals fold via NFKC, but negative circled,
+    negative squared, and regional indicators stay So symbols and
+    vanished as non-alphanumeric, so an enclosed respelling was a
+    different identity at every gate."""
+
+    B = "\U0001f171"   # negative squared B
+    D = "\U0001f173"   # negative squared D
+    M = "\U0001f15c"   # negative circled M
+    X = "\U0001f1fd"   # regional indicator X
+    BASES = (0x1F150, 0x1F170, 0x1F1E6)
+
+    def test_every_enclosed_letter_folds(self):
+        for base in self.BASES:
+            for i in range(26):
+                latin = chr(ord("a") + i)
+                b = BasinRegistry()
+                b.claim("lane-a", "seed-" + latin, "struct")
+                with self.assertRaises(ValueError, msg=hex(base + i)):
+                    b.claim("lane-c", "seed-" + chr(base + i), "struct")
+
+    def test_duplicate_basin_and_lane_enclosed_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-b", "seed-b", "struct-d")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-" + self.B, "struct-" + self.D)
+        with self.assertRaises(ValueError):
+            b.claim("lane-" + self.B, "seed-2", "struct-2")
+
+    def test_blocked_member_enclosed_status_key_still_gates(self):
+        r = BlindRound(["phoenix", "prism"],
+                       statuses={"pris" + self.M: "blocked"})
+        with self.assertRaises(ValueError):
+            r.submit("prism", "proposal")
+        # All-enclosed PRISM is the member, not an empty name.
+        r = BlindRound(["prism"], statuses={
+            "\U0001f15f\U0001f161\U0001f158\U0001f162" + self.M:
+            "blocked"})
+        with self.assertRaises(ValueError):
+            r.submit("prism", "proposal")
+        # Status word spelled with negative-squared B gates.
+        r = BlindRound(["prism"],
+                       statuses={"prism": self.B + "locked"})
+        with self.assertRaises(ValueError):
+            r.submit("prism", "proposal")
+
+    def test_retune_same_falsifier_enclosed_refused(self):
+        h = HypothesisRegistry()
+        h.register("chaos", "box > 0")
+        h.record("chaos", "falsified")
+        with self.assertRaises(ValueError):
+            h.register("chaos", f"{self.B}o{self.X} > 0")
+
+    def test_hypothesis_twin_and_blind_seats_enclosed_refused(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box", "falsifier one")
+        h.record("box", "tie")
+        with self.assertRaises(ValueError):
+            h.register(self.B + "o" + self.X, "falsifier one")
+        self.assertEqual(
+            h.record(self.B + "o" + self.X, "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix", "phoeni" + self.X])
+
+    def test_nonletter_enclosed_stays_distinct(self):
+        # Multi-letter squared words are not single letters.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-\U0001f193", "struct")  # squared FREE
+        out = b.claim("lane-c", "seed-free", "struct")
+        self.assertEqual(out["seed_family"], "seed-free")
+        # Distinct falsifier still allowed, stored verbatim.
+        h = HypothesisRegistry()
+        h.register("chaos", "box > 0")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", f"{self.B}o{self.X} < 0")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"], f"{self.B}o{self.X} < 0")
+
+
 if __name__ == "__main__":
     unittest.main()

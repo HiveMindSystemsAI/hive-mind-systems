@@ -85,7 +85,15 @@ were prose there are now enforced in code.
   key never matched member `phoenix` and a blocked member
   submitted — now the six fold (full stop included: as
   punctuation it used to vanish, leaving `phoeni`), while
-  non-lookalike syllabics (a, ki, ta) stay distinct. A second
+  non-lookalike syllabics (a, ki, ta) stay distinct. (21:14
+  hardening) Enclosed Latin letters NFKC does not fold fold too:
+  NFKC folds circled/squared capitals but leaves negative
+  circled, negative squared, and regional indicators as symbols,
+  so they vanished as non-alphanumeric (`pris` + negative-circled
+  M normalized to `pris`) and a blocked member submitted under
+  that status key — now the three A-Z ranges fold to their
+  letter, while multi-letter squared words (FREE, OK) and
+  parenthesized letters stay distinct. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -141,6 +149,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 107 tests.
+`python3 -m unittest discover -s tests -v` — 113 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

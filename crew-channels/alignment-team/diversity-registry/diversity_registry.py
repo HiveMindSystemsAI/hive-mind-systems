@@ -145,6 +145,22 @@ _CONFUSABLES = str.maketrans({
     "\u1d20": "v", "\u1d21": "w", "\u028f": "y", "\u1d22": "z",
 })
 
+# Enclosed Latin letters NFKC does not fold (21:14 probe). NFKC
+# folds circled (U+24B6..) and squared (U+1F130..) capitals to
+# their letter, but leaves negative circled (U+1F150..1F169),
+# negative squared (U+1F170..1F189), and regional indicators
+# (U+1F1E6..1F1FF) as category-So symbols -- so they vanished as
+# non-alphanumeric ("pris" + negative-circled M normalized to
+# "pris", an all-enclosed PRISM was refused as empty) and every
+# gate saw a different identity. Fold all three A-Z ranges to
+# their letter, the same skeleton NFKC already gives the circled/
+# squared forms. Multi-letter squared words (OK, SOS, FREE),
+# crossed P, and parenthesized letters (NFKC "(p)") stay
+# distinct -- residual, noted not claimed fixed.
+_CONFUSABLES.update(
+    {base + i: chr(ord("a") + i)
+     for base in (0x1F150, 0x1F170, 0x1F1E6) for i in range(26)})
+
 # Greek capitals that render as Latin capitals but casefold to a
 # lowercase glyph that is unmapped or maps elsewhere (18:14 probe):
 # Beta looks B, Zeta looks Z, Eta looks H, Mu looks M (mu -> "u"),
@@ -158,7 +174,7 @@ _CONFUSABLES = str.maketrans({
 # ua, which renders (and now maps to) "u". 19:44: Armenian capital
 # tiwn/liwn join it -- glyphs S/L, casefolding to small forms that
 # are not s/l lookalikes.
-# Residual: homoglyphs in other scripts (Vai, ...)
+# Residual: homoglyphs in other scripts (Vai, runic, ...)
 # still differ -- noted, not claimed fixed.
 _CAPITAL_CONFUSABLES = str.maketrans({
     "\u0392": "b",  # Beta
@@ -350,6 +366,24 @@ def _canonical(value):
     The six lookalikes fold in _CONFUSABLES (unicase, no
     casefold), while non-lookalike syllabics (a, ki, ta) stay
     distinct. Residual: Vai homoglyphs and the prior residuals
+    still differ -- noted, not claimed fixed.
+
+    21:14: enclosed Latin letters NFKC does not fold fold too.
+    NFKC folds circled and squared capitals to their letter but
+    leaves negative circled, negative squared, and regional
+    indicators as So symbols, so they vanished as
+    non-alphanumeric (probe): "pris" + negative-circled M
+    normalized to "pris", so a status key spelled that way never
+    matched member "prism" and the blocked member submitted;
+    seed/struct spelled with negative-squared B/D duplicated
+    seed-b/struct-d as plain seed/struct; a lane claimed twice
+    under negative-squared B; a falsified "box > 0" retuned as
+    enclosed "box > 0" (fingerprint "o>0"); an enclosed twin
+    split the tie streak; "phoenix" plus its regional-X twin
+    took two blind seats. Now the three A-Z ranges fold in
+    _CONFUSABLES, while multi-letter squared words (FREE, OK),
+    crossed P, and parenthesized letters stay distinct.
+    Residual: Vai/runic homoglyphs and the prior residuals
     still differ -- noted, not claimed fixed.
     """
     decomposed = unicodedata.normalize(
