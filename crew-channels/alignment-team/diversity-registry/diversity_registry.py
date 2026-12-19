@@ -1721,6 +1721,73 @@ def _canonical(value):
     ordinal plurals/adverbs (firsts, firstly),
     and Vai/runic homoglyphs still differ --
     noted, not claimed fixed.
+
+    11:44 (Dec 19): per plus an unsigned fraction
+    divisor folds to its exact quotient. The
+    residual named at 11:14: "480 per minus half"
+    divides, but "480 per half", "480 per 1/2", and
+    "480 per one twenty-fourth" folded piecewise to
+    480-per-0-5 (resp. 480-per-0-04166...) (probe,
+    all 18 gate trials accepted): a status key
+    "prism-480 per half" (or "prism-480 per 1/2",
+    "prism-480 per one twenty-fourth") never
+    matched member "prism-960" (resp. 960, 11520)
+    and the blocked member submitted; seed/struct
+    spelled that way duplicated seed-960/struct-960;
+    a lane claimed twice as lane-480 per half; a
+    falsified "margin > 960" retuned as "> 480 per
+    half" (fingerprint "margin>480per0.5"); an
+    unsigned-fraction twin split the tie streak;
+    "phoenix-960" plus its twin took two blind
+    seats. Now a number plus (parts) per plus an
+    unsigned fraction divisor divides exactly --
+    480 per half = 480 per 1/2 = 960, 480 per
+    quarter = 1920, 480 per one twenty-fourth =
+    480 per 1/24 = 11520, 480 per twenty hundredths
+    = 2400, 480 per three quarters = 640, 480 per a
+    third = 1440, 480 per 1 1/2 = 320 -- a spelled
+    fraction phrase (bare half/quarter, a/an plus a
+    denominator, a cardinal numerator plus a
+    denominator) or a digit fraction / mixed
+    number, hyphen joining, a spelled or percent
+    numerator too (four hundred eighty per half =
+    960, 60% per half = 1.2), chained per (480 per
+    half per pair = 480), and the quotient flows
+    through the numeric passes (480 per half
+    percent = 9.6), carried to the per-count pass
+    as the same sentinel exact value, now unsigned
+    as well as signed (stripped from caller text
+    first, so a forged sentinel spells back
+    piecewise). A count-phrase divisor (480 per
+    half a dozen = 80) still claims first, and an
+    ordinal phrase is never read as a fraction (480
+    per twenty-fourth stays piecewise 480-per-24,
+    the ordinal 24, never twenty fourths = 5).
+    Distinct values (960 vs 481 per half, > 960 vs
+    > 480 per quarter) stay distinct, and
+    lookalikes stay piecewise: a bare per half with
+    no numerator, per zero / per 0/2 / per 1/0, per
+    halfx, a slash chain (per 1/2/3), a literal
+    decimal divisor (per 0.5, like per 24), and a
+    remainder after the divisor (480 per half and
+    one = 960-and-1 in canonical form). Residual:
+    per plus a signed or unsigned ordinal divisor
+    (480 per minus twenty-fourth, 480 per
+    twenty-fourth), per plus a signed or unsigned
+    bare scale word (480 per minus hundred, 480
+    per hundred), a fraction remainder (a dozen
+    and a half -- 12.5 or 18, no one exact
+    reading), a second count phrase as remainder,
+    a digit fraction remainder, a
+    thousands-grouped digit remainder, crossed P,
+    squared second screen, squared CJK/katakana,
+    prefix Arabic percent, hex floats (0x1.8p1),
+    exponents past 999, dotted version chains, the
+    numeral reading of "mix" (1009), a bare scale
+    word (hundred alone, hundred and first),
+    oh-for-zero, ordinal plurals/adverbs (firsts,
+    firstly), and Vai/runic homoglyphs still differ
+    -- noted, not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -2799,29 +2866,31 @@ def _fold_number_words(text):
                             value, k = value * nxt[0], nxt[1]
                         divisor = (sign * value, k,
                                    tokens[k - 1][2])
-                if divisor is None and signed \
-                        and unit is None:
-                    # Signed fraction divisor (11:14):
-                    # per minus half, per -1/2, per
-                    # minus one twenty-fourth, per
-                    # minus twenty hundredths, per
-                    # minus 1 1/2 -- the fraction alone
-                    # would fold to a literal per 0.5,
-                    # which stays piecewise unsigned
-                    # (per half is residual), so the
-                    # signed value rides the same
-                    # sentinel. A count-phrase divisor
-                    # (per minus half a dozen) was
-                    # claimed above and never reaches
-                    # here. Not claimed: a zero
-                    # numerator/denominator (per -0/2,
-                    # per -1/0), a slash chain (per
-                    # -1/2/3), a percent/scale/count/
-                    # denominator tail the fraction
-                    # did not consume, or a double
-                    # sign (per minus -1/2 -- the
-                    # digit match and the phrase
-                    # joining both refuse it).
+                if divisor is None and unit is None:
+                    # Fraction divisor (signed 11:14,
+                    # unsigned 11:44): per minus half,
+                    # per -1/2, per minus one
+                    # twenty-fourth, per half, per
+                    # 1/2, per one twenty-fourth, per
+                    # twenty hundredths, per 1 1/2 --
+                    # the fraction alone would fold to
+                    # a literal per 0.5, which stays
+                    # piecewise as a plain decimal
+                    # divisor, so the exact fraction
+                    # value rides the same sentinel. A
+                    # count-phrase divisor (per half a
+                    # dozen, per minus half a dozen)
+                    # was claimed above and never
+                    # reaches here. Not claimed: a
+                    # zero numerator/denominator (per
+                    # 0/2, per -0/2, per 1/0), a slash
+                    # chain (per 1/2/3, per -1/2/3), a
+                    # percent/scale/count/denominator
+                    # tail the fraction did not
+                    # consume, or a double sign (per
+                    # minus -1/2 -- the digit match
+                    # and the phrase joining both
+                    # refuse it).
                     digit_frac = re.match(
                         digit_prefix
                         + r"(?:([0-9]+)[ ]+([0-9]+)"
@@ -2884,12 +2953,13 @@ def _fold_number_words(text):
                     if divisor is None:
                         parsed = fraction_at(s)
                         # An ordinal phrase consuming as
-                        # much (per minus twenty-fourth
-                        # = the ordinal 24, not twenty
-                        # fourths = 5; per minus one
-                        # hundred twenty-fourth) is the
-                        # signed ordinal residual, never
-                        # a fraction divisor.
+                        # much (per twenty-fourth / per
+                        # minus twenty-fourth = the
+                        # ordinal 24, not twenty fourths
+                        # = 5; per one hundred
+                        # twenty-fourth) is the ordinal
+                        # residual, never a fraction
+                        # divisor.
                         ordinal = ordinal_at(s)
                         if parsed is not None \
                                 and parsed[0] \
@@ -2939,15 +3009,14 @@ def _fold_number_words(text):
                     # same sentinel. Signed (10:44):
                     # per minus twenty-four, per
                     # -twenty-four. Not claimed: zero
-                    # (no exact quotient), an unsigned
-                    # fraction or an ordinal divisor
-                    # (per half, per twenty hundredths,
-                    # per twenty-fourth, per minus
+                    # (no exact quotient) or an
+                    # ordinal divisor (per
+                    # twenty-fourth, per minus
                     # twenty-fourth -- a longer
                     # fraction or ordinal phrase wins;
-                    # a signed fraction divisor was
-                    # claimed above, 11:14), or a bare
-                    # scale
+                    # a fraction divisor, signed or
+                    # unsigned, was claimed above,
+                    # 11:14/11:44), or a bare scale
                     # word (per hundred, per minus
                     # hundred; per thousand is the
                     # per-scale pass).
