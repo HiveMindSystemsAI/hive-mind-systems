@@ -245,8 +245,20 @@ were prose there are now enforced in code.
   ppm/ppb folds to its exact value, while distinct
   values and lookalike words (`500 per mill`,
   `500 per millionth`, `500 ppmx`, bare `ppm`) stay
-  distinct; `ppt` stays spelled (per thousand in some
-  fields, per trillion in others). (04:44 Dec 19
+  distinct. (06:14 Dec 19 hardening) Parts-per-thousand
+  and `ppt` fold too: `500 ppt` / `500 parts per
+  thousand` / `500 per thousand` survived as words while
+  `500 permille` folded to 0.5 — `prism-500 ppt` was a
+  different identity from `prism-0.5` and a blocked
+  member submitted, and a falsified `margin > 0.5`
+  retuned as `margin > 500 ppt` — now the per-scale
+  fold covers (parts) per thousand and `ppt` (/1000;
+  `1/2 ppt` = 0.0005, `five hundred ppt` = 0.5), with
+  `ppt` fixed as parts per thousand and per-trillion
+  spelled out (`500 parts per trillion` = 0.0000000005,
+  distinct), while distinct values and lookalikes
+  (`500 pptx`, `500 parts per thousandth`, bare `ppt`)
+  stay distinct. (04:44 Dec 19
   hardening) Uppercase roman numerals fold to their
   value: fifty folds to 50 but `L` survived as a letter —
   `prism-L` was a different identity from `prism-50` and a
@@ -342,6 +354,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 215 tests.
+`python3 -m unittest discover -s tests -v` — 221 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

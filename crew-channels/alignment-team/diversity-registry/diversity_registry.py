@@ -1088,6 +1088,46 @@ def _canonical(value):
     plurals/adverbs (firsts, firstly), and Vai/runic
     homoglyphs still differ -- noted, not claimed
     fixed.
+
+    06:14 (Dec 19): parts-per-thousand phrasing and ppt
+    fold to their exact value. The residual named at
+    04:14/05:44: 500 permille folds to 0.5 but the same
+    value spelled 500 parts per thousand / 500 per
+    thousand / 500 ppt survived as words (probe, all
+    gates accepted): a status key "prism-500 ppt" (or
+    "prism-500 parts per thousand") never matched member
+    "prism-0.5" and the blocked member submitted;
+    seed/struct spelled 500 ppt duplicated seed-0.5/
+    struct-0.5; a lane claimed twice as lane-500 ppt; a
+    falsified "margin > 0.5" retuned as "> 500 ppt"
+    (fingerprint "margin>500ppt") or "> 500 parts per
+    thousand"; a ppt twin split the tie streak;
+    "phoenix-0.5" plus its ppt twin took two blind
+    seats. Now the per-scale fold (04:14) also covers
+    (parts) per thousand and ppt, divisor 1000, joined/
+    spaced/hyphenated, plural allowed, after mixed/
+    fractions so 1/2 ppt = 0.0005, 1 1/2 parts per
+    thousand = 0.0015, five hundred ppt = 0.5, and
+    500 ppt = 500 permille = 0.5 one identity. ppt is
+    fixed here as parts per thousand (its salinity /
+    common reading); the per-trillion reading must spell
+    out "parts per trillion", which already folds to
+    /10^12 and stays distinct (500 parts per trillion
+    = 0.0000000005, not 0.5) -- fail-closed, like the
+    gross adjective. Distinct values (0.5 vs 250 ppt,
+    > 0.5 vs > 250 parts per thousand) stay distinct,
+    and lookalikes (500 pptx, 500 parts per thousandth,
+    a bare ppt with no number) stay words. Residual:
+    crossed P, squared second screen, squared
+    CJK/katakana, prefix Arabic percent, hex floats
+    (0x1.8p1), exponents past 999, dotted version
+    chains, lowercase roman numerals (iv, xl), a bare
+    scale word (hundred alone, hundred and first),
+    a dozen/gross and a half or and one (trailing
+    remainder), per dozen/gross phrasing, oh-for-zero,
+    ordinal plurals/adverbs (firsts, firstly), and
+    Vai/runic homoglyphs still differ -- noted, not
+    claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -1302,26 +1342,31 @@ def _permille_word_skeleton(match):
     return _value_skeleton(Fraction(match.group(1)) / divisor)
 
 
-# One per-scale-word token (04:14): number, optional space or
-# hyphen, (parts) per million/billion/trillion/quadrillion
-# (joined, spaced, or hyphenated, plural allowed) or the
-# abbreviations ppm (per million) / ppb (per billion) --
-# casefolded and confusable-folded by the time this runs, so
-# a Cyrillic-e spelling folds too. ppt stays as spelled: it
-# names parts per thousand in some fields, per trillion in
-# others. The trailing guard keeps lookalike words (per
-# mill, per millionth, ppmx) from half-folding; guards also
-# keep dotted chains and separator-joined pairs untouched.
+# One per-scale-word token (04:14; thousand/ppt 06:14):
+# number, optional space or hyphen, (parts) per
+# thousand/million/billion/trillion/quadrillion (joined,
+# spaced, or hyphenated, plural allowed) or the
+# abbreviations ppt (parts per thousand) / ppm (per
+# million) / ppb (per billion) -- casefolded and
+# confusable-folded by the time this runs, so a Cyrillic-e
+# spelling folds too. ppt is fixed as parts per thousand;
+# per-trillion must spell out "parts per trillion" (/10^12,
+# distinct). The trailing guard keeps lookalike words (per
+# mill, per millionth, per thousandth, ppmx, pptx) from
+# half-folding; guards also keep dotted chains and
+# separator-joined pairs untouched.
 _PER_SCALE_WORD = re.compile(
     r"(?<![0-9.])(?<!\d[,_'])"
     r"([0-9]+(?:\.[0-9]+)?|\.[0-9]+)[ \-]*"
     r"(?:(?:parts?[ \-]*)?per[ \-]*"
-    r"(million|billion|trillion|quadrillion)s?|(ppm|ppb))"
+    r"(thousand|million|billion|trillion|quadrillion)s?|(ppt|ppm|ppb))"
     r"(?![0-9a-z%\u066a\u2030\u2031])")
-_PER_SCALE_DIVISORS = {"million": 10 ** 6, "billion": 10 ** 9,
+_PER_SCALE_DIVISORS = {"thousand": 10 ** 3,
+                       "million": 10 ** 6, "billion": 10 ** 9,
                        "trillion": 10 ** 12,
                        "quadrillion": 10 ** 15,
-                       "ppm": 10 ** 6, "ppb": 10 ** 9}
+                       "ppt": 10 ** 3, "ppm": 10 ** 6,
+                       "ppb": 10 ** 9}
 
 
 def _per_scale_word_skeleton(match):
@@ -1940,9 +1985,10 @@ def _normalize_numbers(text):
     # After mixed/fractions, so 1 1/2 permille -> 0.0015 and
     # 1/2 permille -> 0.0005.
     text = _PERMILLE_WORD.sub(_permille_word_skeleton, text)
-    # After mixed/fractions, so 1/2 per million -> 0.0000005
-    # and five hundred per million (number words already
-    # folded to 500) -> 0.0005.
+    # After mixed/fractions, so 1/2 per million -> 0.0000005,
+    # 1/2 ppt -> 0.0005, and five hundred per million /
+    # five hundred ppt (number words already folded to 500)
+    # -> 0.0005 / 0.5.
     text = _PER_SCALE_WORD.sub(_per_scale_word_skeleton, text)
 
     def repl(match):
