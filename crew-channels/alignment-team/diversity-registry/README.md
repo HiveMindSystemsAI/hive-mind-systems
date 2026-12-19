@@ -356,6 +356,33 @@ were prose there are now enforced in code.
   digit remainder (`four score and 7`), a second
   count phrase as remainder, and per-score phrasing
   stay distinct — residual.
+  (08:14 Dec 19 hardening) The other count words
+  fold to their exact values: a dozen folds to 12,
+  a gross to 144, and a score to 20, but `a pair`
+  (2), `a century` (100), and `a myriad` (10000)
+  survived as words — `prism-a pair` was a
+  different identity from `prism-2` and a blocked
+  member submitted under that status key, and a
+  falsified `margin > 2` retuned as `> a pair` —
+  now pair (x2), century (x100), and myriad
+  (x10000) are exact count units with the same
+  spelled, digit, decimal, fraction, or mixed
+  coefficient as dozen/gross/score (`two pair` = 4,
+  `half a century` = 50, `half a myriad` = 5000),
+  count units compose (`pair dozen` = `dozen pair`
+  = 24, `century dozen` = 1200), a trailing
+  cardinal remainder adds (`a pair and one` = 3,
+  `a century and one` = 101), and the digits flow
+  through the numeric passes (`a pair percent` =
+  0.02, `a century percent` = 1). A myriad right
+  after `per` stays the per-myriad divisor spelling
+  (`5000 per myriad` = 0.5, never 5000-per-10000),
+  while distinct values and lookalikes (`pairs`,
+  `centuries`, `myriads`, `paired`, `pairwise`,
+  `centurion`, joined `prismpair`) stay distinct.
+  The ordinary noun/adjective folds fail-closed
+  (`pair of shoes` is `2-of-shoes`, `myriad colors`
+  is `10000-colors`), like `gross margin`.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -412,6 +439,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 233 tests.
+`python3 -m unittest discover -s tests -v` — 245 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

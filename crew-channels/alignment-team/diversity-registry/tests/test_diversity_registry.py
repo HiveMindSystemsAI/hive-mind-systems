@@ -3711,5 +3711,151 @@ class TestCountRemainder0744(unittest.TestCase):
                          "margin > a dozen and one")
 
 
+class TestCountWords0814(unittest.TestCase):
+    """08:14 (Dec 19): pair/century/myriad fold to
+    their exact values.
+
+    The residual named at 07:14: a dozen folds to
+    12, a gross to 144, and a score to 20, but a
+    pair (2), a century (100), and a myriad (10000)
+    survived as words (probe: every gate accepted
+    a pair / a century / a myriad respellings).
+    Now they are exact count units in the same
+    machinery; a myriad right after "per" stays the
+    per-myriad divisor spelling (5000 per myriad =
+    0.5), and pairs/centuries/myriads stay words.
+    """
+
+    FORMS = (
+        ("a pair", "2"), ("pair", "2"),
+        ("two pair", "4"), ("2 pair", "4"),
+        ("half a pair", "1"), ("1/2 pair", "1"),
+        ("a century", "100"), ("century", "100"),
+        ("two century", "200"), ("2 century", "200"),
+        ("half a century", "50"),
+        ("three quarters century", "75"),
+        ("1.5 century", "150"),
+        ("a myriad", "10000"), ("myriad", "10000"),
+        ("two myriad", "20000"),
+        ("half a myriad", "5000"),
+        ("one and a half myriad", "15000"),
+        ("pair dozen", "24"), ("dozen pair", "24"),
+        ("century dozen", "1200"),
+        ("myriad dozen", "120000"),
+        ("a pair and one", "3"),
+        ("a century and one", "101"),
+        ("a myriad and one", "10001"),
+        ("a pair percent", "0.02"),
+        ("a century percent", "1"),
+        ("a myriad percent", "100"),
+        ("a pair/2", "1"),
+        ("PAIR", "2"), ("Century", "100"),
+        ("\uff50air", "2"),   # fullwidth p
+    )
+
+    def test_count_words_fold_to_value(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError, msg=spelling):
+                b.claim("lane-z", f"seed-{spelling}", "struct")
+
+    def test_duplicate_basin_and_lane_count_words_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-2", "seed-2", "struct-100")
+        with self.assertRaises(ValueError):
+            b.claim("lane-z", "seed-a pair",
+                    "struct-a century")
+        with self.assertRaises(ValueError):
+            b.claim("lane-a pair", "seed-3", "struct-3")
+        b.claim("lane-10000", "seed-4", "struct-4")
+        with self.assertRaises(ValueError):
+            b.claim("lane-a myriad", "seed-5",
+                    "struct-5")
+
+    def test_blocked_member_count_word_key_still_gates(self):
+        for member, key in (
+                ("prism-2", "prism-a pair"),
+                ("prism-100", "prism-a century"),
+                ("prism-10000", "prism-a myriad")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_count_words_refused(self):
+        for plain, spelling in (
+                ("margin > 2", "margin > a pair"),
+                ("margin > 100", "margin > a century"),
+                ("margin > -10000",
+                 "margin > negative a myriad")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError, msg=spelling):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats_count_words(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-100", "falsifier one")
+        h.record("box-100", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-a century", "falsifier one")
+        self.assertEqual(
+            h.record("box-a century", "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-100"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-2", "phoenix-a pair"])
+
+    def test_distinct_values_and_words_stay_distinct(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-2", "struct")
+        out = b.claim("lane-z", "seed-two pair", "struct")
+        self.assertEqual(out["seed_family"], "seed-4")
+        out = b.claim("lane-y", "seed-half a century",
+                      "struct")
+        self.assertEqual(out["seed_family"], "seed-50")
+        # The per-myriad divisor spelling still folds
+        # through the permille-word pass, never as the
+        # count unit; lookalikes and per pair/century
+        # phrasing stay piecewise (residual). The
+        # ordinary noun/adjective folds fail-closed:
+        # pair of shoes is 2-of-shoes, myriad colors
+        # is 10000-colors, like gross margin.
+        for lane, seed, norm in (
+                ("lane-e", "seed-5000 per myriad",
+                 "seed-0-5"),
+                ("lane-f", "seed-5000 per-myriad",
+                 "seed-0-5"),
+                ("lane-g", "seed-pairs", "seed-pairs"),
+                ("lane-h", "seed-centuries",
+                 "seed-centuries"),
+                ("lane-i", "seed-myriads",
+                 "seed-myriads"),
+                ("lane-j", "seed-paired", "seed-paired"),
+                ("lane-k", "seed-pairwise",
+                 "seed-pairwise"),
+                ("lane-l", "seed-centurion",
+                 "seed-centurion"),
+                ("lane-m", "seed-prismpair",
+                 "seed-prismpair"),
+                ("lane-n", "seed-500 per pair",
+                 "seed-500-per-2"),
+                ("lane-o", "seed-pair of shoes",
+                 "seed-2-of-shoes"),
+                ("lane-p", "seed-myriad colors",
+                 "seed-10000-colors")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm, msg=seed)
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 2")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > a century")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"],
+                         "margin > a century")
+
+
 if __name__ == "__main__":
     unittest.main()
