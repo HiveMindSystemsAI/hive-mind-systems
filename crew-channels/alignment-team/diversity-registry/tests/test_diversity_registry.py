@@ -1999,5 +1999,95 @@ class TestPercentSpellings0014(unittest.TestCase):
         self.assertEqual(out["falsifier"], "margin > 25%")
 
 
+class TestScientificSpellings0044(unittest.TestCase):
+    """00:44 (Dec 19): scientific-notation spellings fold.
+
+    1e3 is the value 1000 and 1e-3 is 0.001, but the numeric
+    fold folded only the mantissa digits and the exponent
+    survived as a letter-plus-digits identity -- the scientific
+    residual named since 17:44. In a falsifier the exponent
+    sign dropped, fingerprinting "margin > 1e-3" as
+    "margin>1e3", alike with 1e3 itself.
+    """
+
+    # (spelling, value) across mantissa/exponent forms.
+    FORMS = (
+        ("1e3", "1000"), ("1E3", "1000"), ("1.0e3", "1000"),
+        ("10e2", "1000"), ("1e+3", "1000"), ("1e03", "1000"),
+        ("1.5e1", "15"), (".5e1", "5"), ("1e0", "1"),
+        ("1e-3", "0.001"), ("1e\u22123", "0.001"),
+        ("2.5e-1", "0.25"), ("1,000e3", "1000000"),
+        ("1e3/2", "500"), ("1e3%", "10"),
+        ("1\u04353", "1000"),  # Cyrillic e
+    )
+
+    def test_scientific_spellings_fold_to_value(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError, msg=spelling):
+                b.claim("lane-c", f"seed-{spelling}", "struct")
+
+    def test_duplicate_basin_and_lane_scientific_refused(self):
+        b = BasinRegistry()
+        b.claim("lane1000", "seed-1000", "struct-0.001")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-1e3", "struct-1e-3")
+        with self.assertRaises(ValueError):
+            b.claim("lane1e3", "seed-2", "struct-2")
+
+    def test_blocked_member_scientific_status_key_still_gates(self):
+        r = BlindRound(["phoenix", "prism1000"],
+                       statuses={"prism1e3": "blocked"})
+        with self.assertRaises(ValueError):
+            r.submit("prism1000", "proposal")
+
+    def test_retune_same_falsifier_scientific_refused(self):
+        for spelling, value in (("1e3", "1000"),
+                                ("1e-3", "0.001")):
+            h = HypothesisRegistry()
+            h.register("chaos", f"margin > {value}")
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError, msg=spelling):
+                h.register("chaos", f"margin > {spelling}")
+
+    def test_hypothesis_twin_and_blind_seats_scientific_refused(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box1000", "falsifier one")
+        h.record("box1000", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box1e3", "falsifier one")
+        self.assertEqual(
+            h.record("box1e3", "tie")["status"], "retired-ties")
+        self.assertFalse(h.is_active("box1000"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix1000", "phoenix1e3"])
+
+    def test_distinct_values_and_words_stay_distinct(self):
+        # Distinct scientific values are distinct identities.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-1000", "struct")
+        out = b.claim("lane-c", "seed-1e4", "struct")
+        self.assertEqual(out["seed_family"], "seed-10000")
+        # A bare e with no exponent digits is a word, not notation.
+        out = b.claim("lane-d", "seed-1east", "struct")
+        self.assertEqual(out["seed_family"], "seed-1east")
+        # Dotted chains and separator pairs are not half-folded.
+        out = b.claim("lane-e", "seed-1.5.2e3", "struct")
+        self.assertEqual(out["seed_family"], "seed-1-5-2e3")
+        out = b.claim("lane-f", "seed-1,05e3", "struct")
+        self.assertEqual(out["seed_family"], "seed-1-05e3")
+        # Exponents past 999 stay as spelled, never expanded.
+        out = b.claim("lane-g", "seed-1e100000", "struct")
+        self.assertEqual(out["seed_family"], "seed-1e100000")
+        # Distinct falsifier still allowed, stored verbatim.
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 1000")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > 2e3")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"], "margin > 2e3")
+
+
 if __name__ == "__main__":
     unittest.main()

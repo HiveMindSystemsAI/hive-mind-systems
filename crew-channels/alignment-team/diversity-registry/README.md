@@ -152,7 +152,17 @@ were prose there are now enforced in code.
   `margin > 50%` — now a number plus percent/permille/
   per-ten-thousand sign (Arabic percent included) folds to
   its exact value, while distinct values, compact modulo
-  (`50%5`), and sign chains stay distinct. A second
+  (`50%5`), and sign chains stay distinct. (00:44 Dec 19
+  hardening) Scientific-notation spellings fold to their
+  value: 1e3 is 1000 and 1e-3 is 0.001, but the exponent
+  survived as a letter-plus-digits identity — `prism1e3` was
+  a different identity from `prism1000` and a blocked member
+  submitted under that status key, and a falsified
+  `margin > 0.001` retuned as `margin > 1e-3` (fingerprint
+  `margin>1e3`, the exponent sign dropped) — now a
+  mantissa-e-exponent token folds to its exact value, while
+  distinct values, bare-e words (`1east`), dotted chains,
+  and exponents past 999 stay distinct. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -208,6 +218,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 149 tests.
+`python3 -m unittest discover -s tests -v` — 155 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

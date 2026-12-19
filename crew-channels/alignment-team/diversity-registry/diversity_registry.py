@@ -615,6 +615,36 @@ def _canonical(value):
     (50 percent), prefix Arabic percent, scientific/hex
     spellings, dotted version chains, and Vai/runic homoglyphs
     still differ -- noted, not claimed fixed.
+
+    00:44 (Dec 19): scientific-notation spellings fold to their
+    value. The scientific residual named since 17:44: 1e3 is
+    the value 1000 and 1e-3 is 0.001, but the numeric fold
+    folded only the mantissa digits and the exponent survived
+    as a letter-plus-digits identity (probe): a status key
+    "prism1e3" never matched member "prism1000" and the blocked
+    member submitted; seed/struct spelled 1e3/1e-3 duplicated
+    seed-1000/struct-0.001; a lane claimed twice as lane1e3; a
+    falsified "margin > 1000" retuned as "margin > 1e3" and
+    "> 0.001" as "> 1e-3" (fingerprint "margin>1e3" -- the
+    exponent sign dropped, so 1e-3 and 1e3 fingerprinted
+    alike); a twin split the tie streak; "phoenix1000" plus
+    its scientific twin took two blind seats. Now
+    _normalize_numbers folds a mantissa-e-exponent token to
+    its exact value, after thousands (1,000e3) and before
+    fractions/percent so 1e3/2 = 500 and 1e3% = 10; distinct
+    values (1000 vs 1e4, > 1000 vs > 2e3) stay distinct, a
+    bare e with no exponent digits (1east, 1e) is not notation
+    and stays a word, dotted chains (1.5.2e3) and
+    separator-joined pairs (1,05e3) are left untouched, and
+    exponents past 999 are left as spelled rather than
+    expanding a short token into a thousand-digit identity.
+    Fail-closed tradeoff: a scientific-looking label (1e3) is
+    one identity with its value (1000). Residual: crossed P,
+    squared second screen, squared CJK/katakana, mixed
+    numbers (1 1/2), the percent word (50 percent), prefix
+    Arabic percent, hex spellings (0x10), exponents past 999,
+    dotted version chains, and Vai/runic homoglyphs still
+    differ -- noted, not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -710,9 +740,38 @@ def _percent_skeleton(match):
         Fraction(match.group(1)) / _PERCENT_DIVISORS[match.group(2)])
 
 
+# One scientific-notation token (00:44): mantissa, e (already
+# casefolded and confusable-folded by the time this runs, so a
+# Cyrillic-e spelling folds too), signed exponent (ASCII or
+# Unicode minus). Guards keep dotted chains (1.5.2e3) and
+# separator-joined pairs (1,05e3) untouched; a bare e with no
+# exponent digits (1east) never matches.
+_SCIENTIFIC = re.compile(
+    r"(?<![0-9.])(?<!\d[,_'])"
+    r"([0-9]+(?:\.[0-9]+)?|\.[0-9]+)e"
+    r"([+\-\u2212]?[0-9]+)"
+    r"(?![0-9])(?!\.[0-9])")
+
+
+def _scientific_skeleton(match):
+    exponent = int(match.group(2).replace("\u2212", "-"))
+    if abs(exponent) > 999:
+        # Left as spelled: expanding 1e100000 would mint a
+        # hundred-thousand-digit identity from a short token.
+        return match.group(0)
+    mantissa = Fraction(match.group(1))
+    if exponent >= 0:
+        return _value_skeleton(mantissa * 10 ** exponent)
+    return _value_skeleton(mantissa / 10 ** -exponent)
+
+
 def _normalize_numbers(text):
     text = _THOUSANDS.sub(
         lambda m: re.sub(r"[ ,_']", "", m.group(1)), text)
+    # After thousands (1,000e3 -> 1000e3), before fractions and
+    # percent, so 1e3/2 folds 1000/2 -> 500 (not 1e(3/2)) and
+    # 1e3% folds 1000% -> 10 (not 1e0.03).
+    text = _SCIENTIFIC.sub(_scientific_skeleton, text)
     text = _FRACTION.sub(_fraction_skeleton, text)
     # After fractions, so 1/2% folds 0.5% -> 0.005; thousands
     # already folded, so 1,000% -> 1000% -> 10.
