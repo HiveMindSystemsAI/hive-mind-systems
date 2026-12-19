@@ -57,6 +57,20 @@ _CONFUSABLES = str.maketrans({
     "\u03bc": "u", "\u03bd": "v", "\u03bf": "o", "\u03c1": "p",
     "\u03c4": "t", "\u03c5": "u", "\u03c7": "x", "\u03c9": "w",
     "\u03f2": "c",
+    # Coptic letters that render as Latin ones (18:44 probe). Coptic
+    # is derived from Greek, so its alphabet is full of Latin
+    # skeletons the Cyrillic/Greek table missed: alfa/eie/iauda/kapa/
+    # o render a/e/i/k/o, mi/ni render m/n, vida renders b, hate
+    # renders h, ro renders p, sima renders c, tau renders t, khi
+    # renders x, oou renders w, small ua renders u. Capitals casefold
+    # to these small forms, so they fold too -- except capital ua,
+    # whose glyph is Y while small ua is u (see _CAPITAL_CONFUSABLES).
+    # Non-lookalike Coptic (gamma, dalda, ksi, pi, phi, psi) stays
+    # distinct, like non-lookalike Cyrillic/Greek.
+    "\u2c81": "a", "\u2c83": "b", "\u2c89": "e", "\u2c8f": "h",
+    "\u2c93": "i", "\u2c95": "k", "\u2c99": "m", "\u2c9b": "n",
+    "\u2c9f": "o", "\u2ca3": "p", "\u2ca5": "c", "\u2ca7": "t",
+    "\u2ca9": "u", "\u2cad": "x", "\u2cb1": "w",
     # Latin-adjacent lookalikes NFKC/casefold leave alone
     "\u0131": "i", "\u0251": "a", "\u0261": "g", "\u0269": "i",
     # Small capitals
@@ -77,6 +91,8 @@ _CONFUSABLES = str.maketrans({
 # keep their _CONFUSABLES mapping, so mu vs m stay distinct -- this
 # is a visual skeleton: the capital impersonates a Latin capital in
 # an all-caps label, the lowercase does not impersonate m/n/y.
+# 18:44: Coptic capital ua joins it -- glyph Y, casefolds to small
+# ua, which renders (and now maps to) "u".
 # Residual: capital homoglyphs in other scripts (Armenian, Cherokee,
 # Lisu, ...) still differ -- noted, not claimed fixed.
 _CAPITAL_CONFUSABLES = str.maketrans({
@@ -86,6 +102,7 @@ _CAPITAL_CONFUSABLES = str.maketrans({
     "\u039c": "m",  # Mu
     "\u039d": "n",  # Nu
     "\u03a5": "y",  # Upsilon
+    "\u2ca8": "y",  # Coptic capital ua
 })
 
 
@@ -176,6 +193,23 @@ def _canonical(value):
     mapping (mu -> "u"), so mu vs m stay distinct. Residual:
     capital homoglyphs in other scripts (Armenian, Cherokee,
     Lisu) still differ -- noted, not claimed fixed.
+
+    18:44: Coptic homoglyphs fold too. The confusables table covered
+    Cyrillic and Greek lookalikes but not Coptic, a Greek-derived
+    script whose letters render as Latin ones (probe): "pris" +
+    Coptic small mi (visually "prism") normalized to "pris" + mi, so
+    a status key spelled that way never matched member "prism" and
+    the blocked member submitted; seed/struct spelled with Coptic
+    mi/vida duplicated a basin; a lane claimed twice under Coptic
+    hate; a falsified "margin > 0" retuned as Coptic-mi "Margin >
+    0"; a Coptic twin split the tie streak; "member" plus its Coptic
+    twin took two blind seats; and capital ua (glyph Y, casefolding
+    to small ua = "u") duplicated seed-y. Now the fifteen Coptic
+    small lookalikes fold in _CONFUSABLES (capitals casefold to
+    them) and capital ua folds to "y" before casefold, while small
+    ua stays "u" and non-lookalike Coptic (gamma, pi, phi) stays
+    distinct. Residual: Armenian/Cherokee/Lisu homoglyphs and the
+    prior residuals still differ -- noted, not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))

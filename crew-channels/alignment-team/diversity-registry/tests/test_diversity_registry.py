@@ -911,5 +911,87 @@ class TestGreekCapitalConfusables1814(unittest.TestCase):
         self.assertEqual(out["falsifier"], f"fails if {self.MU}argin < 0")
 
 
+class TestCopticConfusables1844(unittest.TestCase):
+    """18:44 probe: Coptic homoglyphs. The confusables table covered
+    Cyrillic/Greek lookalikes (15:14) and Greek capitals (18:14) but
+    not Coptic, a Greek-derived script whose letters render as Latin
+    ones, so a Coptic respelling was a different identity at every
+    gate."""
+
+    MI = "\u2c99"      # Coptic small mi, glyph m
+    NI = "\u2c9b"      # Coptic small ni, glyph n
+    VIDA = "\u2c83"    # Coptic small vida, glyph b
+    HATE = "\u2c8f"    # Coptic small hate, glyph h
+    UA_CAP = "\u2ca8"  # Coptic capital ua, glyph Y
+    UA = "\u2ca9"      # Coptic small ua, glyph u
+
+    def test_duplicate_basin_and_lane_coptic_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-h", "seed-m", "struct-b")
+        with self.assertRaises(ValueError):
+            b.claim("lane-x", "seed-" + self.MI, "struct-" + self.VIDA)
+        with self.assertRaises(ValueError):
+            b.claim("lane-" + self.HATE, "seed-2", "struct-2")
+        # Capital ua (glyph Y) duplicates seed-y; capitals of the
+        # small lookalikes fold through casefold (capital mi = M).
+        b.claim("lane-y", "seed-y", "struct-y")
+        with self.assertRaises(ValueError):
+            b.claim("lane-z", "seed-" + self.UA_CAP, "struct-y")
+        with self.assertRaises(ValueError):
+            b.claim("lane-w", "seed-\u2c98", "struct-b")
+
+    def test_blocked_member_coptic_status_key_still_gates(self):
+        r = BlindRound(["prism", "phoenix"],
+                       statuses={"pris" + self.MI: "blocked"})
+        with self.assertRaises(ValueError):
+            r.submit("prism", "proposal")
+        # Status word spelled with Coptic vida gates as blocked.
+        r = BlindRound(["prism"], statuses={"prism": self.VIDA + "locked"})
+        with self.assertRaises(ValueError):
+            r.submit("prism", "proposal")
+
+    def test_retune_same_falsifier_coptic_refused(self):
+        for original, variant in (
+                ("fails if margin > 0", f"fails if {self.MI}argin > 0"),
+                ("fails if none of y lanes tie",
+                 f"fails if {self.NI}one of {self.UA_CAP} lanes tie")):
+            h = HypothesisRegistry()
+            h.register("chaos", original)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError, msg=repr(variant)):
+                h.register("chaos", variant)
+
+    def test_hypothesis_twin_coptic_same_identity(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("margin", "falsifier one")
+        h.record("margin", "tie")
+        with self.assertRaises(ValueError):
+            h.register(self.MI + "argin", "falsifier one")
+        self.assertEqual(
+            h.record(self.MI + "argin", "tie")["status"], "retired-ties")
+        self.assertFalse(h.is_active("margin"))
+
+    def test_blind_twin_seats_coptic_refused(self):
+        with self.assertRaises(ValueError):
+            BlindRound(["member", self.MI + "ember"])
+
+    def test_nonlookalike_coptic_stays_distinct(self):
+        # Gamma/pi/phi are not Latin letters; small ua is u, not y.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-\u2c85", "struct")   # small gamma
+        out = b.claim("lane-b", "seed-r", "struct")
+        self.assertEqual(out["seed_family"], "seed-r")
+        b.claim("lane-c", "seed-" + self.UA, "struct")  # small ua -> u
+        out = b.claim("lane-d", "seed-y", "struct")
+        self.assertEqual(out["seed_family"], "seed-y")
+        # Distinct falsifier still allowed, stored verbatim.
+        h = HypothesisRegistry()
+        h.register("chaos", "fails if margin > 0")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", f"fails if {self.MI}argin < 0")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"], f"fails if {self.MI}argin < 0")
+
+
 if __name__ == "__main__":
     unittest.main()

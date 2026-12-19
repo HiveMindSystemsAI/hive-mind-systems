@@ -49,7 +49,14 @@ were prose there are now enforced in code.
   (visually PRISM) normalized to `prisu` and a blocked member
   submitted under that status key — now the six capitals (accented
   forms too) fold to their Latin lookalike, while lowercase Greek
-  (`μ` vs `m`) stays distinct. A second
+  (`μ` vs `m`) stays distinct. (18:44 hardening) Coptic homoglyphs
+  fold too: Coptic is Greek-derived and its letters render as Latin
+  ones (`ⲙ`=m, `ⲛ`=n, `ⲃ`=b, `ⲏ`=h, `ⲣ`=p, capital `Ⲩ`=Y/small
+  `ⲩ`=u), so `prisⲙ` was a different identity at every gate and a
+  blocked member submitted under that status key — now the fifteen
+  small lookalikes fold (capitals through casefold, capital ua to
+  `y` before it), while non-lookalike Coptic (gamma, pi, phi) and
+  small ua vs `y` stay distinct. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -105,6 +112,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 77 tests.
+`python3 -m unittest discover -s tests -v` — 83 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
