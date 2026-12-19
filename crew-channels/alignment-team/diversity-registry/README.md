@@ -125,7 +125,15 @@ were prose there are now enforced in code.
   member `prismfree` and the blocked member submitted — now
   the 32 forms fold to their word, while distinct words
   (FREE vs OK), crossed P, and squared second screen stay
-  distinct. A second
+  distinct. (23:14 hardening) CJK number ideographs fold to
+  their value too: the 22:14 fold keyed on the number
+  categories (Nd/No/Nl), but 81 characters carry a numeric
+  value in a letter category (Lo) — CJK one/ten/hundred, the
+  formal financial forms, zero — so `prism` + CJK one was a
+  different identity from `prism1` and a blocked member
+  submitted under that status key — now the fold keys on the
+  numeric property itself, while distinct values and
+  non-numeric ideographs stay distinct. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -181,6 +189,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 131 tests.
+`python3 -m unittest discover -s tests -v` — 137 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

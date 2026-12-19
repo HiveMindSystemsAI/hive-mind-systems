@@ -1525,11 +1525,11 @@ class TestEnclosedDigits2144(unittest.TestCase):
         b.claim("lane-a", "seed-1", "struct")
         out = b.claim("lane-c", "seed-\u2777", "struct")  # neg circled 2
         self.assertEqual(out["seed_family"], "seed-2")
-        # CJK number ideographs (category Lo) are not folded
-        # (residual); Ethiopic numbers fold since 22:14, covered
-        # by TestNumberForms2214 below.
-        out = b.claim("lane-e", "seed-\u4e00", "struct")
-        self.assertEqual(out["seed_family"], "seed-\u4e00")
+        # Non-numeric CJK ideographs are not folded; CJK number
+        # ideographs fold since 23:14, covered by
+        # TestCjkNumberIdeographs2314 below.
+        out = b.claim("lane-e", "seed-\u4eba", "struct")  # person
+        self.assertEqual(out["seed_family"], "seed-\u4eba")
         # Distinct falsifier still allowed, stored verbatim.
         h = HypothesisRegistry()
         h.register("chaos", "margin > 0")
@@ -1625,10 +1625,11 @@ class TestNumberForms2214(unittest.TestCase):
         b.claim("lane-a", "seed-1", "struct")
         out = b.claim("lane-c", "seed-\u136a", "struct")  # Ethiopic 2
         self.assertEqual(out["seed_family"], "seed-2")
-        # Number ideographs in letter categories are not folded
-        # (residual): CJK one stays its own identity.
-        out = b.claim("lane-d", "seed-\u4e00", "struct")
-        self.assertEqual(out["seed_family"], "seed-\u4e00")
+        # Non-numeric ideographs are not folded: CJK person
+        # stays its own identity (number ideographs fold since
+        # 23:14, covered below).
+        out = b.claim("lane-d", "seed-\u4eba", "struct")
+        self.assertEqual(out["seed_family"], "seed-\u4eba")
         # Distinct falsifier still allowed, stored verbatim.
         h = HypothesisRegistry()
         h.register("chaos", "margin > 0")
@@ -1736,6 +1737,95 @@ class TestSquaredWords2244(unittest.TestCase):
         out = h.register("chaos", f"{self.OK} > 0")
         self.assertEqual(out["version"], 2)
         self.assertEqual(out["falsifier"], f"{self.OK} > 0")
+
+
+class TestCjkNumberIdeographs2314(unittest.TestCase):
+    """23:14: CJK number ideographs fold to their value.
+
+    The 22:14 fold keyed on the three number categories
+    (Nd/No/Nl), but 81 characters carry a Unicode numeric
+    value in a letter category (Lo): CJK one/two/.../ten/
+    hundred/thousand/ten-thousand, the formal financial
+    forms, zero, and compatibility/rare variants -- so they
+    survived as a distinct identity at every gate, the
+    residual named in the 22:14/22:44 notes.
+    """
+
+    ONE = "\u4e00"    # CJK one (Lo)
+    TEN = "\u5341"    # CJK ten (Lo)
+    ZERO = "\u96f6"   # CJK zero (Lo)
+    # (code point, numeric value) across plain, formal
+    # financial, and compatibility forms.
+    FORMS = (
+        (0x96F6, 0), (0x4E00, 1), (0x4E8C, 2), (0x4E09, 3),
+        (0x56DB, 4), (0x4E94, 5), (0x516D, 6), (0x4E03, 7),
+        (0x516B, 8), (0x4E5D, 9), (0x5341, 10), (0x5EFF, 20),
+        (0x767E, 100), (0x5343, 1000), (0x4E07, 10000),
+        (0x4EBF, 100000000), (0x5146, 1000000000000),
+        (0x58F9, 1), (0x8D30, 2), (0x53C1, 3),  # formal 1/2/3
+        (0x62FE, 10), (0x4F70, 100), (0x4EDF, 1000),
+        (0x842C, 10000), (0x5104, 100000000),
+        (0xF9D1, 6), (0xF9B2, 0),  # compatibility six/zero
+    )
+
+    def test_cjk_number_ideographs_fold_to_value(self):
+        for cp, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError, msg=hex(cp)):
+                b.claim("lane-c", "seed-" + chr(cp), "struct")
+
+    def test_duplicate_basin_and_lane_cjk_number_refused(self):
+        b = BasinRegistry()
+        b.claim("lane1", "seed-1", "struct-10")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-" + self.ONE,
+                    "struct-" + self.TEN)
+        with self.assertRaises(ValueError):
+            b.claim("lane" + self.ONE, "seed-2", "struct-2")
+
+    def test_blocked_member_cjk_number_status_key_still_gates(self):
+        r = BlindRound(["phoenix", "prism1"],
+                       statuses={"prism" + self.ONE: "blocked"})
+        with self.assertRaises(ValueError):
+            r.submit("prism1", "proposal")
+
+    def test_retune_same_falsifier_cjk_number_refused(self):
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 0")
+        h.record("chaos", "falsified")
+        with self.assertRaises(ValueError):
+            h.register("chaos", f"margin > {self.ZERO}")
+
+    def test_hypothesis_twin_and_blind_seats_cjk_number_refused(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box1", "falsifier one")
+        h.record("box1", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box" + self.ONE, "falsifier one")
+        self.assertEqual(
+            h.record("box" + self.ONE, "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box1"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix1", "phoenix" + self.ONE])
+
+    def test_distinct_values_and_ideographs_stay_distinct(self):
+        # Distinct CJK values are distinct identities.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-1", "struct")
+        out = b.claim("lane-c", "seed-\u4e8c", "struct")  # CJK two
+        self.assertEqual(out["seed_family"], "seed-2")
+        # Non-numeric ideographs are not folded.
+        out = b.claim("lane-d", "seed-\u4eba", "struct")  # person
+        self.assertEqual(out["seed_family"], "seed-\u4eba")
+        # Distinct falsifier still allowed, stored verbatim.
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 0")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", f"margin > {self.ONE}")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"], f"margin > {self.ONE}")
 
 
 if __name__ == "__main__":

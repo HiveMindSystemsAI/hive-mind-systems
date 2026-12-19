@@ -538,12 +538,37 @@ def _canonical(value):
     CJK/katakana, CJK number ideographs, vulgar-fraction
     spelling, and Vai/runic homoglyphs still differ -- noted,
     not claimed fixed.
+
+    23:14: CJK number ideographs fold to their value too. The
+    22:14 fold keyed on the three number categories (Nd/No/Nl),
+    but 81 characters carry a Unicode numeric value in a letter
+    category (Lo): CJK one/two/.../ten/hundred/thousand/
+    ten-thousand, the formal financial forms, zero, and
+    compatibility/rare variants -- so they survived as a
+    distinct identity (probe): a status key "prism" + CJK one
+    never matched member "prism1" and the blocked member
+    submitted; seed/struct spelled with CJK one/ten duplicated
+    seed-1/struct-10; a lane claimed twice under CJK one; a
+    falsified "margin > 0" retuned as "margin > CJK zero"; a
+    twin split the tie streak; "phoenix1" plus its CJK twin
+    took two blind seats. Now the fold keys on the numeric
+    property itself, not the category, so every character
+    Unicode assigns a numeric value shares the one identity
+    rule; distinct values (1 vs CJK two, > 0 vs > CJK one) and
+    non-numeric ideographs (person) stay distinct. Residual:
+    crossed P, squared second screen, squared CJK/katakana,
+    vulgar-fraction spelling, scientific/hex/percent
+    spellings, dotted version chains, and Vai/runic
+    homoglyphs still differ -- noted, not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
+    # 23:14: _numeric_skeleton folds any character carrying a
+    # numeric value and returns the rest unchanged, so applying
+    # it unconditionally covers Nd/No/Nl plus the 81 Lo CJK
+    # number ideographs the category check missed.
     kept = "".join(
         _numeric_skeleton(ch)
-        if unicodedata.category(ch) in ("Nd", "No", "Nl") else ch
         for ch in decomposed
         if unicodedata.category(ch) not in ("Cf", "Mn", "Me")
         and ch not in _INVISIBLE_FILLERS)
