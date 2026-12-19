@@ -2382,6 +2382,100 @@ def _canonical(value):
     (firsts, firstly), and Vai/runic
     homoglyphs still differ -- noted, not
     claimed fixed.
+
+    15:44 (Dec 19): per plus an ordinal
+    coefficient plus a denominator word folds
+    to its exact quotient. The residual named
+    at 14:44/15:14: the digit form divided
+    ("480 per 2 hundredth" = 24000) and the
+    ordinal scale form divided ("480 per 2nd
+    hundred" = 2.4), but "480 per 2nd
+    hundredth" and the spelled "480 per second
+    hundredth" folded piecewise to
+    480-per-2100 (probe: all 24 gate trials
+    accepted), and a sign was dropped
+    entirely -- "480 per -2nd hundredth", "480
+    per minus second hundredth", and "480 per
+    +2nd hundredth" all folded to the same
+    unsigned 480-per-2100, a wrong identity: a
+    status key "prism-480 per 2nd hundredth"
+    never matched member "prism-24000" and the
+    blocked member submitted; seed/struct
+    spelled that way duplicated
+    seed-24000/struct-24000; a lane claimed
+    twice as lane-480 per 2nd hundredth; a
+    falsified "margin > 24000" retuned as
+    "> 480 per 2nd hundredth" (fingerprint
+    "margin>480per2100"); an ordinal-
+    coefficient twin split the tie streak;
+    "phoenix-24000" plus its twin took two
+    blind seats (same for 480 per second
+    hundredth = 24000, 480 per minus 2nd
+    hundredth = -24000, and 480 per -2nd
+    hundredth = -24000). Now a number plus
+    (parts) per plus an ordinal coefficient --
+    a digit ordinal (plain, decimal, or
+    thousands-grouped, any suffix fail-closed:
+    per 2nd hundredth, per 0.5th hundredth,
+    per 1,000th hundredth) or a spelled
+    ordinal phrase (per second hundredth, per
+    twenty-fourth hundredth, per hundredth
+    hundredth) -- plus a denominator word,
+    compound included (per 2nd twenty-first =
+    2/21, per 2nd half, per third quarters),
+    divides exactly: 480 per 2nd hundredth =
+    24000, 480 per second hundredth = 24000,
+    480 per minus 2nd hundredth = -24000, 480
+    per -2nd hundredth = -24000, signed or
+    unsigned, hyphen joining, a spelled or
+    percent numerator too (four hundred eighty
+    per second hundredth = 24000, 60% per 2nd
+    hundredth = 30), chained per (480 per 2nd
+    hundredth per pair = 12000), and the
+    quotient flows through the numeric passes
+    (480 per 2nd hundredth percent = 240),
+    carried to the per-count pass as the same
+    sentinel exact value (stripped from caller
+    text first, so a forged sentinel spells
+    back piecewise and a literal per 0.02
+    stays piecewise). Distinct values (24000
+    vs 480 per 3rd hundredth, > 24000 vs
+    > -24000 in the fingerprint) stay
+    distinct, and lookalikes stay piecewise: a
+    bare per 2nd hundredth with no numerator,
+    per 0th hundredth, per zeroth hundredth,
+    a first/second lookalike (per 2nd first,
+    per second second), a literal per 0.02, a
+    hyphen/count/scale tail (per 2nd
+    hundredth-rate, per 2nd hundredth dozen,
+    per 2nd hundredth thousand), a count
+    phrase after the denominator (per 2nd half
+    a dozen), a fraction/percent-sign tail
+    (per 2nd hundredth/2, per 2nd
+    hundredth%), a double sign, a malformed
+    group (per 1,00th hundredth), a fraction
+    ordinal coefficient (per 1/2th hundredth),
+    and a remainder after the divisor (per
+    2nd hundredth and one = 24000-and-1 in
+    canonical form). Residual: a grouped
+    fraction coefficient (480 per 1,000/2
+    hundred), a signed space-grouped plain
+    divisor with no scale/count word (480 per
+    minus 1 000), a fraction remainder (a
+    dozen and a half -- 12.5 or 18, no one
+    exact reading), a second count phrase as
+    remainder, a digit fraction remainder, a
+    thousands-grouped digit remainder, crossed
+    P, squared second screen, squared
+    CJK/katakana, prefix Arabic percent, hex
+    floats (0x1.8p1), exponents past 999,
+    dotted version chains, the numeral reading
+    of "mix" (1009), a bare scale word
+    (hundred alone, hundred and first),
+    oh-for-zero, ordinal plurals/adverbs
+    (firsts, firstly), and Vai/runic
+    homoglyphs still differ -- noted, not
+    claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -3326,13 +3420,13 @@ def _fold_number_words(text):
                 # count units compose too (per
                 # second dozen dozen), like the
                 # spelled coefficient count
-                # divisor. Not claimed: a zero
+                # divisor; a denominator word
+                # divides too (15:44: per 2nd
+                # hundredth, per second
+                # hundredth). Not claimed: a zero
                 # coefficient (per 0th hundred,
                 # per zeroth hundred), a plural
-                # or denominator lookalike (per
-                # 2nd hundreds, per 2nd
-                # hundredth -- k is neither a
-                # scale word nor a count unit),
+                # lookalike (per 2nd hundreds),
                 # a hyphen/count/denominator
                 # tail after a scale word (per
                 # 2nd hundred-rate, per 2nd
@@ -3411,6 +3505,94 @@ def _fold_number_words(text):
                         value, k = value * nxt[0], nxt[1]
                     return (sign * value, k,
                             tokens[k - 1][2])
+                den = denominator(k)
+                if den is not None:
+                    # Ordinal-coefficient denominator
+                    # divisor (15:44): per 2nd
+                    # hundredth / per second
+                    # hundredth = 0.02, per minus
+                    # 2nd hundredth = -0.02 -- the
+                    # digit form divided (per 2
+                    # hundredth, 15:14) and the
+                    # ordinal scale form divided
+                    # (per 2nd hundred, 14:44), but
+                    # this folded piecewise to
+                    # 480-per-2100 and a sign was
+                    # dropped entirely (per -2nd
+                    # hundredth, per minus second
+                    # hundredth, and per +2nd
+                    # hundredth all folded to the
+                    # same unsigned 480-per-2100),
+                    # so the exact value rides the
+                    # same sentinel, signed or
+                    # unsigned. The coefficient may
+                    # be a digit ordinal (plain,
+                    # decimal, thousands-grouped:
+                    # per 0.5th hundredth, per
+                    # 1,000th hundredth) or a
+                    # spelled ordinal phrase (per
+                    # twenty-fourth hundredth, per
+                    # hundredth hundredth), and the
+                    # denominator may be compound
+                    # (per 2nd twenty-first = 2/21,
+                    # per second twenty-firsts).
+                    # Not claimed: a zero coefficient
+                    # (per 0th hundredth, per zeroth
+                    # hundredth -- coeff is falsy
+                    # above), a first/second
+                    # lookalike (per 2nd first, per
+                    # second second -- denominator()
+                    # refuses it), a hyphen/count/
+                    # scale/denominator tail (per
+                    # 2nd hundredth-rate, per 2nd
+                    # hundredth dozen, per 2nd
+                    # hundredth thousand, per 2nd
+                    # half a dozen), a fraction or
+                    # percent-sign tail (per 2nd
+                    # hundredth/2, per 2nd
+                    # hundredth%), or a double sign
+                    # (per minus -2nd hundredth --
+                    # the digit match refuses it).
+                    # A remainder after the divisor
+                    # follows the quotient, as with
+                    # the other per divisors.
+                    den_value, k = den
+                    value = coeff / den_value
+                    end = tokens[k - 1][2]
+                    tail = text[end:end + 2]
+                    hyphen_tail = k < len(tokens) and \
+                        text[end:tokens[k][1]] \
+                        in ("-", "_") \
+                        and word(k) not in (
+                            "percent", "permille",
+                            "per", "part", "parts")
+                    stem_tail = word(k) is not None \
+                        and word(k).startswith((
+                            "dozen", "gross", "score",
+                            "pair", "century", "myriad",
+                            "baker", "hundred",
+                            "thousand", "million",
+                            "billion", "trillion",
+                            "quadrillion"))
+                    article_tail = word(k) in (
+                        "a", "an") and (
+                        count_unit(k + 1) is not None
+                        or denominator(k + 1)
+                        is not None)
+                    if hyphen_tail or stem_tail \
+                            or article_tail \
+                            or denominator(k) is not None \
+                            or count_unit(k) is not None \
+                            or tail[:1].isalnum() \
+                            or tail[:1] in (
+                                "/", "\u2044", "\u2215",
+                                "\u00f7", "%", "\u066a",
+                                "\u2030", "\u2031", ":") \
+                            or (len(tail) == 2
+                                and tail[0] in ".,_'"
+                                and tail[1].isdigit()):
+                        return None
+                    return (sign * value, k, end)
                 return None
 
             unit = count_unit(s)
