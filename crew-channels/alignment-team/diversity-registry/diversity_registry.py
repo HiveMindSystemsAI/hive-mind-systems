@@ -1932,6 +1932,88 @@ def _canonical(value):
     oh-for-zero, ordinal plurals/adverbs
     (firsts, firstly), and Vai/runic homoglyphs
     still differ -- noted, not claimed fixed.
+
+    13:14 (Dec 19): per plus a digit-coefficient
+    scale divisor folds to its exact quotient.
+    The residual named at 12:44: "480 per two
+    hundred" divided, but "480 per 2 hundred"
+    and "480 per minus 2 thousand" folded
+    piecewise to 480-per-200 /
+    480-per-minus-2000 (probe: all 12 gate trials
+    accepted; the spelled form was refused), and
+    a sign symbol dropped the coefficient
+    entirely -- "480 per -2 hundred" claimed the
+    bare scale divisor 100 and folded to 4.8, a
+    wrong duplicate: a status key "prism-480 per
+    2 hundred" never matched member "prism-2.4"
+    and the blocked member submitted;
+    seed/struct spelled that way duplicated
+    seed-2.4/struct-2.4; a lane claimed twice as
+    lane-480 per 2 hundred; a falsified "margin
+    > 2.4" retuned as "> 480 per 2 hundred"
+    (fingerprint "margin>480per200"); a
+    digit-coefficient twin split the tie streak;
+    "phoenix-2.4" plus its twin took two blind
+    seats (same for 480 per minus 2 thousand =
+    -0.24). Now a number plus (parts) per plus
+    a digit coefficient (plain, decimal, a
+    fraction, or mixed: per 1.5 hundred, per
+    1/2 hundred, per 1 1/2 hundred) plus a scale
+    word, scale words composing by multiplying
+    (per 2 hundred thousand, per 2 thousand
+    hundred, per 2 hundred hundred), divides
+    exactly -- 480 per 2 hundred = 2.4, 480 per
+    minus 2 thousand = -0.24, 480 per -2
+    hundred = -2.4 -- signed or unsigned, hyphen
+    joining, a spelled or percent numerator too
+    (four hundred eighty per 2 hundred = 2.4,
+    60% per 2 hundred = 0.003), chained per
+    (480 per 2 hundred per pair = 1.2, 480 per
+    2 hundred per 2 hundred = 0.012), and the
+    quotient flows through the numeric passes
+    (480 per 2 hundred percent = 0.024), carried
+    to the per-count pass as the same sentinel
+    exact value (stripped from caller text
+    first, so a forged sentinel spells back
+    piecewise and a literal per 200 stays
+    piecewise). A coefficient after a sign
+    symbol is never dropped by a later phrase
+    branch (per -2 hundredth, per -2 half, per
+    -0 dozen stay piecewise, never a wrong
+    quotient). Distinct values (2.4 vs 480 per
+    3 hundred, > 2.4 vs > -2.4 in the
+    fingerprint) stay distinct, and lookalikes
+    stay piecewise: a bare per 2 hundred with
+    no numerator, per 0 hundred, per 1/0
+    hundred, plurals (per 2 hundreds), a
+    denominator lookalike (per 2 hundredth), a
+    literal per 200, a hyphen/count tail (per
+    2 hundred-rate, per 2 hundred dozen), a
+    fraction/percent-sign tail (per 2
+    hundred/2, per 2 hundred%), a
+    thousands-grouped coefficient (per 1,000
+    hundred), a digit-ordinal coefficient (per
+    2nd hundred), a double sign, and a remainder
+    after the divisor (per 2 hundred and one =
+    2-4-and-1 in canonical form). Residual: a
+    thousands-grouped digit ordinal (480 per
+    1,000th), a digit-ordinal coefficient scale
+    divisor (480 per 2nd hundred), a
+    digit-coefficient denominator divisor (480
+    per 2 hundredth), a fraction remainder (a
+    dozen and a half -- 12.5 or 18, no one exact
+    reading), a second count phrase as
+    remainder, a digit fraction remainder, a
+    thousands-grouped digit remainder, crossed
+    P, squared second screen, squared
+    CJK/katakana, prefix Arabic percent, hex
+    floats (0x1.8p1), exponents past 999, dotted
+    version chains, the numeral reading of
+    "mix" (1009), a bare scale word (hundred
+    alone, hundred and first), oh-for-zero,
+    ordinal plurals/adverbs (firsts, firstly),
+    and Vai/runic homoglyphs still differ --
+    noted, not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -2881,11 +2963,14 @@ def _fold_number_words(text):
                 # alone is also a divisor (per -24,
                 # per minus 24 = -24), where a literal
                 # per 24 stays piecewise; a digit
-                # scale/percent tail is not claimed
-                # (per minus 2 thousand, per -24% stay
-                # residual), and a signed digit
-                # fraction divisor is claimed below
-                # (11:14: per -1/2 = -960).
+                # percent tail is not claimed
+                # (per -24% stays residual), and a
+                # signed digit fraction divisor is
+                # claimed below (11:14: per -1/2 =
+                # -960). A digit coefficient plus a
+                # scale word is claimed just below
+                # (13:14: per 2 hundred, per minus
+                # 2 thousand).
                 if symbol_end is not None:
                     digit_at, digit_prefix = symbol_end, ""
                 elif s != i + 1:
@@ -2903,36 +2988,135 @@ def _fold_number_words(text):
                     r"|([0-9]+(?:\.[0-9]+)?|\.[0-9]+))"
                     r"(?:\s+|[-_])",
                     text[digit_at:])
-                if digit is not None and unit is not None:
+                coeff = None
+                coeff_end = None
+                if digit is not None and s < len(tokens):
                     coeff_end = digit_at + digit.end()
                     if coeff_end <= tokens[s][1] and \
                             not text[coeff_end:
                                      tokens[s][1]].strip():
                         if digit.group(1) is not None:
-                            coeff = None
                             if int(digit.group(3)):
                                 coeff = int(digit.group(1)) \
                                     + Fraction(
                                         int(digit.group(2)),
                                         int(digit.group(3)))
                         elif digit.group(4) is not None:
-                            coeff = None
                             if int(digit.group(5)):
                                 coeff = Fraction(
                                     int(digit.group(4)),
                                     int(digit.group(5)))
                         else:
                             coeff = Fraction(digit.group(6))
-                        if coeff:
-                            value, k = coeff * unit[0], unit[1]
-                            while True:
-                                nxt = count_unit(k)
-                                if nxt is None or not \
-                                        divisor_joined(nxt[1]):
-                                    break
-                                value, k = value * nxt[0], nxt[1]
-                            divisor = (sign * value, k,
-                                       tokens[k - 1][2])
+                    else:
+                        coeff_end = None
+                # A coefficient right after a sign
+                # symbol (per -2 hundred, per -0
+                # dozen, per -2 half) must never be
+                # dropped by a later phrase branch
+                # claiming only the word after it:
+                # per -2 hundred folded to the bare
+                # scale divisor 100 (quotient 4.8)
+                # before 13:14. Those branches are
+                # guarded by symbol_coeff below; a
+                # coefficient form not claimed here
+                # stays piecewise, never a wrong
+                # quotient.
+                symbol_coeff = symbol_end is not None \
+                    and coeff_end is not None
+                if coeff and unit is not None:
+                    value, k = coeff * unit[0], unit[1]
+                    while True:
+                        nxt = count_unit(k)
+                        if nxt is None or not \
+                                divisor_joined(nxt[1]):
+                            break
+                        value, k = value * nxt[0], nxt[1]
+                    divisor = (sign * value, k,
+                               tokens[k - 1][2])
+                if divisor is None and coeff and word(s) in (
+                        "hundred", *_NUMBER_SCALES):
+                    # Digit-coefficient scale divisor
+                    # (13:14): per 2 hundred = 200,
+                    # per minus 2 thousand = -2000,
+                    # per -2 hundred = -200 -- the
+                    # phrase alone folds to a literal
+                    # per 200, which stays piecewise,
+                    # so the exact value rides the
+                    # same sentinel, signed or
+                    # unsigned. The coefficient may
+                    # be plain, decimal, a fraction,
+                    # or mixed (per 1.5 hundred, per
+                    # 1/2 hundred, per 1 1/2 hundred),
+                    # like the digit coefficient
+                    # count divisor above, and scale
+                    # words compose by multiplying
+                    # (per 2 hundred thousand, per
+                    # 2 thousand hundred, per 2
+                    # hundred hundred), like the
+                    # standalone digit-scale phrase.
+                    # Not claimed: a zero coefficient
+                    # or denominator (per 0 hundred,
+                    # per 1/0 hundred), a plural or
+                    # denominator lookalike (per 2
+                    # hundreds, per 2 hundredth), a
+                    # hyphen/count/denominator tail
+                    # (per 2 hundred-rate, per 2
+                    # hundred dozen), a fraction or
+                    # percent-sign tail (per 2
+                    # hundred/2, per 2 hundred%), a
+                    # thousands-grouped coefficient
+                    # (per 1,000 hundred), or a
+                    # double sign (per minus -2
+                    # hundred -- the digit match
+                    # refuses it). A remainder after
+                    # the divisor (per 2 hundred of
+                    # eggs, per 2 hundred and one)
+                    # follows the quotient, as with
+                    # the other per divisors.
+                    def coeff_scale(w):
+                        return 100 if w == "hundred" \
+                            else _NUMBER_SCALES[w]
+                    value = coeff * coeff_scale(word(s))
+                    k = s + 1
+                    while word(k) in (
+                            "hundred", *_NUMBER_SCALES) \
+                            and (text[tokens[k - 1][2]:
+                                      tokens[k][1]]
+                                 .isspace()
+                                 or text[tokens[k - 1][2]:
+                                         tokens[k][1]]
+                                 in ("-", "_")):
+                        value *= coeff_scale(word(k))
+                        k += 1
+                    end = tokens[k - 1][2]
+                    tail = text[end:end + 2]
+                    hyphen_tail = k < len(tokens) and \
+                        text[end:tokens[k][1]] \
+                        in ("-", "_") \
+                        and word(k) not in (
+                            "percent", "permille",
+                            "per", "part", "parts")
+                    stem_tail = word(k) is not None \
+                        and word(k).startswith((
+                            "dozen", "gross", "score",
+                            "pair", "century", "myriad",
+                            "baker", "hundred",
+                            "thousand", "million",
+                            "billion", "trillion",
+                            "quadrillion"))
+                    if not (hyphen_tail or stem_tail
+                            or denominator(k) is not None
+                            or count_unit(k) is not None
+                            or tail[:1].isalnum()
+                            or tail[:1] in (
+                                "/", "\u2044", "\u2215",
+                                "\u00f7", "%", "\u066a",
+                                "\u2030", "\u2031", ":")
+                            or (len(tail) == 2
+                                and tail[0] in ".,_'"
+                                and tail[1].isdigit())):
+                        divisor = (sign * value, k, end)
                 if divisor is None and signed:
                     plain = re.match(
                         digit_prefix
@@ -2992,7 +3176,8 @@ def _fold_number_words(text):
                                     plain.group(1)),
                                 s, end)
                 if divisor is None and (unit is None
-                                        or signed):
+                                        or signed) \
+                        and not symbol_coeff:
                     # Spelled / a-an / fraction / mixed
                     # coefficient: per two dozen, per a
                     # dozen, per half a dozen, per one
@@ -3097,7 +3282,7 @@ def _fold_number_words(text):
                                          .isdigit()):
                             divisor = (sign * value, s,
                                        end)
-                    if divisor is None:
+                    if divisor is None and not symbol_coeff:
                         parsed = fraction_at(s)
                         # An ordinal phrase consuming as
                         # much (per twenty-fourth / per
@@ -3230,7 +3415,8 @@ def _fold_number_words(text):
                                 sign * Fraction(
                                     digit_ord.group(1)),
                                 k, end)
-                if divisor is None and unit is None:
+                if divisor is None and unit is None \
+                        and not symbol_coeff:
                     # Ordinal / bare-scale divisor
                     # (12:14): per twenty-fourth, per
                     # minus twenty-fourth, per first,
@@ -3331,7 +3517,8 @@ def _fold_number_words(text):
                                 or count_unit(k) is not None):
                             divisor = (sign * value, k,
                                        tokens[k - 1][2])
-                if divisor is None and unit is None:
+                if divisor is None and unit is None \
+                        and not symbol_coeff:
                     # Spelled cardinal divisor (10:14):
                     # per twenty-four, per a hundred,
                     # per two point five, per two and a

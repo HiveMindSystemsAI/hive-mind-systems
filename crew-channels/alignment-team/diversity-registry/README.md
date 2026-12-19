@@ -668,7 +668,53 @@ were prose there are now enforced in code.
   thousands-grouped digit ordinal (`480 per
   1,000th`), a fraction remainder, a second
   count phrase as remainder, and a digit
-  fraction remainder stay distinct — residual.
+  fraction remainder stayed distinct —
+  residual then. (13:14 Dec 19 hardening) Per
+  plus a digit-coefficient scale divisor folds
+  to its exact quotient: `480 per two hundred`
+  divided, but `480 per 2 hundred` and `480 per
+  minus 2 thousand` folded piecewise to
+  `480-per-200` / `480-per-minus-2000`, and a
+  sign symbol dropped the coefficient entirely
+  (`480 per -2 hundred` claimed the bare scale
+  divisor 100 and folded to 4.8, a wrong
+  duplicate) — `prism-480 per 2 hundred` was a
+  different identity from `prism-2.4` and a
+  blocked member submitted under that status
+  key, and a falsified `margin > 2.4` retuned
+  as `> 480 per 2 hundred` — now a number plus
+  (parts) per plus a digit coefficient (plain,
+  decimal, a fraction, or mixed) plus a scale
+  word, scale words composing by multiplying
+  (`per 2 hundred thousand`, `per 2 thousand
+  hundred`), divides exactly (`480 per 2
+  hundred` = 2.4, `480 per minus 2 thousand` =
+  -0.24, `480 per -2 hundred` = -2.4), signed
+  or unsigned, carried to the division pass as
+  the same sentinel exact value, stripped from
+  caller text first (so a literal `per 200`
+  stays piecewise and a forged sentinel cannot
+  mint a divisor), a coefficient after a sign
+  symbol is never dropped by a later phrase
+  branch (`per -2 hundredth`, `per -2 half`,
+  `per -0 dozen` stay piecewise, never a wrong
+  quotient), and the quotient flows through
+  the numeric passes (`480 per 2 hundred
+  percent` = 0.024, `60% per 2 hundred` =
+  0.003), while distinct values and lookalikes
+  (`480 per 3 hundred`, a bare `per 2
+  hundred`, `per 0 hundred`, `per 2 hundreds`,
+  `per 2 hundredth`, `per 2 hundred-rate`,
+  `per 2 hundred dozen`, `per 2 hundred and
+  one`, a remainder after the divisor) stay
+  distinct. A thousands-grouped digit ordinal
+  (`480 per 1,000th`), a digit-ordinal
+  coefficient scale divisor (`480 per 2nd
+  hundred`), a digit-coefficient denominator
+  divisor (`480 per 2 hundredth`), a fraction
+  remainder, a second count phrase as
+  remainder, and a digit fraction remainder
+  stay distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -725,6 +771,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 299 tests.
+`python3 -m unittest discover -s tests -v` — 305 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
