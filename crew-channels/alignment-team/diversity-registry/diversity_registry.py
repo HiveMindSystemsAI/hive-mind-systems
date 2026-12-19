@@ -674,6 +674,43 @@ def _canonical(value):
     Arabic percent, hex floats (0x1.8p1), exponents past 999,
     dotted version chains, and Vai/runic homoglyphs still
     differ -- noted, not claimed fixed.
+
+    01:44 (Dec 19): mixed numbers and the percent word fold
+    to their value. The two residuals named since 23:44/
+    00:14: 1 1/2 is the value 1.5 and 50 percent / 50 per
+    cent is 0.5, but the fraction pass folded only the
+    fraction part (1 1/2 -> "1 0.5", fingerprint "margin>
+    10.5") and the percent word survived as letters
+    (probe): status keys "prism1 1/2" and "prism50 percent"
+    never matched members "prism1.5"/"prism0.5" and the
+    blocked member submitted both ways; seed/struct spelled
+    1 1/2 / 50 percent duplicated seed-1.5/struct-0.5; a
+    lane claimed twice as lane1 1/2; a falsified "margin >
+    1.5" retuned as "margin > 1 1/2" and "> 0.5" as
+    "> 50 per cent"; a percent-word twin split the tie
+    streak; "phoenix1.5" plus its mixed twin took two blind
+    seats. Now _normalize_numbers folds a whole number plus
+    a space plus a fraction to its exact sum, before the
+    fraction pass (and after thousands/radix/scientific, so
+    1,000 1/2 = 1000.5), and folds a number plus the word
+    percent/per cent (joined, spaced, or hyphenated, plural
+    allowed, confusable letters already folded) to its
+    exact value, after fractions so 1/2 percent = 0.005 and
+    1 1/2 percent = 0.015; distinct values (1.5 vs 1 1/3,
+    0.5 vs 25 percent, > 1.5 vs > 1 1/3) stay distinct,
+    lookalike words (50 percentile, 50 percentage, 50 per
+    center) are not the percent word and stay words, a zero
+    denominator and slash chains (1 1/2/3) are left
+    untouched, and the hyphen form (1-1/2, also subtraction)
+    and the spaceless vulgar form (1 + one-half sign, which
+    NFKC respells as the improper fraction 11/2) stay as
+    spelled. Fail-closed tradeoff: a mixed/percent-word
+    label is one identity with its value. Residual: crossed
+    P, squared second screen, squared CJK/katakana, prefix
+    Arabic percent, hex floats (0x1.8p1), exponents past
+    999, dotted version chains, the permille word, and
+    Vai/runic homoglyphs still differ -- noted, not claimed
+    fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -818,6 +855,46 @@ def _radix_skeleton(match):
     return str(int(digits, base))
 
 
+# One mixed number (01:44): whole number, space(s), fraction
+# (same slash set as _FRACTION; a spaced vulgar fraction NFKC-
+# respells to this shape). Space only -- the hyphen form
+# (1-1/2) is also subtraction and stays as spelled. Guards
+# keep slash chains (1 1/2/3), dotted chains, and separator-
+# joined pairs untouched; a zero denominator is left as
+# spelled (the fraction pass below leaves it too).
+_MIXED = re.compile(
+    r"(?<![0-9./\u2044\u2215\u00f7])(?<!\d[,_'])"
+    r"([0-9]+)[ ]+([0-9]+)\s*[/\u2044\u2215\u00f7]\s*([0-9]+)"
+    r"(?![0-9])(?!\.[0-9])(?!\s*[/\u2044\u2215\u00f7]\s*[0-9])")
+
+
+def _mixed_skeleton(match):
+    denominator = int(match.group(3))
+    if not denominator:
+        return match.group(0)
+    return _value_skeleton(
+        int(match.group(1))
+        + Fraction(int(match.group(2)), denominator))
+
+
+# One percent-word token (01:44): number, optional space or
+# hyphen, the word percent / per cent / per-cent (plural
+# allowed; casefolded and confusable-folded by the time this
+# runs, so a Cyrillic-e spelling folds too). The trailing
+# guard keeps lookalike words (percentile, percentage, per
+# center, per centum) from half-folding; guards also keep
+# dotted chains and separator-joined pairs untouched.
+_PERCENT_WORD = re.compile(
+    r"(?<![0-9.])(?<!\d[,_'])"
+    r"([0-9]+(?:\.[0-9]+)?|\.[0-9]+)[ \-]*"
+    r"(?:percent|per[ \-]+cent)s?"
+    r"(?![0-9a-z%\u066a\u2030\u2031])")
+
+
+def _percent_word_skeleton(match):
+    return _value_skeleton(Fraction(match.group(1)) / 100)
+
+
 def _normalize_numbers(text):
     text = _THOUSANDS.sub(
         lambda m: re.sub(r"[ ,_']", "", m.group(1)), text)
@@ -829,10 +906,17 @@ def _normalize_numbers(text):
     # percent, so 1e3/2 folds 1000/2 -> 500 (not 1e(3/2)) and
     # 1e3% folds 1000% -> 10 (not 1e0.03).
     text = _SCIENTIFIC.sub(_scientific_skeleton, text)
+    # Before fractions, so 1 1/2 folds as the sum 1.5 (not
+    # "1 0.5"); thousands/radix/scientific already folded, so
+    # 1,000 1/2 -> 1000.5 and 0x1 1/2 -> 1.5.
+    text = _MIXED.sub(_mixed_skeleton, text)
     text = _FRACTION.sub(_fraction_skeleton, text)
     # After fractions, so 1/2% folds 0.5% -> 0.005; thousands
     # already folded, so 1,000% -> 1000% -> 10.
     text = _PERCENT.sub(_percent_skeleton, text)
+    # After mixed/fractions, so 1 1/2 percent -> 0.015 and
+    # 1/2 percent -> 0.005.
+    text = _PERCENT_WORD.sub(_percent_word_skeleton, text)
 
     def repl(match):
         whole, frac, bare, plain = match.groups()

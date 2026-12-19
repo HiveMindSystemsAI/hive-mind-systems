@@ -173,7 +173,19 @@ were prose there are now enforced in code.
   scientific notation, so `0x1e3` is hex 483), while
   distinct values, invalid-digit words (`0xZZ`, `0b2`),
   dotted chains, and literals past 999 digits stay
-  distinct. A second
+  distinct. (01:44 Dec 19 hardening) Mixed numbers and the
+  percent word fold to their value: 1 1/2 is 1.5 and
+  50 percent / 50 per cent is 0.5, but the fraction pass
+  folded only the fraction part (`1 1/2` became `1 0.5`)
+  and the percent word survived as letters — `prism1 1/2`
+  and `prism50 percent` were different identities from
+  `prism1.5`/`prism0.5` and a blocked member submitted
+  under those status keys, and a falsified `margin > 1.5`
+  retuned as `margin > 1 1/2` — now a whole-plus-fraction
+  folds to its exact sum and a number plus percent/per
+  cent folds to its exact value, while distinct values,
+  lookalike words (`50 percentile`, `50 per center`),
+  zero denominators, and slash chains stay distinct. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -229,6 +241,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 161 tests.
+`python3 -m unittest discover -s tests -v` — 167 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

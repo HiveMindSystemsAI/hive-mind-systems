@@ -2182,5 +2182,111 @@ class TestRadixSpellings0114(unittest.TestCase):
         self.assertEqual(out["falsifier"], "margin > 0x11")
 
 
+class TestMixedPercentWord0144(unittest.TestCase):
+    """01:44 (Dec 19): mixed numbers and the percent word fold.
+
+    1 1/2 is the value 1.5 and 50 percent / 50 per cent is
+    0.5, but the fraction pass folded only the fraction part
+    (1 1/2 -> "1 0.5") and the percent word survived as
+    letters -- the residuals named since 23:44/00:14.
+    """
+
+    # (spelling, value) across mixed and percent-word forms.
+    FORMS = (
+        ("1 1/2", "1.5"), ("2 3/4", "2.75"), ("10 1/4", "10.25"),
+        ("0 1/2", "0.5"), ("1 2/2", "2"), ("1,000 1/2", "1000.5"),
+        ("1 \u00bd", "1.5"),  # spaced vulgar half
+        ("50 percent", "0.5"), ("50 per cent", "0.5"),
+        ("50percent", "0.5"), ("50 per-cent", "0.5"),
+        ("50 PERCENT", "0.5"), ("50 percents", "0.5"),
+        ("25 percent", "0.25"), ("1000 percent", "10"),
+        ("0.5 percent", "0.005"), ("1/2 percent", "0.005"),
+        ("1 1/2 percent", "0.015"),
+        ("50 p\u0435rcent", "0.5"),  # Cyrillic e renders e
+    )
+
+    def test_mixed_and_percent_word_fold_to_value(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError, msg=spelling):
+                b.claim("lane-c", f"seed-{spelling}", "struct")
+
+    def test_duplicate_basin_and_lane_mixed_refused(self):
+        b = BasinRegistry()
+        b.claim("lane1.5", "seed-1.5", "struct-0.5")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-1 1/2", "struct-50 percent")
+        with self.assertRaises(ValueError):
+            b.claim("lane1 1/2", "seed-2", "struct-2")
+
+    def test_blocked_member_mixed_percent_word_key_still_gates(self):
+        for member, key in (("prism1.5", "prism1 1/2"),
+                            ("prism0.5", "prism50 percent"),
+                            ("prism0.5", "prism50 per cent")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_mixed_percent_word_refused(self):
+        for spelling, value in (("1 1/2", "1.5"),
+                                ("50 percent", "0.5"),
+                                ("50 per cent", "0.5")):
+            h = HypothesisRegistry()
+            h.register("chaos", f"margin > {value}")
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError, msg=spelling):
+                h.register("chaos", f"margin > {spelling}")
+
+    def test_hypothesis_twin_and_blind_seats_mixed_refused(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box0.5", "falsifier one")
+        h.record("box0.5", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box50 percent", "falsifier one")
+        self.assertEqual(
+            h.record("box50 per cent", "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box0.5"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix1.5", "phoenix1 1/2"])
+
+    def test_distinct_values_and_words_stay_distinct(self):
+        # Distinct mixed/percent values are distinct identities.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-1.5", "struct")
+        out = b.claim("lane-c", "seed-1 1/3", "struct")
+        self.assertEqual(out["seed_family"],
+                         "seed-1-3333333333333333")
+        out = b.claim("lane-d", "seed-25 percent", "struct")
+        self.assertEqual(out["seed_family"], "seed-0-25")
+        # Lookalike words are not the percent word.
+        out = b.claim("lane-e", "seed-50 percentile", "struct")
+        self.assertEqual(out["seed_family"], "seed-50-percentile")
+        out = b.claim("lane-f", "seed-50 percentage", "struct")
+        self.assertEqual(out["seed_family"], "seed-50-percentage")
+        out = b.claim("lane-g", "seed-50 per center", "struct")
+        self.assertEqual(out["seed_family"], "seed-50-per-center")
+        # Zero denominator and slash chains are not half-folded.
+        out = b.claim("lane-h", "seed-1 1/0", "struct")
+        self.assertEqual(out["seed_family"], "seed-1-1-0")
+        out = b.claim("lane-i", "seed-1 1/2/3", "struct")
+        self.assertEqual(out["seed_family"], "seed-1-1-2-3")
+        # Hyphen form is also subtraction; spaceless vulgar is
+        # respelled by NFKC as the improper fraction 11/2.
+        out = b.claim("lane-j", "seed-1-1/2", "struct")
+        self.assertEqual(out["seed_family"], "seed-1-0-5")
+        out = b.claim("lane-k", "seed-1\u00bd", "struct")
+        self.assertEqual(out["seed_family"], "seed-5-5")
+        # Distinct falsifier still allowed, stored verbatim.
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 1.5")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > 1 1/3")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"], "margin > 1 1/3")
+
+
 if __name__ == "__main__":
     unittest.main()
