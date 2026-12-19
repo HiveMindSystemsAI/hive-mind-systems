@@ -1191,6 +1191,50 @@ def _canonical(value):
     ordinal plurals/adverbs (firsts, firstly), and
     Vai/runic homoglyphs still differ -- noted, not
     claimed fixed.
+
+    07:14 (Dec 19): score folds to its exact value.
+    Mixed-case roman was probed first and already folds
+    (casefold turns Xl/xL into xl for the lowercase
+    pass), so the next count unit was taken instead:
+    a dozen folds to 12 and a gross to 144 but a score
+    (20) survived as words (probe, all gates accepted):
+    a status key "prism-a score" (or "prism-two score",
+    "prism-half a score") never matched member
+    "prism-20"/"prism-40"/"prism-10" and the blocked
+    member submitted; seed/struct spelled a score
+    duplicated seed-20/struct-20; a lane claimed twice
+    as lane-a score; a falsified "margin > 20" retuned
+    as "> a score" (fingerprint "margin>ascore"); a
+    score twin split the tie streak; "phoenix-20" plus
+    its score twin took two blind seats. Now score is
+    an exact unit (x20; the form is unchanged after a
+    coefficient -- two score, four score) with the
+    same spelled, digit, decimal, fraction, or mixed
+    coefficient as dozen/gross (a score, bare score,
+    half a score = 10, three quarters score = 15, one
+    and a half score = 30, 2 score, 1.5 score, 1/2
+    score), count units compose (score dozen = dozen
+    score = 240, score gross = 2880), and the digits
+    flow through the numeric passes (a score percent
+    = 0.2, a score/2 = 10, a score per million =
+    0.00002). Distinct values (20 vs two score, > 20
+    vs > half a score) stay distinct, and lookalikes
+    stay words: scores (inexact plural/verb), scored,
+    scoring, scorer, scorecard, and joined prismscore.
+    Fail-closed tradeoff, like gross margin: the noun/
+    verb folds too (score margin is 20-margin, final
+    score is final-20). Residual: crossed P, squared
+    second screen, squared CJK/katakana, prefix Arabic
+    percent, hex floats (0x1.8p1), exponents past 999,
+    dotted version chains, the numeral reading of
+    "mix" (1009), a bare scale word (hundred alone,
+    hundred and first), a dozen/gross/score trailing
+    remainder (a dozen and one, four score and seven
+    = 87), per dozen/gross/score phrasing, other count
+    words (a pair, a century, a myriad), oh-for-zero,
+    ordinal plurals/adverbs (firsts, firstly), and
+    Vai/runic homoglyphs still differ -- noted, not
+    claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -1742,13 +1786,19 @@ def _fold_number_words(text):
         # bakers / baker dozen spellings; the apostrophe
         # gap is the one non-joined gap allowed), gross
         # and small gross = x144 and great gross = x1728
-        # (05:44). Plurals dozens/grosses are inexact or
-        # verbs and stay words, as do grossly and joined
-        # spellings (prismgross is one token, never here).
+        # (05:44), score = x20 (07:14; the plural form is
+        # unchanged after a coefficient -- two score --
+        # so the singular token is the unit). Plurals
+        # dozens/grosses/scores are inexact or verbs and
+        # stay words, as do grossly/scored/scoring and
+        # joined spellings (prismgross/prismscore are one
+        # token, never here).
         if word(i) == "dozen":
             return 12, i + 1
         if word(i) == "gross":
             return 144, i + 1
+        if word(i) == "score":
+            return 20, i + 1
         if word(i) == "small" and word(i + 1) == "gross" \
                 and joined(i, i + 2):
             return 144, i + 2
@@ -1771,14 +1821,15 @@ def _fold_number_words(text):
 
     def count_phrase_once(i):
         # One count-unit phrase at i (dozen 05:14, gross
-        # 05:44): a bare unit (dozen, baker's dozen,
-        # gross, great gross), a/an + unit, a fraction
-        # coefficient (half a dozen, three quarters
-        # gross, a third dozen), a cardinal coefficient
-        # (two gross, a hundred dozen, one point five
-        # gross), or a mixed coefficient (one and a half
-        # gross). A trailing remainder (a gross and a
-        # half, a dozen and one) is not claimed: it folds
+        # 05:44, score 07:14): a bare unit (dozen,
+        # baker's dozen, gross, great gross, score),
+        # a/an + unit, a fraction coefficient (half a
+        # dozen, three quarters gross, a third score),
+        # a cardinal coefficient (two score, a hundred
+        # dozen, one point five gross), or a mixed
+        # coefficient (one and a half score). A trailing
+        # remainder (a gross and a half, a dozen and one,
+        # four score and seven) is not claimed: it folds
         # piecewise and stays distinct -- residual.
         unit = count_unit(i)
         if unit is not None:
@@ -1816,7 +1867,8 @@ def _fold_number_words(text):
         # Count units compose (05:44): a phrase followed
         # directly by another unit multiplies -- dozen
         # dozen = 144, gross dozen = dozen gross = 1728,
-        # two dozen dozen = 288, half a dozen dozen = 72.
+        # score dozen = dozen score = 240 (07:14), two
+        # dozen dozen = 288, half a dozen dozen = 72.
         # A word in between (dozen eggs dozen) breaks it.
         parsed = count_phrase_once(i)
         if parsed is None:
@@ -1839,8 +1891,9 @@ def _fold_number_words(text):
         # part before a mixed fraction (1 and a half = 1.5).
         # The digits sit before this token, not yet copied.
         # A digit coefficient before a count unit (dozen
-        # 05:14, gross 05:44: 2 gross = 288, 1.5 dozen =
-        # 18, 1/2 gross = 72, 1 1/2 dozen = 18), composing
+        # 05:14, gross 05:44, score 07:14: 2 score = 40,
+        # 1.5 dozen = 18, 1/2 gross = 72, 1 1/2 dozen =
+        # 18), composing
         # with a directly following unit (2 dozen dozen =
         # 288). Guards keep a slash/dot/letter before the
         # coefficient from half-folding; a zero
@@ -1929,9 +1982,10 @@ def _fold_number_words(text):
                 and joined(i, i + 2):
             sign, j = _NUMBER_SIGNS[word(i)], i + 1
         # Count-unit phrase first (dozen 05:14, gross
-        # 05:44: a gross, half a dozen, two gross), so a
-        # coefficient never folds alone leaving the unit
-        # as a word (half -> 0.5 gross, two -> 2 gross).
+        # 05:44, score 07:14: a score, half a dozen, two
+        # gross), so a coefficient never folds alone
+        # leaving the unit as a word (half -> 0.5 score,
+        # two -> 2 gross).
         # A non-unit phrase is not claimed and falls
         # through unchanged.
         parsed = count_phrase_at(j)

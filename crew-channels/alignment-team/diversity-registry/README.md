@@ -313,7 +313,31 @@ were prose there are now enforced in code.
   while distinct values and lookalikes (`grossly`,
   `grosses`, joined `prismgross`) stay distinct. The
   adjective folds fail-closed (`gross margin` is
-  `144-margin`).
+  `144-margin`). (07:14 Dec 19 hardening) Score folds
+  to its exact value: mixed-case roman already folds
+  (casefold turns `Xl`/`xL` into `xl` for the lowercase
+  pass, probe), so the next count unit was taken — a
+  dozen folds to 12 and a gross to 144 but `a score`
+  (20) survived as words — `prism-a score` was a
+  different identity from `prism-20` and a blocked
+  member submitted under that status key, and a
+  falsified `margin > 20` retuned as `margin > a
+  score` — now score is an exact unit (x20; the form
+  is unchanged after a coefficient, `two score` = 40,
+  `four score` = 80) with the same spelled, digit,
+  decimal, fraction, or mixed coefficient as dozen/
+  gross (`half a score` = 10, `one and a half score`
+  = 30, `1/2 score` = 10), count units compose
+  (`score dozen` = `dozen score` = 240, `score gross`
+  = 2880), and the digits flow through the numeric
+  passes (`a score percent` = 0.2, `a score/2` = 10),
+  while distinct values and lookalikes (`scores`,
+  `scored`, `scoring`, `scorecard`, joined
+  `prismscore`) stay distinct. The noun/verb folds
+  fail-closed (`score margin` is `20-margin`, `final
+  score` is `final-20`), like `gross margin`. A
+  trailing remainder (`four score and seven` = 87)
+  and per-score phrasing stay distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -370,6 +394,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 227 tests.
+`python3 -m unittest discover -s tests -v` — 233 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

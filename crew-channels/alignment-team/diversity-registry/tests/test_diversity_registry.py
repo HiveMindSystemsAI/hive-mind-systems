@@ -3422,5 +3422,151 @@ class TestLowercaseRoman0644(unittest.TestCase):
         self.assertEqual(out["falsifier"], "margin > mix")
 
 
+class TestScore0714(unittest.TestCase):
+    """07:14 (Dec 19): score folds to its exact value.
+
+    Mixed-case roman already folds (casefold turns Xl
+    into xl for the lowercase pass, probe), so the
+    next count unit was taken: a dozen folds to 12 and
+    a gross to 144 but a score (20) survived as words
+    (probe: every gate accepted a score / two score /
+    half a score respellings). Score is an exact unit
+    (x20, form unchanged after a coefficient -- two
+    score) and count units compose (score dozen =
+    240); scores/scored/scoring stay words.
+    """
+
+    FORMS = (
+        ("a score", "20"), ("score", "20"),
+        ("one score", "20"), ("half a score", "10"),
+        ("half score", "10"), ("half-score", "10"),
+        ("two score", "40"), ("2 score", "40"),
+        ("2-score", "40"), ("four score", "80"),
+        ("twenty score", "400"),
+        ("a hundred score", "2000"),
+        ("one and a half score", "30"),
+        ("two and a half score", "50"),
+        ("1 and a half score", "30"),
+        ("1.5 score", "30"), ("1/2 score", "10"),
+        ("1 1/2 score", "30"),
+        ("three quarters score", "15"),
+        ("a quarter score", "5"),
+        ("one point five score", "30"),
+        ("score dozen", "240"),
+        ("a score dozen", "240"),
+        ("two score dozen", "480"),
+        ("2 score dozen", "480"),
+        ("half a score dozen", "120"),
+        ("dozen score", "240"),
+        ("score gross", "2880"),
+        ("gross score", "2880"),
+        ("a score percent", "0.2"),
+        ("a score/2", "10"),
+        ("a score per million", "0.00002"),
+        ("SCORE", "20"), ("Score", "20"),
+        ("\uff53core", "20"),   # fullwidth s
+        ("\u0455core", "20"),   # Cyrillic dze, glyph s
+    )
+
+    def test_score_folds_to_value(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError, msg=spelling):
+                b.claim("lane-z", f"seed-{spelling}", "struct")
+
+    def test_duplicate_basin_and_lane_score_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-20", "seed-20", "struct-10")
+        with self.assertRaises(ValueError):
+            b.claim("lane-z", "seed-a score",
+                    "struct-half a score")
+        with self.assertRaises(ValueError):
+            b.claim("lane-a score", "seed-2", "struct-2")
+        b.claim("lane-240", "seed-3", "struct-3")
+        with self.assertRaises(ValueError):
+            b.claim("lane-score dozen", "seed-4",
+                    "struct-4")
+
+    def test_blocked_member_score_key_still_gates(self):
+        for member, key in (
+                ("prism-20", "prism-a score"),
+                ("prism-10", "prism-half a score"),
+                ("prism-40", "prism-two score"),
+                ("prism-240", "prism-score dozen")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_score_refused(self):
+        for plain, spelling in (
+                ("margin > 20", "margin > a score"),
+                ("margin > 10", "margin > half a score"),
+                ("margin > -20",
+                 "margin > negative a score")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError, msg=spelling):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats_score(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-20", "falsifier one")
+        h.record("box-20", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-a score", "falsifier one")
+        self.assertEqual(
+            h.record("box-a score", "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-20"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-20", "phoenix-a score"])
+
+    def test_distinct_values_and_words_stay_distinct(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-20", "struct")
+        out = b.claim("lane-z", "seed-two score", "struct")
+        self.assertEqual(out["seed_family"], "seed-40")
+        out = b.claim("lane-y", "seed-half a score",
+                      "struct")
+        self.assertEqual(out["seed_family"], "seed-10")
+        # Lookalikes are not the score unit, and a
+        # trailing remainder / per score / a word between
+        # units stay distinct (residual, not claimed
+        # fixed). The noun/verb folds fail-closed:
+        # score margin is 20-margin, final score is
+        # final-20, like gross margin.
+        for lane, seed, norm in (
+                ("lane-e", "seed-scores", "seed-scores"),
+                ("lane-f", "seed-scored", "seed-scored"),
+                ("lane-g", "seed-scoring", "seed-scoring"),
+                ("lane-h", "seed-scorer", "seed-scorer"),
+                ("lane-i", "seed-scorecard",
+                 "seed-scorecard"),
+                ("lane-j", "seed-prismscore",
+                 "seed-prismscore"),
+                ("lane-k", "seed-four score and seven",
+                 "seed-80-and-7"),
+                ("lane-l", "seed-500 per score",
+                 "seed-500-per-20"),
+                ("lane-m", "seed-score eggs dozen",
+                 "seed-20-eggs-12"),
+                ("lane-n", "seed-score margin",
+                 "seed-20-margin"),
+                ("lane-o", "seed-final score",
+                 "seed-final-20")):
+            out = b.claim(lane, seed, "struct")
+            self.assertEqual(out["seed_family"], norm, msg=seed)
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 20")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > half a score")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"],
+                         "margin > half a score")
+
+
 if __name__ == "__main__":
     unittest.main()
