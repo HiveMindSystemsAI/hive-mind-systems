@@ -628,6 +628,46 @@ were prose there are now enforced in code.
   bare-scale divisor (`480 per hundred
   thousand`), a fraction remainder, a second
   count phrase as remainder, and a digit
+  fraction remainder stayed distinct —
+  residual then. (12:44 Dec 19 hardening) Per
+  plus a digit-ordinal or compound bare-scale
+  divisor folds to its exact quotient: `480
+  per twenty-fourth` divided, but `480 per
+  24th`, `480 per minus 24th`, `480 per
+  hundred thousand`, and `480 per minus
+  hundred thousand` folded piecewise to
+  `480-per-24` / `480-per-hundred-thousand` —
+  `prism-480 per 24th` was a different identity
+  from `prism-20` and a blocked member
+  submitted under that status key, and a
+  falsified `margin > 20` retuned as `> 480
+  per 24th` — now a number plus (parts) per
+  plus a digit ordinal (any suffix,
+  fail-closed) or a compound bare scale
+  (strictly increasing scales multiply; an
+  `and` plus ordinal tail adds, `per hundred
+  and first` = 101) divides exactly (`480 per
+  24th` = 20, `480 per hundred thousand` =
+  0.0048, `480 per minus 24th` = -20), signed
+  or unsigned, carried to the division pass as
+  the same sentinel exact value, stripped from
+  caller text first (so a literal `per 24` /
+  `per 200` stays piecewise and a forged
+  sentinel cannot mint a divisor), and the
+  quotient flows through the numeric passes
+  (`480 per hundred thousand percent` =
+  0.000048, `60% per 24th` = 0.025), while
+  distinct values and lookalikes (`480 per
+  25th`, a bare `per 24th`, `per 0th`, `per
+  24ths`, `per hundred thousands`, `per
+  24th-rate`, `per hundred thousand dozen`, a
+  descending/equal scale chain, `per hundred
+  and one`, a remainder after the divisor)
+  stay distinct. A digit-coefficient scale
+  divisor (`480 per 2 hundred`), a
+  thousands-grouped digit ordinal (`480 per
+  1,000th`), a fraction remainder, a second
+  count phrase as remainder, and a digit
   fraction remainder stay distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
@@ -685,6 +725,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 293 tests.
+`python3 -m unittest discover -s tests -v` — 299 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

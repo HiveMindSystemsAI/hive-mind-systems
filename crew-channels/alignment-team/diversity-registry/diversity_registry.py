@@ -1860,6 +1860,78 @@ def _canonical(value):
     oh-for-zero, ordinal plurals/adverbs (firsts,
     firstly), and Vai/runic homoglyphs still differ
     -- noted, not claimed fixed.
+
+    12:44 (Dec 19): per plus a digit-ordinal or
+    compound bare-scale divisor folds to its exact
+    quotient. The residual named at 12:14: "480
+    per twenty-fourth" and "480 per hundred"
+    divide, but "480 per 24th", "480 per minus
+    24th", "480 per hundred thousand", and "480
+    per minus hundred thousand" folded piecewise
+    to 480-per-24 / 480-per-hundred-thousand
+    (probe: all 12 digit-ordinal gate trials
+    accepted; "480 per two hundred" already
+    divided and was refused): a status key
+    "prism-480 per 24th" never matched member
+    "prism-20" and the blocked member submitted;
+    seed/struct spelled that way duplicated
+    seed-20/struct-20; a lane claimed twice as
+    lane-480 per 24th; a falsified "margin > 20"
+    retuned as "> 480 per 24th" (fingerprint
+    "margin>480per24"); a digit-ordinal twin
+    split the tie streak; "phoenix-20" plus its
+    twin took two blind seats. Now a number plus
+    (parts) per plus a digit ordinal (any suffix,
+    fail-closed: per 24st, per 2th; per 0.5th =
+    960) or a compound bare scale (strictly
+    increasing scales multiply: per hundred
+    thousand = 100000, per thousand million; an
+    "and" plus ordinal tail adds: per hundred
+    and first = 101) divides exactly -- 480 per
+    24th = 20, 480 per hundred thousand =
+    0.0048, 480 per minus 24th = -20, 480 per
+    minus hundred thousand = -0.0048 -- signed
+    or unsigned, hyphen joining, a spelled or
+    percent numerator too (four hundred eighty
+    per 24th = 20, 60% per hundred thousand =
+    0.000006), chained per (480 per 24th per
+    pair = 10, 480 per 24th per 2nd = 10), and
+    the quotient flows through the numeric
+    passes (480 per hundred thousand percent =
+    0.000048), carried to the per-count pass as
+    the same sentinel exact value (stripped from
+    caller text first, so a forged sentinel
+    spells back piecewise and a literal per 24 /
+    per 200 stays piecewise). Distinct values
+    (20 vs 480 per 25th, > 20 vs > -20 in the
+    fingerprint) stay distinct, and lookalikes
+    stay piecewise: a bare per 24th / per
+    hundred thousand with no numerator, per 0th,
+    per 24thx, plurals (per 24ths, per hundred
+    thousands), a hyphen/count/scale tail (per
+    24th-rate, per 24th dozen, per hundred
+    thousand dozen, per 24th thousand), a
+    descending or equal scale chain (per
+    thousand hundred, per hundred hundred), a
+    cardinal remainder (per hundred and one =
+    4-8-and-1 in canonical form), a double sign,
+    and a remainder after the divisor. Residual:
+    a digit-coefficient scale divisor (480 per
+    2 hundred, per minus 2 thousand), a
+    thousands-grouped digit ordinal (480 per
+    1,000th), a fraction remainder (a dozen and
+    a half -- 12.5 or 18, no one exact reading),
+    a second count phrase as remainder, a digit
+    fraction remainder, a thousands-grouped
+    digit remainder, crossed P, squared second
+    screen, squared CJK/katakana, prefix Arabic
+    percent, hex floats (0x1.8p1), exponents
+    past 999, dotted version chains, the numeral
+    reading of "mix" (1009), a bare scale word
+    (hundred alone, hundred and first),
+    oh-for-zero, ordinal plurals/adverbs
+    (firsts, firstly), and Vai/runic homoglyphs
+    still differ -- noted, not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -2745,6 +2817,9 @@ def _fold_number_words(text):
                     or word(j) in _ORDINAL_UNITS
                     or word(j) in _ORDINAL_TENS
                     or word(j) in _ORDINAL_SCALES
+                    or (word(j) in ("st", "nd", "rd", "th")
+                        and tokens[j][1]
+                        and text[tokens[j][1] - 1].isdigit())
                     or word(j) in (
                         "hundred", "dozen", "gross",
                         "score", "pair", "century",
@@ -3072,6 +3147,90 @@ def _fold_number_words(text):
                                     sign * value, k,
                                     tokens[k - 1][2])
                 if divisor is None and unit is None:
+                    # Digit-ordinal divisor (12:44):
+                    # per 24th, per minus 24th, per
+                    # -24th, per 2nd -- the digit
+                    # ordinal alone folds to a literal
+                    # per 24, which stays piecewise, so
+                    # the exact value rides the same
+                    # sentinel, signed or unsigned. Any
+                    # suffix folds after any number
+                    # (per 24st, per 2th), fail-closed
+                    # like the digit-ordinal pass. Not
+                    # claimed: zeroth (per 0th, no exact
+                    # quotient), a plural/lookalike
+                    # tail (per 24ths, per 24thx), a
+                    # hyphen/count/scale/denominator
+                    # tail (per 24th-rate, per 24th
+                    # dozen), a fraction/percent/
+                    # thousands tail (per 24th/2,
+                    # per 1,000th), or a double sign
+                    # (per minus -24th -- the digit
+                    # match refuses it).
+                    digit_ord = re.match(
+                        digit_prefix
+                        + r"([0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
+                        r"(?:st|nd|rd|th)",
+                        text[digit_at:])
+                    if digit_ord is not None:
+                        end = digit_at + digit_ord.end()
+                        tail = text[end:end + 2]
+                        k = s + 1 if s < len(tokens) \
+                            and tokens[s][1] < end \
+                            <= tokens[s][2] else s
+                        composing = k < len(tokens) \
+                            and tokens[k][1] >= end \
+                            and (text[end:tokens[k][1]]
+                                 .isspace()
+                                 or text[end:tokens[k][1]]
+                                 in ("-", "_")) \
+                            and (count_unit(k) is not None
+                                 or denominator(k)
+                                 is not None
+                                 or word(k)
+                                 in _NUMBER_SCALES
+                                 or word(k) in (
+                                     "hundred", "point",
+                                     "st", "nd", "rd",
+                                     "th")
+                                 or (word(k) is not None
+                                     and word(k).startswith((
+                                         "dozen", "gross",
+                                         "score", "pair",
+                                         "century",
+                                         "myriad", "baker",
+                                         "hundred",
+                                         "thousand",
+                                         "million",
+                                         "billion",
+                                         "trillion",
+                                         "quadrillion"))))
+                        hyphen_tail = k < len(tokens) \
+                            and text[end:tokens[k][1]] \
+                            in ("-", "_") \
+                            and word(k) not in (
+                                "percent", "permille",
+                                "per", "part", "parts")
+                        if Fraction(digit_ord.group(1)) \
+                                and not composing \
+                                and not hyphen_tail \
+                                and not tail[:1].isalnum() \
+                                and tail[:1] not in (
+                                    "/", "\u2044",
+                                    "\u2215", "\u00f7",
+                                    "%", "\u066a",
+                                    "\u2030", "\u2031",
+                                    ":") \
+                                and not (len(tail) == 2
+                                         and tail[0] in
+                                         ".,_'"
+                                         and tail[1]
+                                         .isdigit()):
+                            divisor = (
+                                sign * Fraction(
+                                    digit_ord.group(1)),
+                                k, end)
+                if divisor is None and unit is None:
                     # Ordinal / bare-scale divisor
                     # (12:14): per twenty-fourth, per
                     # minus twenty-fourth, per first,
@@ -3110,10 +3269,44 @@ def _fold_number_words(text):
                     parsed = ordinal_at(s)
                     if parsed is None and word(s) in (
                             "hundred", *_NUMBER_SCALES):
-                        parsed = (Fraction(
-                            100 if word(s) == "hundred"
-                            else _NUMBER_SCALES[word(s)]),
-                            s + 1)
+                        # Compound bare-scale divisor
+                        # (12:44): per hundred thousand
+                        # = 100000, per thousand
+                        # million, per hundred and
+                        # first = 101 -- strictly
+                        # increasing bare scales
+                        # multiply, and an "and" plus
+                        # ordinal tail adds. A
+                        # descending/equal chain (per
+                        # thousand hundred, per
+                        # hundred hundred) is not
+                        # claimed: the stem tail below
+                        # refuses it. A cardinal
+                        # remainder (per hundred and
+                        # one) stays a remainder.
+                        def bare_scale(w):
+                            return 100 if w == "hundred" \
+                                else _NUMBER_SCALES[w]
+                        value = bare_scale(word(s))
+                        last, k = value, s + 1
+                        while word(k) in (
+                                "hundred",
+                                *_NUMBER_SCALES) \
+                                and bare_scale(word(k)) \
+                                > last \
+                                and divisor_joined(k + 1):
+                            value *= bare_scale(word(k))
+                            last = bare_scale(word(k))
+                            k += 1
+                        if word(k) == "and" \
+                                and divisor_joined(k + 1):
+                            tail_ord = ordinal_tail(k + 1)
+                            if tail_ord is not None \
+                                    and divisor_joined(
+                                        tail_ord[1]):
+                                value += tail_ord[0]
+                                k = tail_ord[1]
+                        parsed = (Fraction(value), k)
                     if parsed is not None and parsed[0] \
                             and divisor_joined(parsed[1]):
                         value, k = parsed
