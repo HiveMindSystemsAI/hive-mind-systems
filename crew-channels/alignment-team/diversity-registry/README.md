@@ -143,7 +143,16 @@ were prose there are now enforced in code.
   falsified `margin > 0.5` retuned as `margin > ½`
   (fingerprint `margin>12`) — now a digit-slash-digit fraction
   folds to its exact value, while distinct values, division by
-  zero, and slash chains (dates) stay distinct. A second
+  zero, and slash chains (dates) stay distinct. (00:14 Dec 19
+  hardening) Percent spellings fold to their value: 50% is
+  0.5, 500‰/5000‱ likewise, but the sign survived as
+  punctuation — `prism50%` was a different identity from
+  `prism0.5` and a blocked member submitted under that status
+  key, and a falsified `margin > 0.5` retuned as
+  `margin > 50%` — now a number plus percent/permille/
+  per-ten-thousand sign (Arabic percent included) folds to
+  its exact value, while distinct values, compact modulo
+  (`50%5`), and sign chains stay distinct. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -199,6 +208,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 143 tests.
+`python3 -m unittest discover -s tests -v` — 149 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

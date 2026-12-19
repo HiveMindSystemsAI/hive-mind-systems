@@ -587,6 +587,34 @@ def _canonical(value):
     CJK/katakana, mixed numbers (1 1/2), scientific/hex/percent
     spellings, dotted version chains, and Vai/runic homoglyphs
     still differ -- noted, not claimed fixed.
+
+    00:14 (Dec 19): percent spellings fold to their value. The
+    percent residual named since 17:44: 50% is the value 0.5,
+    500 permille and 5000 per-ten-thousand likewise, but the
+    numeric fold folded only the digit spelling and the sign
+    survived as punctuation (probe): a status key "prism50%"
+    normalized to "prism50", never matched member "prism0.5",
+    and the blocked member submitted; seed/struct spelled
+    50%/25-fullwidth-percent duplicated seed-0.5/struct-0.25
+    (and 500 permille duplicated seed-0.5); a lane claimed
+    twice as lane50%; a falsified "margin > 0.5" retuned as
+    "margin > 50%" (fingerprint "margin>50%", the sign kept as
+    a claim symbol) and as "margin > 500 permille"; a twin
+    split the tie streak; "phoenix0.5" plus its percent twin
+    took two blind seats. Now _normalize_numbers folds a
+    number plus percent/permille/per-ten-thousand sign (Arabic
+    percent included; fullwidth/small percent NFKC-fold to %)
+    to its exact value, after fractions and thousands so
+    1/2% = 0.005 and 1,000% = 10; distinct values (0.5 vs 5%,
+    > 0.5 vs > 25%) stay distinct, and compact modulo (50%5),
+    sign chains (50%%), and dotted chains (1.5.2%) are left
+    untouched rather than half-folded. Fail-closed tradeoff:
+    a percent label (50%) is one identity with its value
+    (0.5). Residual: crossed P, squared second screen, squared
+    CJK/katakana, mixed numbers (1 1/2), the percent word
+    (50 percent), prefix Arabic percent, scientific/hex
+    spellings, dotted version chains, and Vai/runic homoglyphs
+    still differ -- noted, not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -626,8 +654,23 @@ _FRACTION = re.compile(
     r"(?![0-9])(?!\s*[/\u2044\u2215\u00f7]\s*[0-9])")
 
 
-def _fraction_skeleton(match):
-    """Exact decimal spelling of a fraction's value.
+# One percent token (00:14): number, optional space, percent /
+# permille / per-ten-thousand sign (fullwidth/small percent
+# NFKC-fold to % before this; Arabic percent does not). Guards
+# keep compact modulo (50%5), sign chains (50%%), dotted chains
+# (1.5.2%), and separator-joined pairs (1,05%) untouched rather
+# than half-folded.
+_PERCENT = re.compile(
+    r"(?<![0-9.])(?<!\d[,_'])"
+    r"([0-9]+(?:\.[0-9]+)?|\.[0-9]+)\s*"
+    r"([%\u066a\u2030\u2031])"
+    r"(?![0-9%\u066a\u2030\u2031])")
+_PERCENT_DIVISORS = {"%": 100, "\u066a": 100,
+                     "\u2030": 1000, "\u2031": 10000}
+
+
+def _value_skeleton(value):
+    """Exact decimal spelling of a Fraction's value.
 
     Terminating values spell exactly (1/8 -> "0.125", however
     large); non-terminating values spell as the shortest float
@@ -636,10 +679,6 @@ def _fraction_skeleton(match):
     the two spellings collide fail-closed. Distinct values keep
     distinct skeletons.
     """
-    value = Fraction(match.group(1)) / Fraction(match.group(2)) \
-        if Fraction(match.group(2)) else None
-    if value is None:
-        return match.group(0)
     if value.denominator == 1:
         return str(value.numerator)
     den, twos, fives = value.denominator, 0, 0
@@ -657,10 +696,27 @@ def _fraction_skeleton(match):
     return f"{digits[:-scale]}.{digits[-scale:]}"
 
 
+def _fraction_skeleton(match):
+    denominator = Fraction(match.group(2))
+    if not denominator:
+        return match.group(0)
+    return _value_skeleton(Fraction(match.group(1)) / denominator)
+
+
+def _percent_skeleton(match):
+    # Percent values always terminate (divisor 100/1000/10000),
+    # so the exact spelling is the value: 50% -> "0.5".
+    return _value_skeleton(
+        Fraction(match.group(1)) / _PERCENT_DIVISORS[match.group(2)])
+
+
 def _normalize_numbers(text):
     text = _THOUSANDS.sub(
         lambda m: re.sub(r"[ ,_']", "", m.group(1)), text)
     text = _FRACTION.sub(_fraction_skeleton, text)
+    # After fractions, so 1/2% folds 0.5% -> 0.005; thousands
+    # already folded, so 1,000% -> 1000% -> 10.
+    text = _PERCENT.sub(_percent_skeleton, text)
 
     def repl(match):
         whole, frac, bare, plain = match.groups()

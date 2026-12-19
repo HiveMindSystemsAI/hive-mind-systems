@@ -1917,5 +1917,87 @@ class TestFractionSpellings2344(unittest.TestCase):
         self.assertEqual(out["falsifier"], f"margin > {self.QUARTER}")
 
 
+class TestPercentSpellings0014(unittest.TestCase):
+    """00:14 (Dec 19): percent spellings fold to their value.
+
+    50% is the value 0.5, 500 permille and 5000
+    per-ten-thousand likewise, but the numeric fold folded
+    only the digit spelling and the sign survived as
+    punctuation -- the residual named since 17:44. In a
+    falsifier the percent sign was kept as a claim symbol,
+    fingerprinting "margin > 50%" as "margin>50%".
+    """
+
+    # (spelling, value) across percent/permille forms.
+    FORMS = (
+        ("50%", "0.5"), ("25\uff05", "0.25"), ("75\ufe6a", "0.75"),
+        ("50\u066a", "0.5"), ("12.5%", "0.125"), ("5%", "0.05"),
+        ("100%", "1"), ("1,000%", "10"), ("1/2%", "0.005"),
+        ("500\u2030", "0.5"), ("250\u2030", "0.25"),
+        ("5000\u2031", "0.5"), ("50 %", "0.5"), (".5%", "0.005"),
+    )
+
+    def test_percent_spellings_fold_to_value(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError, msg=spelling):
+                b.claim("lane-c", f"seed-{spelling}", "struct")
+
+    def test_duplicate_basin_and_lane_percent_refused(self):
+        b = BasinRegistry()
+        b.claim("lane0.5", "seed-0.5", "struct-0.25")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-50%", "struct-25\uff05")
+        with self.assertRaises(ValueError):
+            b.claim("lane50%", "seed-2", "struct-2")
+
+    def test_blocked_member_percent_status_key_still_gates(self):
+        r = BlindRound(["phoenix", "prism0.5"],
+                       statuses={"prism50%": "blocked"})
+        with self.assertRaises(ValueError):
+            r.submit("prism0.5", "proposal")
+
+    def test_retune_same_falsifier_percent_refused(self):
+        for spelling in ("50%", "500\u2030", "5000\u2031"):
+            h = HypothesisRegistry()
+            h.register("chaos", "margin > 0.5")
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError, msg=spelling):
+                h.register("chaos", f"margin > {spelling}")
+
+    def test_hypothesis_twin_and_blind_seats_percent_refused(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box0.5", "falsifier one")
+        h.record("box0.5", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box50%", "falsifier one")
+        self.assertEqual(
+            h.record("box50%", "tie")["status"], "retired-ties")
+        self.assertFalse(h.is_active("box0.5"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix0.5", "phoenix50%"])
+
+    def test_distinct_values_and_modulo_stay_distinct(self):
+        # Distinct percent values are distinct identities.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-0.5", "struct")
+        out = b.claim("lane-c", "seed-5%", "struct")  # 0.05
+        self.assertEqual(out["seed_family"], "seed-0-05")
+        # Compact modulo has no percent value; left as spelled.
+        out = b.claim("lane-d", "seed-50%5", "struct")
+        self.assertEqual(out["seed_family"], "seed-50-5")
+        # Sign chains are not half-folded.
+        out = b.claim("lane-e", "seed-50%%", "struct")
+        self.assertEqual(out["seed_family"], "seed-50")
+        # Distinct falsifier still allowed, stored verbatim.
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 0.5")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > 25%")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"], "margin > 25%")
+
+
 if __name__ == "__main__":
     unittest.main()
