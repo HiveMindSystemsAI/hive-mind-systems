@@ -92,8 +92,8 @@ were prose there are now enforced in code.
   so they vanished as non-alphanumeric (`pris` + negative-circled
   M normalized to `pris`) and a blocked member submitted under
   that status key — now the three A-Z ranges fold to their
-  letter, while multi-letter squared words (FREE, OK) and
-  parenthesized letters stay distinct. (21:44 hardening)
+  letter, while parenthesized letters stay distinct.
+  (21:44 hardening)
   Enclosed digits NFKC does not fold fold too: NFKC folds
   circled digits 0-20, parenthesized digits, and
   digit-full-stop to their value, but leaves negative circled
@@ -113,7 +113,19 @@ were prose there are now enforced in code.
   was a different identity from `prism1` and a blocked member
   submitted under that status key — now Nd/No/Nl share one
   numeric-skeleton fold, while distinct values and number
-  ideographs in letter categories (CJK one) stay distinct. A second
+  ideographs in letter categories (CJK one) stay distinct.
+  (22:44 hardening) Multi-letter squared words fold to the word
+  they render: NFKC folds squared HV/MV/SD/SS/PPV/WC but leaves
+  negative squared IC/PA/SA/AB/WC, squared CL/COOL/FREE/ID/NEW/
+  NG/OK/SOS/UP!/VS, and the broadcast squared forms (3D, 2K/4K/
+  8K, 5.1/7.1/22.2, 60P/120P, small d, HC, HDR, HI-RES,
+  LOSSLESS, SHV, UHD, VOD) as symbols, so they vanished as
+  non-alphanumeric — `prism` + squared FREE normalized to
+  `prism`, so a status key spelled that way never matched
+  member `prismfree` and the blocked member submitted — now
+  the 32 forms fold to their word, while distinct words
+  (FREE vs OK), crossed P, and squared second screen stay
+  distinct. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -169,6 +181,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 125 tests.
+`python3 -m unittest discover -s tests -v` — 131 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

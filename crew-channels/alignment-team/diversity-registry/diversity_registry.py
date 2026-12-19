@@ -154,12 +154,47 @@ _CONFUSABLES = str.maketrans({
 # "pris", an all-enclosed PRISM was refused as empty) and every
 # gate saw a different identity. Fold all three A-Z ranges to
 # their letter, the same skeleton NFKC already gives the circled/
-# squared forms. Multi-letter squared words (OK, SOS, FREE),
-# crossed P, and parenthesized letters (NFKC "(p)") stay
-# distinct -- residual, noted not claimed fixed.
+# squared forms. Crossed P and parenthesized letters (NFKC "(p)")
+# stay distinct -- residual, noted not claimed fixed.
+# (22:44: multi-letter squared words fold in the table below.)
 _CONFUSABLES.update(
     {base + i: chr(ord("a") + i)
      for base in (0x1F150, 0x1F170, 0x1F1E6) for i in range(26)})
+
+# Multi-letter squared words NFKC does not fold (22:44 probe).
+# NFKC folds squared HV/MV/SD/SS/PPV/WC (U+1F14A..) to their
+# letters, but leaves the negative squared words (IC/PA/SA/AB/
+# WC), the squared emoji words (CL/COOL/FREE/ID/NEW/NG/OK/SOS/
+# UP!/VS), and the broadcast squared forms (3D, 2K/4K/8K, 5.1/
+# 7.1/22.2, 60P/120P, small d, HC, HDR, HI-RES, LOSSLESS, SHV,
+# UHD, VOD) as category-So symbols -- so they vanished as
+# non-alphanumeric: "prism" + squared FREE normalized to
+# "prism", so a status key spelled that way never matched
+# member "prismfree" and the blocked member submitted;
+# seed/struct spelled with squared FREE/OK duplicated
+# seed-free/struct-ok as plain seed/struct; a falsified
+# "free > 0" retuned as squared-FREE "> 0". Fold each to the
+# word it renders, the same skeleton NFKC already gives the
+# HV..WC forms; _normalize_numbers then treats 5.1/22.2 as
+# numbers. Distinct words (FREE vs OK) stay distinct. Crossed
+# P (a no-parking sign, not the letter P), squared second
+# screen (no plain-text spelling), squared CJK/katakana, and
+# parenthesized letters stay distinct -- residual, noted not
+# claimed fixed.
+_CONFUSABLES.update({
+    0x1F18B: "ic", 0x1F18C: "pa", 0x1F18D: "sa", 0x1F18E: "ab",
+    0x1F18F: "wc",
+    0x1F191: "cl", 0x1F192: "cool", 0x1F193: "free",
+    0x1F194: "id", 0x1F195: "new", 0x1F196: "ng",
+    0x1F197: "ok", 0x1F198: "sos", 0x1F199: "up",
+    0x1F19A: "vs",
+    0x1F19B: "3d", 0x1F19D: "2k", 0x1F19E: "4k", 0x1F19F: "8k",
+    0x1F1A0: "5.1", 0x1F1A1: "7.1", 0x1F1A2: "22.2",
+    0x1F1A3: "60p", 0x1F1A4: "120p", 0x1F1A5: "d",
+    0x1F1A6: "hc", 0x1F1A7: "hdr", 0x1F1A8: "hi-res",
+    0x1F1A9: "lossless", 0x1F1AA: "shv", 0x1F1AB: "uhd",
+    0x1F1AC: "vod",
+})
 
 # Enclosed digits NFKC does not fold (21:44 probe). NFKC folds
 # circled digits 0-20, parenthesized digits, and digit-full-stop
@@ -481,6 +516,28 @@ def _canonical(value):
     "1/2" (fraction spelling, prior residual), Vai/runic
     homoglyphs, and squared words still differ -- noted, not
     claimed fixed.
+
+    22:44: multi-letter squared words fold to the word they
+    render. NFKC folds squared HV/MV/SD/SS/PPV/WC but leaves
+    negative squared IC/PA/SA/AB/WC, squared CL/COOL/FREE/ID/
+    NEW/NG/OK/SOS/UP!/VS, and the broadcast squared forms
+    (3D, 2K/4K/8K, 5.1/7.1/22.2, 60P/120P, small d, HC, HDR,
+    HI-RES, LOSSLESS, SHV, UHD, VOD) as So symbols, so they
+    vanished as non-alphanumeric (probe): a status key
+    "prism" + squared FREE normalized to "prism" and never
+    matched member "prismfree", so the blocked member
+    submitted; seed/struct spelled with squared FREE/OK
+    duplicated seed-free/struct-ok as plain seed/struct; a
+    lane claimed twice under squared FREE; a falsified
+    "free > 0" retuned as squared-FREE "> 0"; a squared-word
+    twin split the tie streak; "phoenixfree" plus its
+    squared twin took two blind seats. Now the 32 forms fold
+    in _CONFUSABLES, while distinct words (FREE vs OK, a
+    "free > 0" vs squared-OK "> 0" falsifier) stay distinct.
+    Residual: crossed P, squared second screen, squared
+    CJK/katakana, CJK number ideographs, vulgar-fraction
+    spelling, and Vai/runic homoglyphs still differ -- noted,
+    not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))

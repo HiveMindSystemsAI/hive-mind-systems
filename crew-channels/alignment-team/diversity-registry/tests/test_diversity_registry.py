@@ -1432,11 +1432,13 @@ class TestEnclosedLetters2114(unittest.TestCase):
             BlindRound(["phoenix", "phoeni" + self.X])
 
     def test_nonletter_enclosed_stays_distinct(self):
-        # Multi-letter squared words are not single letters.
+        # Crossed P is a no-parking sign, not the letter P
+        # (residual); multi-letter squared words fold since
+        # 22:44, covered by TestSquaredWords2244 below.
         b = BasinRegistry()
-        b.claim("lane-a", "seed-\U0001f193", "struct")  # squared FREE
-        out = b.claim("lane-c", "seed-free", "struct")
-        self.assertEqual(out["seed_family"], "seed-free")
+        b.claim("lane-a", "seed-\U0001f18a", "struct")  # crossed P
+        out = b.claim("lane-c", "seed-p", "struct")
+        self.assertEqual(out["seed_family"], "seed-p")
         # Distinct falsifier still allowed, stored verbatim.
         h = HypothesisRegistry()
         h.register("chaos", "box > 0")
@@ -1634,6 +1636,106 @@ class TestNumberForms2214(unittest.TestCase):
         out = h.register("chaos", f"margin > {self.ONE}")
         self.assertEqual(out["version"], 2)
         self.assertEqual(out["falsifier"], f"margin > {self.ONE}")
+
+
+class TestSquaredWords2244(unittest.TestCase):
+    """22:44: multi-letter squared words fold to their word.
+
+    NFKC folds squared HV/MV/SD/SS/PPV/WC but leaves negative
+    squared IC/PA/SA/AB/WC, squared CL/COOL/FREE/ID/NEW/NG/OK/
+    SOS/UP!/VS, and the broadcast squared forms (3D, 2K/4K/8K,
+    5.1/7.1/22.2, 60P/120P, small d, HC, HDR, HI-RES, LOSSLESS,
+    SHV, UHD, VOD) as So symbols, so they vanished as
+    non-alphanumeric at every gate -- the residual named in
+    the 21:14/22:14 notes.
+    """
+
+    FREE = "\U0001f193"   # squared FREE
+    OK = "\U0001f197"     # squared OK
+    WORDS = {
+        0x1F18B: "ic", 0x1F18C: "pa", 0x1F18D: "sa",
+        0x1F18E: "ab", 0x1F18F: "wc",
+        0x1F191: "cl", 0x1F192: "cool", 0x1F193: "free",
+        0x1F194: "id", 0x1F195: "new", 0x1F196: "ng",
+        0x1F197: "ok", 0x1F198: "sos", 0x1F199: "up",
+        0x1F19A: "vs",
+        0x1F19B: "3d", 0x1F19D: "2k", 0x1F19E: "4k",
+        0x1F19F: "8k", 0x1F1A0: "5.1", 0x1F1A1: "7.1",
+        0x1F1A2: "22.2", 0x1F1A3: "60p", 0x1F1A4: "120p",
+        0x1F1A5: "d", 0x1F1A6: "hc", 0x1F1A7: "hdr",
+        0x1F1A8: "hi-res", 0x1F1A9: "lossless",
+        0x1F1AA: "shv", 0x1F1AB: "uhd", 0x1F1AC: "vod",
+    }
+
+    def test_every_squared_word_folds(self):
+        for cp, word in self.WORDS.items():
+            b = BasinRegistry()
+            b.claim("lane-a", "seed-" + word, "struct")
+            with self.assertRaises(ValueError, msg=hex(cp)):
+                b.claim("lane-c", "seed-" + chr(cp), "struct")
+
+    def test_duplicate_basin_and_lane_squared_word_refused(self):
+        b = BasinRegistry()
+        b.claim("lanefree", "seed-free", "struct-ok")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-" + self.FREE,
+                    "struct-" + self.OK)
+        with self.assertRaises(ValueError):
+            b.claim("lane" + self.FREE, "seed-2", "struct-2")
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-8k", "struct-5.1")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-\U0001f19f",
+                    "struct-\U0001f1a0")
+
+    def test_blocked_member_squared_word_status_key_still_gates(self):
+        r = BlindRound(["phoenix", "prismfree"],
+                       statuses={"prism" + self.FREE: "blocked"})
+        with self.assertRaises(ValueError):
+            r.submit("prismfree", "proposal")
+        # A squared word alone is the member, not an empty name.
+        r = BlindRound(["free"], statuses={self.FREE: "blocked"})
+        with self.assertRaises(ValueError):
+            r.submit("free", "proposal")
+
+    def test_retune_same_falsifier_squared_word_refused(self):
+        h = HypothesisRegistry()
+        h.register("chaos", "free > 0")
+        h.record("chaos", "falsified")
+        with self.assertRaises(ValueError):
+            h.register("chaos", f"{self.FREE} > 0")
+
+    def test_hypothesis_twin_and_blind_seats_squared_word_refused(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("boxfree", "falsifier one")
+        h.record("boxfree", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box" + self.FREE, "falsifier one")
+        self.assertEqual(
+            h.record("box" + self.FREE, "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("boxfree"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenixfree", "phoenix" + self.FREE])
+
+    def test_distinct_words_and_residuals_stay_distinct(self):
+        # Distinct squared words are distinct identities.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-free", "struct")
+        out = b.claim("lane-c", "seed-" + self.OK, "struct")
+        self.assertEqual(out["seed_family"], "seed-ok")
+        # Crossed P and squared second screen are not folded
+        # (residual): they stay their own (vanishing) identity,
+        # distinct from seed-p.
+        out = b.claim("lane-d", "seed-\U0001f18a", "struct")
+        self.assertEqual(out["seed_family"], "seed")
+        # Distinct falsifier still allowed, stored verbatim.
+        h = HypothesisRegistry()
+        h.register("chaos", "free > 0")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", f"{self.OK} > 0")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"], f"{self.OK} > 0")
 
 
 if __name__ == "__main__":
