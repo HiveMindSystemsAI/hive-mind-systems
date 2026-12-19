@@ -70,7 +70,15 @@ were prose there are now enforced in code.
   blocked member submitted — now the eleven small lookalikes
   fold (capitals through casefold, capital tiwn/liwn to s/l
   before it), while non-lookalike Armenian (ben, da, zhe) stays
-  distinct. A second
+  distinct. (20:14 hardening) Cherokee homoglyphs fold too: the
+  syllabary borrowed Latin shapes (go/yv/tli/a/gv/nah/mi/gu/
+  tso/tle/lu/tlv/e/du/i/tse/la/gi/no render A B C D E G H J K L
+  M P R S T V W Y Z; si/tsu/ni/yo/v render b/d/h/h/i), so a
+  `prisᎷ` status key never matched member `prism` and a blocked
+  member submitted — now the 33 capital-form lookalikes fold
+  (Cherokee small letters casefold up to the capital form, so
+  both cases fold), while non-lookalike Cherokee (ka, he, qua)
+  and digit lookalikes (se = 4, wv = 6) stay distinct. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -126,6 +134,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 95 tests.
+`python3 -m unittest discover -s tests -v` — 101 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

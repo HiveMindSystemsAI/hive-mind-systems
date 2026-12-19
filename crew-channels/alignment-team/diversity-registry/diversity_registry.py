@@ -98,6 +98,29 @@ _CONFUSABLES = str.maketrans({
     "\u0561": "w", "\u0565": "t", "\u0566": "q", "\u0570": "h",
     "\u0575": "j", "\u0578": "n", "\u057c": "n", "\u057d": "u",
     "\u0581": "g", "\u0584": "p", "\u0585": "o",
+    # Cherokee letters that render as Latin ones (20:14 probe).
+    # Sequoyah's syllabary borrowed Latin/Greek shapes, and the
+    # Unicode confusables data maps Cherokee go/yv/tli/a/gv/nah/
+    # mi/gu/tso/tle/lu/tlv/e/du/i/tse/la/gi/no to Latin capitals
+    # A B C D E G H J K L M P R S T V W Y Z, si/tsu/ni/yo/v to
+    # small b/d/h/h/i, and sv/mu/ta/tsa/wa/yu/lo/de/tla to the
+    # same glyphs as e/gi/la/nah/nah/nah/nah/du/tle (so r/y/w/
+    # g/g/g/g/s/l). Cherokee casefold is unusual: capitals fold
+    # to themselves and small letters (U+AB70 block) fold UP to
+    # the capital form, so keying the capital forms here covers
+    # both cases. Digit lookalikes (se = 4, wv = 6) stay distinct
+    # by the standing digit-lookalike rule; non-lookalike
+    # Cherokee (ka, he, qua) stays distinct.
+    "\u13aa": "a", "\u13f4": "b", "\u13df": "c", "\u13a0": "d",
+    "\u13ac": "e", "\u13c0": "g", "\u13bb": "h", "\u13ab": "j",
+    "\u13e6": "k", "\u13de": "l", "\u13b7": "m", "\u13e2": "p",
+    "\u13a1": "r", "\u13da": "s", "\u13a2": "t", "\u13e4": "v",
+    "\u13b3": "w", "\u13a9": "y", "\u13c3": "z",
+    "\u13cf": "b", "\u13e7": "d", "\u13c2": "h", "\u13f2": "h",
+    "\u13a5": "i",
+    "\u13d2": "r", "\u13bd": "y", "\u13d4": "w", "\u13e3": "g",
+    "\u13e9": "g", "\u13f3": "g", "\u13b6": "g", "\u13d5": "s",
+    "\u13dd": "l",
     # Latin-adjacent lookalikes NFKC/casefold leave alone
     "\u0131": "i", "\u0251": "a", "\u0261": "g", "\u0269": "i",
     # Small capitals
@@ -122,7 +145,7 @@ _CONFUSABLES = str.maketrans({
 # ua, which renders (and now maps to) "u". 19:44: Armenian capital
 # tiwn/liwn join it -- glyphs S/L, casefolding to small forms that
 # are not s/l lookalikes.
-# Residual: capital homoglyphs in other scripts (Cherokee, ...)
+# Residual: homoglyphs in other scripts (Canadian Aboriginal, ...)
 # still differ -- noted, not claimed fixed.
 _CAPITAL_CONFUSABLES = str.maketrans({
     "\u0392": "b",  # Beta
@@ -275,6 +298,27 @@ def _canonical(value):
     "s"/"l" before casefold, while non-lookalike Armenian (ben,
     da, zhe) stays distinct. Residual: Cherokee homoglyphs and
     the prior residuals still differ -- noted, not claimed fixed.
+
+    20:14: Cherokee homoglyphs fold too. The confusables table
+    covered Cyrillic/Greek/Coptic/Lisu/Armenian but not Cherokee,
+    whose syllabary borrowed Latin shapes (go/yv/tli/a/gv/nah/mi/
+    gu/tso/tle/lu/tlv/e/du/i/tse/la/gi/no render A B C D E G H J
+    K L M P R S T V W Y Z; si/tsu/ni/yo/v render b/d/h/h/i) --
+    probe: a status key "pris" + Cherokee lu (glyph M, visually
+    "prism") never matched member "prism", so the blocked member
+    submitted; seed/struct spelled with Cherokee lu/tlv
+    duplicated seed-m/struct-p; a lane claimed twice under
+    Cherokee mi; a falsified "margin > 0" retuned as Cherokee
+    "Margin > 0"; a Cherokee twin split the tie streak; "member"
+    plus its Cherokee twin took two blind seats. Cherokee
+    casefold maps small letters up to the capital form and
+    capitals to themselves, so the 33 capital-form lookalikes
+    (including sv/mu/ta/tsa/wa/yu/lo/de/tla, same glyphs as
+    e/gi/la/nah/du/tle) fold in _CONFUSABLES for both cases,
+    while non-lookalike Cherokee (ka, he, qua) and the digit
+    lookalikes (se = 4, wv = 6) stay distinct. Residual:
+    Canadian Aboriginal homoglyphs and the prior residuals
+    still differ -- noted, not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))

@@ -1185,5 +1185,100 @@ class TestArmenianConfusables1944(unittest.TestCase):
         self.assertEqual(out["falsifier"], f"fails if {self.N}one < 0")
 
 
+class TestCherokeeConfusables2014(unittest.TestCase):
+    """20:14 probe: Cherokee homoglyphs. The confusables table
+    covered Cyrillic/Greek/Coptic/Lisu/Armenian but not Cherokee,
+    whose syllabary borrowed Latin shapes (lu = M, mi = H,
+    go = A, gv = E, ...), so a Cherokee respelling was a
+    different identity at every gate."""
+
+    M = "\u13b7"  # Cherokee lu, glyph M
+    P = "\u13e2"  # Cherokee tlv, glyph P
+    H = "\u13bb"  # Cherokee mi, glyph H
+    A = "\u13aa"  # Cherokee go, glyph A
+    E = "\u13ac"  # Cherokee gv, glyph E
+    LOOKALIKES = {0x13AA: "a", 0x13F4: "b", 0x13DF: "c",
+                  0x13A0: "d", 0x13AC: "e", 0x13C0: "g",
+                  0x13BB: "h", 0x13AB: "j", 0x13E6: "k",
+                  0x13DE: "l", 0x13B7: "m", 0x13E2: "p",
+                  0x13A1: "r", 0x13DA: "s", 0x13A2: "t",
+                  0x13E4: "v", 0x13B3: "w", 0x13A9: "y",
+                  0x13C3: "z", 0x13CF: "b", 0x13E7: "d",
+                  0x13C2: "h", 0x13F2: "h", 0x13A5: "i",
+                  0x13D2: "r", 0x13BD: "y", 0x13D4: "w",
+                  0x13E3: "g", 0x13E9: "g", 0x13F3: "g",
+                  0x13B6: "g", 0x13D5: "s", 0x13DD: "l"}
+
+    def test_every_cherokee_lookalike_folds(self):
+        for cp, latin in self.LOOKALIKES.items():
+            b = BasinRegistry()
+            b.claim("lane-a", "seed-" + latin, "struct")
+            with self.assertRaises(ValueError, msg=hex(cp)):
+                b.claim("lane-b", "seed-" + chr(cp), "struct")
+        # Small letters casefold up to the capital form, so the
+        # small go/mi fold too.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-a", "struct-h")
+        with self.assertRaises(ValueError):
+            b.claim("lane-b", "seed-\uab7a", "struct-\uab8b")
+
+    def test_duplicate_basin_and_lane_cherokee_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-h", "seed-m", "struct-p")
+        with self.assertRaises(ValueError):
+            b.claim("lane-x", "seed-" + self.M, "struct-" + self.P)
+        with self.assertRaises(ValueError):
+            b.claim("lane-" + self.H, "seed-2", "struct-2")
+
+    def test_blocked_member_cherokee_status_key_still_gates(self):
+        r = BlindRound(["prism", "phoenix"],
+                       statuses={"pris" + self.M: "blocked"})
+        with self.assertRaises(ValueError):
+            r.submit("prism", "proposal")
+        # Status word spelled with Cherokee gv gates as blocked.
+        r = BlindRound(["prism"],
+                       statuses={"prism": "block" + self.E + "d"})
+        with self.assertRaises(ValueError):
+            r.submit("prism", "proposal")
+
+    def test_retune_same_falsifier_cherokee_refused(self):
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 0")
+        h.record("chaos", "falsified")
+        with self.assertRaises(ValueError):
+            h.register("chaos", f"{self.M}{self.A}rgin > 0")
+
+    def test_hypothesis_twin_and_blind_seats_cherokee_refused(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("margin", "falsifier one")
+        h.record("margin", "tie")
+        with self.assertRaises(ValueError):
+            h.register(self.M + "argin", "falsifier one")
+        self.assertEqual(
+            h.record(self.M + "argin", "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("margin"))
+        with self.assertRaises(ValueError):
+            BlindRound(["member", self.M + "ember"])
+
+    def test_nonlookalike_cherokee_stays_distinct(self):
+        # Ka/he/qua are not Latin letters; se/wv digit lookalikes
+        # (4/6) stay distinct by the digit-lookalike rule.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-\u13a7", "struct")   # ka
+        out = b.claim("lane-b", "seed-k", "struct")
+        self.assertEqual(out["seed_family"], "seed-k")
+        b.claim("lane-c", "seed-\u13ce", "struct")   # se, glyph 4
+        out = b.claim("lane-d", "seed-4", "struct")
+        self.assertEqual(out["seed_family"], "seed-4")
+        # Distinct falsifier still allowed, stored verbatim.
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 0")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", f"{self.M}{self.A}rgin < 0")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"], f"{self.M}{self.A}rgin < 0")
+
+
 if __name__ == "__main__":
     unittest.main()
