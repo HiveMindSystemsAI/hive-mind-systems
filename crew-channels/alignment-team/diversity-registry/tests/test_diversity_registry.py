@@ -2287,6 +2287,101 @@ class TestMixedPercentWord0144(unittest.TestCase):
         self.assertEqual(out["version"], 2)
         self.assertEqual(out["falsifier"], "margin > 1 1/3")
 
+class TestPermilleWord0214(unittest.TestCase):
+    """02:14 (Dec 19): the permille/permyriad words fold.
+
+    The signs folded since 00:14 (500 permille-sign = 0.5),
+    but the words survived as letters -- the residual named
+    at 01:44.
+    """
+
+    # (spelling, value) across permille/permyriad word forms.
+    FORMS = (
+        ("500 permille", "0.5"), ("500 per mille", "0.5"),
+        ("500permille", "0.5"), ("500 per-mille", "0.5"),
+        ("500 PERMILLE", "0.5"), ("500 permilles", "0.5"),
+        ("250 permille", "0.25"), ("1000 permille", "1"),
+        ("5000 permyriad", "0.5"), ("5000 per myriad", "0.5"),
+        ("5000 per-myriad", "0.5"), ("2500 per myriad", "0.25"),
+        ("0.5 permille", "0.0005"), ("1/2 permille", "0.0005"),
+        ("1 1/2 permille", "0.0015"),
+        ("500 p\u0435rmille", "0.5"),  # Cyrillic e renders e
+    )
+
+    def test_permille_word_folds_to_value(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError, msg=spelling):
+                b.claim("lane-c", f"seed-{spelling}", "struct")
+
+    def test_duplicate_basin_and_lane_permille_word_refused(self):
+        b = BasinRegistry()
+        b.claim("lane0.5", "seed-0.5", "struct-0.25")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-500 permille",
+                    "struct-250 per mille")
+        with self.assertRaises(ValueError):
+            b.claim("lane500 permille", "seed-2", "struct-2")
+
+    def test_blocked_member_permille_word_key_still_gates(self):
+        for member, key in (("prism0.5", "prism500 permille"),
+                            ("prism0.5", "prism500 per mille"),
+                            ("prism0.5", "prism5000 per myriad")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_permille_word_refused(self):
+        for spelling in ("500 permille", "500 per mille",
+                         "5000 per myriad"):
+            h = HypothesisRegistry()
+            h.register("chaos", "margin > 0.5")
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError, msg=spelling):
+                h.register("chaos", f"margin > {spelling}")
+
+    def test_hypothesis_twin_and_blind_seats_permille_refused(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box0.5", "falsifier one")
+        h.record("box0.5", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box500 permille", "falsifier one")
+        self.assertEqual(
+            h.record("box5000 per myriad", "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box0.5"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix0.5", "phoenix500 permille"])
+
+    def test_distinct_values_and_words_stay_distinct(self):
+        # Distinct permille values are distinct identities.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-0.5", "struct")
+        out = b.claim("lane-c", "seed-250 permille", "struct")
+        self.assertEqual(out["seed_family"], "seed-0-25")
+        out = b.claim("lane-d", "seed-5000 permille", "struct")
+        self.assertEqual(out["seed_family"], "seed-5")
+        # Lookalike words are not the permille word.
+        out = b.claim("lane-e", "seed-500 permill", "struct")
+        self.assertEqual(out["seed_family"], "seed-500-permill")
+        out = b.claim("lane-f", "seed-500 permilleage", "struct")
+        self.assertEqual(out["seed_family"],
+                         "seed-500-permilleage")
+        out = b.claim("lane-g", "seed-500 per million", "struct")
+        self.assertEqual(out["seed_family"],
+                         "seed-500-per-million")
+        # Distinct falsifier still allowed, stored verbatim.
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 0.5")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > 250 permille")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"],
+                         "margin > 250 permille")
+
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -711,6 +711,37 @@ def _canonical(value):
     999, dotted version chains, the permille word, and
     Vai/runic homoglyphs still differ -- noted, not claimed
     fixed.
+
+    02:14 (Dec 19): the permille/permyriad words fold to
+    their value. The permille-word residual named at 01:44:
+    the signs folded since 00:14 (500 permille-sign = 0.5,
+    5000 per-ten-thousand sign = 0.5), but the words survived
+    as letters (probe): a status key "prism500 permille"
+    never matched member "prism0.5" and the blocked member
+    submitted; seed/struct spelled 500 permille / 250 per
+    mille duplicated seed-0.5/struct-0.25; a lane claimed
+    twice as lane500 permille; a falsified "margin > 0.5"
+    retuned as "margin > 500 permille" (and "> 5000 per
+    myriad"); a permille-word twin split the tie streak;
+    "phoenix0.5" plus its permille twin took two blind
+    seats. Now _normalize_numbers folds a number plus the
+    word permille/per mille (divisor 1000) or permyriad/per
+    myriad (divisor 10000) -- joined, spaced, or hyphenated,
+    plural allowed, confusable letters already folded -- to
+    its exact value, after mixed/fractions/percent-word so
+    1 1/2 permille = 0.0015 and 1/2 permille = 0.0005;
+    distinct values (0.5 vs 250 permille, > 0.5 vs
+    > 250 permille) stay distinct, and lookalike words
+    (500 permill, 500 permilleage, 500 per million) are not
+    the permille word and stay words. Fail-closed tradeoff:
+    a permille-word label is one identity with its value.
+    Residual: crossed P, squared second screen, squared
+    CJK/katakana, prefix Arabic percent, hex floats
+    (0x1.8p1), exponents past 999, dotted version chains,
+    spelled-out numbers (fifty, one half), ordinal words
+    (1st), per-million/per-billion words, parts-per-thousand
+    phrasing, and Vai/runic homoglyphs still differ --
+    noted, not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -895,6 +926,27 @@ def _percent_word_skeleton(match):
     return _value_skeleton(Fraction(match.group(1)) / 100)
 
 
+# One permille/permyriad-word token (02:14): number, optional
+# space or hyphen, the word permille / per mille (divisor
+# 1000) or permyriad / per myriad (divisor 10000) -- the word
+# forms of the signs _PERCENT already folds. Plural allowed;
+# casefolded and confusable-folded by the time this runs, so
+# a Cyrillic-e spelling folds too. The trailing guard keeps
+# lookalike words (permill, permilleage, per million) from
+# half-folding; guards also keep dotted chains and
+# separator-joined pairs untouched.
+_PERMILLE_WORD = re.compile(
+    r"(?<![0-9.])(?<!\d[,_'])"
+    r"([0-9]+(?:\.[0-9]+)?|\.[0-9]+)[ \-]*"
+    r"(permille|per[ \-]+mille|permyriad|per[ \-]+myriad)s?"
+    r"(?![0-9a-z%\u066a\u2030\u2031])")
+
+
+def _permille_word_skeleton(match):
+    divisor = 10000 if "myriad" in match.group(2) else 1000
+    return _value_skeleton(Fraction(match.group(1)) / divisor)
+
+
 def _normalize_numbers(text):
     text = _THOUSANDS.sub(
         lambda m: re.sub(r"[ ,_']", "", m.group(1)), text)
@@ -917,6 +969,9 @@ def _normalize_numbers(text):
     # After mixed/fractions, so 1 1/2 percent -> 0.015 and
     # 1/2 percent -> 0.005.
     text = _PERCENT_WORD.sub(_percent_word_skeleton, text)
+    # After mixed/fractions, so 1 1/2 permille -> 0.0015 and
+    # 1/2 permille -> 0.0005.
+    text = _PERMILLE_WORD.sub(_permille_word_skeleton, text)
 
     def repl(match):
         whole, frac, bare, plain = match.groups()

@@ -185,7 +185,18 @@ were prose there are now enforced in code.
   folds to its exact sum and a number plus percent/per
   cent folds to its exact value, while distinct values,
   lookalike words (`50 percentile`, `50 per center`),
-  zero denominators, and slash chains stay distinct. A second
+  zero denominators, and slash chains stay distinct.
+  (02:14 Dec 19 hardening) The permille/permyriad words
+  fold to their value: the signs folded since 00:14
+  (500‰ = 0.5, 5000‱ = 0.5) but the words survived as
+  letters — `prism500 permille` was a different identity
+  from `prism0.5` and a blocked member submitted under
+  that status key, and a falsified `margin > 0.5` retuned
+  as `margin > 500 permille` — now a number plus permille/
+  per mille (÷1000) or permyriad/per myriad (÷10000) folds
+  to its exact value, while distinct values and lookalike
+  words (`500 permill`, `500 per million`) stay distinct.
+  A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
