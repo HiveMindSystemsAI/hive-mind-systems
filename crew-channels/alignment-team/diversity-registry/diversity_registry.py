@@ -1576,6 +1576,73 @@ def _canonical(value):
     ordinal plurals/adverbs (firsts, firstly), and
     Vai/runic homoglyphs still differ -- noted,
     not claimed fixed.
+
+    10:44 (Dec 19): per plus a signed divisor
+    folds to its exact quotient. The residual
+    named at 10:14: "480 per twenty-four" divides,
+    but "480 per -24" and "480 per minus
+    twenty-four" folded piecewise to 480-per-24
+    (probe, all 18 gate trials accepted): a status
+    key "prism-480 per -24" (or "prism-480 per
+    minus twenty-four", "prism-480 per negative
+    eighty") never matched member "prism--20"
+    (resp. -20, -6) and the blocked member
+    submitted; seed/struct spelled that way
+    duplicated seed--20/struct--20; a lane claimed
+    twice as lane-480 per -24; a falsified
+    "margin > -20" retuned as "> 480 per -24"
+    (fingerprint "margin>480per24"); a
+    signed-divisor twin split the tie streak;
+    "phoenix--20" plus its twin took two blind
+    seats. Now a number plus (parts) per plus a
+    signed divisor divides exactly -- 480 per -24
+    = 480 per minus twenty-four = 480 per minus
+    two dozen = -20, 480 per +24 = 480 per plus
+    twenty-four = 20, 480 per minus a hundred =
+    -4.8, 480 per minus two point five = -192 --
+    sign word (negative/minus/plus) or sign symbol
+    (-/+/unicode minus, spaced or hyphen-joined)
+    before a digit, spelled cardinal, or count
+    phrase divisor, hyphen joining, a spelled or
+    percent numerator too, chained per (480 per
+    minus twenty-four per pair = -10), and the
+    quotient flows through the numeric passes
+    (480 per minus twenty-four percent = -0.2),
+    carried to the per-count pass as the same
+    sentinel exact value, now signed (stripped
+    from caller text first, so a forged signed
+    sentinel spells back piecewise). Identity
+    keys keep their existing sign-dropping
+    tradeoff (-20 and 20 are one key; the
+    falsifier fingerprint keeps the unary minus,
+    so "> -20" and "> 20" stay distinct claims).
+    Distinct values (-20 vs 481 per -24, > -20 vs
+    > 480 per -25) stay distinct, and lookalikes
+    stay piecewise: a literal per 24, a bare per
+    minus twenty-four with no numerator, per
+    minus zero / per -0, per minus twenty-fourx,
+    a double sign (per minus -24), and a remainder
+    after the divisor (480 per minus twenty-four
+    and one = -20-and-1 in canonical form).
+    Residual: per plus a signed fraction divisor
+    (480 per minus half, 480 per minus twenty
+    hundredths), per plus a signed ordinal divisor
+    (480 per minus twenty-fourth), per plus a
+    signed bare scale word (480 per minus
+    hundred), per plus an unsigned fraction,
+    ordinal, or bare-scale divisor, a fraction
+    remainder (a dozen and a half -- 12.5 or 18,
+    no one exact reading), a second count phrase
+    as remainder, a digit fraction remainder, a
+    thousands-grouped digit remainder, crossed P,
+    squared second screen, squared CJK/katakana,
+    prefix Arabic percent, hex floats (0x1.8p1),
+    exponents past 999, dotted version chains, the
+    numeral reading of "mix" (1009), a bare scale
+    word (hundred alone, hundred and first),
+    oh-for-zero, ordinal plurals/adverbs (firsts,
+    firstly), and Vai/runic homoglyphs still
+    differ -- noted, not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -1859,7 +1926,7 @@ _PER_COUNT_UNIT = re.compile(
     # _fold_number_words, which strips the sentinel
     # from caller text first so it cannot be forged
     # -- a literal per 24 stays piecewise.
-    r"|\ue001([0-9]+):([0-9]+)\ue001)"
+    r"|\ue001(-?[0-9]+):([0-9]+)\ue001)"
     r"(?![0-9a-z%\u066a\u2030\u2031])")
 _PER_COUNT_DIVISORS = {"dozen": 12, "gross": 144,
                        "score": 20, "pair": 2,
@@ -2466,8 +2533,42 @@ def _fold_number_words(text):
                         "score", "pair", "century",
                         "myriad", "percent",
                         "permille", "permyriad")))
-            unit = count_unit(i + 1)
-            if numerator and unit is not None \
+            # Signed divisor (10:44): a sign word
+            # (per minus twenty-four, per plus two
+            # dozen) or a sign symbol (per -24, per
+            # -twenty-four, per +24; a lone hyphen
+            # joining per-24 is a separator, not a
+            # sign, and stays piecewise) before the
+            # divisor phrase at s. The sentinel now
+            # carries a signed exact value.
+            sign, s, symbol_end = 1, i + 1, None
+            if word(i + 1) in _NUMBER_SIGNS \
+                    and joined(i, i + 2):
+                sign, s = _NUMBER_SIGNS[word(i + 1)], i + 2
+            else:
+                symbol = re.match(
+                    r"(?:(?:\s+|[-_])\s*([+\-\u2212])"
+                    r"|([+\u2212]))\s*(?=[0-9a-z])",
+                    text[tokens[i][2]:])
+                if symbol is not None:
+                    sign = -1 if (symbol.group(1)
+                                  or symbol.group(2)) \
+                        in ("-", "\u2212") else 1
+                    symbol_end = tokens[i][2] \
+                        + symbol.end()
+            signed = s != i + 1 or symbol_end is not None
+
+            def divisor_joined(k):
+                # Phrase-internal joining; a sign
+                # symbol sits in the per-to-phrase
+                # gap, a sign word is a token in it.
+                return joined(s, k) \
+                    if symbol_end is not None \
+                    else joined(i, k)
+
+            unit = count_unit(s)
+            if numerator and not signed \
+                    and unit is not None \
                     and joined(i, unit[1]):
                 k = unit[1]
                 while True:
@@ -2483,20 +2584,36 @@ def _fold_number_words(text):
                 # 1.5 score, per 1/2 dozen, per 1 1/2
                 # dozen -- the unit token follows the
                 # digits, composing units included.
+                # Signed (10:44): per minus 2 dozen,
+                # per -2 dozen. A signed plain digit
+                # alone is also a divisor (per -24,
+                # per minus 24 = -24), where a literal
+                # per 24 stays piecewise; a digit
+                # fraction/scale/percent tail is not
+                # claimed (per -1/2, per minus 2
+                # thousand, per -24% stay residual).
+                if symbol_end is not None:
+                    digit_at, digit_prefix = symbol_end, ""
+                elif s != i + 1:
+                    digit_at = tokens[s - 1][2]
+                    digit_prefix = r"(?:\s+|[-_])"
+                else:
+                    digit_at = tokens[i][2]
+                    digit_prefix = r"(?:\s+|[-_])"
                 digit = re.match(
-                    r"(?:\s+|[-_])"
-                    r"(?:([0-9]+)[ ]+([0-9]+)"
+                    digit_prefix
+                    + r"(?:([0-9]+)[ ]+([0-9]+)"
                     r"\s*[/\u2044\u2215\u00f7]\s*([0-9]+)"
                     r"|([0-9]+)\s*[/\u2044\u2215\u00f7]"
                     r"\s*([0-9]+)"
                     r"|([0-9]+(?:\.[0-9]+)?|\.[0-9]+))"
                     r"(?:\s+|[-_])",
-                    text[tokens[i][2]:])
+                    text[digit_at:])
                 if digit is not None and unit is not None:
-                    coeff_end = tokens[i][2] + digit.end()
-                    if coeff_end <= tokens[i + 1][1] and \
+                    coeff_end = digit_at + digit.end()
+                    if coeff_end <= tokens[s][1] and \
                             not text[coeff_end:
-                                     tokens[i + 1][1]].strip():
+                                     tokens[s][1]].strip():
                         if digit.group(1) is not None:
                             coeff = None
                             if int(digit.group(3)):
@@ -2517,27 +2634,81 @@ def _fold_number_words(text):
                             while True:
                                 nxt = count_unit(k)
                                 if nxt is None or not \
-                                        joined(i + 1, nxt[1]):
+                                        divisor_joined(nxt[1]):
                                     break
                                 value, k = value * nxt[0], nxt[1]
-                            divisor = (value, k,
+                            divisor = (sign * value, k,
                                        tokens[k - 1][2])
-                if divisor is None and unit is None:
+                if divisor is None and signed:
+                    plain = re.match(
+                        digit_prefix
+                        + r"([0-9]+(?:\.[0-9]+)?|\.[0-9]+)",
+                        text[digit_at:])
+                    if plain is not None:
+                        end = digit_at + plain.end()
+                        tail = text[end:end + 2]
+                        # A composing tail the digits did
+                        # not consume (scale/denominator/
+                        # ordinal/count/point word, a
+                        # fraction or percent sign, a
+                        # thousands group, a forged
+                        # sentinel colon) is a lookalike,
+                        # not a divisor plus remainder;
+                        # percent/per/of may still join
+                        # or follow the quotient.
+                        composing = s < len(tokens) \
+                            and tokens[s][1] >= end \
+                            and (text[end:tokens[s][1]]
+                                 .isspace()
+                                 or text[end:tokens[s][1]]
+                                 in ("-", "_")) \
+                            and (count_unit(s) is not None
+                                 or denominator(s)
+                                 is not None
+                                 or word(s) in _NUMBER_SCALES
+                                 or word(s) in (
+                                     "hundred", "point",
+                                     "st", "nd", "rd",
+                                     "th"))
+                        if Fraction(plain.group(1)) \
+                                and not composing \
+                                and not tail[:1].isalnum() \
+                                and tail[:1] not in (
+                                    "/", "\u2044",
+                                    "\u2215", "\u00f7",
+                                    "%", "\u066a",
+                                    "\u2030", "\u2031",
+                                    ":") \
+                                and not (len(tail) == 2
+                                         and tail[0] in
+                                         ".,_'"
+                                         and tail[1]
+                                         .isdigit()):
+                            divisor = (
+                                sign * Fraction(
+                                    plain.group(1)),
+                                s, end)
+                if divisor is None and (unit is None
+                                        or signed):
                     # Spelled / a-an / fraction / mixed
                     # coefficient: per two dozen, per a
                     # dozen, per half a dozen, per one
-                    # and a half dozen dozen.
-                    parsed = count_phrase_once(i + 1)
+                    # and a half dozen dozen. Signed
+                    # (10:44): per minus two dozen, per
+                    # minus dozen (a bare unit, claimed
+                    # here since the leave-unfolded
+                    # pass above is unsigned only).
+                    parsed = count_phrase_once(s)
                     if parsed is not None and parsed[0] \
-                            and joined(i, parsed[1]):
+                            and divisor_joined(parsed[1]):
                         value, k = parsed
                         while True:
                             nxt = count_unit(k)
                             if nxt is None or not \
-                                    joined(i, nxt[1]):
+                                    divisor_joined(nxt[1]):
                                 break
                             value, k = value * nxt[0], nxt[1]
-                        divisor = (value, k,
+                        divisor = (sign * value, k,
                                    tokens[k - 1][2])
                 if divisor is None and unit is None:
                     # Spelled cardinal divisor (10:14):
@@ -2546,29 +2717,32 @@ def _fold_number_words(text):
                     # half -- the cardinal alone would
                     # fold to a literal per 24, which
                     # stays piecewise, so it rides the
-                    # same sentinel. Not claimed: zero
-                    # (no exact quotient), a signed or
-                    # fraction/ordinal divisor (per
-                    # negative twenty-four, per half,
-                    # per twenty hundredths, per
-                    # twenty-fourth -- a longer fraction
-                    # or ordinal phrase wins), or a bare
-                    # scale word (per hundred; per
-                    # thousand is the per-scale pass).
-                    parsed = cardinal(i + 1)
+                    # same sentinel. Signed (10:44):
+                    # per minus twenty-four, per
+                    # -twenty-four. Not claimed: zero
+                    # (no exact quotient), a fraction/
+                    # ordinal divisor (per half, per
+                    # minus half, per twenty
+                    # hundredths, per twenty-fourth --
+                    # a longer fraction or ordinal
+                    # phrase wins), or a bare scale
+                    # word (per hundred, per minus
+                    # hundred; per thousand is the
+                    # per-scale pass).
+                    parsed = cardinal(s)
                     if parsed is not None and parsed[0] \
-                            and joined(i, parsed[1]):
+                            and divisor_joined(parsed[1]):
                         value, k = parsed
                         if value.denominator == 1 \
                                 and word(k) == "and" \
-                                and joined(i, k + 1):
+                                and divisor_joined(k + 1):
                             frac = fraction_at(k + 1)
                             if frac is not None and \
-                                    joined(i, frac[1]):
+                                    divisor_joined(frac[1]):
                                 value, k = \
                                     value + frac[0], frac[1]
-                        longer = fraction_at(i + 1)
-                        ordinal = ordinal_at(i + 1)
+                        longer = fraction_at(s)
+                        ordinal = ordinal_at(s)
                         # A hyphen/underscore-joined tail
                         # the cardinal did not consume
                         # (per twenty-fourx) is one
@@ -2604,7 +2778,7 @@ def _fold_number_words(text):
                                     and longer[1] > k)
                                 or (ordinal is not None
                                     and ordinal[1] > k)):
-                            divisor = (value, k,
+                            divisor = (sign * value, k,
                                        tokens[k - 1][2])
                 if divisor is not None:
                     value, k, end = divisor
@@ -2888,7 +3062,7 @@ def _normalize_numbers(text):
     # piecewise identity is the pre-09:44 one and no
     # sentinel ever reaches an identity key.
     text = re.sub(
-        r"\ue001([0-9]+):([0-9]+)\ue001",
+        r"\ue001(-?[0-9]+):([0-9]+)\ue001",
         lambda m: _value_skeleton(Fraction(
             int(m.group(1)), int(m.group(2))))
         if int(m.group(2)) else m.group(0),

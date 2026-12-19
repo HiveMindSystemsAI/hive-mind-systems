@@ -484,6 +484,42 @@ were prose there are now enforced in code.
   per twenty-fourth`), a fraction remainder, a
   second count phrase as remainder, and a digit
   fraction remainder stay distinct — residual.
+  (10:44 Dec 19 hardening) Per plus a signed
+  divisor folds to its exact quotient: `480 per
+  twenty-four` divided, but `480 per -24` and
+  `480 per minus twenty-four` folded piecewise
+  to `480-per-24` — `prism-480 per -24` was a
+  different identity from `prism--20` and a
+  blocked member submitted under that status
+  key, and a falsified `margin > -20` retuned
+  as `> 480 per -24` — now a number plus
+  (parts) per plus a signed divisor divides
+  exactly (`480 per negative eighty` = -6, `480
+  per plus twenty-four` = 20, `480 per minus
+  two dozen` = -20, `480 per minus a hundred`
+  = -4.8), sign word or sign symbol before a
+  digit, spelled cardinal, or count-phrase
+  divisor, carried to the division pass as the
+  same sentinel exact value, now signed,
+  stripped from caller text first (so a literal
+  `per 24` stays piecewise and a forged signed
+  sentinel cannot mint a divisor), and the
+  quotient flows through the numeric passes
+  (`480 per minus twenty-four percent` = -0.2,
+  `60% per minus twenty-four` = -0.025), while
+  distinct values and lookalikes (`481 per
+  -24`, a literal `per 24`, a bare `per minus
+  twenty-four`, `per minus zero`, `per minus
+  twenty-fourx`, a double sign, a remainder
+  after the divisor) stay distinct. Identity
+  keys keep their sign-dropping tradeoff; the
+  falsifier fingerprint keeps the unary minus.
+  Per plus a signed fraction, ordinal, or
+  bare-scale divisor (`480 per minus half`,
+  `480 per minus twenty-fourth`, `480 per minus
+  hundred`), a fraction remainder, a second
+  count phrase as remainder, and a digit
+  fraction remainder stay distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -540,6 +576,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 263 tests.
+`python3 -m unittest discover -s tests -v` — 275 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
