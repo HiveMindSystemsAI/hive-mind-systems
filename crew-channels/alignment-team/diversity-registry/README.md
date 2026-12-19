@@ -429,6 +429,33 @@ were prose there are now enforced in code.
   remainder, a second count phrase as remainder,
   and a digit fraction remainder stay distinct —
   residual.
+  (09:44 Dec 19 hardening) Per plus a coefficient
+  count phrase as divisor folds to its exact
+  quotient: `480 per dozen` divided, but `480 per
+  two dozen` folded piecewise to `480-per-24` —
+  `prism-480 per two dozen` was a different
+  identity from `prism-20` and a blocked member
+  submitted under that status key, and a falsified
+  `margin > 20` retuned as `> 480 per two dozen` —
+  now a number plus (parts) per plus a coefficient
+  count phrase divides exactly (`240 per a dozen`
+  = 20, `480 per four score` = 6, `480 per half a
+  dozen` = 80, `480 per 2 dozen` = 20, `480 per
+  1.5 score` = 16), carried to the division pass
+  as a sentinel exact value stripped from caller
+  text first (so a literal `per 24` stays
+  piecewise and the sentinel cannot be forged),
+  and the quotient flows through the numeric
+  passes (`480 per two dozen percent` = 0.2, `60%
+  per two dozen` = 0.025), while distinct values
+  and lookalikes (`481 per two dozen`, `per two
+  dozens`, a literal `per 24`, a bare `per two
+  dozen`, `per zero dozen`, a remainder after the
+  divisor) stay distinct. Per plus a spelled
+  cardinal divisor (`480 per twenty-four`), a
+  fraction remainder, a second count phrase as
+  remainder, and a digit fraction remainder stay
+  distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -485,6 +512,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 257 tests.
+`python3 -m unittest discover -s tests -v` — 263 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

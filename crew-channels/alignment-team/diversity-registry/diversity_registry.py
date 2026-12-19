@@ -1448,6 +1448,69 @@ def _canonical(value):
     oh-for-zero, ordinal plurals/adverbs (firsts,
     firstly), and Vai/runic homoglyphs still differ
     -- noted, not claimed fixed.
+
+    09:44 (Dec 19): per plus a coefficient count
+    phrase as divisor folds to its exact quotient.
+    The residual named at 09:14: 480 per dozen
+    divides, but "480 per two dozen" folded
+    piecewise to 480-per-24 and "240 per a dozen"
+    to 240-per-12 (probe, all 18 gate trials
+    accepted): a status key "prism-480 per two
+    dozen" (or "prism-240 per a dozen", "prism-480
+    per four score") never matched member
+    "prism-20" (resp. 20, 6) and the blocked member
+    submitted; seed/struct spelled that way
+    duplicated seed-20/struct-20; a lane claimed
+    twice as lane-480 per two dozen; a falsified
+    "margin > 20" retuned as "> 480 per two dozen"
+    (fingerprint "margin>480per24"); a coefficient-
+    divisor twin split the tie streak; "phoenix-20"
+    plus its twin took two blind seats. Now a
+    number plus (parts) per plus a coefficient
+    count phrase divides exactly -- 480 per two
+    dozen = 20, 240 per a dozen = 20, 480 per four
+    score = 6, 480 per half a dozen = 80, 480 per
+    two pair = 120, 5760 per a dozen dozen = 40 --
+    with a spelled, a/an, fraction, mixed, or digit
+    coefficient (480 per 2 dozen = 20, 480 per 1.5
+    score = 16, 2160 per three quarters gross =
+    20), hyphen joining, a spelled or fraction/
+    percent numerator too (four hundred eighty per
+    two dozen = 20, 1/2 per a score = 0.025, 60%
+    per two dozen = 0.025), and the quotient flows
+    through the numeric passes (480 per two dozen
+    percent = 0.2). The divisor phrase is carried
+    to the per-count pass as a sentinel value
+    (stripped from caller text first, so it cannot
+    be forged; an unconsumed sentinel spells its
+    value back out), which is what keeps a literal
+    per 24 piecewise while per two dozen divides.
+    Distinct values (20 vs 481 per two dozen, > 20
+    vs > 480 per three dozen) stay distinct, and
+    lookalikes stay piecewise: plurals (per two
+    dozens), per two paired/dozenx, a literal per
+    24, a bare per two dozen with no numerator
+    (per-24), per zero dozen (no exact quotient),
+    and a remainder after the divisor (480 per two
+    dozen and one = 20-and-1). Residual: per plus
+    a spelled cardinal divisor (480 per
+    twenty-four), per plus a signed coefficient
+    (480 per negative two dozen), a fraction
+    remainder (a dozen and a half -- 12.5 or 18,
+    no one exact reading), a second count phrase
+    as remainder (four score and seven dozen, four
+    score and a dozen, four score and 7 dozen), a
+    digit fraction remainder (four score and 7/2),
+    a thousands-grouped digit remainder (a dozen
+    and 1,000), crossed P, squared second screen,
+    squared CJK/katakana, prefix Arabic percent,
+    hex floats (0x1.8p1), exponents past 999,
+    dotted version chains, the numeral reading of
+    "mix" (1009), a bare scale word (hundred alone,
+    hundred and first), oh-for-zero, ordinal
+    plurals/adverbs (firsts, firstly), and
+    Vai/runic homoglyphs still differ -- noted, not
+    claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -1723,8 +1786,15 @@ _PER_COUNT_UNIT = re.compile(
     r"(?<![0-9.])(?<!\d[,_'])"
     r"([0-9]+(?:\.[0-9]+)?|\.[0-9]+)[ \-_]*"
     r"(?:parts?[ \-_]*)?per[ \-_]*"
-    r"(" + _PER_COUNT_UNIT_WORD
+    r"(?:(" + _PER_COUNT_UNIT_WORD
     + r"(?:[ \-_]+" + _PER_COUNT_UNIT_WORD + r")*)"
+    # 09:44: a coefficient count-phrase divisor
+    # (per two dozen = /24) reaches this pass as a
+    # sentinel exact value emitted by
+    # _fold_number_words, which strips the sentinel
+    # from caller text first so it cannot be forged
+    # -- a literal per 24 stays piecewise.
+    r"|\ue001([0-9]+):([0-9]+)\ue001)"
     r"(?![0-9a-z%\u066a\u2030\u2031])")
 _PER_COUNT_DIVISORS = {"dozen": 12, "gross": 144,
                        "score": 20, "pair": 2,
@@ -1732,6 +1802,13 @@ _PER_COUNT_DIVISORS = {"dozen": 12, "gross": 144,
 
 
 def _per_count_unit_skeleton(match):
+    if match.group(3) is not None:
+        divisor = Fraction(int(match.group(3)),
+                           int(match.group(4)))
+        if not divisor:
+            return match.group(0)
+        return _value_skeleton(
+            Fraction(match.group(1)) / divisor)
     divisor = 1
     words = re.findall(r"[a-z]+", match.group(2))
     k = 0
@@ -1854,6 +1931,10 @@ _WORD_TOKEN = re.compile(r"[a-z]+")
 
 
 def _fold_number_words(text):
+    # 09:44: the per-coefficient-divisor sentinel is
+    # internal only; strip it from caller text first
+    # so a forged sentinel cannot mint a divisor.
+    text = text.replace("\ue001", "")
     tokens = [(m.group(), m.start(), m.end())
               for m in _WORD_TOKEN.finditer(text)]
 
@@ -2288,38 +2369,122 @@ def _fold_number_words(text):
         # alone, widgets per pair) keeps the old
         # piecewise fold. Per myriad is not a count
         # unit here (count_unit refuses it after per).
+        # Per coefficient count phrase (09:44): "per
+        # two dozen" / "per a dozen" / "per 2 dozen"
+        # as divisor is carried to the same pass as a
+        # sentinel exact value (480 per two dozen =
+        # 20), since the phrase alone would fold to a
+        # literal per 24, which stays piecewise. A
+        # remainder after the divisor is not claimed
+        # (480 per two dozen and one = 20-and-1), and
+        # a zero coefficient has no exact quotient.
         if word(i) == "per":
+            j = i - 1
+            if j >= 0 and word(j) in ("part", "parts"):
+                j -= 1
+            before = text[:tokens[j + 1][1]].rstrip(
+                " \t\r\n-_") if j + 1 < i else \
+                text[:start].rstrip(" \t\r\n-_")
+            numerator = bool(
+                before and (before[-1].isdigit()
+                            or before[-1] in "%\u2030\u2031")
+                or j >= 0 and (
+                    word(j) in _NUMBER_UNITS
+                    or word(j) in _NUMBER_TENS
+                    or word(j) in _NUMBER_SCALES
+                    or word(j) in _FRACTION_DENOMINATORS
+                    or word(j) in _ORDINAL_UNITS
+                    or word(j) in _ORDINAL_TENS
+                    or word(j) in _ORDINAL_SCALES
+                    or word(j) in (
+                        "hundred", "dozen", "gross",
+                        "score", "pair", "century",
+                        "myriad", "percent",
+                        "permille", "permyriad")))
             unit = count_unit(i + 1)
-            if unit is not None and joined(i, unit[1]):
+            if numerator and unit is not None \
+                    and joined(i, unit[1]):
                 k = unit[1]
                 while True:
                     nxt = count_unit(k)
                     if nxt is None or not joined(i, nxt[1]):
                         break
                     k = nxt[1]
-                j = i - 1
-                if j >= 0 and word(j) in ("part", "parts"):
-                    j -= 1
-                before = text[:tokens[j + 1][1]].rstrip(
-                    " \t\r\n-_") if j + 1 < i else \
-                    text[:start].rstrip(" \t\r\n-_")
-                if (before and (before[-1].isdigit()
-                                or before[-1] in "%\u2030\u2031")
-                        or j >= 0 and (
-                            word(j) in _NUMBER_UNITS
-                            or word(j) in _NUMBER_TENS
-                            or word(j) in _NUMBER_SCALES
-                            or word(j) in _FRACTION_DENOMINATORS
-                            or word(j) in _ORDINAL_UNITS
-                            or word(j) in _ORDINAL_TENS
-                            or word(j) in _ORDINAL_SCALES
-                            or word(j) in (
-                                "hundred", "dozen", "gross",
-                                "score", "pair", "century",
-                                "myriad", "percent",
-                                "permille", "permyriad"))):
-                    i = k
-                    continue
+                i = k
+                continue
+            if numerator:
+                divisor = None
+                # Digit coefficient: per 2 dozen, per
+                # 1.5 score, per 1/2 dozen, per 1 1/2
+                # dozen -- the unit token follows the
+                # digits, composing units included.
+                digit = re.match(
+                    r"(?:\s+|[-_])"
+                    r"(?:([0-9]+)[ ]+([0-9]+)"
+                    r"\s*[/\u2044\u2215\u00f7]\s*([0-9]+)"
+                    r"|([0-9]+)\s*[/\u2044\u2215\u00f7]"
+                    r"\s*([0-9]+)"
+                    r"|([0-9]+(?:\.[0-9]+)?|\.[0-9]+))"
+                    r"(?:\s+|[-_])",
+                    text[tokens[i][2]:])
+                if digit is not None and unit is not None:
+                    coeff_end = tokens[i][2] + digit.end()
+                    if coeff_end <= tokens[i + 1][1] and \
+                            not text[coeff_end:
+                                     tokens[i + 1][1]].strip():
+                        if digit.group(1) is not None:
+                            coeff = None
+                            if int(digit.group(3)):
+                                coeff = int(digit.group(1)) \
+                                    + Fraction(
+                                        int(digit.group(2)),
+                                        int(digit.group(3)))
+                        elif digit.group(4) is not None:
+                            coeff = None
+                            if int(digit.group(5)):
+                                coeff = Fraction(
+                                    int(digit.group(4)),
+                                    int(digit.group(5)))
+                        else:
+                            coeff = Fraction(digit.group(6))
+                        if coeff:
+                            value, k = coeff * unit[0], unit[1]
+                            while True:
+                                nxt = count_unit(k)
+                                if nxt is None or not \
+                                        joined(i + 1, nxt[1]):
+                                    break
+                                value, k = value * nxt[0], nxt[1]
+                            divisor = (value, k,
+                                       tokens[k - 1][2])
+                if divisor is None and unit is None:
+                    # Spelled / a-an / fraction / mixed
+                    # coefficient: per two dozen, per a
+                    # dozen, per half a dozen, per one
+                    # and a half dozen dozen.
+                    parsed = count_phrase_once(i + 1)
+                    if parsed is not None and parsed[0] \
+                            and joined(i, parsed[1]):
+                        value, k = parsed
+                        while True:
+                            nxt = count_unit(k)
+                            if nxt is None or not \
+                                    joined(i, nxt[1]):
+                                break
+                            value, k = value * nxt[0], nxt[1]
+                        divisor = (value, k,
+                                   tokens[k - 1][2])
+                if divisor is not None:
+                    value, k, end = divisor
+                    if not (end < len(text)
+                            and text[end].isalnum()):
+                        out.append(text[copied:start])
+                        out.append(
+                            "per \ue001"
+                            f"{value.numerator}:"
+                            f"{value.denominator}\ue001")
+                        copied, i = end, k
+                        continue
         # A digit numerator before a denominator word (03:14:
         # 3 quarters = 0.75, 1 twenty-first), or a digit whole
         # part before a mixed fraction (1 and a half = 1.5).
@@ -2585,6 +2750,17 @@ def _normalize_numbers(text):
     # percent per pair, 500 permille per pair, 500 per
     # million per pair); idempotent on a quotient.
     text = _PER_COUNT_UNIT.sub(_per_count_unit_skeleton, text)
+    # 09:44: a sentinel divisor no numerator pass
+    # consumed (hundred per two dozen, percent per
+    # two dozen) spells its value back out, so the
+    # piecewise identity is the pre-09:44 one and no
+    # sentinel ever reaches an identity key.
+    text = re.sub(
+        r"\ue001([0-9]+):([0-9]+)\ue001",
+        lambda m: _value_skeleton(Fraction(
+            int(m.group(1)), int(m.group(2))))
+        if int(m.group(2)) else m.group(0),
+        text)
 
     def repl(match):
         whole, frac, bare, plain = match.groups()
