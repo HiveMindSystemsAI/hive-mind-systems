@@ -42,7 +42,14 @@ were prose there are now enforced in code.
   `15` and `-1` as `1` — now numeric tokens normalize to value
   (thousands groups folded first), the fingerprint keeps a point
   between digits and a unary sign, and distinct values (`01` vs
-  `02`, `1.5` vs `15`, `> 1` vs `> -1`) stay distinct. A second
+  `02`, `1.5` vs `15`, `> 1` vs `> -1`) stay distinct. (18:14
+  hardening) Greek capital homoglyphs fold before casefold: Beta/
+  Zeta/Eta/Mu/Nu/Upsilon render as B/Z/H/M/N/Y but casefold to
+  lowercase glyphs that are unmapped or map to u/v/u, so `prisΜ`
+  (visually PRISM) normalized to `prisu` and a blocked member
+  submitted under that status key — now the six capitals (accented
+  forms too) fold to their Latin lookalike, while lowercase Greek
+  (`μ` vs `m`) stays distinct. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -98,6 +105,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 71 tests.
+`python3 -m unittest discover -s tests -v` — 77 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

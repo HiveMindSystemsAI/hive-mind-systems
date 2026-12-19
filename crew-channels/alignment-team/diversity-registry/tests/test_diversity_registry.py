@@ -830,5 +830,86 @@ class TestNumericValueFold1744(unittest.TestCase):
                             "fails if margin \u2212 1 stays")
 
 
+class TestGreekCapitalConfusables1814(unittest.TestCase):
+    """18:14 probe: Greek capital homoglyphs (Beta/Zeta/Eta/Mu/Nu/
+    Upsilon render as B/Z/H/M/N/Y) casefolded to lowercase glyphs
+    that are unmapped or map elsewhere (mu->u, nu->v, upsilon->u),
+    so the after-casefold confusables table never saw them and a
+    visually identical all-caps spelling was a different identity
+    at every gate."""
+
+    MU = "\u039c"     # Greek capital Mu, glyph M
+    NU = "\u039d"     # Greek capital Nu, glyph N
+    BETA = "\u0392"   # Greek capital Beta, glyph B
+    ETA = "\u0397"    # Greek capital Eta, glyph H
+    ZETA = "\u0396"   # Greek capital Zeta, glyph Z
+    UPS = "\u03a5"    # Greek capital Upsilon, glyph Y
+
+    def test_duplicate_basin_and_lane_greek_capital_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-h", "seed-m", "struct-b")
+        with self.assertRaises(ValueError):
+            b.claim("lane-x", "seed-" + self.MU, "struct-" + self.BETA)
+        with self.assertRaises(ValueError):
+            b.claim("lane-" + self.ETA, "seed-2", "struct-2")
+        # Accented capital (Eta with tonos) folds too.
+        with self.assertRaises(ValueError):
+            b.claim("lane-\u0389", "seed-3", "struct-3")
+
+    def test_blocked_member_greek_capital_status_key_still_gates(self):
+        r = BlindRound(["prism", "phoenix"],
+                       statuses={"pris" + self.MU: "blocked"})
+        with self.assertRaises(ValueError):
+            r.submit("prism", "proposal")
+        # Status word spelled with Greek capital Beta gates as blocked.
+        r = BlindRound(["prism"], statuses={"prism": self.BETA + "locked"})
+        with self.assertRaises(ValueError):
+            r.submit("prism", "proposal")
+
+    def test_retune_same_falsifier_greek_capital_refused(self):
+        for original, variant in (
+                ("fails if margin > 0", f"fails if {self.MU}argin > 0"),
+                ("fails if margin > zero",
+                 f"fails if margin > {self.ZETA}ero"),
+                ("fails if none of y lanes tie",
+                 f"fails if {self.NU}one of {self.UPS} lanes tie")):
+            h = HypothesisRegistry()
+            h.register("chaos", original)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError, msg=repr(variant)):
+                h.register("chaos", variant)
+
+    def test_hypothesis_twin_greek_capital_same_identity(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("margin", "falsifier one")
+        h.record("margin", "tie")
+        with self.assertRaises(ValueError):
+            h.register(self.MU + "argin", "falsifier one")
+        self.assertEqual(
+            h.record(self.MU + "argin", "tie")["status"], "retired-ties")
+        self.assertFalse(h.is_active("margin"))
+
+    def test_blind_twin_seats_greek_capital_refused(self):
+        with self.assertRaises(ValueError):
+            BlindRound(["member", self.MU + "ember"])
+
+    def test_lowercase_greek_stays_distinct(self):
+        # Visual skeleton: lowercase mu/beta do not impersonate m/b.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-\u03bc", "struct")   # mu -> u
+        out = b.claim("lane-b", "seed-m", "struct")
+        self.assertEqual(out["seed_family"], "seed-m")
+        b.claim("lane-c", "seed-\u03b2", "struct")   # lowercase beta
+        out = b.claim("lane-d", "seed-b", "struct")
+        self.assertEqual(out["seed_family"], "seed-b")
+        # Distinct falsifier still allowed, stored verbatim.
+        h = HypothesisRegistry()
+        h.register("chaos", "fails if margin > 0")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", f"fails if {self.MU}argin < 0")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"], f"fails if {self.MU}argin < 0")
+
+
 if __name__ == "__main__":
     unittest.main()

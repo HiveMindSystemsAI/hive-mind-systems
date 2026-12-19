@@ -34,7 +34,13 @@ _INVISIBLE_FILLERS = "\u115f\u1160\u3164\uffa0\u2800"
 # Cross-script lookalikes that render as Latin letters. Exact table
 # lane_ledger.py in this directory has folded since its 06:14
 # hardening; diversity_registry never got it (15:14 probe). Applied
-# after casefold, so lowercase entries also cover capitals.
+# after casefold, so lowercase entries cover most capitals -- but not
+# Greek capitals whose glyph is a Latin capital while the lowercase
+# glyph is not (18:14 probe): Beta/Zeta/Eta casefold to unmapped
+# beta/zeta/eta, and Mu/Nu/Upsilon casefold to mu/nu/upsilon, which
+# map to u/v/u. Those six fold BEFORE casefold via
+# _CAPITAL_CONFUSABLES below, so "PRIS" + Greek capital Mu (visually
+# PRISM) is "prism", not "prisu".
 # Non-lookalike non-Latin letters (e.g. Cyrillic zhe) stay distinct,
 # and digit lookalikes (0/O, 1/l) stay distinct by design: legitimate
 # distinct label characters, not respellings. Residual: lookalikes
@@ -60,6 +66,26 @@ _CONFUSABLES = str.maketrans({
     "\u1d0d": "m", "\u0274": "n", "\u1d0f": "o", "\u1d18": "p",
     "\u0280": "r", "\ua731": "s", "\u1d1b": "t", "\u1d1c": "u",
     "\u1d20": "v", "\u1d21": "w", "\u028f": "y", "\u1d22": "z",
+})
+
+# Greek capitals that render as Latin capitals but casefold to a
+# lowercase glyph that is unmapped or maps elsewhere (18:14 probe):
+# Beta looks B, Zeta looks Z, Eta looks H, Mu looks M (mu -> "u"),
+# Nu looks N (nu -> "v"), Upsilon looks Y (upsilon -> "u"). Folded
+# before casefold, after decomposition/mark-dropping, so accented
+# capitals (Eta with tonos) fold too. The lowercase Greek letters
+# keep their _CONFUSABLES mapping, so mu vs m stay distinct -- this
+# is a visual skeleton: the capital impersonates a Latin capital in
+# an all-caps label, the lowercase does not impersonate m/n/y.
+# Residual: capital homoglyphs in other scripts (Armenian, Cherokee,
+# Lisu, ...) still differ -- noted, not claimed fixed.
+_CAPITAL_CONFUSABLES = str.maketrans({
+    "\u0392": "b",  # Beta
+    "\u0396": "z",  # Zeta
+    "\u0397": "h",  # Eta
+    "\u039c": "m",  # Mu
+    "\u039d": "n",  # Nu
+    "\u03a5": "y",  # Upsilon
 })
 
 
@@ -133,17 +159,35 @@ def _canonical(value):
     Residual: scientific/hex/fraction/percent spellings (1e3,
     0x10, 1/2, 50%) and dotted version chains (1.5.2) still
     differ -- noted, not claimed fixed.
+
+    18:14: Greek capital homoglyphs fold before casefold
+    (_CAPITAL_CONFUSABLES). The confusables table applied after
+    casefold, so capitals whose lowercase glyph differs slipped
+    every gate (probe): "pris" + Greek capital Mu (visually PRISM
+    in an all-caps label) normalized to "prisu", so a status key
+    spelled that way never matched member "prism" and the blocked
+    member submitted; seed/struct spelled with capital Mu/Beta
+    duplicated a basin; a lane claimed twice under capital Eta;
+    a falsified "margin > 0" retuned as capital-Mu "Margin > 0";
+    a capital-Mu twin split the tie streak; "member" plus its
+    capital-Mu twin took two blind seats. Decomposition and
+    mark-dropping now run before casefold so accented capitals
+    (Eta with tonos) fold too. Lowercase Greek keeps its prior
+    mapping (mu -> "u"), so mu vs m stay distinct. Residual:
+    capital homoglyphs in other scripts (Armenian, Cherokee,
+    Lisu) still differ -- noted, not claimed fixed.
     """
-    folded = unicodedata.normalize("NFKC", value).casefold()
-    decomposed = unicodedata.normalize("NFKD", folded)
+    decomposed = unicodedata.normalize(
+        "NFKD", unicodedata.normalize("NFKC", value))
     kept = "".join(
         str(unicodedata.digit(ch))
         if unicodedata.category(ch) == "Nd" else ch
         for ch in decomposed
         if unicodedata.category(ch) not in ("Cf", "Mn", "Me")
         and ch not in _INVISIBLE_FILLERS)
+    folded = kept.translate(_CAPITAL_CONFUSABLES).casefold()
     return _normalize_numbers(
-        unicodedata.normalize("NFC", kept).translate(_CONFUSABLES))
+        unicodedata.normalize("NFC", folded).translate(_CONFUSABLES))
 
 
 # Thousands groups first (1,000 / 1_000 / 1 000 / 1'000 -> 1000), so
