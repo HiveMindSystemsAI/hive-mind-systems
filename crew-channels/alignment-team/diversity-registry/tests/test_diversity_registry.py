@@ -2486,9 +2486,10 @@ class TestNumberWords0244(unittest.TestCase):
                            ("lane-n", "seed-1st")):
             out = b.claim(lane, seed, "struct")
             self.assertEqual(out["seed_family"], seed, msg=seed)
-        # Fraction words stay words (one folds, half does not).
+        # Fraction words fold since 03:14 (one half = 0.5);
+        # covered by TestFractionWords0314 below.
         out = b.claim("lane-l", "seed-one half", "struct")
-        self.assertEqual(out["seed_family"], "seed-1-half")
+        self.assertEqual(out["seed_family"], "seed-0-5")
         # Distinct falsifier still allowed, stored verbatim.
         h = HypothesisRegistry()
         h.register("chaos", "margin > 50")
@@ -2496,6 +2497,109 @@ class TestNumberWords0244(unittest.TestCase):
         out = h.register("chaos", "margin > forty")
         self.assertEqual(out["version"], 2)
         self.assertEqual(out["falsifier"], "margin > forty")
+
+
+class TestFractionWords0314(unittest.TestCase):
+    """03:14 (Dec 19): fraction words fold to their value.
+
+    One half is 0.5 and three quarters is 0.75, but the
+    denominator word survived as letters -- the fraction-word
+    residual named at 02:44.
+    """
+
+    FORMS = (
+        ("one half", "0.5"), ("half", "0.5"), ("a half", "0.5"),
+        ("one-half", "0.5"), ("ONE HALF", "0.5"),
+        ("one quarter", "0.25"), ("quarter", "0.25"),
+        ("three quarters", "0.75"), ("3 quarters", "0.75"),
+        ("1 half", "0.5"), ("two thirds", "0.6666666666666666"),
+        ("a third", "0.3333333333333333"),
+        ("one eighth", "0.125"), ("an eighth", "0.125"),
+        ("five eighths", "0.625"),
+        ("twenty-one hundredths", "0.21"),
+        ("one twentieth", "0.05"),
+        ("one twenty-first", "0.047619047619047616"),
+        ("three halves", "1.5"), ("five quarters", "1.25"),
+        ("one and a half", "1.5"), ("1 and a half", "1.5"),
+        ("two and three quarters", "2.75"),
+        ("one half percent", "0.005"),
+        ("on\u0435 half", "0.5"),  # Cyrillic e renders e
+    )
+
+    def test_fraction_words_fold_to_value(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError, msg=spelling):
+                b.claim("lane-c", f"seed-{spelling}", "struct")
+
+    def test_duplicate_basin_and_lane_fraction_word_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-0.5", "seed-0.5", "struct-0.75")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-one half",
+                    "struct-three quarters")
+        with self.assertRaises(ValueError):
+            b.claim("lane-one half", "seed-2", "struct-2")
+
+    def test_blocked_member_fraction_word_key_still_gates(self):
+        for member, key in (("prism-0.5", "prism-one half"),
+                            ("prism-0.75", "prism-three quarters"),
+                            ("prism-1.5", "prism-one and a half")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_fraction_word_refused(self):
+        for plain, spelling in (
+                ("margin > 0.5", "margin > one half"),
+                ("margin > 0.75", "margin > three quarters"),
+                ("margin > 1.5", "margin > one and a half"),
+                ("margin > -0.5", "margin > negative one half")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError, msg=spelling):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats_fraction_word(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-0.5", "falsifier one")
+        h.record("box-0.5", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-one half", "falsifier one")
+        self.assertEqual(
+            h.record("box-one half", "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-0.5"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-0.5", "phoenix-one half"])
+
+    def test_distinct_values_and_words_stay_distinct(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-0.5", "struct")
+        out = b.claim("lane-c", "seed-one quarter", "struct")
+        self.assertEqual(out["seed_family"], "seed-0-25")
+        # Lookalike / numerator-less words are not a fraction
+        # phrase and stay words.
+        for lane, seed in (("lane-d", "seed-halfway"),
+                           ("lane-e", "seed-quarterly"),
+                           ("lane-f", "seed-halves"),
+                           ("lane-g", "seed-quarters"),
+                           ("lane-h", "seed-third"),
+                           ("lane-i", "seed-halved"),
+                           ("lane-j", "seed-first"),
+                           ("lane-k", "seed-1st")):
+            out = b.claim(lane, seed, "struct")
+            self.assertEqual(out["seed_family"], seed, msg=seed)
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 0.5")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > one quarter")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"],
+                         "margin > one quarter")
 
 
 if __name__ == "__main__":

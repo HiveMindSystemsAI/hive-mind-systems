@@ -783,6 +783,42 @@ def _canonical(value):
     per-billion words, parts-per-thousand phrasing, and
     Vai/runic homoglyphs still differ -- noted, not
     claimed fixed.
+
+    03:14 (Dec 19): fraction words fold to their value.
+    The fraction-word residual named at 02:44: one half is
+    the value 0.5 and three quarters is 0.75, but the
+    denominator word survived as letters (probe): a status
+    key "prism-one half" never matched member "prism-0.5"
+    and the blocked member submitted; seed/struct spelled
+    one half / three quarters duplicated seed-0.5/
+    struct-0.75; a lane claimed twice as lane-one half; a
+    falsified "margin > 0.5" retuned as "margin > one
+    half" (fingerprint "margin>1half"); a one-half twin
+    split the tie streak; "phoenix-0.5" plus its one-half
+    twin took two blind seats. Now _fold_number_words
+    folds a fraction phrase -- a spelled or digit
+    numerator plus a denominator word (one half, three
+    quarters, twenty-one hundredths, 3 quarters, one
+    twenty-first), bare half/quarter, a/an plus a
+    denominator (a third, an eighth), a mixed spelled or
+    digit whole part (one and a half, 1 and a half), and
+    an optional sign word (negative one half) -- to its
+    exact value, before the percent/permille passes so
+    one half percent = 0.005; distinct values (0.5 vs one
+    quarter, > 0.5 vs > one quarter) stay distinct, and
+    lookalike or numerator-less words (halfway, quarterly,
+    halved, bare thirds/quarters/halves, a bare ordinal
+    third) are not a fraction phrase and stay words.
+    Fail-closed tradeoff: a fraction-word label is one
+    identity with its value. Residual: crossed P, squared
+    second screen, squared CJK/katakana, prefix Arabic
+    percent, hex floats (0x1.8p1), exponents past 999,
+    dotted version chains, ordinal words/suffixes (first,
+    1st), roman numerals as letters (X), a bare scale word
+    (hundred alone), dozen, oh-for-zero, per-million/
+    per-billion words, parts-per-thousand phrasing, and
+    Vai/runic homoglyphs still differ -- noted, not
+    claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -847,6 +883,8 @@ def _value_skeleton(value):
     the two spellings collide fail-closed. Distinct values keep
     distinct skeletons.
     """
+    if value.numerator < 0:
+        return "-" + _value_skeleton(-value)
     if value.denominator == 1:
         return str(value.numerator)
     den, twos, fives = value.denominator, 0, 0
@@ -1020,6 +1058,43 @@ _NUMBER_SCALES = {
     "quadrillion": 10 ** 15,
 }
 _NUMBER_SIGNS = {"negative": -1, "minus": -1, "plus": 1}
+# Fraction-word denominators (03:14): one half = 1/2, three
+# quarters = 3/4, twenty-one hundredths = 21/100. Singular and
+# plural both name the denominator after a numerator; bare
+# half/quarter (and a/an + denominator: a third, an eighth)
+# name the unit fraction. Bare plurals (quarters, halves) and
+# bare ordinal-shaped words (third, eighth) stay words -- no
+# numerator, no exact value claimed. Compound denominators
+# twenty-first..ninety-ninth parse in _fold_number_words.
+_FRACTION_DENOMINATORS = {}
+for _den_word, _den_value in (
+        ("half", 2), ("halves", 2), ("third", 3), ("quarter", 4),
+        ("fourth", 4), ("fifth", 5), ("sixth", 6),
+        ("seventh", 7), ("eighth", 8), ("ninth", 9),
+        ("tenth", 10), ("eleventh", 11), ("twelfth", 12),
+        ("thirteenth", 13), ("fourteenth", 14),
+        ("fifteenth", 15), ("sixteenth", 16),
+        ("seventeenth", 17), ("eighteenth", 18),
+        ("nineteenth", 19), ("twentieth", 20),
+        ("thirtieth", 30), ("fortieth", 40), ("fiftieth", 50),
+        ("sixtieth", 60), ("seventieth", 70), ("eightieth", 80),
+        ("ninetieth", 90), ("hundredth", 100),
+        ("thousandth", 10 ** 3), ("millionth", 10 ** 6),
+        ("billionth", 10 ** 9), ("trillionth", 10 ** 12),
+        ("quadrillionth", 10 ** 15)):
+    _FRACTION_DENOMINATORS[_den_word] = _den_value
+    if not _den_word.endswith("ves"):
+        _FRACTION_DENOMINATORS[_den_word + "s"] = _den_value
+# Unit ordinals, only as the tail of a compound denominator
+# (twenty-first = 21): standalone first/second are ordinals,
+# not fraction denominators, and stay residual.
+_FRACTION_UNIT_ORDINALS = {}
+for _ord_word, _ord_value in (
+        ("first", 1), ("second", 2), ("third", 3),
+        ("fourth", 4), ("fifth", 5), ("sixth", 6),
+        ("seventh", 7), ("eighth", 8), ("ninth", 9)):
+    _FRACTION_UNIT_ORDINALS[_ord_word] = _ord_value
+    _FRACTION_UNIT_ORDINALS[_ord_word + "s"] = _ord_value
 _WORD_TOKEN = re.compile(r"[a-z]+")
 
 
@@ -1131,17 +1206,94 @@ def _fold_number_words(text):
                 j += 1
         return value, j
 
+    def denominator(i):
+        # (value, next) for a denominator word at i: a single
+        # word (half, quarters, hundredth) or a compound
+        # tens + unit ordinal (twenty-first = 21).
+        if word(i) in _FRACTION_DENOMINATORS:
+            return _FRACTION_DENOMINATORS[word(i)], i + 1
+        if word(i) in _NUMBER_TENS \
+                and word(i + 1) in _FRACTION_UNIT_ORDINALS \
+                and joined(i, i + 2):
+            return (_NUMBER_TENS[word(i)]
+                    + _FRACTION_UNIT_ORDINALS[word(i + 1)], i + 2)
+        return None
+
+    def fraction_at(i):
+        # A fraction phrase at i: bare half/quarter, a/an +
+        # denominator (a third, an eighth), or a spelled
+        # cardinal numerator + denominator (three quarters).
+        if word(i) in ("half", "quarter"):
+            return Fraction(1, _FRACTION_DENOMINATORS[word(i)]), i + 1
+        if word(i) in ("a", "an"):
+            den = denominator(i + 1)
+            if den is not None and joined(i, den[1]):
+                return Fraction(1, den[0]), den[1]
+            return None
+        parsed = cardinal(i)
+        if parsed is None:
+            return None
+        value, k = parsed
+        if value.denominator != 1:
+            return None
+        den = denominator(k)
+        if den is None or not joined(i, den[1]):
+            return None
+        return value / den[0], den[1]
+
     out, copied, i = [], 0, 0
     while i < len(tokens):
         start = tokens[i][1]
         if start and text[start - 1].isalnum():
             i += 1
             continue
+        # A digit numerator before a denominator word (03:14:
+        # 3 quarters = 0.75, 1 twenty-first), or a digit whole
+        # part before a mixed fraction (1 and a half = 1.5).
+        # The digits sit before this token, not yet copied.
+        digit = re.search(r"(?<![0-9.])([0-9]+)([ \-])$",
+                          text[:start])
+        if digit is not None and copied <= digit.start(1):
+            den = denominator(i)
+            if den is not None:
+                value, k = Fraction(int(digit.group(1)),
+                                    den[0]), den[1]
+                end = tokens[k - 1][2]
+                if not (end < len(text) and text[end].isalnum()):
+                    out.append(text[copied:digit.start(1)])
+                    out.append(_value_skeleton(value))
+                    copied, i = end, k
+                    continue
+            if word(i) == "and" and digit.group(2) == " ":
+                frac = fraction_at(i + 1)
+                if frac is not None and joined(i, frac[1]):
+                    value, k = int(digit.group(1)) + frac[0], frac[1]
+                    end = tokens[k - 1][2]
+                    if not (end < len(text)
+                            and text[end].isalnum()):
+                        out.append(text[copied:digit.start(1)])
+                        out.append(_value_skeleton(value))
+                        copied, i = end, k
+                        continue
         sign, j = 1, i
         if word(i) in _NUMBER_SIGNS and i + 1 < len(tokens) \
                 and joined(i, i + 2):
             sign, j = _NUMBER_SIGNS[word(i)], i + 1
-        parsed = cardinal(j)
+        # Fraction phrase first (one half, a third, half), so
+        # the numerator never folds alone leaving the
+        # denominator as a word.
+        parsed = fraction_at(j)
+        if parsed is None:
+            parsed = cardinal(j)
+            if parsed is not None:
+                value, k = parsed
+                # Mixed spelled number: one and a half = 1.5,
+                # two and three quarters = 2.75.
+                if value.denominator == 1 and word(k) == "and" \
+                        and joined(j, k + 1):
+                    frac = fraction_at(k + 1)
+                    if frac is not None and joined(j, frac[1]):
+                        parsed = value + frac[0], frac[1]
         if parsed is None:
             i += 1
             continue

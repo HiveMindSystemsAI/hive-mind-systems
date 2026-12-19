@@ -208,7 +208,18 @@ were prose there are now enforced in code.
   optional sign word, a point-decimal tail) folds to its
   exact value, while distinct values and lookalike words
   (`fiftyish`, `someone`, `none`, a bare scale word) stay
-  distinct.
+  distinct. (03:14 Dec 19 hardening) Fraction words fold
+  to their value: one half is 0.5 and three quarters is
+  0.75 but the denominator word survived as letters —
+  `prism-one half` was a different identity from
+  `prism-0.5` and a blocked member submitted under that
+  status key, and a falsified `margin > 0.5` retuned as
+  `margin > one half` — now a fraction phrase (spelled or
+  digit numerator plus a denominator word, bare
+  half/quarter, `a third`, `one and a half`, an optional
+  sign word) folds to its exact value, while distinct
+  values and lookalike or numerator-less words (`halfway`,
+  `quarterly`, bare `thirds`) stay distinct.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -265,6 +276,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 179 tests.
+`python3 -m unittest discover -s tests -v` — 185 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
