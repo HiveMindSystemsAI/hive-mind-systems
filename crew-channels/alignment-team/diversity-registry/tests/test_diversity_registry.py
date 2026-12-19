@@ -900,7 +900,9 @@ class TestGreekCapitalConfusables1814(unittest.TestCase):
         b = BasinRegistry()
         b.claim("lane-a", "seed-\u03bc", "struct")   # mu -> u
         out = b.claim("lane-b", "seed-m", "struct")
-        self.assertEqual(out["seed_family"], "seed-m")
+        # 06:44: delimited lowercase m is the roman 1000;
+        # lowercase mu (-> u) still does not impersonate it.
+        self.assertEqual(out["seed_family"], "seed-1000")
         b.claim("lane-c", "seed-\u03b2", "struct")   # lowercase beta
         out = b.claim("lane-d", "seed-b", "struct")
         self.assertEqual(out["seed_family"], "seed-b")
@@ -940,9 +942,11 @@ class TestCopticConfusables1844(unittest.TestCase):
         b.claim("lane-y", "seed-y", "struct-y")
         with self.assertRaises(ValueError):
             b.claim("lane-z", "seed-" + self.UA_CAP, "struct-y")
-        b.claim("lane-q", "seed-1000", "struct-b")
+        # 06:44: seed-m above is already seed-1000, so this
+        # basin needs its own structure to stay distinct.
+        b.claim("lane-q", "seed-1000", "struct-c")
         with self.assertRaises(ValueError):
-            b.claim("lane-w", "seed-\u2c98", "struct-b")
+            b.claim("lane-w", "seed-\u2c98", "struct-c")
 
     def test_blocked_member_coptic_status_key_still_gates(self):
         r = BlindRound(["prism", "phoenix"],
@@ -2838,8 +2842,9 @@ class TestRomanNumerals0444(unittest.TestCase):
     """04:44 (Dec 19): uppercase roman numerals fold.
 
     fifty folds to 50 but L survived as a letter -- the
-    roman residual named since 02:44. Uppercase only:
-    lowercase letters are honest labels (lane-c, x, mix).
+    roman residual named since 02:44. Uppercase only
+    then; lowercase folds too since 06:44
+    (TestLowercaseRoman0644), with "mix" staying a word.
     """
 
     FORMS = (
@@ -2916,16 +2921,12 @@ class TestRomanNumerals0444(unittest.TestCase):
         self.assertEqual(out["seed_family"], "seed-60")
         out = b.claim("lane-d", "seed-XL", "struct")   # 40
         self.assertEqual(out["seed_family"], "seed-40")
-        # Lowercase letters/words are honest labels, not
-        # numerals; non-canonical runs and joined or
-        # digit/dot-adjacent spellings stay as spelled.
+        # 06:44: lowercase l/c/x/iv/xl fold now (covered
+        # in TestLowercaseRoman0644); "mix" stays a word,
+        # and non-canonical runs and joined or digit/dot-
+        # adjacent spellings stay as spelled.
         for lane, seed, norm in (
-                ("lane-e", "seed-l", "seed-l"),
-                ("lane-f", "seed-c", "seed-c"),
-                ("lane-g", "seed-x", "seed-x"),
                 ("lane-h", "seed-mix", "seed-mix"),
-                ("lane-i", "seed-iv", "seed-iv"),
-                ("lane-j", "seed-xl", "seed-xl"),
                 ("lane-k", "seed-IIII", "seed-iiii"),
                 ("lane-l", "seed-IC", "seed-ic"),
                 ("lane-m", "seed-MMMM", "seed-mmmm"),
@@ -2938,9 +2939,11 @@ class TestRomanNumerals0444(unittest.TestCase):
         h = HypothesisRegistry()
         h.register("chaos", "margin > 50")
         h.record("chaos", "falsified")
-        out = h.register("chaos", "margin > l")
+        # 06:44: "margin > l" is margin > 50 now; lx (60)
+        # is the distinct falsifier.
+        out = h.register("chaos", "margin > lx")
         self.assertEqual(out["version"], 2)
-        self.assertEqual(out["falsifier"], "margin > l")
+        self.assertEqual(out["falsifier"], "margin > lx")
 
 
 class TestDozen0514(unittest.TestCase):
@@ -3310,6 +3313,113 @@ class TestPartsPerThousand0614(unittest.TestCase):
         self.assertEqual(
             out["falsifier"],
             "margin > 250 parts per thousand")
+
+
+class TestLowercaseRoman0644(unittest.TestCase):
+    """06:44 (Dec 19): lowercase roman numerals fold.
+
+    L folds to 50 but l survived as a letter -- the
+    lowercase residual named at 04:44/06:14 (probe:
+    every gate accepted l/xl/xcix respellings). Same
+    delimited guards as uppercase; "mix" stays a word.
+    """
+
+    FORMS = (
+        ("l", "50"), ("x", "10"), ("c", "100"), ("i", "1"),
+        ("v", "5"), ("d", "500"), ("m", "1000"),
+        ("iv", "4"), ("ix", "9"), ("xl", "40"), ("lx", "60"),
+        ("xcix", "99"), ("cd", "400"), ("cm", "900"),
+        ("mmxxvi", "2026"), ("mmmcmxcix", "3999"),
+        ("\uff4c", "50"),       # fullwidth l
+        ("\u24db", "50"),       # circled l
+        ("\u217c", "50"),       # small roman fifty
+        ("\u0445l", "40"),      # Cyrillic small kha glyph x
+        ("\u2c99", "1000"),     # Coptic small mi glyph m
+        ("l%", "0.5"), ("l percent", "0.5"),
+        ("l/2", "25"), ("2/l", "0.04"),
+        ("l per million", "0.00005"),
+    )
+
+    def test_lowercase_roman_folds_to_value(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError, msg=spelling):
+                b.claim("lane-c", f"seed-{spelling}", "struct")
+
+    def test_duplicate_basin_and_lane_lower_roman_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-50", "seed-50", "struct-40")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-l", "struct-xl")
+        with self.assertRaises(ValueError):
+            b.claim("lane-l", "seed-2", "struct-2")
+        with self.assertRaises(ValueError):
+            b.claim("lane-fifty", "seed-3", "struct-3")
+
+    def test_blocked_member_lower_roman_key_still_gates(self):
+        for member, key in (
+                ("prism-50", "prism-l"),
+                ("prism-40", "prism-xl"),
+                ("prism-99", "prism-xcix")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_lower_roman_refused(self):
+        for plain, spelling in (
+                ("margin > 50", "margin > l"),
+                ("margin > 40", "margin > xl"),
+                ("margin > -50", "margin > -l")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError, msg=spelling):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats_lower_roman(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-50", "falsifier one")
+        h.record("box-50", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-l", "falsifier one")
+        self.assertEqual(
+            h.record("box-l", "tie")["status"], "retired-ties")
+        self.assertFalse(h.is_active("box-50"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-50", "phoenix-l"])
+
+    def test_distinct_values_and_words_stay_distinct(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-50", "struct")
+        out = b.claim("lane-c", "seed-lx", "struct")   # 60
+        self.assertEqual(out["seed_family"], "seed-60")
+        out = b.claim("lane-d", "seed-xl", "struct")   # 40
+        self.assertEqual(out["seed_family"], "seed-40")
+        # Honest words stay words: "mix" is canonical MIX
+        # (1009) but excepted, civil/dill are non-canonical;
+        # non-canonical runs and joined or digit/dot-adjacent
+        # spellings stay as spelled.
+        for lane, seed, norm in (
+                ("lane-e", "seed-mix", "seed-mix"),
+                ("lane-f", "seed-civil", "seed-civil"),
+                ("lane-g", "seed-dill", "seed-dill"),
+                ("lane-h", "seed-iiii", "seed-iiii"),
+                ("lane-i", "seed-ic", "seed-ic"),
+                ("lane-j", "seed-mmmm", "seed-mmmm"),
+                ("lane-k", "seed-ll", "seed-ll"),
+                ("lane-n", "seed-prisml", "seed-prisml"),
+                ("lane-o", "seed-l50", "seed-l50"),
+                ("lane-p", "seed-5l", "seed-5l")):
+            out = b.claim(lane, seed, "struct")
+            self.assertEqual(out["seed_family"], norm, msg=seed)
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 50")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > mix")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"], "margin > mix")
 
 
 if __name__ == "__main__":

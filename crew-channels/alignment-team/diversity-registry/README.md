@@ -267,11 +267,27 @@ were prose there are now enforced in code.
   delimited uppercase canonical roman token (I/V/X/L/C/
   D/M, 1..3999, fullwidth/circled/squared/accented
   capitals and capital homoglyphs included) folds to its
-  exact value before casefold, while distinct values and
-  lowercase letters/words (`lane-c`, variable `x`, `mix`,
-  lowercase `iv`/`xl`), non-canonical runs (`IIII`, `IC`,
-  `MMMM`), and joined or digit/dot-adjacent spellings
-  (`prismL`, `L50`, `5L`) stay distinct. (05:14 Dec 19
+  exact value before casefold, while distinct values,
+  non-canonical runs (`IIII`, `IC`, `MMMM`), and joined
+  or digit/dot-adjacent spellings (`prismL`, `L50`, `5L`)
+  stay distinct. (06:44 Dec 19 hardening) Lowercase
+  roman numerals fold too: `L` folded to 50 but `l`
+  survived as a letter — `prism-l`/`prism-xl` were
+  different identities from `prism-50`/`prism-40` and a
+  blocked member submitted under that status key, and a
+  falsified `margin > 50` retuned as `margin > l` — now
+  a delimited lowercase canonical roman token folds with
+  the same guards (lowercase homoglyphs and small roman
+  numerals included; `l%` = 0.5, `l/2` = 25), while
+  distinct values and lookalikes stay distinct: `mix`
+  (canonical MIX, 1009, but an honest English word —
+  excepted), `civil`/`dill` (non-canonical),
+  non-canonical runs (`iiii`, `ic`, `mmmm`), and joined
+  or digit/dot-adjacent spellings (`prisml`, `l50`,
+  `5l`). Fail-closed tradeoff: a delimited single
+  lowercase roman letter is one identity with its value
+  (`lane-c` = `lane-100`, `seed-m` = `seed-1000`).
+  (05:14 Dec 19
   hardening) Dozen folds to its exact value: twelve
   folds to 12 but `a dozen` survived as words —
   `prism-a dozen` was a different identity from
@@ -354,6 +370,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 221 tests.
+`python3 -m unittest discover -s tests -v` — 227 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
