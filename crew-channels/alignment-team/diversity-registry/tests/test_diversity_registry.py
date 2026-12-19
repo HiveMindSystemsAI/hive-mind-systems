@@ -2942,5 +2942,126 @@ class TestRomanNumerals0444(unittest.TestCase):
         self.assertEqual(out["falsifier"], "margin > l")
 
 
+class TestDozen0514(unittest.TestCase):
+    """05:14 (Dec 19): dozen folds to its exact value.
+
+    twelve folds to 12 but a dozen survived as words --
+    the dozen residual named since 02:44. Dozen is an
+    exact unit (x12; a baker's dozen x13); plural
+    dozens is inexact and stays a word.
+    """
+
+    FORMS = (
+        ("a dozen", "12"), ("dozen", "12"),
+        ("one dozen", "12"), ("half a dozen", "6"),
+        ("half dozen", "6"), ("half-dozen", "6"),
+        ("two dozen", "24"), ("2 dozen", "24"),
+        ("2-dozen", "24"), ("three dozen", "36"),
+        ("twelve dozen", "144"), ("ten dozen", "120"),
+        ("a hundred dozen", "1200"),
+        ("a thousand dozen", "12000"),
+        ("one and a half dozen", "18"),
+        ("two and a half dozen", "30"),
+        ("1 and a half dozen", "18"),
+        ("1.5 dozen", "18"), ("1/2 dozen", "6"),
+        ("1 1/2 dozen", "18"),
+        ("three quarters dozen", "9"),
+        ("a third dozen", "4"), ("one half dozen", "6"),
+        ("a half dozen", "6"),
+        ("one point five dozen", "18"),
+        ("twenty-one dozen", "252"),
+        ("baker's dozen", "13"), ("bakers dozen", "13"),
+        ("a baker's dozen", "13"),
+        ("two baker's dozen", "26"),
+        ("half a baker's dozen", "6.5"),
+        ("2 baker's dozen", "26"),
+        ("a dozen percent", "0.12"),
+        ("a dozen/2", "6"),
+        ("a dozen per million", "0.000012"),
+    )
+
+    def test_dozen_folds_to_value(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError, msg=spelling):
+                b.claim("lane-c", f"seed-{spelling}", "struct")
+
+    def test_duplicate_basin_and_lane_dozen_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-12", "seed-12", "struct-6")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-a dozen",
+                    "struct-half a dozen")
+        with self.assertRaises(ValueError):
+            b.claim("lane-a dozen", "seed-2", "struct-2")
+        with self.assertRaises(ValueError):
+            b.claim("lane-twelve", "seed-3", "struct-3")
+
+    def test_blocked_member_dozen_key_still_gates(self):
+        for member, key in (
+                ("prism-12", "prism-a dozen"),
+                ("prism-6", "prism-half a dozen"),
+                ("prism-24", "prism-two dozen")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_dozen_refused(self):
+        for plain, spelling in (
+                ("margin > 12", "margin > a dozen"),
+                ("margin > 6", "margin > half a dozen"),
+                ("margin > -12", "margin > negative a dozen")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError, msg=spelling):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats_dozen(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-12", "falsifier one")
+        h.record("box-12", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-a dozen", "falsifier one")
+        self.assertEqual(
+            h.record("box-a dozen", "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-12"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-12", "phoenix-a dozen"])
+
+    def test_distinct_values_and_words_stay_distinct(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-12", "struct")
+        out = b.claim("lane-c", "seed-two dozen", "struct")
+        self.assertEqual(out["seed_family"], "seed-24")
+        out = b.claim("lane-d", "seed-half a dozen", "struct")
+        self.assertEqual(out["seed_family"], "seed-6")
+        # Lookalikes are not the dozen unit: plural
+        # dozens is inexact, joined spellings are words,
+        # and gross / a trailing remainder / per dozen
+        # stay distinct (residual, not claimed fixed).
+        for lane, seed, norm in (
+                ("lane-e", "seed-dozens", "seed-dozens"),
+                ("lane-f", "seed-dozenish", "seed-dozenish"),
+                ("lane-g", "seed-prismdozen", "seed-prismdozen"),
+                ("lane-h", "seed-a gross", "seed-a-gross"),
+                ("lane-i", "seed-a dozen and a half",
+                 "seed-12-and-0-5"),
+                ("lane-j", "seed-500 per dozen",
+                 "seed-500-per-12")):
+            out = b.claim(lane, seed, "struct")
+            self.assertEqual(out["seed_family"], norm, msg=seed)
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 12")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > half a dozen")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"],
+                         "margin > half a dozen")
+
+
 if __name__ == "__main__":
     unittest.main()

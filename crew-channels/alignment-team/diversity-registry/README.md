@@ -259,7 +259,18 @@ were prose there are now enforced in code.
   lowercase letters/words (`lane-c`, variable `x`, `mix`,
   lowercase `iv`/`xl`), non-canonical runs (`IIII`, `IC`,
   `MMMM`), and joined or digit/dot-adjacent spellings
-  (`prismL`, `L50`, `5L`) stay distinct.
+  (`prismL`, `L50`, `5L`) stay distinct. (05:14 Dec 19
+  hardening) Dozen folds to its exact value: twelve
+  folds to 12 but `a dozen` survived as words —
+  `prism-a dozen` was a different identity from
+  `prism-12` and a blocked member submitted under that
+  status key, and a falsified `margin > 12` retuned as
+  `margin > a dozen` — now dozen is an exact unit
+  (x12; a baker's dozen x13) with a spelled, digit,
+  decimal, fraction, or mixed coefficient (`half a
+  dozen` = 6, `two dozen` = 24, `1/2 dozen` = 6), while
+  distinct values and lookalikes (`dozens`, `dozenish`,
+  joined `prismdozen`) stay distinct.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -316,6 +327,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 203 tests.
+`python3 -m unittest discover -s tests -v` — 209 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

@@ -1012,6 +1012,41 @@ def _canonical(value):
     ordinal plurals/adverbs (firsts, firstly), and
     Vai/runic homoglyphs still differ -- noted, not
     claimed fixed.
+
+    05:14 (Dec 19): dozen folds to its exact value. The
+    dozen residual named since 02:44: twelve folds to 12
+    but a dozen survived as words (probe): a status key
+    "prism-a dozen" (or "prism-half a dozen", "prism-two
+    dozen") never matched member "prism-12"/"prism-6"/
+    "prism-24" and the blocked member submitted;
+    seed/struct spelled a dozen duplicated seed-12/
+    struct-12; a lane claimed twice as lane-a dozen; a
+    falsified "margin > 12" retuned as "> a dozen"
+    (fingerprint "margin>adozen"); a dozen twin split
+    the tie streak; "phoenix-12" plus its dozen twin
+    took two blind seats. Now dozen is an exact unit
+    (x12; a baker's dozen x13) with a spelled, digit,
+    decimal, fraction, or mixed coefficient (a dozen,
+    bare dozen, two dozen, 2 dozen, 1.5 dozen, half a
+    dozen, three quarters dozen, one and a half dozen,
+    1/2 dozen), so a dozen percent = 0.12 and a dozen/2
+    = 6 through the numeric passes; distinct values
+    (12 vs two dozen, > 12 vs > half a dozen) stay
+    distinct, and lookalikes (dozens -- inexact, many;
+    dozenish; prismdozen joined onto letters) stay
+    words. Fail-closed tradeoff: a dozen label is one
+    identity with its value. Residual: crossed P,
+    squared second screen, squared CJK/katakana, prefix
+    Arabic percent, hex floats (0x1.8p1), exponents
+    past 999, dotted version chains, lowercase roman
+    numerals (iv, xl), a bare scale word (hundred
+    alone, hundred and first), gross (144) and dozen
+    dozen, a dozen and a half / a dozen and one
+    (trailing remainder), per dozen phrasing,
+    oh-for-zero, parts-per-thousand phrasing, ppt,
+    ordinal plurals/adverbs (firsts, firstly), and
+    Vai/runic homoglyphs still differ -- noted, not
+    claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -1365,6 +1400,12 @@ def _fold_number_words(text):
         return all(
             text[tokens[k][2]:tokens[k + 1][1]] in ("-", "_")
             or text[tokens[k][2]:tokens[k + 1][1]].isspace()
+            # 05:14: the apostrophe in baker's dozen is
+            # part of the unit, not a phrase break.
+            or (tokens[k][0] == "baker"
+                and tokens[k + 1][0] == "s"
+                and text[tokens[k][2]:tokens[k + 1][1]]
+                in ("'", "\u2019"))
             for k in range(i, j - 1))
 
     def word(i):
@@ -1542,6 +1583,70 @@ def _fold_number_words(text):
             return None
         return value + tail[0], tail[1]
 
+    def dozen_unit(i):
+        # (multiplier, next) for a dozen unit at i (05:14):
+        # dozen = x12, a baker's dozen = x13 (baker's /
+        # bakers / baker dozen spellings; the apostrophe
+        # gap is the one non-joined gap allowed). Plural
+        # dozens is inexact (many) and stays a word.
+        if word(i) == "dozen":
+            return 12, i + 1
+        if word(i) == "bakers" and word(i + 1) == "dozen" \
+                and joined(i, i + 2):
+            return 13, i + 2
+        if word(i) == "baker" and word(i + 1) == "dozen" \
+                and joined(i, i + 2):
+            return 13, i + 2
+        if word(i) == "baker" and word(i + 1) == "s" \
+                and word(i + 2) == "dozen" \
+                and joined(i + 1, i + 3) \
+                and text[tokens[i][2]:tokens[i + 1][1]] \
+                in ("'", "\u2019"):
+            return 13, i + 3
+        return None
+
+    def dozen_at(i):
+        # A dozen phrase at i (05:14): a bare unit (dozen,
+        # baker's dozen), a/an + unit, a fraction
+        # coefficient (half a dozen, three quarters
+        # dozen, a third dozen), a cardinal coefficient
+        # (two dozen, a hundred dozen, one point five
+        # dozen), or a mixed coefficient (one and a half
+        # dozen). A trailing remainder (a dozen and a
+        # half, a dozen and one) is not claimed: it folds
+        # piecewise and stays distinct -- residual.
+        unit = dozen_unit(i)
+        if unit is not None:
+            return Fraction(unit[0]), unit[1]
+        if word(i) in ("a", "an"):
+            unit = dozen_unit(i + 1)
+            if unit is not None and joined(i, unit[1]):
+                return Fraction(unit[0]), unit[1]
+        parsed = fraction_at(i)
+        if parsed is not None:
+            value, k = parsed
+            m = k + 1 if word(k) in ("a", "an") \
+                and joined(k, k + 1) else k
+            unit = dozen_unit(m)
+            if unit is not None and joined(i, unit[1]):
+                return value * unit[0], unit[1]
+        parsed = cardinal(i)
+        if parsed is None:
+            return None
+        value, k = parsed
+        unit = dozen_unit(k)
+        if unit is not None and joined(i, unit[1]):
+            return value * unit[0], unit[1]
+        # Mixed coefficient: one and a half dozen = 18.
+        if value.denominator == 1 and word(k) == "and" \
+                and joined(i, k + 1):
+            frac = fraction_at(k + 1)
+            if frac is not None:
+                unit = dozen_unit(frac[1])
+                if unit is not None and joined(i, unit[1]):
+                    return (value + frac[0]) * unit[0], unit[1]
+        return None
+
     out, copied, i = [], 0, 0
     while i < len(tokens):
         start = tokens[i][1]
@@ -1552,6 +1657,50 @@ def _fold_number_words(text):
         # 3 quarters = 0.75, 1 twenty-first), or a digit whole
         # part before a mixed fraction (1 and a half = 1.5).
         # The digits sit before this token, not yet copied.
+        # A digit coefficient before a dozen unit (05:14:
+        # 2 dozen = 24, 1.5 dozen = 18, 1/2 dozen = 6,
+        # 1 1/2 dozen = 18). Guards keep a slash/dot/letter
+        # before the coefficient from half-folding; a zero
+        # denominator leaves the unit as spelled too.
+        unit = dozen_unit(i)
+        if unit is not None:
+            coeff = None
+            mixed = re.search(
+                r"(?<![0-9A-Za-z./,_'\u2044\u2215\u00f7])"
+                r"([0-9]+)[ ]+([0-9]+)\s*[/\u2044\u2215\u00f7]"
+                r"\s*([0-9]+)([ \-])$", text[:start])
+            frac = re.search(
+                r"(?<![0-9A-Za-z./,_'\u2044\u2215\u00f7])"
+                r"([0-9]+)\s*[/\u2044\u2215\u00f7]\s*([0-9]+)"
+                r"([ \-])$", text[:start])
+            plain = re.search(
+                r"(?<![0-9A-Za-z./,_'\u2044\u2215\u00f7])"
+                r"([0-9]+(?:\.[0-9]+)?|\.[0-9]+)([ \-])$",
+                text[:start])
+            if mixed is not None and int(mixed.group(3)):
+                coeff = (int(mixed.group(1)) + Fraction(
+                    int(mixed.group(2)), int(mixed.group(3))),
+                    mixed.start(1))
+            elif frac is not None and int(frac.group(2)):
+                coeff = (Fraction(int(frac.group(1)),
+                                  int(frac.group(2))),
+                         frac.start(1))
+            elif plain is not None and frac is None:
+                coeff = (Fraction(plain.group(1)),
+                         plain.start(1))
+            if coeff is not None and copied <= coeff[1]:
+                end = tokens[unit[1] - 1][2]
+                if not (end < len(text) and text[end].isalnum()):
+                    out.append(text[copied:coeff[1]])
+                    out.append(_value_skeleton(
+                        coeff[0] * unit[0]))
+                    copied, i = end, unit[1]
+                    continue
+            elif mixed is not None or frac is not None:
+                # Zero denominator: no exact value, leave
+                # the whole spelling (unit included) alone.
+                i += 1
+                continue
         digit = re.search(r"(?<![0-9.])([0-9]+)([ \-])$",
                           text[:start])
         if digit is not None and copied <= digit.start(1):
@@ -1569,6 +1718,11 @@ def _fold_number_words(text):
                 frac = fraction_at(i + 1)
                 if frac is not None and joined(i, frac[1]):
                     value, k = int(digit.group(1)) + frac[0], frac[1]
+                    # 1 and a half dozen = 18 (05:14), not
+                    # 1.5 followed by a bare dozen.
+                    unit = dozen_unit(k)
+                    if unit is not None and joined(i, unit[1]):
+                        value, k = value * unit[0], unit[1]
                     end = tokens[k - 1][2]
                     if not (end < len(text)
                             and text[end].isalnum()):
@@ -1580,7 +1734,13 @@ def _fold_number_words(text):
         if word(i) in _NUMBER_SIGNS and i + 1 < len(tokens) \
                 and joined(i, i + 2):
             sign, j = _NUMBER_SIGNS[word(i)], i + 1
-        # Ordinal phrase first (03:44: first, twenty-first,
+        # Dozen phrase first (05:14: a dozen, half a
+        # dozen, two dozen), so a coefficient never folds
+        # alone leaving the unit as a word (half -> 0.5
+        # dozen, two -> 2 dozen). A non-dozen phrase is
+        # not claimed and falls through unchanged.
+        parsed = dozen_at(j)
+        # Ordinal phrase next (03:44: first, twenty-first,
         # ninety-ninth), so twenty/ninety never folds alone
         # or as a fraction numerator (ninety-ninth is 99,
         # not 90/9; the fraction spelling is plural, ninety
@@ -1589,7 +1749,8 @@ def _fold_number_words(text):
         # fraction phrase still claims it next, before the
         # cardinal -- the numerator never folds alone leaving
         # the denominator as a word.
-        parsed = ordinal_at(j)
+        if parsed is None:
+            parsed = ordinal_at(j)
         if parsed is None:
             parsed = fraction_at(j)
         if parsed is None:
