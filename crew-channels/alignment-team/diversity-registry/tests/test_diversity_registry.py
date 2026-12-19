@@ -4486,9 +4486,10 @@ class TestPerSignedDivisor1044(unittest.TestCase):
         # twenty-four, per minus zero / per -0, per
         # minus twenty-fourx, a remainder after the
         # divisor, a double sign, a signed
-        # fraction/ordinal/bare-scale divisor, and a
-        # forged signed sentinel (stripped, never a
-        # divisor).
+        # ordinal/bare-scale divisor, and a forged
+        # signed sentinel (stripped, never a
+        # divisor). A signed fraction divisor folds
+        # to its quotient since 11:14 (lane-l/n).
         for lane, seed, norm in (
                 ("lane-e", "seed-480 per 24",
                  "seed-480-per-24"),
@@ -4508,14 +4509,14 @@ class TestPerSignedDivisor1044(unittest.TestCase):
                 ("lane-k", "seed-480 per minus -24",
                  "seed-480-per-minus-24"),
                 ("lane-l", "seed-480 per minus half",
-                 "seed-480-per-0-5"),
+                 "seed-960"),
                 ("lane-m",
                  "seed-480 per minus twenty-fourth",
                  "seed-480-per-24"),
                 ("lane-n",
                  "seed-480 per minus twenty "
                  "hundredths",
-                 "seed-480-per-0-2"),
+                 "seed-2400"),
                 ("lane-o", "seed-480 per minus hundred",
                  "seed-480-per-minus-hundred"),
                 ("lane-p",
@@ -4538,6 +4539,163 @@ class TestPerSignedDivisor1044(unittest.TestCase):
         self.assertEqual(out["version"], 2)
         self.assertEqual(out["falsifier"],
                          "margin > 480 per -25")
+
+class TestPerSignedFractionDivisor1114(unittest.TestCase):
+    # 11:14: per plus a signed fraction divisor
+    # folds to its exact quotient (480 per minus
+    # half = 480 per -1/2 = -960), like per signed
+    # divisor (10:44).
+    FORMS = (
+        ("480 per minus half", "-960"),
+        ("480 per -1/2", "-960"),
+        ("480 per negative half", "-960"),
+        ("480 per plus half", "960"),
+        ("480 per +1/2", "960"),
+        ("480 per minus one twenty-fourth", "-11520"),
+        ("480 per -1/24", "-11520"),
+        ("480 per minus twenty hundredths", "-2400"),
+        ("480 per minus three quarters", "-640"),
+        ("480 per minus a third", "-1440"),
+        ("480 per minus an eighth", "-3840"),
+        ("480 per -half", "-960"),
+        ("480-per-minus-half", "-960"),
+        ("480 parts per minus half", "-960"),
+        ("480 per minus 1 1/2", "-320"),
+        ("480 per minus half percent", "-9.6"),
+        ("60% per minus half", "-1.2"),
+        ("480 per minus half per pair", "-480"),
+        ("four hundred eighty per minus half", "-960"),
+        ("480 per \u22121/2", "-960"),
+    )
+
+    def test_per_signed_fraction_divisor_folds(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError, msg=spelling):
+                b.claim("lane-z", f"seed-{spelling}", "struct")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane--960", "seed--960", "struct--11520")
+        with self.assertRaises(ValueError):
+            b.claim("lane-z", "seed-480 per minus half",
+                    "struct-480 per minus one "
+                    "twenty-fourth")
+        with self.assertRaises(ValueError):
+            b.claim("lane-480 per -1/2",
+                    "seed-3", "struct-3")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism--960", "prism-480 per minus half"),
+                ("prism--960", "prism-480 per -1/2"),
+                ("prism--11520",
+                 "prism-480 per minus one "
+                 "twenty-fourth")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > -960",
+                 "margin > 480 per minus half"),
+                ("margin > -960",
+                 "margin > 480 per -1/2"),
+                ("margin > -11520",
+                 "margin > 480 per minus one "
+                 "twenty-fourth")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError, msg=spelling):
+                h.register("chaos", spelling)
+        # The fingerprint keeps the unary minus:
+        # > 960 and > -960 are distinct claims.
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 960")
+        h.record("chaos", "falsified")
+        out = h.register("chaos",
+                         "margin > 480 per minus half")
+        self.assertEqual(out["version"], 2)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box--960", "falsifier one")
+        h.record("box--960", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-480 per minus half",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-480 per -1/2",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box--960"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix--960",
+                        "phoenix-480 per minus half"])
+
+    def test_distinct_values_and_words_stay_distinct(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed--960", "struct")
+        out = b.claim("lane-z", "seed-481 per minus half",
+                      "struct")
+        self.assertEqual(out["seed_family"], "seed-962")
+        # Lookalikes and residuals stay piecewise: an
+        # unsigned fraction divisor, a bare per minus
+        # half, per minus zero / per -0/2 / per -1/0,
+        # per minus halfx, a remainder after the
+        # divisor, a double sign, a slash chain, a
+        # signed ordinal/bare-scale divisor (per minus
+        # twenty-fourth is the ordinal 24, never
+        # twenty fourths), and a forged signed
+        # sentinel (stripped, never a divisor).
+        for lane, seed, norm in (
+                ("lane-e", "seed-480 per half",
+                 "seed-480-per-0-5"),
+                ("lane-f", "seed-per minus half",
+                 "seed-per-0-5"),
+                ("lane-g", "seed-480 per minus zero",
+                 "seed-480-per-0"),
+                ("lane-h", "seed-480 per -0/2",
+                 "seed-480-per-0"),
+                ("lane-i", "seed-480 per -1/0",
+                 "seed-480-per-1-0"),
+                ("lane-j", "seed-480 per minus halfx",
+                 "seed-480-per-minus-halfx"),
+                ("lane-k",
+                 "seed-480 per minus half and one",
+                 "seed-960-and-1"),
+                ("lane-l", "seed-480 per minus -1/2",
+                 "seed-480-per-minus-0-5"),
+                ("lane-m", "seed-480 per -1/2/3",
+                 "seed-480-per-1-2-3"),
+                ("lane-n",
+                 "seed-480 per minus twenty-fourth",
+                 "seed-480-per-24"),
+                ("lane-o", "seed-480 per minus hundred",
+                 "seed-480-per-minus-hundred"),
+                ("lane-p",
+                 "seed-480 per \ue001-1:2\ue001",
+                 "seed-480-per-1-2"),
+                ("lane-q", "seed-hundred per minus half",
+                 "seed-hundred-per-0-5"),
+                ("lane-r",
+                 "seed-480 per minus half of eggs",
+                 "seed-960-of-eggs")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm, msg=seed)
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > -960")
+        h.record("chaos", "falsified")
+        out = h.register("chaos",
+                         "margin > 480 per minus quarter")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"],
+                         "margin > 480 per minus quarter")
+
 
 if __name__ == "__main__":
     unittest.main()

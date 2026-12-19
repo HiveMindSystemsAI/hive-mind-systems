@@ -520,6 +520,45 @@ were prose there are now enforced in code.
   hundred`), a fraction remainder, a second
   count phrase as remainder, and a digit
   fraction remainder stay distinct — residual.
+  (11:14 Dec 19 hardening) Per plus a signed
+  fraction divisor folds to its exact quotient:
+  `480 per minus twenty-four` divided, but `480
+  per minus half`, `480 per -1/2`, and `480 per
+  minus one twenty-fourth` folded piecewise to
+  `480-per-0-5` — `prism-480 per minus half` was
+  a different identity from `prism--960` and a
+  blocked member submitted under that status
+  key, and a falsified `margin > -960` retuned
+  as `> 480 per minus half` — now a number plus
+  (parts) per plus a signed fraction divisor
+  divides exactly (`480 per plus half` = 960,
+  `480 per minus twenty hundredths` = -2400,
+  `480 per minus three quarters` = -640, `480
+  per minus 1 1/2` = -320), sign word or sign
+  symbol before a spelled fraction phrase or a
+  digit fraction / mixed number, carried to the
+  division pass as the same sentinel exact
+  value, now a signed fraction, stripped from
+  caller text first (so an unsigned `per half`
+  stays piecewise and a forged sentinel cannot
+  mint a divisor), and the quotient flows
+  through the numeric passes (`480 per minus
+  half percent` = -9.6, `60% per minus half` =
+  -1.2), while distinct values and lookalikes
+  (`481 per minus half`, an unsigned `per half`,
+  a bare `per minus half`, `per -0/2`, `per
+  -1/0`, `per minus halfx`, a double sign, a
+  slash chain, a remainder after the divisor)
+  stay distinct. Identity keys keep their
+  sign-dropping tradeoff; the falsifier
+  fingerprint keeps the unary minus. Per plus a
+  signed ordinal or bare-scale divisor (`480 per
+  minus twenty-fourth` — the ordinal 24, never
+  twenty fourths — `480 per minus hundred`), an
+  unsigned fraction, ordinal, or bare-scale
+  divisor, a fraction remainder, a second count
+  phrase as remainder, and a digit fraction
+  remainder stay distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -576,6 +615,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 275 tests.
+`python3 -m unittest discover -s tests -v` — 281 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
