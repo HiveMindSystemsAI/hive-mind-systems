@@ -406,6 +406,29 @@ were prose there are now enforced in code.
   remainder, a digit fraction remainder, and per
   count-unit phrasing (`500 per pair`) stay
   distinct — residual.
+  (09:14 Dec 19 hardening) Per count-unit phrasing
+  folds to its exact quotient: `500 per million`
+  folded to 0.0005, but `500 per pair` folded
+  piecewise to `500-per-2` — `prism-500 per pair`
+  was a different identity from `prism-250` and a
+  blocked member submitted under that status key,
+  and a falsified `margin > 250` retuned as
+  `> 500 per pair` — now a number plus (parts) per
+  plus a count unit divides exactly (`500 per
+  century` = 5, `500 per score` = 25, `144 per
+  dozen` = 12, `169 per baker's dozen` = 13, `24
+  per pair dozen` = 1, `five hundred per pair` =
+  250, `a dozen per pair` = 6), and the quotient
+  flows through the numeric passes (`500 per pair
+  percent` = 2.5, `50% per pair` = 0.25), while
+  distinct values and lookalikes (`501 per pair`,
+  `per pairs`, `per centuries`, `per paired`, a
+  literal `500 per 2`, a bare `per pair`) stay
+  distinct. Per plus a coefficient count phrase
+  as divisor (`500 per two dozen`), a fraction
+  remainder, a second count phrase as remainder,
+  and a digit fraction remainder stay distinct —
+  residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -462,6 +485,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 251 tests.
+`python3 -m unittest discover -s tests -v` — 257 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

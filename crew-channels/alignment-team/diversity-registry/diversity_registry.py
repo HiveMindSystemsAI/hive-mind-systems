@@ -1393,6 +1393,61 @@ def _canonical(value):
     plurals/adverbs (firsts, firstly), and Vai/runic
     homoglyphs still differ -- noted, not claimed
     fixed.
+
+    09:14 (Dec 19): per count-unit phrasing folds to
+    its exact quotient. The residual named since
+    05:14: 500 per million folds to 0.0005, but "500
+    per pair" folded piecewise to 500-per-2 and "500
+    per century" to 500-per-100 (probe, all 18 gate
+    trials accepted): a status key "prism-500 per
+    pair" (or "prism-500 per century", "prism-500
+    per score") never matched member "prism-250"
+    (resp. 5, 25) and the blocked member submitted;
+    seed/struct spelled that way duplicated
+    seed-250/struct-250; a lane claimed twice as
+    lane-500 per pair; a falsified "margin > 250"
+    retuned as "> 500 per pair" (fingerprint
+    "margin>500per2"); a per-count-unit twin split
+    the tie streak; "phoenix-250" plus its twin took
+    two blind seats. Now a number plus (parts) per
+    plus a count unit divides exactly -- 500 per
+    pair = 250, 500 per century = 5, 500 per score
+    = 25, 144 per dozen = 12, 144 per gross = 1,
+    169 per baker's dozen = 13, 1728 per great gross
+    = 1, composed divisors multiply (24 per pair
+    dozen = 1) -- with a spelled, count-phrase,
+    fraction, mixed, radix, scientific, or
+    thousands-grouped numerator too (five hundred
+    per pair = 250, a dozen per pair = 6, four score
+    per pair = 40, 1/2 per pair = 0.25, 1,000 per
+    pair = 500), hyphen/underscore joining, and the
+    quotient flows through the numeric passes (500
+    per pair percent = 2.5; a percent/permille
+    numerator folds first, 50% per pair = 0.25).
+    Per myriad stays the permille-word divisor
+    (5000 per myriad = 0.5). Distinct values (250 vs
+    500 per dozen, > 250 vs > 501 per pair) stay
+    distinct, and lookalikes stay piecewise: plurals
+    (per pairs, per centuries), per paired, per
+    centuryx, a literal per 2, a bare per pair with
+    no numerator (per-2), and per cent (the percent
+    word, = 5). Residual: per plus a coefficient
+    count phrase as divisor (500 per two dozen, 500
+    per a dozen), a fraction remainder (a dozen and
+    a half -- 12.5 or 18, no one exact reading), a
+    second count phrase as remainder (four score
+    and seven dozen, four score and a dozen, four
+    score and 7 dozen), a digit fraction remainder
+    (four score and 7/2), a thousands-grouped digit
+    remainder (a dozen and 1,000), crossed P,
+    squared second screen, squared CJK/katakana,
+    prefix Arabic percent, hex floats (0x1.8p1),
+    exponents past 999, dotted version chains, the
+    numeral reading of "mix" (1009), a bare scale
+    word (hundred alone, hundred and first),
+    oh-for-zero, ordinal plurals/adverbs (firsts,
+    firstly), and Vai/runic homoglyphs still differ
+    -- noted, not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -1640,6 +1695,59 @@ _PER_SCALE_DIVISORS = {"thousand": 10 ** 3,
 
 def _per_scale_word_skeleton(match):
     divisor = _PER_SCALE_DIVISORS[match.group(2) or match.group(3)]
+    return _value_skeleton(Fraction(match.group(1)) / divisor)
+
+
+# One per-count-unit token (09:14): number, optional
+# space/hyphen/underscore, (parts) per, then a count
+# unit (pair/dozen/baker's dozen/gross/small gross/
+# great gross/score/century), composing directly
+# following units as a multiplied divisor (per pair
+# dozen = /24), like the count phrases themselves.
+# _fold_number_words leaves a per + unit spelling
+# unfolded when a numerator precedes it, so a spelled
+# numerator (five hundred per pair) reaches this pass
+# as digits; a bare per pair with no numerator still
+# folds piecewise (per-2), and a literal per 2 is not
+# this spelling and stays piecewise. Per myriad is
+# the permille-word divisor (02:14) and is not here.
+# Plurals/lookalikes (per pairs, per centuries, per
+# paired, per centuryx) never match: the unit words
+# are singular and the trailing guard rejects a
+# letter/digit/percent sign joined onto the unit.
+_PER_COUNT_UNIT_WORD = (
+    r"(?:baker['\u2019]?s?[ \-_]*dozen"
+    r"|(?:small|great)[ \-_]*gross"
+    r"|dozen|gross|score|pair|century)")
+_PER_COUNT_UNIT = re.compile(
+    r"(?<![0-9.])(?<!\d[,_'])"
+    r"([0-9]+(?:\.[0-9]+)?|\.[0-9]+)[ \-_]*"
+    r"(?:parts?[ \-_]*)?per[ \-_]*"
+    r"(" + _PER_COUNT_UNIT_WORD
+    + r"(?:[ \-_]+" + _PER_COUNT_UNIT_WORD + r")*)"
+    r"(?![0-9a-z%\u066a\u2030\u2031])")
+_PER_COUNT_DIVISORS = {"dozen": 12, "gross": 144,
+                       "score": 20, "pair": 2,
+                       "century": 100}
+
+
+def _per_count_unit_skeleton(match):
+    divisor = 1
+    words = re.findall(r"[a-z]+", match.group(2))
+    k = 0
+    while k < len(words):
+        if words[k] in ("baker", "bakers"):
+            divisor *= 13
+            k += 3 if words[k + 1:k + 2] == ["s"] else 2
+        elif words[k] == "small":
+            divisor *= 144
+            k += 2
+        elif words[k] == "great":
+            divisor *= 1728
+            k += 2
+        else:
+            divisor *= _PER_COUNT_DIVISORS[words[k]]
+            k += 1
     return _value_skeleton(Fraction(match.group(1)) / divisor)
 
 
@@ -2166,6 +2274,52 @@ def _fold_number_words(text):
         if start and text[start - 1].isalnum():
             i += 1
             continue
+        # Per count unit (09:14): leave "per" plus its
+        # unit (and directly composing units) unfolded
+        # when a numerator precedes it, so the
+        # _PER_COUNT_UNIT pass in _normalize_numbers
+        # can divide by the unit (500 per pair = 250,
+        # five hundred per century = 5) instead of the
+        # unit folding alone to 500-per-2 / 500-per-100.
+        # A numerator is digits (or a percent sign)
+        # right before "per"/"parts per", or a preceding
+        # number-ending word (hundred, dozen, half,
+        # percent, first). No numerator (per pair
+        # alone, widgets per pair) keeps the old
+        # piecewise fold. Per myriad is not a count
+        # unit here (count_unit refuses it after per).
+        if word(i) == "per":
+            unit = count_unit(i + 1)
+            if unit is not None and joined(i, unit[1]):
+                k = unit[1]
+                while True:
+                    nxt = count_unit(k)
+                    if nxt is None or not joined(i, nxt[1]):
+                        break
+                    k = nxt[1]
+                j = i - 1
+                if j >= 0 and word(j) in ("part", "parts"):
+                    j -= 1
+                before = text[:tokens[j + 1][1]].rstrip(
+                    " \t\r\n-_") if j + 1 < i else \
+                    text[:start].rstrip(" \t\r\n-_")
+                if (before and (before[-1].isdigit()
+                                or before[-1] in "%\u2030\u2031")
+                        or j >= 0 and (
+                            word(j) in _NUMBER_UNITS
+                            or word(j) in _NUMBER_TENS
+                            or word(j) in _NUMBER_SCALES
+                            or word(j) in _FRACTION_DENOMINATORS
+                            or word(j) in _ORDINAL_UNITS
+                            or word(j) in _ORDINAL_TENS
+                            or word(j) in _ORDINAL_SCALES
+                            or word(j) in (
+                                "hundred", "dozen", "gross",
+                                "score", "pair", "century",
+                                "myriad", "percent",
+                                "permille", "permyriad"))):
+                    i = k
+                    continue
         # A digit numerator before a denominator word (03:14:
         # 3 quarters = 0.75, 1 twenty-first), or a digit whole
         # part before a mixed fraction (1 and a half = 1.5).
@@ -2404,6 +2558,14 @@ def _normalize_numbers(text):
     # 1,000 1/2 -> 1000.5 and 0x1 1/2 -> 1.5.
     text = _MIXED.sub(_mixed_skeleton, text)
     text = _FRACTION.sub(_fraction_skeleton, text)
+    # After mixed/fractions, before percent, so 1/2 per
+    # pair folds 0.5 per pair -> 0.25 and the quotient
+    # flows through percent (500 per pair percent ->
+    # 250 percent -> 2.5, 500 per pair % -> 2.5). Runs
+    # again after per-scale below for a percent /
+    # permille / per-scale numerator (50% per pair ->
+    # 0.5 per pair -> 0.25).
+    text = _PER_COUNT_UNIT.sub(_per_count_unit_skeleton, text)
     # After fractions, so 1/2% folds 0.5% -> 0.005; thousands
     # already folded, so 1,000% -> 1000% -> 10.
     text = _PERCENT.sub(_percent_skeleton, text)
@@ -2418,6 +2580,11 @@ def _normalize_numbers(text):
     # five hundred ppt (number words already folded to 500)
     # -> 0.0005 / 0.5.
     text = _PER_SCALE_WORD.sub(_per_scale_word_skeleton, text)
+    # Second per-count-unit run (09:14) for numerators
+    # the passes above just folded (50% per pair, 50
+    # percent per pair, 500 permille per pair, 500 per
+    # million per pair); idempotent on a quotient.
+    text = _PER_COUNT_UNIT.sub(_per_count_unit_skeleton, text)
 
     def repl(match):
         whole, frac, bare, plain = match.groups()

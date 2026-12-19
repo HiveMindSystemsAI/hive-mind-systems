@@ -3056,8 +3056,8 @@ class TestDozen0514(unittest.TestCase):
                 ("lane-h", "seed-grossly", "seed-grossly"),
                 ("lane-i", "seed-a dozen and a half",
                  "seed-12-and-0-5"),
-                ("lane-j", "seed-500 per dozen",
-                 "seed-500-per-12")):
+                ("lane-j", "seed-500 per dozen",  # per count unit, 09:14
+                 "seed-41-666666666666664")):
             out = b.claim(lane, seed, "struct")
             self.assertEqual(out["seed_family"], norm, msg=seed)
         h = HypothesisRegistry()
@@ -3184,8 +3184,8 @@ class TestGross0544(unittest.TestCase):
                  "seed-prismgross"),
                 ("lane-h", "seed-a gross and a half",
                  "seed-144-and-0-5"),
-                ("lane-i", "seed-500 per gross",
-                 "seed-500-per-144"),
+                ("lane-i", "seed-500 per gross",  # per count unit, 09:14
+                 "seed-3-4722222222222223"),
                 ("lane-j", "seed-dozen eggs dozen",
                  "seed-12-eggs-12"),
                 ("lane-k", "seed-gross margin",
@@ -3551,8 +3551,8 @@ class TestScore0714(unittest.TestCase):
                  "seed-prismscore"),
                 ("lane-k", "seed-four score and 7",
                  "seed-87"),  # digit remainder, 08:44
-                ("lane-l", "seed-500 per score",
-                 "seed-500-per-20"),
+                ("lane-l", "seed-500 per score",  # per count unit, 09:14
+                 "seed-25"),
                 ("lane-m", "seed-score eggs dozen",
                  "seed-20-eggs-12"),
                 ("lane-n", "seed-score margin",
@@ -3842,7 +3842,7 @@ class TestCountWords0814(unittest.TestCase):
                 ("lane-m", "seed-prismpair",
                  "seed-prismpair"),
                 ("lane-n", "seed-500 per pair",
-                 "seed-500-per-2"),
+                 "seed-250"),  # per count unit, 09:14
                 ("lane-o", "seed-pair of shoes",
                  "seed-2-of-shoes"),
                 ("lane-p", "seed-myriad colors",
@@ -3968,7 +3968,7 @@ class TestDigitRemainder0844(unittest.TestCase):
                 ("lane-l", "seed-four score and a half",
                  "seed-80-and-0-5"),
                 ("lane-m", "seed-500 per pair",
-                 "seed-500-per-2"),
+                 "seed-250"),  # per count unit, 09:14
                 ("lane-n", "seed-four scores and 7",
                  "seed-4-scores-and-7")):
             out = b.claim(lane, seed, f"struct-{lane}")
@@ -3980,6 +3980,129 @@ class TestDigitRemainder0844(unittest.TestCase):
         self.assertEqual(out["version"], 2)
         self.assertEqual(out["falsifier"],
                          "margin > two dozen and 3")
+
+
+class TestPerCountUnit0914(unittest.TestCase):
+    # 09:14: per count-unit phrasing folds to its
+    # exact quotient (500 per pair = 250), like the
+    # per-scale words (04:14).
+    FORMS = (
+        ("500 per pair", "250"),
+        ("500 per century", "5"),
+        ("500 per score", "25"),
+        ("144 per dozen", "12"),
+        ("144 per gross", "1"),
+        ("169 per baker's dozen", "13"),
+        ("1728 per great gross", "1"),
+        ("24 per pair dozen", "1"),
+        ("500 per dozen", "500/12"),
+        ("five hundred per pair", "250"),
+        ("a dozen per pair", "6"),
+        ("four score per pair", "40"),
+        ("1/2 per pair", "0.25"),
+        ("1 1/2 per pair", "0.75"),
+        ("1,000 per pair", "500"),
+        ("500-per-pair", "250"),
+        ("500_per_pair", "250"),
+        ("500 parts per pair", "250"),
+        ("500 per pair percent", "2.5"),
+        ("50% per pair", "0.25"),
+        ("5000 per myriad", "0.5"),
+    )
+
+    def test_per_count_unit_folds_to_value(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError, msg=spelling):
+                b.claim("lane-z", f"seed-{spelling}", "struct")
+
+    def test_duplicate_basin_and_lane_per_count_unit_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-250", "seed-250", "struct-5")
+        with self.assertRaises(ValueError):
+            b.claim("lane-z", "seed-500 per pair",
+                    "struct-500 per century")
+        with self.assertRaises(ValueError):
+            b.claim("lane-500 per pair", "seed-3",
+                    "struct-3")
+
+    def test_blocked_member_per_count_unit_key_still_gates(self):
+        for member, key in (
+                ("prism-250", "prism-500 per pair"),
+                ("prism-5", "prism-500 per century"),
+                ("prism-25", "prism-500 per score")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_per_count_unit_refused(self):
+        for plain, spelling in (
+                ("margin > 250", "margin > 500 per pair"),
+                ("margin > 5", "margin > 500 per century")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError, msg=spelling):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats_per_count_unit(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-250", "falsifier one")
+        h.record("box-250", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-500 per pair",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-500 per pair", "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-250"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-250",
+                        "phoenix-500 per pair"])
+
+    def test_distinct_values_and_words_stay_distinct(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-250", "struct")
+        out = b.claim("lane-z", "seed-501 per pair",
+                      "struct")
+        self.assertEqual(out["seed_family"], "seed-250-5")
+        # Lookalikes and residuals stay piecewise:
+        # plurals, per paired/centuryx, a literal
+        # per 2, a bare per pair, per cent (the
+        # percent word), and per plus a coefficient
+        # count phrase as divisor.
+        for lane, seed, norm in (
+                ("lane-e", "seed-500 per pairs",
+                 "seed-500-per-pairs"),
+                ("lane-f", "seed-500 per centuries",
+                 "seed-500-per-centuries"),
+                ("lane-g", "seed-500 per paired",
+                 "seed-500-per-paired"),
+                ("lane-h", "seed-500 per centuryx",
+                 "seed-500-per-centuryx"),
+                ("lane-i", "seed-500 per 2",
+                 "seed-500-per-2"),
+                ("lane-j", "seed-per pair",
+                 "seed-per-2"),
+                ("lane-k", "seed-500 per cent",
+                 "seed-5"),
+                ("lane-l", "seed-500 per two dozen",
+                 "seed-500-per-24"),
+                ("lane-m", "seed-500 per a dozen",
+                 "seed-500-per-12"),
+                ("lane-n", "seed-500 per pair of shoes",
+                 "seed-250-of-shoes")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm, msg=seed)
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 250")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > 501 per pair")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"],
+                         "margin > 501 per pair")
 
 
 if __name__ == "__main__":
