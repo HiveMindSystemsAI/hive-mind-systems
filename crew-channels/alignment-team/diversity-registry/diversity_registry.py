@@ -2097,6 +2097,115 @@ def _canonical(value):
     ordinal plurals/adverbs (firsts, firstly),
     and Vai/runic homoglyphs still differ --
     noted, not claimed fixed.
+
+    14:14 (Dec 19): per plus a thousands-grouped
+    digit coefficient plus a scale/count word
+    folds to its exact quotient. The residual
+    named at 13:14/13:44: "480 per 1000 hundred"
+    divided, but "480 per 1,000 hundred" and
+    "480 per minus 1,000 hundred" folded
+    piecewise to 480-per-1000-hundred /
+    480-per-minus-1000-hundred (probe: all 18
+    gate trials accepted; the ungrouped form
+    was refused), a sign symbol dropped the
+    grouped coefficient entirely -- "480 per
+    -1,000 hundred" claimed the bare scale
+    divisor 100 and folded to -4.8, a wrong
+    duplicate, and "480 per +1,000 hundred" to
+    4.8 -- and the space-grouped signed form
+    claimed only its head group: "480 per
+    minus 1 000 hundred" folded to 480-0, a
+    wrong identity: a status key "prism-480
+    per 1,000 hundred" never matched member
+    "prism-0.0048" and the blocked member
+    submitted; seed/struct spelled that way
+    duplicated seed-0.0048/struct-0.0048; a
+    lane claimed twice as lane-480 per 1,000
+    hundred; a falsified "margin > 0.0048"
+    retuned as "> 480 per 1,000 hundred"
+    (fingerprint "margin>480per1000hundred");
+    a grouped-coefficient twin split the tie
+    streak; "phoenix-0.0048" plus its twin
+    took two blind seats (same for 480 per
+    minus 1,000 hundred = -0.0048 and 480 per
+    -1,000 hundred = -0.0048). Now a number
+    plus (parts) per plus a thousands-grouped
+    digit coefficient -- the same grouping
+    the thousands pass folds standalone
+    (1,000 = 1000): comma, underscore,
+    apostrophe, or space groups of three,
+    multi-group and a decimal tail included
+    (per 1,000,000 hundred, per 1 000 000
+    hundred, per 1,000.0 hundred) -- plus a
+    scale word, scale words composing by
+    multiplying (per 1,000 hundred thousand,
+    per 1,000 thousand hundred), or a count
+    unit (per 1,000 dozen = 0.04, per 1,000
+    pair = 0.24), divides exactly: 480 per
+    1,000 hundred = 0.0048, 480 per 1,024
+    hundred = 0.0046875, 480 per minus 1,000
+    hundred = -0.0048, 480 per -1,000 hundred
+    = -0.0048, signed or unsigned, hyphen
+    joining, a spelled or percent numerator
+    too (four hundred eighty per 1,000
+    hundred = 0.0048, 60% per 1,000 hundred =
+    0.000006), chained per (480 per 1,000
+    hundred per pair = 0.0024), and the
+    quotient flows through the numeric passes
+    (480 per 1,000 hundred percent =
+    0.000048), carried to the per-count pass
+    as the same sentinel exact value
+    (stripped from caller text first, so a
+    forged sentinel spells back piecewise and
+    a literal per 1,000 stays piecewise). A
+    grouped coefficient after a sign symbol
+    is never dropped by a later phrase branch
+    (per -1,000 hundredth, per -1,000 half
+    stay piecewise, never a wrong quotient),
+    and a signed plain digit divisor never
+    claims only the head group of a
+    space-grouped coefficient (per minus
+    1 000 hundred is -100000 as a divisor,
+    never -1 plus a remainder). Distinct
+    values (0.0048 vs 480 per 2,000 hundred,
+    > 0.0048 vs > -0.0048 in the fingerprint)
+    stay distinct, and lookalikes stay
+    piecewise: a bare per 1,000 hundred with
+    no numerator, per 0,000 hundred,
+    malformed groups (per 1,00 hundred, per
+    1,0000 hundred, per 10,00 hundred),
+    plurals/denominators (per 1,000 hundreds,
+    per 1,000 hundredth), a literal per
+    1,000, a hyphen/count tail (per 1,000
+    hundred-rate, per 1,000 hundred dozen), a
+    fraction/percent-sign tail (per 1,000
+    hundred/2, per 1,000 hundred%), a double
+    sign, a standalone grouped coefficient
+    (1,000 hundred alone), and a remainder
+    after the divisor (per 1,000 hundred and
+    one = 0-0048-and-1 in canonical form).
+    Residual: a digit-ordinal coefficient
+    scale divisor (480 per 2nd hundred), a
+    digit-coefficient denominator divisor
+    (480 per 2 hundredth), a grouped fraction
+    coefficient (480 per 1,000/2 hundred), a
+    signed space-grouped plain divisor with
+    no scale/count word (480 per minus
+    1 000), a fraction remainder (a dozen and
+    a half -- 12.5 or 18, no one exact
+    reading), a second count phrase as
+    remainder, a digit fraction remainder, a
+    thousands-grouped digit remainder, crossed
+    P, squared second screen, squared
+    CJK/katakana, prefix Arabic percent, hex
+    floats (0x1.8p1), exponents past 999,
+    dotted version chains, the numeral
+    reading of "mix" (1009), a bare scale
+    word (hundred alone, hundred and first),
+    oh-for-zero, ordinal plurals/adverbs
+    (firsts, firstly), and Vai/runic
+    homoglyphs still differ -- noted, not
+    claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -3062,13 +3171,21 @@ def _fold_number_words(text):
                 else:
                     digit_at = tokens[i][2]
                     digit_prefix = r"(?:\s+|[-_])"
+                # 14:14: the plain coefficient may be
+                # thousands-grouped (per 1,000 hundred,
+                # per 1 000 dozen) -- the same grouping
+                # the thousands pass folds standalone;
+                # a malformed group (per 1,00 hundred)
+                # matches neither alternative.
                 digit = re.match(
                     digit_prefix
                     + r"(?:([0-9]+)[ ]+([0-9]+)"
                     r"\s*[/\u2044\u2215\u00f7]\s*([0-9]+)"
                     r"|([0-9]+)\s*[/\u2044\u2215\u00f7]"
                     r"\s*([0-9]+)"
-                    r"|([0-9]+(?:\.[0-9]+)?|\.[0-9]+))"
+                    r"|([0-9]{1,3}(?:[ ,_'][0-9]{3})+"
+                    r"(?:\.[0-9]+)?"
+                    r"|[0-9]+(?:\.[0-9]+)?|\.[0-9]+))"
                     r"(?:\s+|[-_])",
                     text[digit_at:])
                 coeff = None
@@ -3090,7 +3207,9 @@ def _fold_number_words(text):
                                     int(digit.group(4)),
                                     int(digit.group(5)))
                         else:
-                            coeff = Fraction(digit.group(6))
+                            coeff = Fraction(re.sub(
+                                r"[ ,_']", "",
+                                digit.group(6)))
                     else:
                         coeff_end = None
                 # A coefficient right after a sign
@@ -3147,10 +3266,8 @@ def _fold_number_words(text):
                     # (per 2 hundred-rate, per 2
                     # hundred dozen), a fraction or
                     # percent-sign tail (per 2
-                    # hundred/2, per 2 hundred%), a
-                    # thousands-grouped coefficient
-                    # (per 1,000 hundred), or a
-                    # double sign (per minus -2
+                    # hundred/2, per 2 hundred%), or
+                    # a double sign (per minus -2
                     # hundred -- the digit match
                     # refuses it). A remainder after
                     # the divisor (per 2 hundred of
@@ -3258,10 +3375,35 @@ def _fold_number_words(text):
                             r"(?:st|nd|rd|th)"
                             r"(?![0-9a-z])",
                             text[end:])
+                        # A space-grouped coefficient
+                        # tail (per minus 1 000 hundred,
+                        # 14:14) is one thousands-
+                        # grouped coefficient plus a
+                        # scale/count/denominator word,
+                        # never the head group alone --
+                        # claiming -1 folded it to
+                        # 480-0. The coefficient branch
+                        # above claims the whole form;
+                        # a lookalike tail it refused
+                        # (per minus 1 000 hundreds)
+                        # stays piecewise.
+                        grouped_coeff_tail = re.match(
+                            r" [0-9]{3}"
+                            r"(?:[ ,_'][0-9]{3})*"
+                            r"(?:\.[0-9]+)?"
+                            r"(?:\s+|[-_])"
+                            r"(?:hundred|thousand|million"
+                            r"|billion|trillion"
+                            r"|quadrillion|dozen|gross"
+                            r"|score|pair|century|myriad"
+                            r"|baker|half|quarter)",
+                            text[end:])
                         if Fraction(plain.group(1)) \
                                 and not composing \
                                 and mixed_tail is None \
                                 and grouped_ord_tail \
+                                is None \
+                                and grouped_coeff_tail \
                                 is None \
                                 and not tail[:1].isalnum() \
                                 and tail[:1] not in (

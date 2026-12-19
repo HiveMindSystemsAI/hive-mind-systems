@@ -763,6 +763,67 @@ were prose there are now enforced in code.
   1,000 hundred`), a fraction remainder, a
   second count phrase as remainder, and a
   digit fraction remainder stay distinct —
+  residual then. (14:14 Dec 19 hardening)
+  Per plus a thousands-grouped digit
+  coefficient plus a scale/count word folds
+  to its exact quotient: `480 per 1000
+  hundred` divided, but `480 per 1,000
+  hundred` and `480 per minus 1,000 hundred`
+  folded piecewise to
+  `480-per-1000-hundred` /
+  `480-per-minus-1000-hundred`, a sign
+  symbol dropped the grouped coefficient
+  (`480 per -1,000 hundred` folded to -4.8,
+  the bare scale divisor, a wrong identity),
+  and the space-grouped signed form claimed
+  only its head group (`480 per minus 1 000
+  hundred` folded to `480-0`) —
+  `prism-480 per 1,000 hundred` was a
+  different identity from `prism-0.0048` and
+  a blocked member submitted under that
+  status key, and a falsified `margin >
+  0.0048` retuned as `> 480 per 1,000
+  hundred` — now a number plus (parts) per
+  plus a thousands-grouped digit coefficient
+  (the same grouping the thousands pass
+  folds standalone: comma, underscore,
+  apostrophe, or space groups of three,
+  multi-group and a decimal tail included)
+  plus a scale word (composing by
+  multiplying) or a count unit divides
+  exactly (`480 per 1,000 hundred` = 0.0048,
+  `480 per 1,024 hundred` = 0.0046875, `480
+  per minus 1,000 hundred` = -0.0048, `480
+  per 1,000 dozen` = 0.04), signed or
+  unsigned, carried to the division pass as
+  the same sentinel exact value, stripped
+  from caller text first (so a literal `per
+  1,000` stays piecewise and a forged
+  sentinel cannot mint a divisor), a grouped
+  coefficient after a sign symbol is never
+  dropped by a later phrase branch, a
+  signed plain digit divisor never claims
+  only the head group of a space-grouped
+  coefficient, and the quotient flows
+  through the numeric passes (`480 per
+  1,000 hundred percent` = 0.000048, `60%
+  per 1,000 hundred` = 0.000006), while
+  distinct values and lookalikes (`480 per
+  2,000 hundred`, a bare `per 1,000
+  hundred`, `per 0,000 hundred`, malformed
+  groups `per 1,00 hundred` / `per 1,0000
+  hundred`, `per 1,000 hundreds`, `per
+  1,000 hundredth`, a literal `per 1,000`,
+  `per 1,000 hundred-rate`, `per 1,000
+  hundred dozen`, a remainder after the
+  divisor) stay distinct. A digit-ordinal
+  coefficient scale divisor (`480 per 2nd
+  hundred`), a digit-coefficient denominator
+  divisor (`480 per 2 hundredth`), a grouped
+  fraction coefficient (`480 per 1,000/2
+  hundred`), a fraction remainder, a second
+  count phrase as remainder, and a digit
+  fraction remainder stay distinct —
   residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
@@ -820,6 +881,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 311 tests.
+`python3 -m unittest discover -s tests -v` — 317 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
