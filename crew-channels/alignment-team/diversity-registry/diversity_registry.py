@@ -742,6 +742,47 @@ def _canonical(value):
     (1st), per-million/per-billion words, parts-per-thousand
     phrasing, and Vai/runic homoglyphs still differ --
     noted, not claimed fixed.
+
+    02:44 (Dec 19): spelled-out cardinal numbers fold to
+    their value. The spelled-out residual named at 02:14:
+    fifty is the value 50 and twenty-one is 21, but the
+    words survived as letters (probe): a status key
+    "prism-fifty" never matched member "prism-50" and the
+    blocked member submitted; seed/struct spelled fifty /
+    twenty-one duplicated seed-50/struct-21; a lane claimed
+    twice as lane-fifty; a falsified "margin > 50" retuned
+    as "margin > fifty"; a fifty twin split the tie
+    streak; "phoenix-50" plus its fifty twin took two
+    blind seats. Superscript/subscript digits were probed
+    too and already fold (NFKC), so they were not the
+    class. Now _normalize_numbers folds a spelled cardinal
+    phrase -- zero..nineteen, tens, hundred/thousand/
+    million/billion/trillion groups (a hundred, fifteen
+    hundred, one hundred and five, two million three
+    thousand), a digit coefficient plus a scale word
+    (500 thousand), an optional sign word (negative/
+    minus/plus fifty), and a point-decimal tail (zero
+    point five) -- spaced, hyphenated, or underscored,
+    confusable letters already folded, to its exact
+    value, before every other numeric pass so fifty
+    percent = 0.5 and five hundred permille = 0.5;
+    distinct values (50 vs forty, > 50 vs > forty) stay
+    distinct, and lookalike or vague words (fiftyish,
+    fifties, ones, someone, none, hundreds) are not a
+    cardinal token and stay words: a number word joined
+    straight onto letters (prismfifty) has no token
+    boundary marking it as a number, so it stays a word
+    too. Fail-closed tradeoff: a spelled-number label is
+    one identity with its value. Residual: crossed P,
+    squared second screen, squared CJK/katakana, prefix
+    Arabic percent, hex floats (0x1.8p1), exponents past
+    999, dotted version chains, fraction words (one half,
+    three quarters), ordinal words/suffixes (first, 1st),
+    roman numerals as letters (X), a bare scale word
+    (hundred alone), dozen, oh-for-zero, per-million/
+    per-billion words, parts-per-thousand phrasing, and
+    Vai/runic homoglyphs still differ -- noted, not
+    claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -947,7 +988,207 @@ def _permille_word_skeleton(match):
     return _value_skeleton(Fraction(match.group(1)) / divisor)
 
 
+# Spelled-out cardinal numbers (02:44): fifty = 50, twenty-one
+# = 21, one hundred and five = 105. Casefolded and confusable-
+# folded by the time this runs, so a Cyrillic-e spelling folds
+# too. A phrase is word tokens joined by whitespace or a single
+# hyphen/underscore (twenty - one is subtraction, not a phrase,
+# and a comma list -- twenty, one -- is two numbers); it must
+# start and end on a token boundary, so a number word joined
+# straight onto letters (prismfifty, someone, none, fiftyish)
+# is a word, not a number. Grammar: descending scale groups
+# (billion/million/thousand), each group under 1000 (fifteen
+# hundred = 1500), an optional "and" before a remainder/final
+# group, a/an only as the multiplier of hundred/a scale (a
+# hundred, a thousand -- a bare scale word alone stays a word,
+# so per million is untouched), an optional sign word, and an
+# optional point-decimal tail of digit words (zero point five).
+_NUMBER_UNITS = {
+    "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4,
+    "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
+    "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13,
+    "fourteen": 14, "fifteen": 15, "sixteen": 16,
+    "seventeen": 17, "eighteen": 18, "nineteen": 19,
+}
+_NUMBER_TENS = {
+    "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50,
+    "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90,
+}
+_NUMBER_SCALES = {
+    "thousand": 10 ** 3, "million": 10 ** 6,
+    "billion": 10 ** 9, "trillion": 10 ** 12,
+    "quadrillion": 10 ** 15,
+}
+_NUMBER_SIGNS = {"negative": -1, "minus": -1, "plus": 1}
+_WORD_TOKEN = re.compile(r"[a-z]+")
+
+
+def _fold_number_words(text):
+    tokens = [(m.group(), m.start(), m.end())
+              for m in _WORD_TOKEN.finditer(text)]
+
+    def joined(i, j):
+        # Tokens i..j-1 form one phrase only if every gap is
+        # whitespace or a single hyphen/underscore.
+        return all(
+            text[tokens[k][2]:tokens[k + 1][1]] in ("-", "_")
+            or text[tokens[k][2]:tokens[k + 1][1]].isspace()
+            for k in range(i, j - 1))
+
+    def word(i):
+        return tokens[i][0] if i < len(tokens) else None
+
+    def under100(i):
+        if word(i) in _NUMBER_TENS:
+            if (word(i + 1) in _NUMBER_UNITS
+                    and 1 <= _NUMBER_UNITS[word(i + 1)] <= 9
+                    and joined(i, i + 2)):
+                return (_NUMBER_TENS[word(i)]
+                        + _NUMBER_UNITS[word(i + 1)], i + 2)
+            return _NUMBER_TENS[word(i)], i + 1
+        if word(i) in _NUMBER_UNITS:
+            return _NUMBER_UNITS[word(i)], i + 1
+        return None
+
+    def under1000(i):
+        # (a/an | under-100 multiplier) hundred [and] [under100],
+        # else a plain under100. A zero multiplier never combines
+        # (zero hundred stays two tokens).
+        if word(i) in ("a", "an") and word(i + 1) == "hundred" \
+                and joined(i, i + 2):
+            value, j = 100, i + 2
+        else:
+            head = under100(i)
+            if head is None:
+                return None
+            value, j = head
+            if not (value and word(j) == "hundred"
+                    and joined(i, j + 1)):
+                return value, j
+            value, j = value * 100, j + 1
+        # Optional remainder, with or without "and"; "and" is
+        # consumed only when a remainder actually follows it.
+        k = j + 1 if word(j) == "and" and joined(j, j + 1) else j
+        rest = under100(k) if joined(j, k + 1) else None
+        if rest is not None and joined(i, rest[1]):
+            return value + rest[0], rest[1]
+        return value, j
+
+    def cardinal(i):
+        total, last_scale, j = 0, None, i
+        while True:
+            if word(j) in ("a", "an") \
+                    and word(j + 1) in _NUMBER_SCALES \
+                    and joined(j, j + 2):
+                group, k = 1, j + 1
+            else:
+                head = under1000(j)
+                if head is None:
+                    break
+                group, k = head
+            if word(k) in _NUMBER_SCALES and joined(j, k + 1):
+                scale = _NUMBER_SCALES[word(k)]
+                if not group or (last_scale is not None
+                                 and scale >= last_scale):
+                    break
+                total += group * scale
+                last_scale, j = scale, k + 1
+                # "and" before a smaller final/scale group only.
+                if word(j) == "and" and joined(j, j + 1):
+                    peek = under1000(j + 1)
+                    if peek is not None and joined(j, peek[1]) and (
+                            word(peek[1]) not in _NUMBER_SCALES
+                            or _NUMBER_SCALES[word(peek[1])]
+                            < last_scale):
+                        j += 1
+                continue
+            total += group
+            j = k
+            break
+        if j == i:
+            return None
+        value = Fraction(total)
+        # Point-decimal tail: point + digit words (zero..nine).
+        if word(j) == "point" and joined(i, j + 1) \
+                and word(j + 1) in _NUMBER_UNITS \
+                and _NUMBER_UNITS[word(j + 1)] <= 9:
+            digits, k = "", j + 1
+            while word(k) in _NUMBER_UNITS \
+                    and _NUMBER_UNITS[word(k)] <= 9 \
+                    and joined(j, k + 1):
+                digits += str(_NUMBER_UNITS[word(k)])
+                k += 1
+            value += Fraction(int(digits), 10 ** len(digits))
+            j = k
+            # A scale word after a decimal multiplies it
+            # (one point five million = 1500000).
+            scale_word = word(j)
+            if (scale_word == "hundred"
+                    or scale_word in _NUMBER_SCALES) \
+                    and joined(i, j + 1):
+                value *= (100 if scale_word == "hundred"
+                          else _NUMBER_SCALES[scale_word])
+                j += 1
+        return value, j
+
+    out, copied, i = [], 0, 0
+    while i < len(tokens):
+        start = tokens[i][1]
+        if start and text[start - 1].isalnum():
+            i += 1
+            continue
+        sign, j = 1, i
+        if word(i) in _NUMBER_SIGNS and i + 1 < len(tokens) \
+                and joined(i, i + 2):
+            sign, j = _NUMBER_SIGNS[word(i)], i + 1
+        parsed = cardinal(j)
+        if parsed is None:
+            i += 1
+            continue
+        value, k = parsed
+        end = tokens[k - 1][2]
+        if end < len(text) and text[end].isalnum():
+            i += 1
+            continue
+        out.append(text[copied:start])
+        out.append(_value_skeleton(sign * value))
+        copied, i = end, k
+    out.append(text[copied:])
+    return "".join(out)
+
+
+# A digit coefficient plus a scale word (02:44): 500 thousand
+# = 500000, 1.5 million = 1500000. Guards keep dotted chains
+# and separator-joined pairs untouched, and the trailing guard
+# keeps plurals/ordinals (500 millions, 500 millionth) words.
+# "per million" never matches: per stands between the digits
+# and the scale word.
+_DIGIT_SCALE = re.compile(
+    r"(?<![0-9.])(?<!\d[,_'])"
+    r"([0-9]+(?:\.[0-9]+)?|\.[0-9]+)[ \-]"
+    r"(hundred|thousand|million|billion|trillion|quadrillion)"
+    r"(?![0-9a-z])")
+_DIGIT_SCALE_VALUES = {"hundred": 100, **_NUMBER_SCALES}
+
+
+def _digit_scale_skeleton(match):
+    return _value_skeleton(
+        Fraction(match.group(1))
+        * _DIGIT_SCALE_VALUES[match.group(2)])
+
+
 def _normalize_numbers(text):
+    # Before every other pass, so fifty percent folds 50
+    # percent -> 0.5, five hundred permille -> 0.5, and
+    # twenty-one/two folds 21/2 -> 10.5. The digit-scale
+    # pass repeats so 5 hundred thousand folds 500 thousand
+    # -> 500000.
+    text = _fold_number_words(text)
+    for _ in range(4):
+        folded = _DIGIT_SCALE.sub(_digit_scale_skeleton, text)
+        if folded == text:
+            break
+        text = folded
     text = _THOUSANDS.sub(
         lambda m: re.sub(r"[ ,_']", "", m.group(1)), text)
     # After thousands, before scientific/fractions/percent, so

@@ -2383,5 +2383,120 @@ class TestPermilleWord0214(unittest.TestCase):
 
 
 
+class TestNumberWords0244(unittest.TestCase):
+    """02:44 (Dec 19): spelled-out cardinal numbers fold.
+
+    Fifty is the value 50 and twenty-one is 21, but the words
+    survived as letters -- the spelled-out residual named at
+    02:14. Superscript/subscript digits already folded (NFKC).
+    """
+
+    # (spelling, value) across cardinal word forms.
+    FORMS = (
+        ("fifty", "50"), ("one", "1"), ("zero", "0"),
+        ("twenty-one", "21"), ("twenty one", "21"),
+        ("TWENTY-ONE", "21"), ("twenty_one", "21"),
+        ("one hundred", "100"),
+        ("one hundred and five", "105"),
+        ("one-hundred-and-twenty-one", "121"),
+        ("a hundred", "100"), ("a thousand", "1000"),
+        ("fifteen hundred", "1500"),
+        ("one thousand and five", "1005"),
+        ("nine hundred ninety-nine thousand", "999000"),
+        ("two million three hundred thousand four hundred "
+         "five", "2300405"),
+        ("zero point five", "0.5"),
+        ("one point five million", "1500000"),
+        ("fifty percent", "0.5"),
+        ("five hundred permille", "0.5"),
+        ("500 thousand", "500000"),
+        ("5 hundred thousand", "500000"),
+        ("1.5 million", "1500000"),
+        ("tw\u0435nty", "20"),  # Cyrillic e renders e
+    )
+
+    def test_number_words_fold_to_value(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError, msg=spelling):
+                b.claim("lane-c", f"seed-{spelling}", "struct")
+
+    def test_duplicate_basin_and_lane_number_word_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-50", "seed-50", "struct-21")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-fifty", "struct-twenty-one")
+        with self.assertRaises(ValueError):
+            b.claim("lane-fifty", "seed-2", "struct-2")
+
+    def test_blocked_member_number_word_key_still_gates(self):
+        for member, key in (("prism-50", "prism-fifty"),
+                            ("prism-21", "prism-twenty one"),
+                            ("prism-100", "prism-one hundred")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_number_word_refused(self):
+        for plain, spelling in (("margin > 50", "margin > fifty"),
+                                ("margin > 21",
+                                 "margin > twenty-one"),
+                                ("margin > -5",
+                                 "margin > negative five"),
+                                ("margin > 0.5",
+                                 "margin > zero point five")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError, msg=spelling):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats_number_word(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-50", "falsifier one")
+        h.record("box-50", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-fifty", "falsifier one")
+        self.assertEqual(
+            h.record("box-fifty", "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-50"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-50", "phoenix-fifty"])
+
+    def test_distinct_values_and_words_stay_distinct(self):
+        # Distinct spelled values are distinct identities.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-50", "struct")
+        out = b.claim("lane-c", "seed-forty", "struct")
+        self.assertEqual(out["seed_family"], "seed-40")
+        # Lookalike/vague words are not a cardinal token: no
+        # token boundary, a plural, or a bare scale word.
+        for lane, seed in (("lane-d", "seed-fiftyish"),
+                           ("lane-e", "seed-fifties"),
+                           ("lane-f", "seed-ones"),
+                           ("lane-g", "seed-someone"),
+                           ("lane-h", "seed-none"),
+                           ("lane-i", "seed-hundred"),
+                           ("lane-j", "seed-hundreds"),
+                           ("lane-k", "seed-prismfifty"),
+                           ("lane-m", "seed-first"),
+                           ("lane-n", "seed-1st")):
+            out = b.claim(lane, seed, "struct")
+            self.assertEqual(out["seed_family"], seed, msg=seed)
+        # Fraction words stay words (one folds, half does not).
+        out = b.claim("lane-l", "seed-one half", "struct")
+        self.assertEqual(out["seed_family"], "seed-1-half")
+        # Distinct falsifier still allowed, stored verbatim.
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 50")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > forty")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"], "margin > forty")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -196,6 +196,19 @@ were prose there are now enforced in code.
   per mille (÷1000) or permyriad/per myriad (÷10000) folds
   to its exact value, while distinct values and lookalike
   words (`500 permill`, `500 per million`) stay distinct.
+  (02:44 Dec 19 hardening) Spelled-out cardinal numbers
+  fold to their value: fifty is 50 and twenty-one is 21
+  but the words survived as letters — `prism-fifty` was a
+  different identity from `prism-50` and a blocked member
+  submitted under that status key, and a falsified
+  `margin > 50` retuned as `margin > fifty` — now a
+  spelled cardinal phrase (zero..nineteen, tens, hundred/
+  thousand/million groups, `a hundred`, `fifteen
+  hundred`, a digit coefficient plus a scale word, an
+  optional sign word, a point-decimal tail) folds to its
+  exact value, while distinct values and lookalike words
+  (`fiftyish`, `someone`, `none`, a bare scale word) stay
+  distinct.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -252,6 +265,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 167 tests.
+`python3 -m unittest discover -s tests -v` — 179 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
