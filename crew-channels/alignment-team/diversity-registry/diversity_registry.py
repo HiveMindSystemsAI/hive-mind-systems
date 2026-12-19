@@ -1047,6 +1047,47 @@ def _canonical(value):
     ordinal plurals/adverbs (firsts, firstly), and
     Vai/runic homoglyphs still differ -- noted, not
     claimed fixed.
+
+    05:44 (Dec 19): gross folds to its exact value. The
+    gross residual named at 05:14: a dozen folds to 12
+    but a gross (12 dozen = 144) survived as words
+    (probe): a status key "prism-a gross" (or
+    "prism-two gross") never matched member
+    "prism-144"/"prism-288" and the blocked member
+    submitted; seed/struct spelled a gross duplicated
+    seed-144/struct-144; a lane claimed twice as
+    lane-a gross; a falsified "margin > 144" retuned
+    as "> a gross" (fingerprint "margin>agross"); a
+    gross twin split the tie streak; "phoenix-144" plus
+    its gross twin took two blind seats. (The same
+    probe showed parts-per-thousand/ppt and lowercase
+    roman also bypass; gross was picked first, those
+    stay residual below.) Now gross is an exact unit
+    (x144; a small gross x144, a great gross x1728)
+    with the same spelled, digit, decimal, fraction,
+    or mixed coefficient as dozen (a gross, bare gross,
+    two gross, 2 gross, 1.5 gross, half a gross,
+    three quarters gross, one and a half gross,
+    1/2 gross), and count units compose (dozen dozen
+    = 144, gross dozen = dozen gross = 1728), so
+    a gross percent = 1.44 and a gross/2 = 72 through
+    the numeric passes; distinct values (144 vs two
+    gross, > 144 vs > half a gross) stay distinct, and
+    lookalikes (grossly, grosses, prismgross joined
+    onto letters) stay words. Fail-closed tradeoff: a
+    gross label -- including the adjective, as in
+    gross margin -- is one identity with 144. Residual:
+    crossed P, squared second screen, squared
+    CJK/katakana, prefix Arabic percent, hex floats
+    (0x1.8p1), exponents past 999, dotted version
+    chains, lowercase roman numerals (iv, xl), a bare
+    scale word (hundred alone, hundred and first),
+    a dozen/gross and a half or and one (trailing
+    remainder), per dozen/gross phrasing, oh-for-zero,
+    parts-per-thousand phrasing, ppt, ordinal
+    plurals/adverbs (firsts, firstly), and Vai/runic
+    homoglyphs still differ -- noted, not claimed
+    fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -1583,14 +1624,25 @@ def _fold_number_words(text):
             return None
         return value + tail[0], tail[1]
 
-    def dozen_unit(i):
-        # (multiplier, next) for a dozen unit at i (05:14):
-        # dozen = x12, a baker's dozen = x13 (baker's /
+    def count_unit(i):
+        # (multiplier, next) for a count unit at i: dozen
+        # = x12 and a baker's dozen = x13 (05:14; baker's /
         # bakers / baker dozen spellings; the apostrophe
-        # gap is the one non-joined gap allowed). Plural
-        # dozens is inexact (many) and stays a word.
+        # gap is the one non-joined gap allowed), gross
+        # and small gross = x144 and great gross = x1728
+        # (05:44). Plurals dozens/grosses are inexact or
+        # verbs and stay words, as do grossly and joined
+        # spellings (prismgross is one token, never here).
         if word(i) == "dozen":
             return 12, i + 1
+        if word(i) == "gross":
+            return 144, i + 1
+        if word(i) == "small" and word(i + 1) == "gross" \
+                and joined(i, i + 2):
+            return 144, i + 2
+        if word(i) == "great" and word(i + 1) == "gross" \
+                and joined(i, i + 2):
+            return 1728, i + 2
         if word(i) == "bakers" and word(i + 1) == "dozen" \
                 and joined(i, i + 2):
             return 13, i + 2
@@ -1605,21 +1657,22 @@ def _fold_number_words(text):
             return 13, i + 3
         return None
 
-    def dozen_at(i):
-        # A dozen phrase at i (05:14): a bare unit (dozen,
-        # baker's dozen), a/an + unit, a fraction
+    def count_phrase_once(i):
+        # One count-unit phrase at i (dozen 05:14, gross
+        # 05:44): a bare unit (dozen, baker's dozen,
+        # gross, great gross), a/an + unit, a fraction
         # coefficient (half a dozen, three quarters
-        # dozen, a third dozen), a cardinal coefficient
-        # (two dozen, a hundred dozen, one point five
-        # dozen), or a mixed coefficient (one and a half
-        # dozen). A trailing remainder (a dozen and a
+        # gross, a third dozen), a cardinal coefficient
+        # (two gross, a hundred dozen, one point five
+        # gross), or a mixed coefficient (one and a half
+        # gross). A trailing remainder (a gross and a
         # half, a dozen and one) is not claimed: it folds
         # piecewise and stays distinct -- residual.
-        unit = dozen_unit(i)
+        unit = count_unit(i)
         if unit is not None:
             return Fraction(unit[0]), unit[1]
         if word(i) in ("a", "an"):
-            unit = dozen_unit(i + 1)
+            unit = count_unit(i + 1)
             if unit is not None and joined(i, unit[1]):
                 return Fraction(unit[0]), unit[1]
         parsed = fraction_at(i)
@@ -1627,25 +1680,41 @@ def _fold_number_words(text):
             value, k = parsed
             m = k + 1 if word(k) in ("a", "an") \
                 and joined(k, k + 1) else k
-            unit = dozen_unit(m)
+            unit = count_unit(m)
             if unit is not None and joined(i, unit[1]):
                 return value * unit[0], unit[1]
         parsed = cardinal(i)
         if parsed is None:
             return None
         value, k = parsed
-        unit = dozen_unit(k)
+        unit = count_unit(k)
         if unit is not None and joined(i, unit[1]):
             return value * unit[0], unit[1]
-        # Mixed coefficient: one and a half dozen = 18.
+        # Mixed coefficient: one and a half gross = 216.
         if value.denominator == 1 and word(k) == "and" \
                 and joined(i, k + 1):
             frac = fraction_at(k + 1)
             if frac is not None:
-                unit = dozen_unit(frac[1])
+                unit = count_unit(frac[1])
                 if unit is not None and joined(i, unit[1]):
                     return (value + frac[0]) * unit[0], unit[1]
         return None
+
+    def count_phrase_at(i):
+        # Count units compose (05:44): a phrase followed
+        # directly by another unit multiplies -- dozen
+        # dozen = 144, gross dozen = dozen gross = 1728,
+        # two dozen dozen = 288, half a dozen dozen = 72.
+        # A word in between (dozen eggs dozen) breaks it.
+        parsed = count_phrase_once(i)
+        if parsed is None:
+            return None
+        value, k = parsed
+        while True:
+            unit = count_unit(k)
+            if unit is None or not joined(i, unit[1]):
+                return value, k
+            value, k = value * unit[0], unit[1]
 
     out, copied, i = [], 0, 0
     while i < len(tokens):
@@ -1657,12 +1726,14 @@ def _fold_number_words(text):
         # 3 quarters = 0.75, 1 twenty-first), or a digit whole
         # part before a mixed fraction (1 and a half = 1.5).
         # The digits sit before this token, not yet copied.
-        # A digit coefficient before a dozen unit (05:14:
-        # 2 dozen = 24, 1.5 dozen = 18, 1/2 dozen = 6,
-        # 1 1/2 dozen = 18). Guards keep a slash/dot/letter
-        # before the coefficient from half-folding; a zero
+        # A digit coefficient before a count unit (dozen
+        # 05:14, gross 05:44: 2 gross = 288, 1.5 dozen =
+        # 18, 1/2 gross = 72, 1 1/2 dozen = 18), composing
+        # with a directly following unit (2 dozen dozen =
+        # 288). Guards keep a slash/dot/letter before the
+        # coefficient from half-folding; a zero
         # denominator leaves the unit as spelled too.
-        unit = dozen_unit(i)
+        unit = count_unit(i)
         if unit is not None:
             coeff = None
             mixed = re.search(
@@ -1689,12 +1760,18 @@ def _fold_number_words(text):
                 coeff = (Fraction(plain.group(1)),
                          plain.start(1))
             if coeff is not None and copied <= coeff[1]:
-                end = tokens[unit[1] - 1][2]
+                multiplier, k = unit
+                while True:
+                    nxt = count_unit(k)
+                    if nxt is None or not joined(i, nxt[1]):
+                        break
+                    multiplier, k = multiplier * nxt[0], nxt[1]
+                end = tokens[k - 1][2]
                 if not (end < len(text) and text[end].isalnum()):
                     out.append(text[copied:coeff[1]])
                     out.append(_value_skeleton(
-                        coeff[0] * unit[0]))
-                    copied, i = end, unit[1]
+                        coeff[0] * multiplier))
+                    copied, i = end, k
                     continue
             elif mixed is not None or frac is not None:
                 # Zero denominator: no exact value, leave
@@ -1718,10 +1795,15 @@ def _fold_number_words(text):
                 frac = fraction_at(i + 1)
                 if frac is not None and joined(i, frac[1]):
                     value, k = int(digit.group(1)) + frac[0], frac[1]
-                    # 1 and a half dozen = 18 (05:14), not
-                    # 1.5 followed by a bare dozen.
-                    unit = dozen_unit(k)
-                    if unit is not None and joined(i, unit[1]):
+                    # 1 and a half gross = 216 (05:44), not
+                    # 1.5 followed by a bare gross; composing
+                    # units multiply too (1 and a half dozen
+                    # dozen = 216).
+                    while True:
+                        unit = count_unit(k)
+                        if unit is None \
+                                or not joined(i, unit[1]):
+                            break
                         value, k = value * unit[0], unit[1]
                     end = tokens[k - 1][2]
                     if not (end < len(text)
@@ -1734,12 +1816,13 @@ def _fold_number_words(text):
         if word(i) in _NUMBER_SIGNS and i + 1 < len(tokens) \
                 and joined(i, i + 2):
             sign, j = _NUMBER_SIGNS[word(i)], i + 1
-        # Dozen phrase first (05:14: a dozen, half a
-        # dozen, two dozen), so a coefficient never folds
-        # alone leaving the unit as a word (half -> 0.5
-        # dozen, two -> 2 dozen). A non-dozen phrase is
-        # not claimed and falls through unchanged.
-        parsed = dozen_at(j)
+        # Count-unit phrase first (dozen 05:14, gross
+        # 05:44: a gross, half a dozen, two gross), so a
+        # coefficient never folds alone leaving the unit
+        # as a word (half -> 0.5 gross, two -> 2 gross).
+        # A non-unit phrase is not claimed and falls
+        # through unchanged.
+        parsed = count_phrase_at(j)
         # Ordinal phrase next (03:44: first, twenty-first,
         # ninety-ninth), so twenty/ninety never folds alone
         # or as a fraction numerator (ninety-ninth is 99,

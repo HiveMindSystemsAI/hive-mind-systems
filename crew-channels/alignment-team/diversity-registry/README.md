@@ -270,7 +270,22 @@ were prose there are now enforced in code.
   decimal, fraction, or mixed coefficient (`half a
   dozen` = 6, `two dozen` = 24, `1/2 dozen` = 6), while
   distinct values and lookalikes (`dozens`, `dozenish`,
-  joined `prismdozen`) stay distinct.
+  joined `prismdozen`) stay distinct. (05:44 Dec 19
+  hardening) Gross folds to its exact value: a dozen
+  folds to 12 but `a gross` (144) survived as words —
+  `prism-a gross` was a different identity from
+  `prism-144` and a blocked member submitted under that
+  status key, and a falsified `margin > 144` retuned as
+  `margin > a gross` — now gross is an exact unit
+  (x144; small gross x144, great gross x1728) with the
+  same spelled, digit, decimal, fraction, or mixed
+  coefficient as dozen (`half a gross` = 72,
+  `two gross` = 288, `1/2 gross` = 72), count units
+  compose (`dozen dozen` = 144, `gross dozen` = 1728),
+  while distinct values and lookalikes (`grossly`,
+  `grosses`, joined `prismgross`) stay distinct. The
+  adjective folds fail-closed (`gross margin` is
+  `144-margin`).
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -327,6 +342,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 209 tests.
+`python3 -m unittest discover -s tests -v` — 215 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

@@ -3041,13 +3041,15 @@ class TestDozen0514(unittest.TestCase):
         self.assertEqual(out["seed_family"], "seed-6")
         # Lookalikes are not the dozen unit: plural
         # dozens is inexact, joined spellings are words,
-        # and gross / a trailing remainder / per dozen
-        # stay distinct (residual, not claimed fixed).
+        # and a trailing remainder / per dozen stay
+        # distinct (residual, not claimed fixed). Gross
+        # was the residual here until 05:44; it now folds
+        # (TestGross0544), so grossly stands in its place.
         for lane, seed, norm in (
                 ("lane-e", "seed-dozens", "seed-dozens"),
                 ("lane-f", "seed-dozenish", "seed-dozenish"),
                 ("lane-g", "seed-prismdozen", "seed-prismdozen"),
-                ("lane-h", "seed-a gross", "seed-a-gross"),
+                ("lane-h", "seed-grossly", "seed-grossly"),
                 ("lane-i", "seed-a dozen and a half",
                  "seed-12-and-0-5"),
                 ("lane-j", "seed-500 per dozen",
@@ -3061,6 +3063,138 @@ class TestDozen0514(unittest.TestCase):
         self.assertEqual(out["version"], 2)
         self.assertEqual(out["falsifier"],
                          "margin > half a dozen")
+
+
+class TestGross0544(unittest.TestCase):
+    """05:44 (Dec 19): gross folds to its exact value.
+
+    a dozen folds to 12 but a gross (144) survived as
+    words -- the gross residual named at 05:14. Gross
+    is an exact unit (x144; small gross x144, great
+    gross x1728) and count units compose (dozen dozen
+    = 144); grossly/grosses stay words.
+    """
+
+    FORMS = (
+        ("a gross", "144"), ("gross", "144"),
+        ("one gross", "144"), ("half a gross", "72"),
+        ("half gross", "72"), ("half-gross", "72"),
+        ("two gross", "288"), ("2 gross", "288"),
+        ("2-gross", "288"), ("three gross", "432"),
+        ("a small gross", "144"), ("small gross", "144"),
+        ("a great gross", "1728"),
+        ("great gross", "1728"),
+        ("two great gross", "3456"),
+        ("a hundred gross", "14400"),
+        ("one and a half gross", "216"),
+        ("two and a half gross", "360"),
+        ("1 and a half gross", "216"),
+        ("1.5 gross", "216"), ("1/2 gross", "72"),
+        ("1 1/2 gross", "216"),
+        ("three quarters gross", "108"),
+        ("a third gross", "48"),
+        ("one point five gross", "216"),
+        ("dozen dozen", "144"),
+        ("a dozen dozen", "144"),
+        ("two dozen dozen", "288"),
+        ("2 dozen dozen", "288"),
+        ("half a dozen dozen", "72"),
+        ("gross dozen", "1728"),
+        ("dozen gross", "1728"),
+        ("a gross percent", "1.44"),
+        ("a gross/2", "72"),
+        ("a gross per million", "0.000144"),
+    )
+
+    def test_gross_folds_to_value(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError, msg=spelling):
+                b.claim("lane-c", f"seed-{spelling}", "struct")
+
+    def test_duplicate_basin_and_lane_gross_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-144", "seed-144", "struct-72")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-a gross",
+                    "struct-half a gross")
+        with self.assertRaises(ValueError):
+            b.claim("lane-a gross", "seed-2", "struct-2")
+        with self.assertRaises(ValueError):
+            b.claim("lane-dozen dozen", "seed-3", "struct-3")
+
+    def test_blocked_member_gross_key_still_gates(self):
+        for member, key in (
+                ("prism-144", "prism-a gross"),
+                ("prism-72", "prism-half a gross"),
+                ("prism-288", "prism-two gross"),
+                ("prism-1728", "prism-a great gross")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_gross_refused(self):
+        for plain, spelling in (
+                ("margin > 144", "margin > a gross"),
+                ("margin > 72", "margin > half a gross"),
+                ("margin > -144",
+                 "margin > negative a gross")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError, msg=spelling):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats_gross(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-144", "falsifier one")
+        h.record("box-144", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-a gross", "falsifier one")
+        self.assertEqual(
+            h.record("box-a gross", "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-144"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-144", "phoenix-a gross"])
+
+    def test_distinct_values_and_words_stay_distinct(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-144", "struct")
+        out = b.claim("lane-c", "seed-two gross", "struct")
+        self.assertEqual(out["seed_family"], "seed-288")
+        out = b.claim("lane-d", "seed-half a gross",
+                      "struct")
+        self.assertEqual(out["seed_family"], "seed-72")
+        # Lookalikes are not the gross unit, and a
+        # trailing remainder / per gross / a word between
+        # units stay distinct (residual, not claimed
+        # fixed). The adjective folds fail-closed:
+        # gross margin is 144-margin.
+        for lane, seed, norm in (
+                ("lane-e", "seed-grossly", "seed-grossly"),
+                ("lane-f", "seed-grosses", "seed-grosses"),
+                ("lane-g", "seed-prismgross",
+                 "seed-prismgross"),
+                ("lane-h", "seed-a gross and a half",
+                 "seed-144-and-0-5"),
+                ("lane-i", "seed-500 per gross",
+                 "seed-500-per-144"),
+                ("lane-j", "seed-dozen eggs dozen",
+                 "seed-12-eggs-12"),
+                ("lane-k", "seed-gross margin",
+                 "seed-144-margin")):
+            out = b.claim(lane, seed, "struct")
+            self.assertEqual(out["seed_family"], norm, msg=seed)
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 144")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > half a gross")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"],
+                         "margin > half a gross")
 
 
 if __name__ == "__main__":
