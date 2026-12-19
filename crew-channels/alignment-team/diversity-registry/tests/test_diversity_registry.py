@@ -1446,5 +1446,97 @@ class TestEnclosedLetters2114(unittest.TestCase):
         self.assertEqual(out["falsifier"], f"{self.B}o{self.X} < 0")
 
 
+class TestEnclosedDigits2144(unittest.TestCase):
+    """21:44: enclosed digits NFKC does not fold fold to value.
+
+    NFKC folds circled digits 0-20, parenthesized digits, and
+    digit-full-stop, but leaves negative circled 11-20/0, double
+    circled 1-10, dingbat circled/negative/sans-serif 1-10/0,
+    and circled 10-80 on black square as category-No characters,
+    so they survived as a distinct identity at every gate.
+    """
+
+    ONE = "\u2776"     # dingbat negative circled 1
+    ZERO = "\u24ff"    # negative circled 0
+    ELEVEN = "\u24eb"  # negative circled 11
+    TEN_BS = "\u3248"  # circled 10 on black square
+    # (code point, numeric value) for all 61 enclosed forms.
+    FORMS = (
+        [(0x24EB + i, 11 + i) for i in range(10)]
+        + [(0x24F5 + i, 1 + i) for i in range(10)]
+        + [(0x24FF, 0)]
+        + [(base + i, 1 + i)
+           for base in (0x2776, 0x2780, 0x278A) for i in range(10)]
+        + [(0x1F10B, 0), (0x1F10C, 0)]
+        + [(0x3248 + i, 10 * (i + 1)) for i in range(8)])
+
+    def test_every_enclosed_digit_folds_to_value(self):
+        self.assertEqual(len(self.FORMS), 61)
+        for cp, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError, msg=hex(cp)):
+                b.claim("lane-c", "seed-" + chr(cp), "struct")
+
+    def test_duplicate_basin_and_lane_enclosed_digit_refused(self):
+        b = BasinRegistry()
+        b.claim("lane1", "seed-1", "struct-11")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-" + self.ONE,
+                    "struct-" + self.ELEVEN)
+        with self.assertRaises(ValueError):
+            b.claim("lane" + self.ONE, "seed-2", "struct-2")
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-10", "struct")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-" + self.TEN_BS, "struct")
+
+    def test_blocked_member_enclosed_digit_status_key_still_gates(self):
+        r = BlindRound(["phoenix", "prism1"],
+                       statuses={"prism" + self.ONE: "blocked"})
+        with self.assertRaises(ValueError):
+            r.submit("prism1", "proposal")
+
+    def test_retune_same_falsifier_enclosed_digit_refused(self):
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 0")
+        h.record("chaos", "falsified")
+        with self.assertRaises(ValueError):
+            h.register("chaos", f"margin > {self.ZERO}")
+
+    def test_hypothesis_twin_and_blind_seats_enclosed_digit_refused(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box1", "falsifier one")
+        h.record("box1", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box" + self.ONE, "falsifier one")
+        self.assertEqual(
+            h.record("box" + self.ONE, "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box1"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix1", "phoenix" + self.ONE])
+
+    def test_distinct_values_and_non_enclosed_numbers_stay_distinct(self):
+        # Distinct enclosed values are distinct identities.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-1", "struct")
+        out = b.claim("lane-c", "seed-\u2777", "struct")  # neg circled 2
+        self.assertEqual(out["seed_family"], "seed-2")
+        # Non-enclosed number forms are not folded (residual):
+        # Ethiopic digit one and CJK one stay their own identity.
+        out = b.claim("lane-d", "seed-\u1369", "struct")
+        self.assertEqual(out["seed_family"], "seed-\u1369")
+        out = b.claim("lane-e", "seed-\u4e00", "struct")
+        self.assertEqual(out["seed_family"], "seed-\u4e00")
+        # Distinct falsifier still allowed, stored verbatim.
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 0")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", f"margin > {self.ONE}")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"], f"margin > {self.ONE}")
+
+
 if __name__ == "__main__":
     unittest.main()

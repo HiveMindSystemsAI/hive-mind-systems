@@ -161,6 +161,34 @@ _CONFUSABLES.update(
     {base + i: chr(ord("a") + i)
      for base in (0x1F150, 0x1F170, 0x1F1E6) for i in range(26)})
 
+# Enclosed digits NFKC does not fold (21:44 probe). NFKC folds
+# circled digits 0-20, parenthesized digits, and digit-full-stop
+# to their value, and Nd digit scripts fold in _canonical, but
+# these category-No enclosed forms stay themselves -- and No is
+# alphanumeric, so they survived as a distinct identity instead
+# of vanishing: "prism" + dingbat negative-circled 1 normalized
+# to "prism" + that glyph, so a status key spelled that way
+# never matched member "prism1" and the blocked member
+# submitted; seed/struct spelled with negative-circled 1/11
+# duplicated seed-1/struct-11; a falsified "margin > 0" retuned
+# as "margin > negative-circled 0". Fold each to its numeric
+# value, the same skeleton NFKC already gives the circled
+# forms; _normalize_numbers then treats the value as a number.
+# Non-enclosed number forms (Ethiopic/Tamil numbers, CJK number
+# ideographs) stay distinct -- residual, noted not claimed fixed.
+_CONFUSABLES.update(
+    {0x24EB + i: str(11 + i) for i in range(10)})   # neg circled 11-20
+_CONFUSABLES.update(
+    {0x24F5 + i: str(1 + i) for i in range(10)})    # double circled 1-10
+_CONFUSABLES[0x24FF] = "0"                          # neg circled 0
+_CONFUSABLES.update(
+    {base + i: str(1 + i)                           # dingbat circled /
+     for base in (0x2776, 0x2780, 0x278A)           # neg / sans-serif
+     for i in range(10)})                           # 1-10
+_CONFUSABLES.update({0x1F10B: "0", 0x1F10C: "0"})   # dingbat sans 0
+_CONFUSABLES.update(
+    {0x3248 + i: str(10 * (i + 1)) for i in range(8)})  # black-sq 10-80
+
 # Greek capitals that render as Latin capitals but casefold to a
 # lowercase glyph that is unmapped or maps elsewhere (18:14 probe):
 # Beta looks B, Zeta looks Z, Eta looks H, Mu looks M (mu -> "u"),
@@ -385,6 +413,27 @@ def _canonical(value):
     crossed P, and parenthesized letters stay distinct.
     Residual: Vai/runic homoglyphs and the prior residuals
     still differ -- noted, not claimed fixed.
+
+    21:44: enclosed digits NFKC does not fold fold too. NFKC
+    folds circled digits 0-20, parenthesized digits, and
+    digit-full-stop to their value, but leaves negative circled
+    11-20 and 0, double circled 1-10, dingbat circled/negative/
+    sans-serif 1-10 and 0, and circled 10-80 on black square as
+    category-No characters, so they survived as a distinct
+    identity (probe): a status key "prism" + dingbat
+    negative-circled 1 never matched member "prism1" and the
+    blocked member submitted; seed/struct spelled with
+    negative-circled 1/11 duplicated seed-1/struct-11; a lane
+    claimed twice as lane + negative-circled 1; a falsified
+    "margin > 0" retuned as "margin > negative-circled 0"; a
+    twin split the tie streak; "phoenix1" plus its enclosed
+    twin took two blind seats. Now the 61 enclosed forms fold
+    to their numeric value in _CONFUSABLES, while distinct
+    values (1 vs negative-circled 2) and non-enclosed number
+    forms (Ethiopic/Tamil numbers, CJK number ideographs) stay
+    distinct. Residual: Vai/runic homoglyphs, squared words,
+    and the prior residuals still differ -- noted, not claimed
+    fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))

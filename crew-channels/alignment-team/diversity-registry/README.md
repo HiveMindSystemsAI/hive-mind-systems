@@ -93,7 +93,18 @@ were prose there are now enforced in code.
   M normalized to `pris`) and a blocked member submitted under
   that status key — now the three A-Z ranges fold to their
   letter, while multi-letter squared words (FREE, OK) and
-  parenthesized letters stay distinct. A second
+  parenthesized letters stay distinct. (21:44 hardening)
+  Enclosed digits NFKC does not fold fold too: NFKC folds
+  circled digits 0-20, parenthesized digits, and
+  digit-full-stop to their value, but leaves negative circled
+  11-20/0, double circled 1-10, dingbat circled/negative/
+  sans-serif 1-10/0, and circled 10-80 on black square as
+  category-No characters, so `prism` + dingbat negative-circled
+  1 was a different identity from `prism1` and a blocked member
+  submitted under that status key — now the 61 enclosed forms
+  fold to their numeric value, while distinct values and
+  non-enclosed number forms (Ethiopic/Tamil numbers, CJK number
+  ideographs) stay distinct. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -149,6 +160,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 113 tests.
+`python3 -m unittest discover -s tests -v` — 119 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
