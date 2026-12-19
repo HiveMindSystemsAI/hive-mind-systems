@@ -582,5 +582,89 @@ class TestExactTypeGate1614(unittest.TestCase):
             BasinRegistry().claim(LyingText("lane"), "s", "st")
 
 
+class TestFalsifierSymbolFold1644(unittest.TestCase):
+    """16:44 probe: the falsifier fingerprint kept every Unicode
+    symbol-category character, so decorative respellings (star,
+    emoji, currency, degree) and typographic math spellings
+    (<= as \u2264, != as \u2260, hyphen as minus sign) made the
+    identical falsifier "new" and a falsified claim cycled back."""
+
+    def retune(self, original, variant):
+        h = HypothesisRegistry()
+        h.register("chaos", original)
+        h.record("chaos", "falsified")
+        return h, h.register("chaos", variant)
+
+    def test_decorative_symbol_additions_refused(self):
+        for variant in ("margin never exceeds 0 \u2605",
+                        "\U0001f525 margin never exceeds 0",
+                        "margin never exceeds $0",
+                        "margin \u00a9 never exceeds 0"):
+            with self.assertRaises(ValueError, msg=repr(variant)):
+                self.retune("margin never exceeds 0", variant)
+        with self.assertRaises(ValueError):
+            self.retune("angle stays under 90",
+                        "angle stays under 90\u00b0")
+
+    def test_typographic_math_respellings_refused(self):
+        pairs = (("fails if margin <= 0", "fails if margin \u2264 0"),
+                 ("fails if margin >= 0", "fails if margin \u2265 0"),
+                 ("fails if margin != 0", "fails if margin \u2260 0"),
+                 ("fails if margin - 1 stays",
+                  "fails if margin \u2212 1 stays"),
+                 ("fails if 2 * margin stays",
+                  "fails if 2 \u00d7 margin stays"),
+                 ("fails if margin / 2 stays",
+                  "fails if margin \u00f7 2 stays"),
+                 ("fails if margin ~= 0", "fails if margin \u2248 0"),
+                 ("fails if sqrt(margin) stays",
+                  "fails if \u221a(margin) stays"))
+        for original, variant in pairs:
+            with self.assertRaises(ValueError, msg=repr(variant)):
+                self.retune(original, variant)
+        # Decomposed negation (base + U+0338 overlay) folds too;
+        # NFKD alone would drop the overlay and erase the "not".
+        with self.assertRaises(ValueError):
+            self.retune("fails if margin != 0",
+                        "fails if margin =\u0338 0")
+
+    def test_arrow_and_logic_respellings_refused(self):
+        pairs = (("tie -> retire", "tie \u2192 retire"),
+                 ("tie => retire", "tie \u21d2 retire"),
+                 ("a & b both fail", "a \u2227 b both fail"),
+                 ("a | b either fails", "a \u2228 b either fails"),
+                 ("margin ~ 0", "margin \u223c 0"),
+                 ("margin reaches inf", "margin reaches \u221e"))
+        for original, variant in pairs:
+            with self.assertRaises(ValueError, msg=repr(variant)):
+                self.retune(original, variant)
+
+    def test_distinct_claim_symbols_stay_distinct(self):
+        pairs = (("fails if margin > 0", "fails if margin < 0"),
+                 ("fails if margin = 0", "fails if margin != 0"),
+                 ("fails if margin < 0", "fails if margin <= 0"),
+                 ("fails if 2 * margin stays",
+                  "fails if 2 + margin stays"),
+                 ("a & b both fail", "a | b both fail"))
+        for original, variant in pairs:
+            _, out = self.retune(original, variant)
+            self.assertEqual(out["version"], 2, msg=repr(variant))
+            self.assertEqual(out["status"], "active")
+
+    def test_honest_symbol_falsifier_allowed_stored_verbatim(self):
+        h = HypothesisRegistry()
+        out = h.register("chaos", " margin \u2264 0 \u2605 ")
+        self.assertEqual(out["falsifier"], "margin \u2264 0 \u2605")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "energy < 0 \U0001f525")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"], "energy < 0 \U0001f525")
+
+    def test_symbol_only_falsifier_still_refused(self):
+        for blank in ("\u2605\U0001f525", "\u2264\u2265", "$\u00b0"):
+            with self.assertRaises(ValueError, msg=repr(blank)):
+                HypothesisRegistry().register("x", blank)
+
+
 if __name__ == "__main__":
     unittest.main()

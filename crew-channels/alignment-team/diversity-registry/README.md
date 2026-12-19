@@ -37,7 +37,17 @@ were prose there are now enforced in code.
   Retuning re-registers as a new version and (14:14 hardening) must
   state a falsifier no prior version used — identical or cosmetically
   respelled falsifiers are refused, so a falsified claim cannot cycle
-  back unchanged.
+  back unchanged. (16:44 hardening) The falsifier fingerprint no
+  longer keeps every Unicode symbol: decorative additions (star,
+  emoji, currency, degree sign) and typographic math spellings
+  (`≤` for `<=`, `≠` for `!=`, minus sign for hyphen, `×`/`÷` for
+  `*/`, `√` for `sqrt`) made the identical falsifier "new" and a
+  falsified claim cycled back active — now typographic math folds
+  to its ASCII claim spelling (before canonicalization, since NFKD
+  decomposes `≠` to `=` plus a combining overlay that mark-dropping
+  would erase) and only alphanumerics plus the ASCII claim set
+  survive; other symbols drop like punctuation. Distinct claim
+  symbols (`>` vs `<`, `!=` vs `=`, `<=` vs `<`) stay distinct.
 - **Blind-first rounds** — proposals stay hidden until every expected
   member submits or the coordinator closes; no edits after submitting;
   missing members are reported missing, never as agreement. Pending or
@@ -72,6 +82,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 52 tests.
+`python3 -m unittest discover -s tests -v` — 58 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

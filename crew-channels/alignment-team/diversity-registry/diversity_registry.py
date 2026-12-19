@@ -156,12 +156,39 @@ def _visible_text(value, field):
     return value.strip()
 
 
+# Typographic math symbols folded to their ASCII claim spelling
+# before fingerprinting (16:44). Values are then filtered to the
+# claim-symbol set below, so "-" (minus, like hyphen) drops out.
+_SYMBOL_FOLD = str.maketrans({
+    "\u2212": "-", "\u2796": "-",  # minus sign, heavy minus
+    "\u00d7": "*", "\u2217": "*", "\u2219": "*", "\u22c5": "*",
+    "\u00b7": "*", "\u204e": "*", "\u2716": "*", "\u2731": "*",
+    "\u2733": "*", "\u2734": "*", "\u2297": "*", "\u2299": "*",
+    "\u00f7": "/", "\u2215": "/", "\u2044": "/", "\u2797": "/",
+    "\u2795": "+", "\u271a": "+", "\u271b": "+", "\u271c": "+",
+    "\u2264": "<=", "\u2266": "<=", "\u227c": "<=",
+    "\u2265": ">=", "\u2267": ">=", "\u227d": ">=",
+    "\u2260": "!=", "\u2262": "!==", "\u2248": "~=", "\u2245": "~=",
+    "\u2243": "~=", "\u2244": "!~=", "\u2241": "!~", "\u2249": "!~=",
+    "\u2261": "==", "\u2550": "=", "\u226a": "<<", "\u226b": ">>",
+    "\u226e": "!<", "\u226f": "!>", "\u2270": "!<=", "\u2271": "!>=",
+    "\u227a": "<", "\u227b": ">", "\u276e": "<", "\u276f": ">",
+    "\u276c": "<<", "\u276d": ">>", "\u2329": "<", "\u232a": ">",
+    "\u221a": "sqrt", "\u221e": "inf", "\u00b1": "+-", "\u2213": "-+",
+    "\u00ac": "!", "\u2227": "&", "\u2228": "|", "\u223c": "~",
+    "\u221d": "~", "\u2295": "^", "\u2296": "-",
+    "\u2192": "->", "\u27f6": "->", "\u2190": "<-", "\u27f5": "<-",
+    "\u21d2": "=>", "\u27f9": "=>", "\u21d0": "<=", "\u27f8": "<=",
+    "\u21d4": "<=>", "\u27fa": "<=>",
+})
+
+
 def _falsifier_fingerprint(value):
     """Canonical form for comparing falsifiers across versions.
 
     Case, extra whitespace, invisible format chars, hyphen/underscore
     spelling, and trailing sentence punctuation do not make a falsifier
-    new; symbols are kept, so "margin > 0" and "margin < 0" stay
+    new; claim symbols are kept, so "margin > 0" and "margin < 0" stay
     distinct claims.
     """
     # 15:44: spacing/punctuation around symbols does not make a
@@ -171,10 +198,35 @@ def _falsifier_fingerprint(value):
     # spacing and punctuation vanish but "margin > 0" vs
     # "margin < 0" / "x != 0" vs "x = 0" stay distinct. Word-boundary
     # respellings collide too -- the fail-closed direction.
-    kept = "".join(
-        ch for ch in _canonical(value)
-        if ch.isalnum() or ch in "<>=!+*/%&|^~"
-        or unicodedata.category(ch).startswith("S"))
+    # 16:44: every Unicode symbol-category character used to be kept,
+    # so decorative respellings made the identical falsifier "new"
+    # and a falsified claim cycled back active (probe): same text
+    # plus a star/emoji/currency/degree sign, or the same claim in
+    # typographic math spelling ("margin \u2264 0" for "<=", "\u2260"
+    # for "!=", minus sign for hyphen, "\u00d7"/"\u00f7" for "*/",
+    # "\u221a" for "sqrt"). Now typographic math folds to its ASCII
+    # claim spelling (_SYMBOL_FOLD) and only alphanumerics plus the
+    # ASCII claim set survive; every other symbol drops like the
+    # punctuation it decorates. Fail-closed tradeoff: falsifiers
+    # differing only by a non-claim symbol (currency, degree, star)
+    # are one claim here. Residual: exotic math symbols outside the
+    # table drop and collide rather than distinguish, and lookalikes
+    # outside _CONFUSABLES / non-ASCII digit scripts still differ --
+    # noted, not claimed fixed.
+    # Fold before _canonical: NFKD decomposes the negated relations
+    # ("\u2260" -> "=" + combining long solidus overlay U+0338, an Mn
+    # mark _canonical drops), which would erase the negation and
+    # fingerprint "margin \u2260 0" as "margin = 0". The decomposed
+    # spelling (base + U+0338 typed out) folds the same way.
+    text = value
+    for seq, repl in (("\u2261\u0338", "!=="), ("\u2248\u0338", "!~="),
+                      ("\u2264\u0338", "!<="), ("\u2265\u0338", "!>="),
+                      ("=\u0338", "!="), ("<\u0338", "!<"),
+                      (">\u0338", "!>"), ("~\u0338", "!~")):
+        text = text.replace(seq, repl)
+    folded = _canonical(text.translate(_SYMBOL_FOLD))
+    kept = "".join(ch for ch in folded
+                   if ch.isalnum() or ch in "<>=!+*/%&|^~")
     # Trailing sentence emphasis is not part of the claim; an internal
     # "!=" stays, so "x != 0" and "x = 0" remain distinct.
     return kept.rstrip("!?")
