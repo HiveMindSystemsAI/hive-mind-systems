@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from fractions import Fraction
 
 _OUTCOMES = ("tie", "held", "improved", "falsified")
 _STATUSES = ("active", "bounded", "pending", "blocked")
@@ -560,6 +561,32 @@ def _canonical(value):
     vulgar-fraction spelling, scientific/hex/percent
     spellings, dotted version chains, and Vai/runic
     homoglyphs still differ -- noted, not claimed fixed.
+
+    23:44: fraction spellings fold to their value. Vulgar
+    fractions are No characters with a numeric value (one-half
+    sign = 0.5), so the numeric fold should have caught them --
+    but NFKC runs first and respells them digit + fraction
+    slash + digit, so the fold never sees the character; typed
+    fractions (1/2, 2/4) likewise never folded (probe): a status
+    key "prism" + one-half sign never matched member "prism0.5"
+    and the blocked member submitted; seed/struct spelled with
+    vulgar half/quarter duplicated seed-0.5/struct-0.25; a lane
+    claimed twice under vulgar half; a falsified "margin > 0.5"
+    retuned as "margin > one-half sign" (fingerprint "margin>12",
+    the fraction slash dropping out) and as typed "1/2"; a twin
+    split the tie streak; "phoenix0.5" plus its vulgar twin took
+    two blind seats. Now _normalize_numbers folds a digit-slash-
+    digit fraction (solidus, fraction slash, division slash, or
+    division sign) to its exact value before the numeric pass,
+    so every fraction spelling shares the decimal identity;
+    distinct values (0.5 vs one-third, > 0.5 vs > quarter) stay
+    distinct, division by zero and slash chains (1/2/3, dates)
+    are left untouched rather than half-folded. Fail-closed
+    tradeoff: a ratio label (3/4) is one identity with its value
+    (0.75). Residual: crossed P, squared second screen, squared
+    CJK/katakana, mixed numbers (1 1/2), scientific/hex/percent
+    spellings, dotted version chains, and Vai/runic homoglyphs
+    still differ -- noted, not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -587,11 +614,53 @@ _NUMERIC = re.compile(
     r"(?<![0-9.])(?<!\d[,_'])"
     r"(?:([0-9]+)\.([0-9]+)|\.([0-9]+)|([0-9]+))"
     r"(?![0-9])(?!\.[0-9])(?![,_'][0-9])")
+# One fraction token (23:44): number, slash (solidus / fraction
+# slash / division slash / division sign -- NFKC respells vulgar
+# fractions with the fraction slash), number. Guards keep slash
+# chains (1/2/3, dates) untouched rather than half-folded, and a
+# zero denominator is left as spelled (no value to fold to).
+_FRACTION = re.compile(
+    r"(?<![0-9./\u2044\u2215\u00f7])"
+    r"([0-9]+(?:\.[0-9]+)?)\s*[/\u2044\u2215\u00f7]\s*"
+    r"([0-9]+(?:\.[0-9]+)?)"
+    r"(?![0-9])(?!\s*[/\u2044\u2215\u00f7]\s*[0-9])")
+
+
+def _fraction_skeleton(match):
+    """Exact decimal spelling of a fraction's value.
+
+    Terminating values spell exactly (1/8 -> "0.125", however
+    large); non-terminating values spell as the shortest float
+    that round-trips (1/3 -> "0.3333333333333333"), the same
+    skeleton _numeric_skeleton gives a one-third character, so
+    the two spellings collide fail-closed. Distinct values keep
+    distinct skeletons.
+    """
+    value = Fraction(match.group(1)) / Fraction(match.group(2)) \
+        if Fraction(match.group(2)) else None
+    if value is None:
+        return match.group(0)
+    if value.denominator == 1:
+        return str(value.numerator)
+    den, twos, fives = value.denominator, 0, 0
+    while den % 2 == 0:
+        den //= 2
+        twos += 1
+    while den % 5 == 0:
+        den //= 5
+        fives += 1
+    if den != 1:
+        return repr(float(value))
+    scale = max(twos, fives)
+    scaled = value.numerator * 2 ** (scale - twos) * 5 ** (scale - fives)
+    digits = str(scaled).rjust(scale + 1, "0")
+    return f"{digits[:-scale]}.{digits[-scale:]}"
 
 
 def _normalize_numbers(text):
     text = _THOUSANDS.sub(
         lambda m: re.sub(r"[ ,_']", "", m.group(1)), text)
+    text = _FRACTION.sub(_fraction_skeleton, text)
 
     def repl(match):
         whole, frac, bare, plain = match.groups()

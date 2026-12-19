@@ -133,7 +133,17 @@ were prose there are now enforced in code.
   different identity from `prism1` and a blocked member
   submitted under that status key — now the fold keys on the
   numeric property itself, while distinct values and
-  non-numeric ideographs stay distinct. A second
+  non-numeric ideographs stay distinct. (23:44 hardening)
+  Fraction spellings fold to their value: vulgar fractions are
+  number characters (½ = 0.5), but NFKC runs before the numeric
+  fold and respells them digit + fraction slash + digit, so the
+  fold never saw them, and typed fractions (`1/2`, `2/4`) never
+  folded — `prism½` was a different identity from `prism0.5` and
+  a blocked member submitted under that status key, and a
+  falsified `margin > 0.5` retuned as `margin > ½`
+  (fingerprint `margin>12`) — now a digit-slash-digit fraction
+  folds to its exact value, while distinct values, division by
+  zero, and slash chains (dates) stay distinct. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -189,6 +199,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 137 tests.
+`python3 -m unittest discover -s tests -v` — 143 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

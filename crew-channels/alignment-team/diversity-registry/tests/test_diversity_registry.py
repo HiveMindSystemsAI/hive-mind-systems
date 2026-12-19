@@ -1828,5 +1828,94 @@ class TestCjkNumberIdeographs2314(unittest.TestCase):
         self.assertEqual(out["falsifier"], f"margin > {self.ONE}")
 
 
+class TestFractionSpellings2344(unittest.TestCase):
+    """23:44: fraction spellings fold to their value.
+
+    Vulgar fractions are No characters with a numeric value
+    (one-half sign = 0.5), but NFKC runs before the numeric
+    fold and respells them digit + fraction slash + digit, so
+    the fold never saw them; typed fractions (1/2, 2/4) never
+    folded either -- the residual named in the 22:14/22:44/
+    23:14 notes. In a falsifier the fraction slash dropped
+    out, fingerprinting "margin > one-half sign" as
+    "margin>12".
+    """
+
+    HALF = "½"      # vulgar fraction one half
+    QUARTER = "¼"   # vulgar fraction one quarter
+    # (spelling, value) across vulgar and typed forms.
+    FORMS = (
+        ("½", "0.5"), ("¼", "0.25"), ("¾", "0.75"),
+        ("⅛", "0.125"), ("⅓", "0.3333333333333333"),
+        ("1/2", "0.5"), ("2/4", "0.5"), ("3/4", "0.75"),
+        ("1⁄2", "0.5"), ("1÷2", "0.5"), ("10/2", "5"),
+        ("1.5/3", "0.5"),
+    )
+
+    def test_fraction_spellings_fold_to_value(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError, msg=spelling):
+                b.claim("lane-c", f"seed-{spelling}", "struct")
+
+    def test_duplicate_basin_and_lane_fraction_refused(self):
+        b = BasinRegistry()
+        b.claim("lane0.5", "seed-0.5", "struct-0.25")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-" + self.HALF,
+                    "struct-" + self.QUARTER)
+        with self.assertRaises(ValueError):
+            b.claim("lane" + self.HALF, "seed-2", "struct-2")
+
+    def test_blocked_member_fraction_status_key_still_gates(self):
+        r = BlindRound(["phoenix", "prism0.5"],
+                       statuses={"prism" + self.HALF: "blocked"})
+        with self.assertRaises(ValueError):
+            r.submit("prism0.5", "proposal")
+
+    def test_retune_same_falsifier_fraction_refused(self):
+        for spelling in (self.HALF, "1/2", "2/4"):
+            h = HypothesisRegistry()
+            h.register("chaos", "margin > 0.5")
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError, msg=spelling):
+                h.register("chaos", f"margin > {spelling}")
+
+    def test_hypothesis_twin_and_blind_seats_fraction_refused(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box0.5", "falsifier one")
+        h.record("box0.5", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box" + self.HALF, "falsifier one")
+        self.assertEqual(
+            h.record("box" + self.HALF, "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box0.5"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix0.5", "phoenix" + self.HALF])
+
+    def test_distinct_values_and_chains_stay_distinct(self):
+        # Distinct fraction values are distinct identities.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-0.5", "struct")
+        out = b.claim("lane-c", "seed-⅓", "struct")  # one third
+        self.assertEqual(
+            out["seed_family"], "seed-0-3333333333333333")
+        # Division by zero has no value; left as spelled.
+        out = b.claim("lane-d", "seed-1/0", "struct")
+        self.assertEqual(out["seed_family"], "seed-1-0")
+        # Slash chains (dates) are not half-folded.
+        out = b.claim("lane-e", "seed-12/18/2026", "struct")
+        self.assertEqual(out["seed_family"], "seed-12-18-2026")
+        # Distinct falsifier still allowed, stored verbatim.
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 0.5")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", f"margin > {self.QUARTER}")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"], f"margin > {self.QUARTER}")
+
+
 if __name__ == "__main__":
     unittest.main()
