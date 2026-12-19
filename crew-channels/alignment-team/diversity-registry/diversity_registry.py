@@ -1511,6 +1511,71 @@ def _canonical(value):
     plurals/adverbs (firsts, firstly), and
     Vai/runic homoglyphs still differ -- noted, not
     claimed fixed.
+
+    10:14 (Dec 19): per plus a spelled cardinal
+    divisor folds to its exact quotient. The
+    residual named at 09:44: 480 per two dozen
+    divides, but "480 per twenty-four" folded
+    piecewise to 480-per-24 and "480 per eighty"
+    to 480-per-80 (probe, all 18 gate trials
+    accepted): a status key "prism-480 per
+    twenty-four" (or "prism-480 per eighty",
+    "prism-100 per five") never matched member
+    "prism-20" (resp. 6, 20) and the blocked
+    member submitted; seed/struct spelled that
+    way duplicated seed-20/struct-20; a lane
+    claimed twice as lane-480 per twenty-four; a
+    falsified "margin > 20" retuned as "> 480 per
+    twenty-four" (fingerprint "margin>480per24");
+    a cardinal-divisor twin split the tie streak;
+    "phoenix-20" plus its twin took two blind
+    seats. Now a number plus (parts) per plus a
+    spelled cardinal divides exactly -- 480 per
+    twenty-four = 20, 480 per eighty = 6, 480 per
+    a hundred = 4.8, 480 per one thousand = 0.48,
+    2100 per one hundred and five = 20, 480 per
+    two point five = 480 per two and a half =
+    192 -- hyphen joining, a spelled or fraction/
+    percent numerator too (four hundred eighty per
+    twenty-four = 20, 1/2 per twenty = 0.025, 60%
+    per twenty-four = 0.025), chained per (480
+    per twenty-four per pair = 10), and the
+    quotient flows through the numeric passes
+    (480 per twenty-four percent = 0.2), carried
+    to the per-count pass as the same sentinel
+    exact value (stripped from caller text first;
+    an unconsumed sentinel spells its value back
+    out, so hundred per twenty-four stays
+    hundred-per-24), which keeps a literal per 24
+    piecewise while per twenty-four divides.
+    Distinct values (20 vs 481 per twenty-four,
+    > 20 vs > 480 per twenty-five) stay distinct,
+    and lookalikes stay piecewise: a literal per
+    24, a bare per twenty-four with no numerator
+    (per-24), per zero, per twenty-fourx, and a
+    remainder after the divisor (480 per
+    twenty-four and one = 20-and-1). Residual:
+    per plus a signed divisor (480 per negative
+    twenty-four), per plus a fraction divisor
+    (480 per half, 480 per twenty hundredths),
+    per plus an ordinal divisor (480 per
+    twenty-fourth), per plus a bare scale word
+    (480 per hundred), a fraction remainder (a
+    dozen and a half -- 12.5 or 18, no one exact
+    reading), a second count phrase as remainder
+    (four score and seven dozen, four score and a
+    dozen, four score and 7 dozen), a digit
+    fraction remainder (four score and 7/2), a
+    thousands-grouped digit remainder (a dozen
+    and 1,000), crossed P, squared second screen,
+    squared CJK/katakana, prefix Arabic percent,
+    hex floats (0x1.8p1), exponents past 999,
+    dotted version chains, the numeral reading of
+    "mix" (1009), a bare scale word (hundred
+    alone, hundred and first), oh-for-zero,
+    ordinal plurals/adverbs (firsts, firstly), and
+    Vai/runic homoglyphs still differ -- noted,
+    not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -2474,6 +2539,73 @@ def _fold_number_words(text):
                             value, k = value * nxt[0], nxt[1]
                         divisor = (value, k,
                                    tokens[k - 1][2])
+                if divisor is None and unit is None:
+                    # Spelled cardinal divisor (10:14):
+                    # per twenty-four, per a hundred,
+                    # per two point five, per two and a
+                    # half -- the cardinal alone would
+                    # fold to a literal per 24, which
+                    # stays piecewise, so it rides the
+                    # same sentinel. Not claimed: zero
+                    # (no exact quotient), a signed or
+                    # fraction/ordinal divisor (per
+                    # negative twenty-four, per half,
+                    # per twenty hundredths, per
+                    # twenty-fourth -- a longer fraction
+                    # or ordinal phrase wins), or a bare
+                    # scale word (per hundred; per
+                    # thousand is the per-scale pass).
+                    parsed = cardinal(i + 1)
+                    if parsed is not None and parsed[0] \
+                            and joined(i, parsed[1]):
+                        value, k = parsed
+                        if value.denominator == 1 \
+                                and word(k) == "and" \
+                                and joined(i, k + 1):
+                            frac = fraction_at(k + 1)
+                            if frac is not None and \
+                                    joined(i, frac[1]):
+                                value, k = \
+                                    value + frac[0], frac[1]
+                        longer = fraction_at(i + 1)
+                        ordinal = ordinal_at(i + 1)
+                        # A hyphen/underscore-joined tail
+                        # the cardinal did not consume
+                        # (per twenty-fourx) is one
+                        # compound word, not a divisor
+                        # plus remainder -- percent /
+                        # permille / a chained per may
+                        # still join the quotient.
+                        hyphen_tail = k < len(tokens) and \
+                            text[tokens[k - 1][2]:
+                                 tokens[k][1]] in ("-", "_") \
+                            and word(k) not in (
+                                "percent", "permille",
+                                "per", "part", "parts")
+                        # A count/scale-stem tail the
+                        # cardinal did not consume (per
+                        # two dozens / paired / dozenx)
+                        # is a lookalike unit, not a
+                        # divisor plus remainder.
+                        stem_tail = word(k) is not None \
+                            and word(k).startswith((
+                                "dozen", "gross", "score",
+                                "pair", "century",
+                                "myriad", "baker",
+                                "hundred", "thousand",
+                                "million", "billion",
+                                "trillion",
+                                "quadrillion"))
+                        if not (
+                                hyphen_tail or stem_tail
+                                or denominator(k) is not None
+                                or count_unit(k) is not None
+                                or (longer is not None
+                                    and longer[1] > k)
+                                or (ordinal is not None
+                                    and ordinal[1] > k)):
+                            divisor = (value, k,
+                                       tokens[k - 1][2])
                 if divisor is not None:
                     value, k, end = divisor
                     if not (end < len(text)

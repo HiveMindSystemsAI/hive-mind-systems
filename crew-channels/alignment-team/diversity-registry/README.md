@@ -456,6 +456,34 @@ were prose there are now enforced in code.
   fraction remainder, a second count phrase as
   remainder, and a digit fraction remainder stay
   distinct — residual.
+  (10:14 Dec 19 hardening) Per plus a spelled
+  cardinal divisor folds to its exact quotient:
+  `480 per two dozen` divided, but `480 per
+  twenty-four` folded piecewise to `480-per-24`
+  — `prism-480 per twenty-four` was a different
+  identity from `prism-20` and a blocked member
+  submitted under that status key, and a
+  falsified `margin > 20` retuned as `> 480 per
+  twenty-four` — now a number plus (parts) per
+  plus a spelled cardinal divides exactly (`480
+  per eighty` = 6, `480 per a hundred` = 4.8,
+  `480 per two point five` = 192), carried to
+  the division pass as the same sentinel exact
+  value stripped from caller text first (so a
+  literal `per 24` stays piecewise and the
+  sentinel cannot be forged), and the quotient
+  flows through the numeric passes (`480 per
+  twenty-four percent` = 0.2, `60% per
+  twenty-four` = 0.025), while distinct values
+  and lookalikes (`481 per twenty-four`, a
+  literal `per 24`, a bare `per twenty-four`,
+  `per zero`, `per twenty-fourx`, a remainder
+  after the divisor) stay distinct. Per plus a
+  signed, fraction, or ordinal divisor (`480 per
+  negative twenty-four`, `480 per half`, `480
+  per twenty-fourth`), a fraction remainder, a
+  second count phrase as remainder, and a digit
+  fraction remainder stay distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is

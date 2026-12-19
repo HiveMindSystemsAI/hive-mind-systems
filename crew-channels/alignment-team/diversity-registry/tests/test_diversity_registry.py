@@ -4201,8 +4201,7 @@ class TestPerCoefficientCount0944(unittest.TestCase):
         # Lookalikes and residuals stay piecewise:
         # plurals, per two paired/dozenx, a literal
         # per 24, a bare per two dozen, per zero
-        # dozen, a remainder after the divisor, per
-        # plus a spelled cardinal divisor, and a
+        # dozen, a remainder after the divisor, and a
         # forged sentinel (stripped, never a divisor).
         for lane, seed, norm in (
                 ("lane-e", "seed-480 per two dozens",
@@ -4221,7 +4220,7 @@ class TestPerCoefficientCount0944(unittest.TestCase):
                  "seed-480 per two dozen and one",
                  "seed-20-and-1"),
                 ("lane-l", "seed-480 per twenty-four",
-                 "seed-480-per-24"),
+                 "seed-20"),
                 ("lane-m", "seed-480 per two dozen of eggs",
                  "seed-20-of-eggs"),
                 ("lane-n",
@@ -4240,6 +4239,143 @@ class TestPerCoefficientCount0944(unittest.TestCase):
         self.assertEqual(out["falsifier"],
                          "margin > 481 per two dozen")
 
+
+
+class TestPerSpelledCardinal1014(unittest.TestCase):
+    # 10:14: per plus a spelled cardinal divisor
+    # folds to its exact quotient (480 per
+    # twenty-four = 20), like per coefficient
+    # count phrase (09:44).
+    FORMS = (
+        ("480 per twenty-four", "20"),
+        ("480 per twenty four", "20"),
+        ("480 per eighty", "6"),
+        ("100 per five", "20"),
+        ("480 per a hundred", "4.8"),
+        ("480 per one thousand", "0.48"),
+        ("2100 per one hundred and five", "20"),
+        ("four hundred eighty per twenty-four", "20"),
+        ("480-per-twenty-four", "20"),
+        ("480 parts per twenty-four", "20"),
+        ("480 per twenty-four percent", "0.2"),
+        ("60% per twenty-four", "0.025"),
+        ("1/2 per twenty", "0.025"),
+        ("480 per twenty-four per pair", "10"),
+        ("480 per two point five", "192"),
+        ("480 per two and a half", "192"),
+        ("500 per one million", "0.0005"),
+    )
+
+    def test_per_spelled_cardinal_folds_to_value(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError, msg=spelling):
+                b.claim("lane-z", f"seed-{spelling}", "struct")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-20", "seed-20", "struct-6")
+        with self.assertRaises(ValueError):
+            b.claim("lane-z", "seed-480 per twenty-four",
+                    "struct-480 per eighty")
+        with self.assertRaises(ValueError):
+            b.claim("lane-480 per twenty-four", "seed-3",
+                    "struct-3")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-20", "prism-480 per twenty-four"),
+                ("prism-6", "prism-480 per eighty"),
+                ("prism-20", "prism-100 per five")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 20",
+                 "margin > 480 per twenty-four"),
+                ("margin > 6",
+                 "margin > 480 per eighty")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError, msg=spelling):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-20", "falsifier one")
+        h.record("box-20", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-480 per twenty-four",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-480 per twenty-four",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-20"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-20",
+                        "phoenix-480 per twenty-four"])
+
+    def test_distinct_values_and_words_stay_distinct(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-20", "struct")
+        out = b.claim("lane-z", "seed-481 per twenty-four",
+                      "struct")
+        self.assertEqual(out["seed_family"],
+                         "seed-20-041666666666668")
+        # Lookalikes and residuals stay piecewise: a
+        # literal per 24, a bare per twenty-four, per
+        # zero, per twenty-fourx, a remainder after
+        # the divisor, a signed/fraction/ordinal
+        # divisor, a bare scale word, and a forged
+        # sentinel (stripped, never a divisor).
+        for lane, seed, norm in (
+                ("lane-e", "seed-480 per 24",
+                 "seed-480-per-24"),
+                ("lane-f", "seed-per twenty-four",
+                 "seed-per-24"),
+                ("lane-g", "seed-480 per zero",
+                 "seed-480-per-0"),
+                ("lane-h", "seed-480 per twenty-fourx",
+                 "seed-480-per-20-fourx"),
+                ("lane-i",
+                 "seed-480 per twenty-four and one",
+                 "seed-20-and-1"),
+                ("lane-j",
+                 "seed-480 per negative twenty-four",
+                 "seed-480-per-24"),
+                ("lane-k", "seed-480 per half",
+                 "seed-480-per-0-5"),
+                ("lane-l", "seed-480 per twenty-fourth",
+                 "seed-480-per-24"),
+                ("lane-m",
+                 "seed-480 per twenty hundredths",
+                 "seed-480-per-0-2"),
+                ("lane-n", "seed-480 per hundred",
+                 "seed-480-per-hundred"),
+                ("lane-o",
+                 "seed-480 per \ue00124:1\ue001",
+                 "seed-480-per-24-1"),
+                ("lane-p", "seed-hundred per twenty-four",
+                 "seed-hundred-per-24"),
+                ("lane-q",
+                 "seed-480 per twenty-four of eggs",
+                 "seed-20-of-eggs")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm, msg=seed)
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 20")
+        h.record("chaos", "falsified")
+        out = h.register("chaos",
+                         "margin > 480 per twenty-five")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"],
+                         "margin > 480 per twenty-five")
 
 if __name__ == "__main__":
     unittest.main()
