@@ -98,12 +98,31 @@ def _canonical(value):
     (blind-first edit bypass); a falsifier respelled with a Cyrillic
     a passed the retune gate as new; an active hypothesis spelled
     with a Cyrillic e read as unknown. Same fail-closed direction.
+
+    17:14: Unicode decimal digits (category Nd) fold to their ASCII
+    value. NFKC folds fullwidth/mathematical digits but leaves other
+    digit scripts (Arabic-Indic, Devanagari, Bengali, Thai, ...)
+    untouched, so the same number in another script was a different
+    identity at every gate (probe): "seed-1"/"struct-1" claimed again
+    as "seed-<U+0661>"/"struct-<U+0661>" (duplicate basin), lane1
+    claimed twice as lane<U+0661>, a falsified "margin > 0" retuned
+    with "margin > <U+0660>" (and Thai 10 for 10) as a supposedly new
+    falsifier, a "weaver<U+0661>" twin split the tie streak and
+    re-registered with the same falsifier, and "phoenix1" plus its
+    Arabic-digit twin took two expected seats and submitted twice.
+    Distinct values stay distinct (1 vs Arabic-Indic 2), and digit
+    lookalikes (0/O, 1/l) stay distinct by design. Residual: number
+    words/ideographs (e.g. CJK one, category Lo) and lookalikes
+    outside _CONFUSABLES still differ -- noted, not claimed fixed.
     """
     folded = unicodedata.normalize("NFKC", value).casefold()
     decomposed = unicodedata.normalize("NFKD", folded)
-    kept = "".join(ch for ch in decomposed
-                   if unicodedata.category(ch) not in ("Cf", "Mn", "Me")
-                   and ch not in _INVISIBLE_FILLERS)
+    kept = "".join(
+        str(unicodedata.digit(ch))
+        if unicodedata.category(ch) == "Nd" else ch
+        for ch in decomposed
+        if unicodedata.category(ch) not in ("Cf", "Mn", "Me")
+        and ch not in _INVISIBLE_FILLERS)
     return unicodedata.normalize("NFC", kept).translate(_CONFUSABLES)
 
 
@@ -211,8 +230,9 @@ def _falsifier_fingerprint(value):
     # differing only by a non-claim symbol (currency, degree, star)
     # are one claim here. Residual: exotic math symbols outside the
     # table drop and collide rather than distinguish, and lookalikes
-    # outside _CONFUSABLES / non-ASCII digit scripts still differ --
-    # noted, not claimed fixed.
+    # outside _CONFUSABLES still differ -- noted, not claimed fixed.
+    # (17:14: non-ASCII decimal-digit scripts now fold in _canonical,
+    # so "margin > <U+0660>" no longer passes as a new falsifier.)
     # Fold before _canonical: NFKD decomposes the negated relations
     # ("\u2260" -> "=" + combining long solidus overlay U+0338, an Mn
     # mark _canonical drops), which would erase the negation and

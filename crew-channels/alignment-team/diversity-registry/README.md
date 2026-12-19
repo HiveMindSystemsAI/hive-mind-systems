@@ -26,7 +26,14 @@ were prose there are now enforced in code.
   refused, control/punctuation-only proposals and falsifiers are
   blank, and falsifier symbol spacing (`margin>0` vs `margin > 0`)
   does not make a retune falsifier new. Labels differing only by
-  punctuation are one identity (fail-closed, same as lane_ledger). A second
+  punctuation are one identity (fail-closed, same as lane_ledger).
+  (17:14 hardening) Unicode decimal digits (category Nd) fold to
+  their ASCII value — NFKC folds fullwidth/mathematical digits but
+  left Arabic-Indic/Devanagari/Bengali/Thai digits untouched, so
+  `seed-١` duplicated `seed-1`, `lane١` claimed twice, a falsified
+  `margin > 0` retuned as `margin > ٠`, and a digit-script twin took
+  a second blind seat; distinct values (`1` vs `٢`) and digit
+  lookalikes (0/O) stay distinct. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -82,6 +89,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 58 tests.
+`python3 -m unittest discover -s tests -v` — 64 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

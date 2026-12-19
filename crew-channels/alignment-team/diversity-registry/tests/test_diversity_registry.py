@@ -666,5 +666,79 @@ class TestFalsifierSymbolFold1644(unittest.TestCase):
                 HypothesisRegistry().register("x", blank)
 
 
+class TestDigitScriptFold1714(unittest.TestCase):
+    """17:14 probe: NFKC folds fullwidth/mathematical digits but
+    leaves other decimal-digit scripts (Arabic-Indic, Devanagari,
+    Bengali, Thai) untouched, so the same number respelled in
+    another script was a different identity at every gate."""
+
+    # Arabic-Indic 0/1/2, Devanagari 2, Bengali 1, Thai 1/0,
+    # Extended Arabic-Indic 1.
+    ONES = ("\u0661", "\u09e7", "\u0e51", "\u06f1")
+    ZEROS = ("\u0660", "\u0966", "\u09e6", "\u0e50")
+
+    def test_duplicate_basin_digit_script_refused(self):
+        for one in self.ONES:
+            b = BasinRegistry()
+            b.claim("lane-a", "seed-1", "struct-1")
+            with self.assertRaises(ValueError, msg=repr(one)):
+                b.claim("lane-b", f"seed-{one}", f"struct-{one}")
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-2", "struct")
+        with self.assertRaises(ValueError):
+            b.claim("lane-b", "seed-\u0968", "struct")  # Devanagari 2
+
+    def test_same_lane_digit_script_refused(self):
+        b = BasinRegistry()
+        b.claim("lane1", "s1", "st1")
+        with self.assertRaises(ValueError):
+            b.claim("lane\u0661", "s2", "st2")
+
+    def test_retune_same_falsifier_digit_script_refused(self):
+        for zero in self.ZEROS:
+            h = HypothesisRegistry()
+            h.register("chaos", "fails if margin > 0")
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError, msg=repr(zero)):
+                h.register("chaos", f"fails if margin > {zero}")
+        h = HypothesisRegistry()
+        h.register("chaos", "fails if margin > 10")
+        h.record("chaos", "falsified")
+        with self.assertRaises(ValueError):
+            h.register("chaos", "fails if margin > \u0e51\u0e50")  # Thai 10
+
+    def test_hypothesis_twin_digit_script_same_identity(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("weaver1", "falsifier one")
+        h.record("weaver1", "tie")
+        # Twin spelling is the same active hypothesis, not a fresh one.
+        with self.assertRaises(ValueError):
+            h.register("weaver\u0661", "falsifier one")
+        self.assertEqual(
+            h.record("weaver\u0661", "tie")["status"], "retired-ties")
+        self.assertFalse(h.is_active("weaver1"))
+
+    def test_blind_twin_seats_digit_script_refused(self):
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix1", "phoenix\u0661"])
+
+    def test_distinct_digit_values_stay_distinct(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-1", "struct")
+        # Arabic-Indic 2 is a different basin/lane from 1.
+        out = b.claim("lane-b", "seed-\u0662", "struct")
+        self.assertEqual(out["seed_family"], "seed-2")
+        b.claim("lane1", "s9", "st9")
+        self.assertEqual(
+            b.claim("lane\u0662", "s10", "st10")["lane"], "lane2")
+        h = HypothesisRegistry()
+        h.register("chaos", "fails if margin > 0")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "fails if margin > \u0661")  # >1 != >0
+        self.assertEqual(out["version"], 2)
+        # Stored falsifier text is never rewritten by the fold.
+        self.assertEqual(out["falsifier"], "fails if margin > \u0661")
+
+
 if __name__ == "__main__":
     unittest.main()
