@@ -1338,6 +1338,37 @@ were prose there are now enforced in code.
   13000) and a grouped digit coefficient (`and 1,000
   dozen`) stays piecewise. A fraction remainder stays
   distinct — residual.
+  (20:44 Dec 19 hardening) A space-grouped digit
+  remainder folds to its exact sum: `1 000` folded
+  alone to 1000, a plain digit remainder added (`a
+  dozen and 1000` = 1012), and the tight grouped
+  remainder added (`a dozen and 1,000` = 1012), while
+  `a dozen and 1 000` folded to 13000 and `four score
+  and 1 000` to 81000 — the plain remainder claimed
+  only the head group (`a dozen and 1` = 13) and the
+  space-grouping pass grouped that sum (`13 000` =
+  13000) — `prism-a dozen and 1 000` was a different
+  identity from `prism-1012` and a blocked member
+  submitted under that status key, and a falsified
+  `margin > 1012` retuned as `> a dozen and 1 000` —
+  now the digit-remainder branch claims the whole
+  grouped form, space groups included (mixed
+  separators, optional decimal tail), so a count
+  phrase plus `and` plus a space-grouped digit number
+  adds exactly (`a dozen and 1 000` = 1012, `four
+  score and 1 000` = 1080, `minus a dozen and 1 000`
+  = -1012, `a dozen and 1 000.5` = 1012.5), and the
+  sum flows through the numeric passes (`a dozen and
+  1 000 percent` = 10.12, `a dozen and 1 000 per
+  pair` = 506); a standalone space group still folds
+  as itself (`13 000` = 13000), while distinct values
+  and lookalikes (`a dozen and 2 000`, a comma list,
+  malformed groups `1 00`/`1 0000`, a double space,
+  `1000 000`, `1 000th`, `1 000/2`, a double sign, a
+  scale/denominator/point tail) stay distinct; a
+  grouped digit coefficient (`and 1 000 dozen`) stays
+  piecewise. A fraction remainder stays distinct —
+  residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -1394,6 +1425,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 389 tests.
+`python3 -m unittest discover -s tests -v` — 395 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
