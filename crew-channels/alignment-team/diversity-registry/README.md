@@ -1500,6 +1500,39 @@ were prose there are now enforced in code.
   joined letters, `oh point`/`point oh` with
   no digit word, and `twenty oh`. A fraction
   remainder stays distinct — residual.
+  (23:44 Dec 19 hardening) An ASCII prefix
+  percent spelling folds to its exact value:
+  the percent sign stands before its number in
+  Turkish/Basque-style formatting, but the
+  prefix spelling dropped the sign and kept
+  the number (`%3` folded to 3, not 0.03;
+  permille-500 to 500, not 0.5), while the
+  suffix spelling folded since 00:14 and the
+  Arabic prefix since 22:44 — a blocked member
+  submitted under a prefix-spelled status key,
+  and a falsified `margin > 0.03` retuned as
+  `> %3` — now the prefix pass also claims
+  `%`, the permille sign, and the
+  per-ten-thousand sign plus the whole
+  following numeric token (mixed/fraction,
+  scientific, radix, thousands-grouped, or
+  plain, optional ordinal suffix and leading
+  sign) and divides by 100/1000/10000, running
+  before number words so digit forms flow
+  through count phrases and digit scale (`%3
+  dozen` = 0.36, `%3 thousand` = 30, `%50 per
+  pair` = 0.25) and again after so word forms
+  claim the folded digits (`%three` = 0.03,
+  `%a dozen` = 0.12); `%` is also the modulo
+  operator, so a sign right after an operand
+  stays piecewise (`margin % 3 > 0` keeps its
+  modulo fingerprint, `count %3`, `50%5`,
+  `%%3` stay distinct), as do joined letters,
+  a dotted tail, a slash chain, a zero
+  denominator, a double sign, a bare scale
+  word, a bare per, and exponents past 999. A
+  fraction remainder stays distinct —
+  residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -1556,6 +1589,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 425 tests.
+`python3 -m unittest discover -s tests -v` — 431 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

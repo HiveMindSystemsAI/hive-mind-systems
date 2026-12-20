@@ -3579,6 +3579,58 @@ def _canonical(value):
     oh-for-zero, ordinal plurals/adverbs, and
     Vai/runic homoglyphs still differ -- noted,
     not claimed fixed.
+
+    23:44 (Dec 19): ASCII prefix percent/permille
+    spellings fold to their exact value. The
+    percent sign stands before its number in
+    Turkish/Basque-style formatting, but the
+    prefix spelling dropped the sign and kept
+    the number (%3 folded to 3, not 0.03; the
+    permille sign then 500 to 500, not 0.5; the
+    per-ten-thousand sign then 5000 to 5000),
+    while the suffix spelling folded since
+    00:14 and the Arabic prefix since 22:44
+    (probe: all 30 gate trials accepted): a
+    status key with the prefix spelling never
+    matched the plain member and the blocked
+    member submitted; seed/struct spelled that
+    way duplicated the plain basin; a lane
+    claimed twice; a falsified "margin > 0.03"
+    retuned as "> %3" (fingerprint "margin>%3");
+    a prefix twin split the tie streak; the
+    plain member plus its twin took two blind
+    seats (same for the permille sign, the word
+    forms "%three" / "%a dozen", and a grouped
+    "%1,000"). Now the 22:44 prefix pass also
+    claims %, the permille sign, and the
+    per-ten-thousand sign (fullwidth/small
+    percent NFKC-fold to % first), dividing by
+    100/1000/10000, with one guard the Arabic
+    signs do not need: % is also the modulo
+    operator, so an ASCII sign right after an
+    operand (a letter/digit/dot/closing bracket
+    or another percent sign, spaces aside) is
+    modulo/format spelling and stays piecewise
+    -- "margin % 3 > 0" keeps fingerprint
+    "margin%3>0", "count %3" and "50%5" stay
+    distinct -- unless the operand it follows
+    is itself a prefix-percent token ("%3 %6"
+    is a list of two percents). Distinct
+    values stay distinct, and lookalikes stay
+    piecewise: joined letters, a dotted tail,
+    a slash chain, a zero denominator, a double
+    sign, a bare sign, a bare scale word, a
+    bare per, exponents past 999. Residual: a
+    fraction remainder (a dozen and a half --
+    12.5 or 18, no one exact reading), crossed
+    P, squared second screen, squared
+    CJK/katakana, exponents past 999, dotted
+    version chains, the numeral reading of
+    "mix" (1009), a bare scale word,
+    standalone/scale-adjacent oh-for-zero,
+    ordinal plurals/adverbs, and Vai/runic
+    homoglyphs still differ -- noted, not
+    claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -3687,34 +3739,38 @@ def _percent_skeleton(match):
         Fraction(match.group(1)) / _PERCENT_DIVISORS[match.group(2)])
 
 
-# One prefix Arabic percent token (22:44): the Arabic percent
-# sign (U+066A), Arabic-Indic per mille sign (U+0609), or
-# Arabic-Indic per ten thousand sign (U+060A) stands BEFORE
-# its number -- that is its standard position -- so the sign
-# plus the whole following numeric token (mixed/fraction,
+# One prefix percent token (22:44 Arabic signs; 23:44 the
+# ASCII signs join): the Arabic percent sign (U+066A),
+# Arabic-Indic per mille sign (U+0609), Arabic-Indic per ten
+# thousand sign (U+060A), %, the permille sign (U+2030), or
+# the per-ten-thousand sign (U+2031) stands BEFORE its
+# number -- the Arabic signs' standard position, and the
+# Turkish/Basque-style position for % -- so the sign plus
+# the whole following numeric token (mixed/fraction,
 # scientific, radix, thousands-grouped, or plain, with an
 # optional ordinal suffix on the grouped/plain forms and an
 # optional leading sign) is claimed and divided by
 # 100/1000/10000. The suffix spellings folded since 00:14
-# (3% with the Arabic sign = 0.03); the prefix spelling
-# dropped the sign and kept the number (prefix-3 = 3, not
-# 0.03). Guards: a sign right after a digit/dot is in suffix
-# position (3, then the sign, then 3 stays piecewise), a
-# dotted tail / malformed group / slash chain / joined
-# letters stay piecewise, a zero denominator and exponents
-# or radix digits past 999 are left as spelled (the
+# (3% = 0.03); the prefix spelling dropped the sign and
+# kept the number (prefix-3 = 3, not 0.03). Guards: a sign
+# right after a digit/dot is in suffix position (3, then
+# the sign, then 3 stays piecewise), a dotted tail /
+# malformed group / slash chain / joined letters stay
+# piecewise, a zero denominator and exponents or radix
+# digits past 999 are left as spelled (the
 # fraction/scientific/radix caps). This pass runs before AND
 # after number words (see _normalize_numbers): digit forms
 # claim first so the value flows through count phrases and
 # digit scale (prefix-3 dozen = 0.36, prefix-3 thousand =
 # 30, prefix-50 per pair = 0.25), word forms claim after
 # the words fold (prefix-three = 0.03, prefix-a-dozen =
-# 0.12). Only the Arabic signs claim a prefix position: an
-# ASCII % or permille sign before a number (modulo/format
-# lookalikes) stays piecewise.
+# 0.12). 23:44: % is also the modulo operator, so an ASCII
+# sign right after an operand stays piecewise (the guard in
+# _prefix_arabic_percent_skeleton); the Arabic signs have
+# no operator reading and claim unconditionally.
 _PREFIX_ARABIC_PERCENT = re.compile(
     r"(?<![0-9.])"
-    r"([\u066a\u0609\u060a])\s*([+\-\u2212])?"
+    r"([%\u066a\u2030\u0609\u2031\u060a])\s*([+\-\u2212])?"
     r"(?:([0-9]+)[ ]+([0-9]+)\s*[/\u2044\u2215\u00f7]\s*([0-9]+)"
     r"|([0-9]+(?:\.[0-9]+)?)\s*[/\u2044\u2215\u00f7]\s*"
     r"([0-9]+(?:\.[0-9]+)?)"
@@ -3725,11 +3781,31 @@ _PREFIX_ARABIC_PERCENT = re.compile(
     r"|([0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:st|nd|rd|th)?)"
     r"(?![0-9a-z])(?!\.[0-9])(?![,_'][0-9])"
     r"(?!\s*[/\u2044\u2215\u00f7]\s*[0-9])")
-_PREFIX_ARABIC_DIVISORS = {"\u066a": 100, "\u0609": 1000,
-                           "\u060a": 10000}
+_PREFIX_ARABIC_DIVISORS = {"%": 100, "\u066a": 100,
+                           "\u2030": 1000, "\u0609": 1000,
+                           "\u2031": 10000, "\u060a": 10000}
+# A prefix-percent token already spelled out before this one
+# ("%3 %6" is a list of two percents, not a modulo).
+_PREFIX_PERCENT_TAIL = re.compile(
+    r"[%\u2030\u2031]\s*[+\-\u2212]?[0-9][0-9.,]*$")
 
 
 def _prefix_arabic_percent_skeleton(match):
+    # 23:44 modulo guard: an ASCII %/permille/per-ten-
+    # thousand sign right after an operand (letter, digit,
+    # dot, closing bracket, or another percent sign, spaces
+    # aside) is the modulo/format spelling, not a prefix
+    # percent -- "margin % 3", "count %3", "50 %5", "%%3"
+    # stay piecewise. A sign at the start or after a
+    # separator/operator/opening ("seed-%3", "margin > %3")
+    # claims, as does one following a prefix-percent token
+    # ("%3 %6"). The Arabic signs never take this guard.
+    if match.group(1) in "%\u2030\u2031":
+        before = match.string[:match.start()].rstrip()
+        if before and (before[-1].isalnum()
+                       or before[-1] in "._)]}%\u2030\u2031") \
+                and not _PREFIX_PERCENT_TAIL.search(before):
+            return match.group(0)
     (sign, num_sign, mixed_whole, mixed_num, mixed_den,
      frac_num, frac_den, sci_mantissa, sci_exponent,
      hex_digits, bin_digits, oct_digits,
@@ -6371,7 +6447,9 @@ def _normalize_numbers(text):
     # phrases and digit scale like their plain value) and
     # again after (word forms the words pass just folded to
     # digits: the sign before "three" / "a dozen" claims
-    # the 3 / 12 it leaves behind).
+    # the 3 / 12 it leaves behind). 23:44: the ASCII
+    # %/permille/per-ten-thousand signs claim the same way,
+    # modulo-guarded in the skeleton.
     text = _PREFIX_ARABIC_PERCENT.sub(
         _prefix_arabic_percent_skeleton, text)
     text = _fold_number_words(text)
