@@ -1667,6 +1667,35 @@ were prose there are now enforced in code.
   `1e1000x`. Suffix-composed past-999 forms
   stay piecewise — residual. A fraction
   remainder stays distinct — residual.
+  (03:14 Dec 20 hardening) Suffix/prefix-
+  composed past-999 forms shift the exponent
+  exactly: earlier residuals checked first and
+  skipped honestly (fraction remainder and
+  squared CJK/katakana romanization have no
+  one exact reading; `MIX` already folds to
+  1009 while `mix`/`oh` are honest words), and
+  the 02:44 sentinel left compositions
+  piecewise — `1e1000%` and `%1e1000`
+  normalized to plain `1e1000` (sign dropped,
+  a false merge), never `1e998`, and
+  `1e1000 thousand` stayed `1e1000-1000`,
+  never `1e1003` — a blocked member submitted
+  under those status keys, and a falsified
+  `margin > 1e998` retuned as `> 1e1000%` —
+  now every power-of-ten composition on the
+  sentinel token (percent/permille signs
+  suffix or prefix, a scale word, the
+  percent/permille/permyriad words, per-scale
+  words) shifts the canonical exponent by its
+  exact power, chaining (`1e1000% thousand` =
+  `1e1001`), and a shift landing within
+  +-999 expands like the plain spelling
+  (`1e1000%` is `1e998` expanded); modulo/
+  chain lookalikes (`1e1000%5`, `1e1000%%`,
+  `count %1e1000`), joined letters, distinct
+  values, and count-unit compositions
+  (`1e1000 dozen`) stay distinct. A fraction
+  remainder stays distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -1723,6 +1752,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 467 tests.
+`python3 -m unittest discover -s tests -v` — 473 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

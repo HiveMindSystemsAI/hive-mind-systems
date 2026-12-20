@@ -9735,7 +9735,7 @@ class TestPrefixArabicPercent2244(unittest.TestCase):
                 ("lane-n", "seed-3\u066a3",
                  "seed-3-3"),
                 ("lane-o", "seed-\u066a1e1000",
-                 "seed-1e1000")):
+                 "seed-" + "1" + "0" * 998)):
             out = b.claim(lane, seed, f"struct-{lane}")
             self.assertEqual(out["seed_family"], norm,
                              msg=seed)
@@ -10039,7 +10039,7 @@ class TestAsciiPrefixPercent2344(unittest.TestCase):
                 ("lane-o", "seed-per %3",
                  "seed-per-3"),
                 ("lane-p", "seed-%1e1000",
-                 "seed-1e1000")):
+                 "seed-" + "1" + "0" * 998)):
             out = b.claim(lane, seed, f"struct-{lane}")
             self.assertEqual(out["seed_family"], norm,
                              msg=seed)
@@ -10739,6 +10739,123 @@ class TestExponentPast9990244(unittest.TestCase):
         out = h.register("chaos", "margin > 1e-1000")
         self.assertEqual(out["version"], 2)
         self.assertEqual(out["falsifier"], "margin > 1e-1000")
+
+
+class TestSuffixPast9990314(unittest.TestCase):
+    """03:14 Dec 20: suffix/prefix-composed past-999
+    forms shift the exponent exactly.
+
+    Earlier residuals checked first, skipped honestly
+    (fraction remainder / squared romanization have no
+    one exact reading; MIX already folds, mix/oh are
+    honest words). The 02:44 sentinel left compositions
+    piecewise: 1e1000% and %1e1000 normalized to plain
+    1e1000 (sign dropped, false merge), never 1e998,
+    and 1e1000 thousand stayed 1e1000-1000, never
+    1e1003 (probe: all 30 gate trials accepted on the
+    02:44 base, blocked member submitted).
+    """
+
+    FORMS = (
+        ("1e1000%", "1e998"), ("%1e1000", "1e998"),
+        ("1e1000 thousand", "1e1003"),
+        ("1e1000 hundred", "1e1002"),
+        ("1e1000 million", "1e1006"),
+        ("1e-1000%", "1e-1002"), ("%1e-1000", "1e-1002"),
+        ("2e1000%", "2e998"),
+        ("1e1000 percent", "1e998"),
+        ("1e1000 permille", "1e997"),
+        ("1e1000\u2030", "1e997"),
+        ("\u066a1e1000", "1e998"),
+        ("1e1000% thousand", "1e1001"),
+        ("1e1000 thousand thousand", "1e1006"),
+        ("1e1000 per thousand", "1e997"),
+    )
+
+    def test_composed_spellings_fold_to_canonical(self):
+        for spelling, canonical in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{canonical}", "struct")
+            with self.assertRaises(ValueError, msg=spelling):
+                b.claim("lane-c", f"seed-{spelling}", "struct")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-1e1003", "seed-1e1003", "struct-1e-1002")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-1e1000 thousand",
+                    "struct-1e-1000%")
+        with self.assertRaises(ValueError):
+            b.claim("lane-1e1000 thousand", "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-1e998", "prism-1e1000%"),
+                ("prism-1e998", "prism-%1e1000"),
+                ("prism-1e1003", "prism-1e1000 thousand"),
+                ("prism-1e-1002", "prism-1e-1000%")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 1e998", "margin > 1e1000%"),
+                ("margin > 1e998", "margin > %1e1000"),
+                ("margin > 1e1003", "margin > 1e1000 thousand"),
+                ("margin > 1e-1002", "margin > 1e-1000%")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError, msg=spelling):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-1e1003", "falsifier one")
+        h.record("box-1e1003", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-1e1000 thousand", "falsifier one")
+        self.assertEqual(
+            h.record("box-1e1000 thousand", "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-1e1003"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-1e998", "phoenix-1e1000%"])
+
+    def test_distinct_values_and_lookalikes(self):
+        # The un-composed value, a distinct mantissa,
+        # modulo/chain lookalikes, joined letters, a
+        # modulo-position prefix sign, and a count-unit
+        # composition stay distinct.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-1e998", "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-1e1000", "seed-1e1000"),
+                ("lane-c", "seed-2e1000%",
+                 "seed-" + "2" + "0" * 998),
+                ("lane-d", "seed-1e1000%%", "seed-1e1000"),
+                ("lane-e", "seed-%%1e1000", "seed-1e1000"),
+                ("lane-f", "seed-1e1000thousand",
+                 "seed-1e10001000"),
+                ("lane-g", "seed-1e1000 thousandx",
+                 "seed-1e1000-thousandx"),
+                ("lane-h", "seed-count %1e1000",
+                 "seed-count-1e1000"),
+                ("lane-i", "seed-1e1000 dozen",
+                 "seed-1e1000-12")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm,
+                             msg=seed)
+        # Distinct falsifier still allowed, stored verbatim:
+        # 1e1000 is not 1e1000%.
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 1e1000%")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > 1e1000")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"], "margin > 1e1000")
 
 
 if __name__ == "__main__":

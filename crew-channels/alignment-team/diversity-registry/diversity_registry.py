@@ -3868,6 +3868,47 @@ def _canonical(value):
     expanded spelling (1 followed by 1000
     zeros), and hex-float exponents past 999
     still differ -- noted, not claimed fixed.
+
+    03:14 (Dec 20): suffix/prefix-composed
+    past-999 forms shift the exponent exactly.
+    Earlier residuals were checked first and
+    skipped honestly: a fraction remainder and
+    squared CJK/katakana romanization have no
+    one exact reading, dotted 1.02.3 is a
+    distinct version component (1.2.3 already
+    is 1-2-3), uppercase MIX already folds to
+    1009 while lowercase mix is the honest word
+    deliberately excepted, and standalone oh
+    keeps its interjection reading. The 02:44
+    sentinel claim left compositions piecewise:
+    1e1000% and %1e1000 normalized to plain
+    1e1000 (the sign dropped, a false merge),
+    never 1e998, and 1e1000 thousand stayed
+    1e1000-1000, never 1e1003 (probe: all 30
+    gate trials accepted, blocked member
+    submitted). Now every power-of-ten
+    composition on the sentinel token -- percent/
+    permille/per-ten-thousand signs suffix or
+    prefix, a scale word, the percent/permille/
+    permyriad words, per-scale words -- shifts
+    the canonical exponent by its exact power,
+    chaining (1e1000% thousand = 1e1001), and a
+    shift landing within +-999 expands like the
+    plain spelling (1e1000% is 1e998 expanded).
+    Modulo/chain lookalikes (1e1000%5, 1e1000%%,
+    count %1e1000), joined letters
+    (1e1000thousand), distinct values, and
+    count-unit compositions (1e1000 dozen)
+    stay distinct. Residual: a fraction
+    remainder, squared CJK/katakana
+    romanization, dotted version chains, the
+    numeral reading of "mix" (1009),
+    standalone/scale-adjacent oh-for-zero,
+    Vai/runic homoglyphs, count-unit/fraction
+    compositions on past-999 forms, the plain
+    expanded spelling (1 followed by 1000
+    zeros), and hex-float exponents past 999
+    still differ -- noted, not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -4112,10 +4153,12 @@ def _prefix_arabic_percent_skeleton(match):
 # claims the past-999 forms before number words and digit
 # scale can mangle them the same way; in-range forms keep
 # their existing flow untouched. Suffix-composed past-999
-# forms (1e1000%, 1e1000 thousand, %1e1000) stay piecewise
-# -- residual, like the prefix-percent cap before it; the
-# plain expanded spelling (1 followed by 1000 zeros) and
-# hex-float exponents past 999 stay distinct -- residual.
+# forms (1e1000%, 1e1000 thousand, %1e1000) stayed piecewise
+# until 03:14 Dec 20, when power-of-ten compositions on
+# the sentinel token began shifting the exponent exactly
+# (see _SCI_SUFFIX below); the plain expanded spelling
+# (1 followed by 1000 zeros) and hex-float exponents
+# past 999 stay distinct -- residual.
 _SCIENTIFIC = re.compile(
     r"(?<![0-9.])(?<!\d[,_'])"
     r"([0-9]+(?:\.[0-9]+)?|\.[0-9]+)e"
@@ -4221,6 +4264,90 @@ def _scientific_skeleton(match):
     # never expanded (1e100000 stays six characters of
     # exponent, not a hundred-thousand-digit integer).
     return f"{mantissa}e{exponent}".translate(_SCI_ENCODE)
+
+
+# Suffix/prefix-composed past-999 forms (03:14 Dec 20).
+# The 02:44 sentinel claim left compositions piecewise:
+# 1e1000% and %1e1000 normalized to plain 1e1000 (the
+# sign dropped -- a false merge with a hundredfold
+# value, and never 1e998), 1e1000 thousand stayed
+# 1e1000-1000, never 1e1003, and 1e1000 percent /
+# permille stayed words (probe: all 30 gate trials
+# accepted, blocked member submitted). Every power-of-
+# ten composition is an exact exponent shift on the
+# sentinel token, so claim it there: percent/permille/
+# per-ten-thousand signs suffix or prefix, a scale word
+# (hundred..quadrillion), the percent/permille/
+# permyriad words, and per-scale words/abbreviations.
+# The loop composes chains (1e1000% thousand = 1e1001,
+# 1e1000 thousand thousand = 1e1006); a shift landing
+# back within +-999 stays sentinel until the final
+# decode in _normalize_numbers expands it, so 1e1000%
+# is one identity with the expanded 1e998. Guards keep
+# modulo/chain lookalikes piecewise (1e1000%5, 1e1000%%,
+# count %1e1000, %%1e1000), joined letters words
+# (1e1000thousand, 1e1000 thousandx), and count-unit
+# compositions (1e1000 dozen, a mantissa multiplier,
+# not an exponent shift) residual.
+_SCI_SENTINEL = r"([\ue010-\ue019]+)\ue01a(\ue01b?[\ue010-\ue019]+)"
+_SCI_SUFFIX = re.compile(
+    _SCI_SENTINEL
+    + r"(?:\s*([%\u066a\u2030\u2031])"
+      r"(?![0-9%\u066a\u2030\u2031])"
+      r"|[ \-](hundred|thousand|million|billion|trillion"
+      r"|quadrillion)(?![0-9a-z])"
+      r"|[ \-]*(percent|per[ \-]+cent|permille"
+      r"|per[ \-]+mille|permyriad|per[ \-]+myriad)s?"
+      r"(?![0-9a-z%\u066a\u2030\u2031])"
+      r"|[ \-]*(?:(?:parts?[ \-]*)?per[ \-]*"
+      r"(thousand|million|billion|trillion|quadrillion)s?"
+      r"|(ppt|ppm|ppb))"
+      r"(?![0-9a-z%\u066a\u2030\u2031]))")
+_SCI_PREFIX = re.compile(
+    r"(?<![0-9.])([%\u066a\u2030\u0609\u2031\u060a])\s*"
+    + _SCI_SENTINEL + r"(?![0-9a-z])(?!\.[0-9])")
+_SCI_SIGN_SHIFTS = {"%": -2, "\u066a": -2, "\u2030": -3,
+                    "\u0609": -3, "\u2031": -4, "\u060a": -4}
+_SCI_SCALE_SHIFTS = {"hundred": 2, "thousand": 3,
+                     "million": 6, "billion": 9,
+                     "trillion": 12, "quadrillion": 15,
+                     "ppt": 3, "ppm": 6, "ppb": 9}
+
+
+def _sci_shifted(mantissa_text, exponent_text, delta):
+    mantissa = "".join(_SCI_DECODE[ch] for ch in mantissa_text)
+    exponent = "".join(_SCI_DECODE[ch] for ch in exponent_text)
+    shifted = _shift_exponent(exponent, delta)
+    return f"{mantissa}e{shifted}".translate(_SCI_ENCODE)
+
+
+def _sci_suffix_skeleton(match):
+    (mantissa, exponent, sign, scale, word,
+     per_scale, abbrev) = match.groups()
+    if sign is not None:
+        delta = _SCI_SIGN_SHIFTS[sign]
+    elif scale is not None:
+        delta = _SCI_SCALE_SHIFTS[scale]
+    elif word is not None:
+        delta = (-4 if "myriad" in word
+                 else -3 if "mille" in word else -2)
+    else:
+        delta = -_SCI_SCALE_SHIFTS[per_scale or abbrev]
+    return _sci_shifted(mantissa, exponent, delta)
+
+
+def _sci_prefix_skeleton(match):
+    # Same modulo guard as _prefix_arabic_percent_skeleton:
+    # an ASCII sign right after an operand is modulo, not
+    # a prefix percent; the Arabic signs claim outright.
+    if match.group(1) in "%\u2030\u2031":
+        before = match.string[:match.start()].rstrip()
+        if before and (before[-1].isalnum()
+                       or before[-1] in "._)]}%\u2030\u2031") \
+                and not _PREFIX_PERCENT_TAIL.search(before):
+            return match.group(0)
+    return _sci_shifted(match.group(2), match.group(3),
+                        _SCI_SIGN_SHIFTS[match.group(1)])
 
 
 # One radix literal (01:14): 0x hex, 0b binary, 0o octal (prefix
@@ -6947,6 +7074,18 @@ def _normalize_numbers(text):
     # different value's identity). In-range forms are left
     # spelled and keep their existing flow.
     text = _SCIENTIFIC.sub(_scientific_past_999, text)
+    # 03:14 Dec 20: power-of-ten compositions on the
+    # sentinel token shift its exponent exactly (see
+    # _SCI_SUFFIX/_SCI_PREFIX), before prefix percent /
+    # number words can claim the composition piecewise.
+    # The loop composes chains; eight shifts bound it.
+    for _ in range(8):
+        folded = _SCI_SUFFIX.sub(
+            _sci_suffix_skeleton,
+            _SCI_PREFIX.sub(_sci_prefix_skeleton, text))
+        if folded == text:
+            break
+        text = folded
     # 22:14: hex floats first of all, before number words,
     # so the exact value flows through count phrases, digit
     # scale, fractions, and percent like its plain spelling
@@ -7049,11 +7188,21 @@ def _normalize_numbers(text):
     text = _NUMERIC.sub(repl, text)
     # 02:44 Dec 20: spell sentinel-encoded canonical
     # past-999 scientific tokens back out, so no sentinel
-    # ever reaches an identity key.
-    return re.sub(
-        r"[\ue010-\ue01b]+",
-        lambda m: "".join(_SCI_DECODE[ch] for ch in m.group(0)),
-        text)
+    # ever reaches an identity key. 03:14: a composition
+    # shift can land the exponent back within +-999
+    # (1e1000% -> 1e998); expand those like the plain
+    # in-range spelling, so the identities match.
+    def _sci_decode(match):
+        spelled = "".join(
+            _SCI_DECODE[ch] for ch in match.group(0))
+        mantissa, sep, exponent = spelled.partition("e")
+        if sep and mantissa.isdigit() \
+                and len(exponent.lstrip("-")) <= 3 \
+                and exponent.lstrip("-").isdigit():
+            return _expand_scientific(mantissa, exponent)
+        return spelled
+
+    return re.sub(r"[\ue010-\ue01b]+", _sci_decode, text)
 
 
 def _norm(value, field):
