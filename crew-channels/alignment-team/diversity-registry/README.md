@@ -1883,7 +1883,35 @@ were prose there are now enforced in code.
   claims, and within the float range the plain
   fraction keeps its float skeleton exactly as
   before (`1/3`, `1e308/3`). A fraction remainder
-  stays distinct — residual. A second
+  stays distinct — residual. (06:44 Dec 20
+  hardening) a non-terminating quotient or mixed
+  sum within the float range in sentinel spelling
+  canonicalizes: earlier residuals checked first
+  and skipped honestly (as at 06:14), and one
+  operand claimed the past-+-999 sentinel token
+  while the quotient landed back within the float
+  range, where the plain spelling claims the float
+  skeleton — before, `1e1000/3e1000` never matched
+  `1/3`, the expanded spelling over the expanded
+  `3e1000` never matched either, `1e1000/3e999`
+  was not `10/3`, `1 1e1000/3e1000` was not
+  `1 1/3`, and dozen/percent composed on the
+  denominator piece alone — a blocked member
+  submitted under those status keys, and a
+  falsified falsifier retuned as the respelling —
+  now a sentinel-spelled quotient/sum claims the
+  same rational sentinel token in the composition
+  loop even within the float range, so
+  compositions rescale it exactly
+  (`1e1000/3e1000` dozen = 4, as 1/3 dozen = 4),
+  and an unconsumed token decodes to the float
+  skeleton the plain spelling claims; a
+  magnitude-308 value past the float max
+  (`999e308/101`) keeps its exact rational
+  spelling instead of crashing, and a
+  plain/scientific in-range quotient keeps its
+  plain flow exactly. A fraction remainder stays
+  distinct — residual. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -1939,6 +1967,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 509 tests.
+`python3 -m unittest discover -s tests -v` — 515 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

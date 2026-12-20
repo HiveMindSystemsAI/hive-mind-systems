@@ -4175,6 +4175,43 @@ def _canonical(value):
     quotient or sum within the float range in
     sentinel spelling still differ -- noted, not
     claimed fixed.
+
+    06:44 (Dec 20): a non-terminating quotient or
+    mixed sum within the float range in sentinel
+    spelling canonicalizes. Earlier residuals were
+    checked first and skipped honestly, as at 06:14.
+    One operand claimed the past-+-999 sentinel
+    token, but the quotient landed back within the
+    float range, where the plain spelling claims
+    the float skeleton, and the sentinel spelling
+    stayed piecewise: 1e1000/3e1000 never matched
+    1/3, the expanded spelling over the expanded
+    3e1000 never matched either, 1e1000/3e999 was
+    not 10/3, 1 1e1000/3e1000 was not 1 1/3, and
+    dozen/percent composed on the denominator piece
+    alone (probe: all 30 gate trials accepted,
+    blocked member submitted). Now a sentinel-spelled
+    quotient/sum claims the same rational sentinel
+    token in the composition loop even within the
+    float range, so compositions rescale it exactly
+    (1e1000/3e1000 dozen is 4, as 1/3 dozen = 4),
+    and an unconsumed token decodes to the float
+    skeleton the plain spelling claims; a
+    magnitude-308 value past the float max
+    (999e308/101) keeps its exact rational spelling
+    instead of crashing. A plain/scientific in-range
+    quotient keeps its plain flow exactly, and
+    distinct values, joined letters, a signed
+    denominator, a slash chain, a mixed sum with a
+    scale word after the denominator, and a trailing
+    remainder stay distinct. Bounded as at 06:14.
+    Residual: a fraction remainder, squared
+    CJK/katakana romanization, dotted version
+    chains, the numeral reading of "mix" (1009),
+    standalone/scale-adjacent oh-for-zero,
+    Vai/runic homoglyphs, and hex-float effective
+    exponents past +-3999 still differ -- noted,
+    not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -4834,11 +4871,16 @@ def _sci_rescaled(mantissa_text, exponent_text,
 # before (1/3, 1e308/3), so the vulgar-fraction
 # spelling still merges. Bounded: a canonical A or B
 # past 2000 digits, or both operand exponents past
-# 15 digits, stays piecewise. A non-terminating sum
-# or quotient within the float range in sentinel
-# spelling, a vulgar numerator, an in-range slash
-# chain, and a rational in denominator or
-# mixed-whole position stay distinct -- residual.
+# 15 digits, stays piecewise. 06:44 Dec 20: a
+# non-terminating quotient/sum within the float
+# range in sentinel spelling (1e1000/3e1000,
+# 1 1e1000/3e1000) claims the same token even
+# in-range, so compositions rescale it exactly and
+# an unconsumed token decodes to the float skeleton
+# the plain spelling claims (1/3, 1 1/3); a vulgar
+# numerator, an in-range slash chain, and a
+# rational in denominator or mixed-whole position
+# stay distinct -- residual.
 _RAT_SENTINEL = (
     r"([\ue010-\ue019]+)\ue01a"
     r"(\ue01b?[\ue010-\ue019]+)\ue01c"
@@ -4939,18 +4981,26 @@ def _rational_canonical(num_mantissa, num_exponent,
 
 
 def _rational_claim(num_mantissa, num_exponent,
-                    den_mantissa, den_exponent):
+                    den_mantissa, den_exponent,
+                    allow_in_range=False):
     """Sentinel rational token, or None when the
     quotient terminates, is bounded out, or lands
     within the float range (magnitude within +-308),
-    where the plain float skeleton is the identity."""
+    where the plain float skeleton is the identity.
+    06:44: allow_in_range claims the token anyway for
+    a sentinel-spelled quotient/sum landing within
+    the float range, so the rational compositions
+    rescale it exactly and an unconsumed token
+    decodes to the float skeleton the plain spelling
+    claims (see _rat_decode in _normalize_numbers)."""
     canon = _rational_canonical(
         num_mantissa, num_exponent,
         den_mantissa, den_exponent)
     if canon is None:
         return None
     magnitude = canon[3]
-    if magnitude is not None and -308 <= magnitude <= 308:
+    if not allow_in_range and magnitude is not None \
+            and -308 <= magnitude <= 308:
         return None
     return f"{canon[0]}e{canon[1]}/{canon[2]}".translate(
         _RAT_ENCODE)
@@ -5258,10 +5308,19 @@ def _sci_denominator_skeleton(match):
         # whatever spelling the operands took (the
         # in-range scientific/plain spellings crashed
         # the float skeleton, the tiny ones underflowed
-        # to 0); within the float range it stays
-        # piecewise / plain exactly as before.
+        # to 0). 06:44: within the float range a
+        # sentinel-spelled quotient (either operand
+        # the past-+-999 sentinel token, expanded
+        # spellings included) claims the same token,
+        # so 1e1000/3e1000 is 1/3, not piecewise; a
+        # plain/scientific in-range quotient keeps
+        # its existing plain flow exactly.
         rational = _rational_claim(
-            num[0], num[1], den[0], den[1])
+            num[0], num[1], den[0], den[1],
+            allow_in_range=(
+                num_kind == "sent" or den_kind == "sent"
+                or claim
+                or (num_kind == "plain" and num[2] > 999)))
         if rational is not None:
             return rational
         # Non-terminating: piecewise, never the plain
@@ -5403,11 +5462,15 @@ def _sci_mixed_skeleton(match):
     if rest != 1:
         # 06:14: a non-terminating mixed sum past the
         # float range claims its exact rational (the
-        # plain spelling crashed the float skeleton);
-        # within the float range it stays piecewise.
+        # plain spelling crashed the float skeleton).
+        # 06:44: a sentinel-spelled sum landing within
+        # the float range claims the same token, so
+        # 1 1e1000/3e1000 is 1 1/3; a plain/scientific
+        # in-range sum keeps its plain flow exactly.
         rational = _rational_claim(
             str(total.numerator), "0",
-            str(total.denominator), "0")
+            str(total.denominator), "0",
+            allow_in_range=claim)
         return match.group(0) if rational is None \
             else rational
     places = max(twos, fives)
@@ -8257,6 +8320,9 @@ def _normalize_numbers(text):
     # the float range claims its exact rational
     # sentinel (see _rational_claim), and the rational
     # compositions rescale it in the same loop.
+    # 06:44 Dec 20: a sentinel-spelled quotient/sum
+    # landing within the float range claims the same
+    # token, decoding to the plain float skeleton.
     for _ in range(8):
         folded = _SCI_FRACTION.sub(
             _sci_fraction_skeleton,
@@ -8404,11 +8470,30 @@ def _normalize_numbers(text):
 
     # 06:14: spell the rational sentinel back out
     # (A e E / B) before the scientific decode, so no
-    # sentinel ever reaches an identity key.
+    # sentinel ever reaches an identity key. 06:44:
+    # an unconsumed rational within the float range
+    # (a sentinel-spelled quotient/sum, claimed in
+    # the composition loop) spells the float skeleton
+    # the plain spelling claims, so 1e1000/3e1000 is
+    # 1/3; a magnitude-308 value past the float max
+    # (999e308/101) keeps its exact rational spelling
+    # instead of crashing the float skeleton.
     def _rat_decode(match):
         parts = ["".join(_SCI_DECODE[ch] for ch in group)
                  for group in match.groups()]
-        return f"{parts[0]}e{parts[1]}/{parts[2]}"
+        a, exponent, b = parts
+        if len(exponent.lstrip("-")) <= 4:
+            magnitude = (int(exponent) + len(a) - len(b))
+            if -308 <= magnitude <= 308:
+                try:
+                    skeleton = _value_skeleton(
+                        Fraction(int(a), int(b))
+                        * Fraction(10) ** int(exponent))
+                except OverflowError:
+                    skeleton = None
+                if skeleton not in (None, "0.0"):
+                    return skeleton
+        return f"{a}e{exponent}/{b}"
 
     text = re.sub(_RAT_SENTINEL, _rat_decode, text)
     text = re.sub(r"[\ue010-\ue01b]+", _sci_decode, text)
