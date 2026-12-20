@@ -1726,6 +1726,34 @@ were prose there are now enforced in code.
   plurals/lookalikes, joined letters, and a
   trailing remainder stay distinct. A fraction
   remainder stays distinct — residual.
+  (04:14 Dec 20 hardening) The plain expanded
+  spelling past 999 canonicalizes: earlier
+  residuals checked first and skipped honestly
+  (fraction remainder and squared CJK/katakana
+  romanization have no one exact reading; `MIX`
+  already folds to 1009 while `mix`/`oh` are
+  honest words; a non-terminating quotient has
+  no finite decimal mantissa; hex-float past
+  999 is a separate exact residual), and
+  scientific forms canonicalized since 02:44
+  while the same value spelled out — 1 followed
+  by 1000 zeros, 0. followed by 999 zeros and a
+  1, the thousands-grouped spelling — stayed a
+  thousand-digit identity that never matched
+  `1e1000` / `1e-1000` / `1e1002` — a blocked
+  member submitted under those status keys, and
+  a falsified `margin > 1e1000` retuned as the
+  expanded spelling — now a plain or grouped
+  integer/decimal token whose canonical
+  exponent is past +-999 claims as the same
+  sentinel token, so the 03:14/03:44
+  compositions apply to it too (expanded dozen
+  = `12e1000`, expanded thousand = `1e1003`);
+  an exponent within +-999 keeps its plain flow
+  untouched, and distinct values, joined
+  letters, dotted chains, malformed groups,
+  and a trailing remainder stay distinct. A
+  fraction remainder stays distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -1782,6 +1810,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 479 tests.
+`python3 -m unittest discover -s tests -v` — 485 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

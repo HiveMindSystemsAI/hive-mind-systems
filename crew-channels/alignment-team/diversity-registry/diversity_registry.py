@@ -3953,6 +3953,49 @@ def _canonical(value):
     1000 zeros), and hex-float exponents past
     999 still differ -- noted, not claimed
     fixed.
+
+    04:14 (Dec 20): the plain expanded spelling
+    past 999 canonicalizes. Earlier residuals
+    were checked first and skipped honestly: a
+    fraction remainder and squared CJK/katakana
+    romanization have no one exact reading,
+    dotted 1.02.3 is a distinct version
+    component, uppercase MIX already folds to
+    1009 while lowercase mix is the honest word
+    deliberately excepted, standalone oh keeps
+    its interjection reading, a non-terminating
+    quotient has no finite decimal mantissa,
+    and hex-float past 999 (0x1p1000 = 2**1000)
+    is exact but a separate residual, one
+    improvement per cycle. Scientific forms
+    canonicalized since 02:44, but the same
+    value spelled out stayed a thousand-digit
+    identity: 1 followed by 1000 zeros never
+    matched 1e1000, 0. followed by 999 zeros
+    and a 1 never matched 1e-1000, and the
+    thousands-grouped spelling never matched
+    1e1002 (probe: all 30 gate trials accepted,
+    blocked member submitted). Now a plain or
+    grouped integer/decimal token whose
+    canonical exponent is past +-999 claims
+    early as the same sentinel token, so the
+    03:14/03:44 compositions apply to it too
+    (expanded dozen = 12e1000, expanded
+    thousand = 1e1003); an exponent within
+    +-999 keeps its existing plain flow
+    untouched. Distinct values, joined letters
+    (expanded dozen/thousand spelled joined),
+    dotted chains, malformed groups, and a
+    trailing remainder stay distinct. Residual:
+    a fraction remainder, squared CJK/katakana
+    romanization, dotted version chains, the
+    numeral reading of "mix" (1009),
+    standalone/scale-adjacent oh-for-zero,
+    Vai/runic homoglyphs, non-terminating
+    past-999 quotients, an expanded denominator
+    (1 over the expanded spelling), and
+    hex-float exponents past 999 still differ
+    -- noted, not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -4307,6 +4350,68 @@ def _scientific_skeleton(match):
     # Past 999: the canonical spelling is the identity,
     # never expanded (1e100000 stays six characters of
     # exponent, not a hundred-thousand-digit integer).
+    return f"{mantissa}e{exponent}".translate(_SCI_ENCODE)
+
+
+# The plain expanded spelling past 999 (04:14 Dec 20).
+# Scientific forms canonicalized since 02:44, but the
+# same value spelled out -- 1 followed by 1000 zeros,
+# 0. followed by 999 zeros and a 1, the thousands-
+# grouped spelling -- stayed a thousand-digit identity
+# that never matched 1e1000 / 1e-1000 / 1e1002 (probe:
+# all 30 gate trials accepted, blocked member
+# submitted). A plain or grouped integer/decimal token
+# (optional ordinal suffix, which folds after a plain
+# number since 03:44) whose canonical exponent is past
+# +-999 claims early as the same sentinel token, before
+# the composition loop in _normalize_numbers, so the
+# 03:14/03:44 suffix/count/fraction compositions apply
+# to it too (expanded dozen = 12e1000, expanded
+# thousand = 1e1003, a percent composition landing
+# past 999 still canonicalizes). A canonical exponent
+# within +-999 returns the token untouched and keeps
+# its existing plain flow exactly. Guards: a token
+# joined straight onto a letter/digit/dot before it
+# (a radix literal's digits, a joined label) or onto
+# letters after it stays piecewise, except the joined
+# percent/per-scale words that already fold after a
+# plain number (1000percent, 1000ppm, 1000perthousand)
+# and leave the composition to the sentinel loop;
+# dotted chains (expanded.5.2) and malformed groups
+# (expanded,05) stay piecewise. String arithmetic via
+# _canonical_scientific, so a token with thousands of
+# digits canonicalizes instead of hitting the
+# int-conversion limit. An expanded denominator (1
+# over the expanded spelling) stays distinct --
+# residual.
+_PLAIN_EXPANDED = re.compile(
+    r"(?<![0-9a-z.])(?<!\d[,_'])"
+    r"([0-9]{1,3}(?:[ ,_'][0-9]{3})+(?:\.[0-9]+)?"
+    r"|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
+    r"((?:st|nd|rd|th)(?:s|ly)?)?"
+    r"(?![0-9])(?!\.[0-9])(?![,_'][0-9])"
+    r"(?!(?!(?:(?:percent|permille|permyriad"
+    r"|per[ \-](?:cent|mille|myriad)"
+    r"|(?:parts?)?per(?:thousand|million|billion"
+    r"|trillion|quadrillion))s?"
+    r"|ppt|ppm|ppb)(?![0-9a-z]))[a-z])")
+
+
+def _plain_expanded_skeleton(match):
+    if match.group(2) is not None:
+        # An ordinal suffix joined onto a percent word
+        # never folded after a plain number (1000thpercent
+        # is a lookalike); leave the whole token spelled.
+        rest = match.string[match.end():match.end() + 1]
+        if rest.isalpha():
+            return match.group(0)
+    canon = _canonical_scientific(
+        re.sub(r"[ ,_']", "", match.group(1)), "0")
+    if canon is None:
+        return match.group(0)
+    mantissa, exponent = canon
+    if len(exponent.lstrip("-")) <= 3:
+        return match.group(0)
     return f"{mantissa}e{exponent}".translate(_SCI_ENCODE)
 
 
@@ -7244,6 +7349,12 @@ def _normalize_numbers(text):
     # different value's identity). In-range forms are left
     # spelled and keep their existing flow.
     text = _SCIENTIFIC.sub(_scientific_past_999, text)
+    # 04:14 Dec 20: the plain expanded spelling past
+    # 999 claims as the same sentinel token (see
+    # _PLAIN_EXPANDED), so the composition loop below
+    # applies to it exactly as to 1e1000.
+    text = _PLAIN_EXPANDED.sub(
+        _plain_expanded_skeleton, text)
     # 03:14 Dec 20: power-of-ten compositions on the
     # sentinel token shift its exponent exactly (see
     # _SCI_SUFFIX/_SCI_PREFIX), before prefix percent /
