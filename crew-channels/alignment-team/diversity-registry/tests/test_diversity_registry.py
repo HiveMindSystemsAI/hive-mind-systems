@@ -2501,13 +2501,13 @@ class TestNumberWords0244(unittest.TestCase):
         out = b.claim("lane-c", "seed-forty", "struct")
         self.assertEqual(out["seed_family"], "seed-40")
         # Lookalike/vague words are not a cardinal token: no
-        # token boundary, a plural, or a bare scale word.
+        # token boundary or a plural. A bare scale word
+        # folds since 00:14 Dec 20 (hundred = 100).
         for lane, seed in (("lane-d", "seed-fiftyish"),
                            ("lane-e", "seed-fifties"),
                            ("lane-f", "seed-ones"),
                            ("lane-g", "seed-someone"),
                            ("lane-h", "seed-none"),
-                           ("lane-i", "seed-hundred"),
                            ("lane-j", "seed-hundreds"),
                            ("lane-k", "seed-prismfifty")):
             out = b.claim(lane, seed, "struct")
@@ -4232,7 +4232,7 @@ class TestPerCoefficientCount0944(unittest.TestCase):
                  "seed-480 per \ue00124:1\ue001",
                  "seed-480-per-24-1"),
                 ("lane-o", "seed-hundred per two dozen",
-                 "seed-hundred-per-24")):
+                 "seed-4-166666666666667")):
             out = b.claim(lane, seed, f"struct-{lane}")
             self.assertEqual(out["seed_family"], norm, msg=seed)
         h = HypothesisRegistry()
@@ -4368,7 +4368,7 @@ class TestPerSpelledCardinal1014(unittest.TestCase):
                  "seed-480 per \ue00124:1\ue001",
                  "seed-480-per-24-1"),
                 ("lane-p", "seed-hundred per twenty-four",
-                 "seed-hundred-per-24"),
+                 "seed-4-166666666666667"),
                 ("lane-q",
                  "seed-480 per twenty-four of eggs",
                  "seed-20-of-eggs")):
@@ -4531,7 +4531,7 @@ class TestPerSignedDivisor1044(unittest.TestCase):
                  "seed-480-per-24-1"),
                 ("lane-q",
                  "seed-hundred per minus twenty-four",
-                 "seed-hundred-per-24"),
+                 "seed-4-166666666666667"),
                 ("lane-r",
                  "seed-480 per minus twenty-four "
                  "of eggs",
@@ -4689,7 +4689,7 @@ class TestPerSignedFractionDivisor1114(unittest.TestCase):
                  "seed-480 per \ue001-1:2\ue001",
                  "seed-480-per-1-2"),
                 ("lane-q", "seed-hundred per minus half",
-                 "seed-hundred-per-0-5"),
+                 "seed-200"),
                 ("lane-r",
                  "seed-480 per minus half of eggs",
                  "seed-960-of-eggs")):
@@ -4847,7 +4847,7 @@ class TestPerUnsignedFractionDivisor1144(unittest.TestCase):
                  "seed-480 per \ue0011:2\ue001",
                  "seed-480-per-1-2"),
                 ("lane-r", "seed-hundred per half",
-                 "seed-hundred-per-0-5"),
+                 "seed-200"),
                 ("lane-s",
                  "seed-480 per half of eggs",
                  "seed-960-of-eggs")):
@@ -4999,7 +4999,7 @@ class TestPerOrdinalBareScaleDivisor1214(unittest.TestCase):
                 ("lane-e", "seed-per twenty-fourth",
                  "seed-per-24"),
                 ("lane-f", "seed-per hundred",
-                 "seed-per-hundred"),
+                 "seed-per-100"),
                 ("lane-g", "seed-480 per zeroth",
                  "seed-480-per-0"),
                 ("lane-h",
@@ -5019,10 +5019,10 @@ class TestPerOrdinalBareScaleDivisor1214(unittest.TestCase):
                  "seed-480-per-1-rate"),
                 ("lane-o",
                  "seed-480 per hundred dozen",
-                 "seed-480-per-hundred-12"),
+                 "seed-0-4"),
                 ("lane-p",
                  "seed-480 per thousand hundred",
-                 "seed-0-48-hundred"),
+                 "seed-0-0048"),
                 ("lane-q",
                  "seed-480 per twenty-fourth "
                  "quarters",
@@ -5032,12 +5032,12 @@ class TestPerOrdinalBareScaleDivisor1214(unittest.TestCase):
                  "seed-480-per-minus-24"),
                 ("lane-s",
                  "seed-480 per minus -hundred",
-                 "seed-480-per-minus-hundred"),
+                 "seed-480-per-minus-100"),
                 ("lane-t", "seed-hundred",
-                 "seed-hundred"),
+                 "seed-100"),
                 ("lane-u",
                  "seed-hundred per hundred",
-                 "seed-hundred-per-100"),
+                 "seed-1"),
                 ("lane-v",
                  "seed-480 per twenty-fourth "
                  "and one",
@@ -5223,7 +5223,7 @@ class TestPerDigitOrdinalCompoundScaleDivisor1244(
                  "seed-per-24"),
                 ("lane-f",
                  "seed-per hundred thousand",
-                 "seed-per-hundred-thousand"),
+                 "seed-per-100000"),
                 ("lane-g", "seed-480 per 0th",
                  "seed-480-per-0"),
                 ("lane-h", "seed-480 per 24thx",
@@ -5232,7 +5232,7 @@ class TestPerDigitOrdinalCompoundScaleDivisor1244(
                  "seed-480-per-24ths"),
                 ("lane-j",
                  "seed-480 per hundred thousands",
-                 "seed-480-per-hundred-thousands"),
+                 "seed-480-per-100-thousands"),
                 ("lane-k", "seed-480 per 24",
                  "seed-480-per-24"),
                 ("lane-l", "seed-480 per 200",
@@ -5246,16 +5246,16 @@ class TestPerDigitOrdinalCompoundScaleDivisor1244(
                 ("lane-p",
                  "seed-480 per hundred thousand "
                  "dozen",
-                 "seed-480-per-hundred-thousand-12"),
+                 "seed-0-0004"),
                 ("lane-q",
                  "seed-480 per 24th thousand",
                  "seed-0-02"),
                 ("lane-r",
                  "seed-480 per thousand hundred",
-                 "seed-0-48-hundred"),
+                 "seed-0-0048"),
                 ("lane-s",
                  "seed-480 per hundred hundred",
-                 "seed-480-per-hundred-hundred"),
+                 "seed-0-048"),
                 ("lane-t", "seed-480 per 1,000ths",
                  "seed-480-per-1000ths"),
                 ("lane-u",
@@ -5263,7 +5263,7 @@ class TestPerDigitOrdinalCompoundScaleDivisor1244(
                  "seed-480-per-minus-24"),
                 ("lane-v",
                  "seed-480 per hundred and one",
-                 "seed-4-8-and-1"),
+                 "seed-4-752475247524752"),
                 ("lane-w",
                  "seed-480 per 24th of eggs",
                  "seed-20-of-eggs"),
@@ -9714,7 +9714,7 @@ class TestPrefixArabicPercent2244(unittest.TestCase):
                  "seed-3"),
                 ("lane-k", "seed-\u066a", "seed"),
                 ("lane-l", "seed-\u066ahundred",
-                 "seed-hundred"),
+                 "seed-1"),
                 ("lane-m", "seed-per \u066a3",
                  "seed-per-0-03"),
                 ("lane-n", "seed-3\u066a3",
@@ -9873,7 +9873,7 @@ class TestOhForZero2314(unittest.TestCase):
                 ("lane-l", "seed-twenty oh",
                  "seed-20-oh"),
                 ("lane-m", "seed-oh hundred",
-                 "seed-oh-hundred"),
+                 "seed-oh-100"),
                 ("lane-n", "seed-one oh one",
                  "seed-1-0-1")):
             out = b.claim(lane, seed, f"struct-{lane}")
@@ -10020,7 +10020,7 @@ class TestAsciiPrefixPercent2344(unittest.TestCase):
                 ("lane-l", "seed-%--3", "seed-3"),
                 ("lane-m", "seed-%", "seed"),
                 ("lane-n", "seed-%hundred",
-                 "seed-hundred"),
+                 "seed-1"),
                 ("lane-o", "seed-per %3",
                  "seed-per-3"),
                 ("lane-p", "seed-%1e1000",
@@ -10035,6 +10035,130 @@ class TestAsciiPrefixPercent2344(unittest.TestCase):
         self.assertEqual(out["version"], 2)
         self.assertEqual(out["falsifier"],
                          "margin > %6")
+
+
+class TestBareScaleWord0014(unittest.TestCase):
+    """00:14 (Dec 20): a bare scale word folds to value.
+
+    hundred/thousand/million alone survived as words
+    while a hundred / one hundred / a thousand folded
+    (probe: all 30 gate trials accepted), so a status
+    key prism-hundred never matched member prism-100
+    and the blocked member submitted.
+    """
+
+    FORMS = (
+        ("hundred", "100"), ("thousand", "1000"),
+        ("million", "1000000"),
+        ("billion", "1000000000"),
+        ("hundred and first", "101"),
+        ("hundred and one", "101"),
+        ("thousand and one", "1001"),
+        ("hundred thousand", "100000"),
+        ("hundred million", "100000000"),
+        ("thousand five hundred", "1500"),
+        ("hundred percent", "1"),
+        ("hundred dozen", "1200"),
+        ("hundred point five", "100.5"),
+        ("hundred quarters", "25"),
+        ("480 per hundred twenty", "4"),
+        ("480 per hundred and one",
+         "4.752475247524752"),
+        ("hundred hundred", "10000"),
+        ("thousand hundred", "100000"),
+        ("thousand thousand", "1000000"),
+        ("four score and hundred", "180"),
+    )
+
+    def test_bare_scale_forms_fold(self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    "struct")
+            with self.assertRaises(ValueError,
+                                   msg=spelling):
+                b.claim("lane-z", f"seed-{spelling}",
+                        "struct")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-100",
+                "struct-100")
+        with self.assertRaises(ValueError):
+            b.claim("lane-z", "seed-hundred",
+                    "struct-hundred")
+        b2 = BasinRegistry()
+        b2.claim("lane-1000", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-thousand", "seed-2",
+                     "struct-2")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-100", "prism-hundred"),
+                ("prism-1000", "prism-thousand"),
+                ("prism-101",
+                 "prism-hundred and first"),
+                ("prism-100000",
+                 "prism-hundred thousand")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 100", "margin > hundred"),
+                ("margin > 1000",
+                 "margin > thousand"),
+                ("margin > -100",
+                 "margin > minus hundred")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-100", "falsifier one")
+        h.record("box-100", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-hundred",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-hundred", "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-100"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-100",
+                        "phoenix-hundred"])
+
+    def test_distinct_values_and_lookalikes(self):
+        # Distinct values, plurals (hundreds --
+        # inexact), joined letters, a zero
+        # coefficient (zero hundred = 0, composing
+        # multiplier), and a non-number remainder
+        # stay distinct.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-100", "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-two hundred",
+                 "seed-200"),
+                ("lane-c", "seed-hundreds",
+                 "seed-hundreds"),
+                ("lane-d", "seed-hundredx",
+                 "seed-hundredx"),
+                ("lane-e", "seed-zero hundred",
+                 "seed-0"),
+                ("lane-f", "seed-hundred and eggs",
+                 "seed-100-and-eggs"),
+                ("lane-g", "seed-thousands",
+                 "seed-thousands")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm,
+                             msg=seed)
 
 
 if __name__ == "__main__":

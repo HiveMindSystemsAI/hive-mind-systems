@@ -1533,6 +1533,32 @@ were prose there are now enforced in code.
   word, a bare per, and exponents past 999. A
   fraction remainder stays distinct —
   residual.
+  (00:14 Dec 20 hardening) A bare scale word
+  folds to its exact value: `a hundred` /
+  `one hundred` folded to 100 and `a
+  thousand` to 1000, but `hundred` /
+  `thousand` / `million` alone survived as
+  words and `hundred and first` folded only
+  its tail — a blocked member submitted
+  under a `prism-hundred` status key, and a
+  falsified `margin > 100` retuned as
+  `> hundred` — now a bare hundred (with its
+  optional remainder) and a bare
+  thousand/million/billion/trillion/
+  quadrillion first group fold in the
+  number-word pass, so the value flows
+  through percent/count/fraction/per contexts
+  (`hundred percent` = 1, `hundred dozen` =
+  1200, `480 per hundred twenty` = 4, `per
+  hundred and one` divides), and a
+  descending/equal bare chain multiplies as
+  a composing multiplier (`hundred hundred`
+  = 10000, `thousand hundred` = 100000), as
+  `one thousand hundred` already did through
+  digit scale; plurals (`hundreds`), joined
+  letters, and a non-number remainder stay
+  distinct. A fraction remainder stays
+  distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -1589,6 +1615,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 431 tests.
+`python3 -m unittest discover -s tests -v` — 437 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

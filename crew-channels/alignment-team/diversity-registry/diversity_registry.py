@@ -3631,6 +3631,61 @@ def _canonical(value):
     ordinal plurals/adverbs, and Vai/runic
     homoglyphs still differ -- noted, not
     claimed fixed.
+
+    00:14 (Dec 20): a bare scale word folds to
+    its exact value. The bare-scale residual
+    named since 02:44: a hundred / one hundred
+    folded to 100 and a thousand to 1000, but
+    hundred / thousand / million alone survived
+    as words, and hundred and first folded only
+    its tail (hundred-and-1) (probe: all 30
+    gate trials accepted): a status key
+    "prism-hundred" never matched member
+    "prism-100" and the blocked member
+    submitted; seed/struct spelled hundred
+    duplicated seed-100/struct-100; a lane
+    claimed twice as lane-hundred; a falsified
+    "margin > 100" retuned as "> hundred"
+    (fingerprint "margin>hundred"); a hundred
+    twin split the tie streak; "phoenix-100"
+    plus its hundred twin took two blind seats
+    (same for thousand, hundred and first,
+    hundred thousand, million). Now under1000
+    claims a bare hundred (with the same
+    optional remainder) and cardinal claims a
+    bare thousand/million/billion/trillion/
+    quadrillion as its first group, so the
+    value flows through every context the
+    coefficient spelling reached: hundred
+    percent = 1, hundred dozen = 1200, hundred
+    quarters = 25, minus hundred = -100, four
+    score and hundred = 180, 480 per hundred
+    twenty = 4 and per hundred and one divides
+    (the longer cardinal reading wins the
+    divisor claim), and a descending/equal
+    bare chain multiplies as a composing
+    multiplier (hundred hundred = 10000,
+    thousand hundred = 100000, per thousand
+    hundred divides by 100000), as one
+    thousand hundred already did through digit
+    scale -- a scale word right after a digit
+    or number-ending word is left spelled for
+    that pass, so 2 hundred / zero hundred
+    keep their composing reading. Distinct
+    values stay distinct, and lookalikes stay
+    piecewise: plurals (hundreds, thousands --
+    inexact), joined letters (hundredx), a
+    non-number remainder (hundred and eggs).
+    Residual: a fraction remainder (a dozen
+    and a half -- 12.5 or 18, no one exact
+    reading), crossed P, squared second
+    screen, squared CJK/katakana, exponents
+    past 999, dotted version chains, the
+    numeral reading of "mix" (1009),
+    standalone/scale-adjacent oh-for-zero,
+    ordinal plurals/adverbs, and Vai/runic
+    homoglyphs still differ -- noted, not
+    claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -4280,6 +4335,14 @@ def _fold_number_words(text):
         if word(i) in ("a", "an") and word(i + 1) == "hundred" \
                 and joined(i, i + 2):
             value, j = 100, i + 2
+        elif word(i) == "hundred":
+            # Bare scale word (00:14 Dec 20): hundred
+            # alone is 100, like a hundred / one
+            # hundred, with the same optional
+            # remainder (hundred and five, hundred
+            # five) -- it survived as a word while
+            # every coefficient spelling folded.
+            value, j = 100, i + 1
         else:
             head = under100(i)
             if head is None:
@@ -4300,10 +4363,33 @@ def _fold_number_words(text):
     def cardinal(i):
         total, last_scale, j = 0, None, i
         while True:
+            if j > i and word(j) == "hundred":
+                # A bare hundred after a scale group
+                # is a composing multiplier, not an
+                # added group (one thousand hundred
+                # = 100000 through digit scale, not
+                # 1100): stop here and let that pass
+                # multiply, remainder and all.
+                break
             if word(j) in ("a", "an") \
                     and word(j + 1) in _NUMBER_SCALES \
                     and joined(j, j + 2):
                 group, k = 1, j + 1
+            elif j == i and word(j) in _NUMBER_SCALES:
+                # Bare scale word (00:14 Dec 20):
+                # thousand / million / billion /
+                # trillion / quadrillion alone is
+                # its scale, like a thousand; the
+                # scale branch below consumes it,
+                # and smaller explicit groups add
+                # (thousand five hundred, thousand
+                # and one). A second bare scale is
+                # not added here -- thousand
+                # thousand / thousand hundred
+                # compose by multiplying through
+                # digit scale, as one thousand
+                # thousand / hundred already did.
+                group, k = 1, j
             else:
                 head = under1000(j)
                 if head is None:
@@ -4319,6 +4405,8 @@ def _fold_number_words(text):
                 # "and" before a smaller final/scale group only.
                 if word(j) == "and" and joined(j, j + 1):
                     peek = under1000(j + 1)
+                    if word(j + 1) == "hundred":
+                        peek = None
                     if peek is not None and joined(j, peek[1]) and (
                             word(peek[1]) not in _NUMBER_SCALES
                             or _NUMBER_SCALES[word(peek[1])]
@@ -6032,30 +6120,30 @@ def _fold_number_words(text):
                         # (12:44): per hundred thousand
                         # = 100000, per thousand
                         # million, per hundred and
-                        # first = 101 -- strictly
-                        # increasing bare scales
+                        # first = 101 -- bare scales
                         # multiply, and an "and" plus
-                        # ordinal tail adds. A
-                        # descending/equal chain (per
-                        # thousand hundred, per
-                        # hundred hundred) is not
-                        # claimed: the stem tail below
-                        # refuses it. A cardinal
-                        # remainder (per hundred and
-                        # one) stays a remainder.
+                        # ordinal tail adds. 00:14
+                        # (Dec 20): a descending/equal
+                        # chain multiplies too (per
+                        # thousand hundred = 100000,
+                        # per hundred hundred =
+                        # 10000), the composing reading
+                        # digit scale already gives
+                        # one thousand hundred; and a
+                        # cardinal remainder (per
+                        # hundred and one) is claimed
+                        # by the longer-cardinal check
+                        # below, not left a remainder.
                         def bare_scale(w):
                             return 100 if w == "hundred" \
                                 else _NUMBER_SCALES[w]
                         value = bare_scale(word(s))
-                        last, k = value, s + 1
+                        k = s + 1
                         while word(k) in (
                                 "hundred",
                                 *_NUMBER_SCALES) \
-                                and bare_scale(word(k)) \
-                                > last \
                                 and divisor_joined(k + 1):
                             value *= bare_scale(word(k))
-                            last = bare_scale(word(k))
                             k += 1
                         if word(k) == "and" \
                                 and divisor_joined(k + 1):
@@ -6066,6 +6154,27 @@ def _fold_number_words(text):
                                 value += tail_ord[0]
                                 k = tail_ord[1]
                         parsed = (Fraction(value), k)
+                        # Bare scale word (00:14
+                        # Dec 20): a longer cardinal
+                        # reading of the same words
+                        # is the divisor (per hundred
+                        # twenty = 120, per hundred
+                        # and one = 101, per thousand
+                        # five hundred = 1500), like
+                        # per a hundred and twenty;
+                        # the bare claim above kept
+                        # only the head scale and left
+                        # the remainder after the
+                        # quotient. The ordinal-tail
+                        # claim (per hundred and
+                        # first) is longer still and
+                        # stays.
+                        longer_cardinal = cardinal(s)
+                        if longer_cardinal is not None \
+                                and longer_cardinal[1] > k \
+                                and divisor_joined(
+                                    longer_cardinal[1]):
+                            parsed = longer_cardinal
                     if divisor is None \
                             and parsed is not None \
                             and parsed[0] \
@@ -6314,6 +6423,39 @@ def _fold_number_words(text):
                         out.append(_value_skeleton(value))
                         copied, i = end, k
                         continue
+        # Bare scale word (00:14 Dec 20): a scale
+        # word right after a digit or a number-
+        # ending word, joined by one space/hyphen,
+        # is a composing multiplier for the digit-
+        # scale pass (2 hundred, 100 hundred, one
+        # hundred hundred, thousand hundred, zero
+        # hundred = 0), not a bare scale of its
+        # own -- folding it here would leave two
+        # digit tokens (2 100) and break that
+        # pass. Leave it spelled; digit scale
+        # multiplies the folded coefficient.
+        _prev_word = word(i - 1) if i > 0 \
+            and tokens[i - 1][2] == start - 1 else None
+        if word(i) in ("hundred", *_NUMBER_SCALES) \
+                and start >= 2 \
+                and text[start - 1] in (" ", "-") \
+                and (text[start - 2].isdigit()
+                     or _prev_word in _NUMBER_UNITS
+                     or _prev_word in _NUMBER_TENS
+                     or _prev_word in _NUMBER_SCALES
+                     or _prev_word
+                     in _FRACTION_DENOMINATORS
+                     or _prev_word in _ORDINAL_UNITS
+                     or _prev_word in _ORDINAL_TENS
+                     or _prev_word in _ORDINAL_SCALES
+                     or _prev_word in (
+                         "hundred", "dozen", "gross",
+                         "score", "pair", "century",
+                         "myriad", "percent",
+                         "permille", "permyriad",
+                         "st", "nd", "rd", "th")):
+            i += 1
+            continue
         sign, j = 1, i
         if word(i) in _NUMBER_SIGNS and i + 1 < len(tokens) \
                 and joined(i, i + 2):
