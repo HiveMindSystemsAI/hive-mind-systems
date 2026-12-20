@@ -4740,8 +4740,8 @@ _SCI_SUFFIX = re.compile(
     _SCI_SENTINEL
     + r"(?:\s*([%\u066a\u2030\u2031])"
       r"(?![0-9%\u066a\u2030\u2031])"
-      r"|[ \-](hundred|thousand|million|billion|trillion"
-      r"|quadrillion)(?![0-9a-z])"
+      r"|[ \-]\ue032?(hundred|thousand|million|billion"
+      r"|trillion|quadrillion)\ue033?(?![0-9a-z])"
       r"|[ \-]*(percent|per[ \-]+cent|permille"
       r"|per[ \-]+mille|permyriad|per[ \-]+myriad)s?"
       r"(?![0-9a-z%\u066a\u2030\u2031])"
@@ -4967,8 +4967,8 @@ _RAT_SUFFIX = re.compile(
     _RAT_SENTINEL
     + r"(?:\s*([%\u066a\u2030\u2031])"
       r"(?![0-9%\u066a\u2030\u2031])"
-      r"|[ \-](hundred|thousand|million|billion|trillion"
-      r"|quadrillion)(?![0-9a-z])"
+      r"|[ \-]\ue032?(hundred|thousand|million|billion"
+      r"|trillion|quadrillion)\ue033?(?![0-9a-z])"
       r"|[ \-]*(percent|per[ \-]+cent|permille"
       r"|per[ \-]+mille|permyriad|per[ \-]+myriad)s?"
       r"(?![0-9a-z%\u066a\u2030\u2031])"
@@ -6202,6 +6202,32 @@ def _count_unit_late_skeleton(match):
     return _value_skeleton(
         Fraction(match.group(1))
         * _sci_count_value(match.group(2)))
+
+
+# 15:14 Dec 20: a scale word after a percent /
+# permille / permyriad word (480 per two percent
+# thousand, 480 per two per cent thousand) is
+# protected through the number-words pass like
+# the count unit above and restored marked
+# (\ue032..\ue033), so only that protected
+# scale word claims here, on the decimal the
+# percent passes leave (2.4 thousand is 2400);
+# an unprotected decimal-plus-scale spelling
+# keeps its existing fold. A sentinel quotient
+# claims the marked word in the suffix passes
+# above instead.
+_SCALE_LATE = re.compile(
+    r"(?<![0-9.])(?<!\d[,_'])"
+    r"([0-9]+(?:\.[0-9]+)?(?:e[+\-]?[0-9]+)?"
+    r"|\.[0-9]+(?:e[+\-]?[0-9]+)?)[ \-]+"
+    r"\ue032(hundred|thousand|million|billion"
+    r"|trillion|quadrillion)\ue033(?![0-9a-z])")
+
+
+def _scale_late_skeleton(match):
+    return _value_skeleton(
+        Fraction(match.group(1))
+        * 10 ** _SCI_SCALE_SHIFTS[match.group(2)])
 
 
 # Spelled-out cardinal numbers (02:44): fifty = 50, twenty-one
@@ -7613,8 +7639,10 @@ def _fold_number_words(text):
                 # count unit there claims the
                 # same composition since 14:44
                 # (480 per two percent dozen is
-                # 28.8), a scale word stays
-                # residual in both spellings.
+                # 28.8), and a scale word since
+                # 15:14 (480 per two percent
+                # thousand is 2400, 480 per two
+                # per cent thousand is 2400).
                 # 12:44 Dec 20: the permille /
                 # permyriad word after this
                 # divisor binds the same way, as
@@ -9618,9 +9646,24 @@ def _normalize_numbers(text):
     # tail is not protected and stays distinct.
     _protected_units = []
     text = text.replace("\ue030", "").replace(
-        "\ue031", "")
+        "\ue031", "").replace(
+        "\ue032", "").replace("\ue033", "")
 
     def _protect_count_unit(match):
+        # 15:14: a scale word protects only
+        # after a percent/permille/permyriad
+        # word (either spelling); after any
+        # other tail it keeps its existing
+        # fold.
+        if match.group("unit") in (
+                "hundred", "thousand", "million",
+                "billion", "trillion",
+                "quadrillion") and re.fullmatch(
+                r"(?:percent|per[ \-]+cent"
+                r"|permille|per[ \-]+mille"
+                r"|permyriad|per[ \-]+myriad)s?",
+                match.group("tail")) is None:
+            return match.group(0)
         before = match.string[:match.start("tail")]
         # A tail inside a per-divisor phrase (480 per
         # 2 hundred dozen, 480 per one third percent
@@ -9684,16 +9727,44 @@ def _normalize_numbers(text):
         # The unsigned plain-digit divisor
         # keeps the 14:14 divisor claim (480
         # per 2 percent dozen is 2000, never
-        # the quotient composition), a scale
-        # word after the word stays piecewise
-        # in both spellings (480 per two
-        # percent thousand, 480 per two per
-        # cent thousand), and a plural /
-        # lookalike / denominator word, a
-        # tab/underscore/comma join, an
-        # article, and a zero divisor stay
+        # the quotient composition), and a
+        # plural / lookalike / denominator
+        # word, a tab/underscore/comma join,
+        # an article, and a zero divisor stay
         # distinct, as the spaced spelling
         # leaves them.
+        # 15:14 Dec 20: a scale word after
+        # the percent/permille/permyriad
+        # word in either spelling claims the
+        # same protection the count unit
+        # had -- percent of the quotient
+        # composed (480 per two percent
+        # dozen is 28.8 since 14:44, 2.4
+        # thousand is 2400) -- but the scale
+        # word was never protected, so it
+        # folded bare or stayed a word and
+        # the tail stayed piecewise: 480 per
+        # two percent thousand never matched
+        # 2400, 480 per two per cent
+        # thousand was not 2400, 480 per
+        # minus 2 percent thousand was not
+        # 2400, 480 per 1/2 percent thousand
+        # was not 9600, 480 per two permille
+        # thousand was not 240, and 480 per
+        # half percent thousand was not 9600
+        # (probe: all 36 gate trials
+        # accepted, blocked member
+        # submitted). The unsigned plain
+        # divisor keeps its divisor claim
+        # (480 per 2 percent thousand is 24,
+        # 480 per 2 per cent thousand is
+        # 24); a scale word after any other
+        # tail, a plural/lookalike stem
+        # (thousands, thousandx), a
+        # denominator word (thousandth), a
+        # tab/underscore/comma join, an
+        # article, and a zero divisor stay
+        # distinct.
         unsigned_plain = re.search(
             r"\bper[ \-]+\.?[0-9]"
             r"[0-9 ,._']*$", before) is not None
@@ -9763,17 +9834,28 @@ def _normalize_numbers(text):
         r"|century|myriad|baker['\u2019]?s?[ \-]*dozen"
         r"|(?:small|great)[ \-]*gross)s?)"
         r"(?P<gap>[ \-]+)"
-        r"(?P<unit>" + _SCI_COUNT_UNIT + r")"
+        r"(?P<unit>" + _SCI_COUNT_UNIT
+        + r"|hundred|thousand|million|billion"
+        r"|trillion|quadrillion)"
         r"(?![0-9a-z])",
         _protect_count_unit, text)
     text = _fold_number_words(text)
     if _protected_units:
+        def _restore_unit(m):
+            if int(m.group(1)) >= len(_protected_units):
+                return m.group(0)
+            unit = _protected_units[int(m.group(1))]
+            # 15:14: a protected scale word
+            # restores marked, so the late
+            # scale pass claims only it.
+            if unit in ("hundred", "thousand",
+                        "million", "billion",
+                        "trillion", "quadrillion"):
+                return "\ue032" + unit + "\ue033"
+            return unit
         text = re.sub(
             r"\ue030([0-9]+)\ue031",
-            lambda m: _protected_units[int(m.group(1))]
-            if int(m.group(1)) < len(_protected_units)
-            else m.group(0),
-            text)
+            _restore_unit, text)
     # 07:44 Dec 20: a spelled fraction claimed the
     # rational token in the words pass above, after
     # the composition loop already ran, so the
@@ -9918,7 +10000,9 @@ def _normalize_numbers(text):
                             _percent_skeleton,
                             _COUNT_UNIT_LATE.sub(
                                 _count_unit_late_skeleton,
-                                text))))))
+                                _SCALE_LATE.sub(
+                                    _scale_late_skeleton,
+                                    text)))))))
         if folded == text:
             break
         text = folded
@@ -9988,6 +10072,8 @@ def _normalize_numbers(text):
                     return skeleton
         return f"{a}e{exponent}/{b}"
 
+    text = text.replace("\ue032", "").replace(
+        "\ue033", "")
     text = re.sub(_RAT_SENTINEL, _rat_decode, text)
     text = re.sub(r"[\ue010-\ue01b]+", _sci_decode, text)
     return "".join(_FLOAT_DECODE.get(ch, ch) for ch in text)
