@@ -2021,11 +2021,33 @@ were prose there are now enforced in code.
   literal digit or spelled cardinal after the tail
   (`one third percent 12` / `percent twelve`) and
   a per-divisor scale tail (`480 per 2 hundred
-  dozen`) stay distinct. A plain/scale quotient
-  over a spelled per-divisor, a word-minus before
-  a digit quotient, and a per-fraction divisor
-  with a scale-word numerator stay distinct —
-  residual. A second
+  dozen`) stay distinct. (09:14 Dec 20 hardening)
+  a plain/scale quotient over a spelled
+  per-divisor canonicalizes: earlier residuals
+  checked first and skipped honestly (as at
+  08:44), and a digit or spelled numerator already
+  divided exactly (`480 per two` = 240, `one third
+  per two` = `1/6`) while the quotient token from
+  the first composition loop was not recognized
+  as a numerator by the number-words pass, so
+  `per two` folded to a literal `per 2` — before,
+  `1000/3 per two` never matched `500/3`,
+  `1 thousand/3 per two` was not `500/3`, `1/3 per
+  two` was not `1/6`, `1/3 dozen per two` stayed
+  `4-per-2`, and `1000/3% per two` was not `5/3` —
+  a blocked member submitted under those status
+  keys, and a falsified falsifier retuned as the
+  respelling — now a sentinel token before `per`
+  is a numerator, so the spelled divisor rides
+  the exact-value sentinel and the rational and
+  decimal tokens rescale over it exactly
+  (`1e1000 per two` = `5e999` too), while a literal
+  `per 2`, a zero divisor, plural/joined
+  lookalikes, a remainder after the divisor, and
+  a percent-sign or hyphen tail stay distinct. A
+  word-minus before a digit quotient and a
+  per-fraction divisor with a scale-word
+  numerator stay distinct — residual. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -2081,6 +2103,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 539 tests.
+`python3 -m unittest discover -s tests -v` — 545 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

@@ -5004,6 +5004,20 @@ _RAT_PER_DIVISOR = re.compile(
     + r"[ \-]*(?:parts?[ \-]*)?per[ \-]+"
       r"\ue001(-?[0-9]+):([0-9]+)\ue001"
       r"(?![0-9a-z%\u066a\u2030\u2031])")
+# 09:14 Dec 20: the decimal sentinel token over the
+# same spelled per-divisor (1/3 dozen per two is 2,
+# 1e1000 per two is 5e999): the rational token had
+# its consumer above since 07:44, the decimal token
+# had none, so once the words pass recognizes a
+# sentinel numerator and emits the exact divisor,
+# this pass rescales it -- terminating to the
+# decimal token, non-terminating to the rational
+# token, bounded as at 06:14.
+_SCI_PER_DIVISOR = re.compile(
+    r"(-?)" + _SCI_SENTINEL
+    + r"[ \-]*(?:parts?[ \-]*)?per[ \-]+"
+      r"\ue001(-?[0-9]+):([0-9]+)\ue001"
+      r"(?![0-9a-z%\u066a\u2030\u2031])")
 _RAT_ENCODE = {**_SCI_ENCODE, ord("/"): "\ue01c"}
 # A float skeleton a rational composition used to
 # land on within the float range, sentinel-encoded
@@ -5208,6 +5222,21 @@ def _rat_per_count_skeleton(match):
     return match.group(0) if rescaled is None else rescaled
 
 
+def _per_divisor_prefix(match, sign, divisor_num):
+    # 09:14 Dec 20: a hyphen right after an
+    # alphanumeric is a separator (seed-1000/3 per
+    # minus two), not the numerator sign -- consuming
+    # it as the sign cancelled a negative divisor
+    # and ate the separator (seed166-..., never
+    # seed-166-...). Keep it, and let the divisor
+    # sign alone decide the result sign.
+    if sign and match.start() \
+            and match.string[match.start() - 1].isalnum():
+        return "--" if divisor_num < 0 else "-"
+    negative = bool(sign) != (divisor_num < 0)
+    return "-" if negative else ""
+
+
 def _rat_per_divisor_skeleton(match):
     if _after_slash(match):
         return match.group(0)
@@ -5219,8 +5248,41 @@ def _rat_per_divisor_skeleton(match):
         a, exponent, b, divisor_den, abs(divisor_num))
     if rescaled is None:
         return match.group(0)
-    negative = bool(sign) != (divisor_num < 0)
-    return ("-" if negative else "") + rescaled
+    return _per_divisor_prefix(
+        match, sign, divisor_num) + rescaled
+
+
+def _sci_per_divisor_skeleton(match):
+    if _after_slash(match):
+        return match.group(0)
+    sign, mantissa, exponent, num, den = match.groups()
+    if len(num.lstrip("-")) > 2000 or len(den) > 2000:
+        return match.group(0)  # bounded, piecewise
+    divisor_num, divisor_den = int(num), int(den)
+    if not divisor_num or not divisor_den:
+        return match.group(0)  # zero divisor, piecewise
+    rescaled = _sci_rescaled(
+        mantissa, exponent,
+        divisor_den, abs(divisor_num))
+    if rescaled is None:
+        # Non-terminating (or bounded): claim the
+        # exact rational token, as the per-count
+        # pass does at 06:14; an unconsumed token
+        # decodes to the float skeleton in range.
+        decoded = "".join(
+            _SCI_DECODE[ch] for ch in mantissa)
+        if len(decoded) > 2000:
+            return match.group(0)
+        canon = _rational_canonical(
+            str(int(decoded) * divisor_den),
+            "".join(_SCI_DECODE[ch] for ch in exponent),
+            str(abs(divisor_num)), "0")
+        if canon is None:
+            return match.group(0)
+        rescaled = f"{canon[0]}e{canon[1]}/{canon[2]}" \
+            .translate(_RAT_ENCODE)
+    return _per_divisor_prefix(
+        match, sign, divisor_num) + rescaled
 
 
 def _rat_fraction_skeleton(match):
@@ -7064,9 +7126,24 @@ def _fold_number_words(text):
             before = text[:tokens[j + 1][1]].rstrip(
                 " \t\r\n-_") if j + 1 < i else \
                 text[:start].rstrip(" \t\r\n-_")
+            # 09:14 Dec 20: a sentinel token right
+            # before "per" is a numerator too -- a
+            # plain/scale quotient claimed the rational
+            # token in the first composition loop
+            # (1000/3 per two, 1 thousand/3 per two),
+            # and a terminating/expanded composition
+            # left the decimal token (1/3 dozen per
+            # two, 1e1000 per two), but neither ends
+            # in a digit or a number word, so the
+            # spelled divisor folded to a literal
+            # per 2, which stays piecewise, instead
+            # of the sentinel exact divisor a digit
+            # or spelled numerator gets.
             numerator = bool(
                 before and (before[-1].isdigit()
-                            or before[-1] in "%\u2030\u2031")
+                            or before[-1] in "%\u2030\u2031"
+                            or "\ue010" <= before[-1]
+                            <= "\ue01c")
                 or j >= 0 and (
                     word(j) in _NUMBER_UNITS
                     or word(j) in _NUMBER_TENS
@@ -8853,7 +8930,14 @@ def _normalize_numbers(text):
     # the rational token (see _rat_rescaled), so a
     # chained second composition claims too (one
     # third percent dozen is 0.04), as the plain
-    # spelling does since this cycle.
+    # spelling does since this cycle. 09:14 Dec 20:
+    # a plain/scale quotient token from the first
+    # loop (1000/3 per two, 1 thousand/3 per two)
+    # and a decimal token (1/3 dozen per two,
+    # 1e1000 per two) rescale over the spelled
+    # per-divisor here too -- the words pass now
+    # recognizes a sentinel numerator, so it emits
+    # the exact divisor instead of a literal per 2.
     # 08:14 Dec 20: a spelled or bare scale
     # coefficient folds to plain digits in the words
     # pass (one thousand/3% -> 1000/3%, thousand/3%
@@ -8883,17 +8967,19 @@ def _normalize_numbers(text):
                             _sci_per_count_skeleton,
                             _RAT_PER_COUNT.sub(
                                 _rat_per_count_skeleton,
-                                _RAT_PER_DIVISOR.sub(
-                                    _rat_per_divisor_skeleton,
-                                    _SCI_SUFFIX.sub(
-                                        _sci_suffix_skeleton,
-                                        _RAT_SUFFIX.sub(
-                                            _rat_suffix_skeleton,
-                                            _SCI_PREFIX.sub(
-                                                _sci_prefix_skeleton,
-                                                _RAT_PREFIX.sub(
-                                                    _rat_prefix_skeleton,
-                                                    text)))))))))))
+                                _SCI_PER_DIVISOR.sub(
+                                    _sci_per_divisor_skeleton,
+                                    _RAT_PER_DIVISOR.sub(
+                                        _rat_per_divisor_skeleton,
+                                        _SCI_SUFFIX.sub(
+                                            _sci_suffix_skeleton,
+                                            _RAT_SUFFIX.sub(
+                                                _rat_suffix_skeleton,
+                                                _SCI_PREFIX.sub(
+                                                    _sci_prefix_skeleton,
+                                                    _RAT_PREFIX.sub(
+                                                        _rat_prefix_skeleton,
+                                                        text))))))))))))
         if folded == text:
             break
         text = folded
