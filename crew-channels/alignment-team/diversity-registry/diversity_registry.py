@@ -3485,6 +3485,55 @@ def _canonical(value):
     scale word, oh-for-zero, ordinal
     plurals/adverbs, and Vai/runic homoglyphs
     still differ -- noted, not claimed fixed.
+
+    22:44 (Dec 19): prefix Arabic percent
+    spellings fold to their exact value. The
+    Arabic percent sign stands before its
+    number, but the prefix spelling dropped the
+    sign and kept the number (the sign then 3
+    folded to 3, not 0.03; the Arabic-Indic per
+    mille sign then 500 to 500, not 0.5; the per
+    ten thousand sign then 5000 to 5000), while
+    the suffix spelling folded since 00:14
+    (probe: all 30 gate trials accepted): a
+    status key with the prefix spelling never
+    matched the plain member and the blocked
+    member submitted; seed/struct spelled that
+    way duplicated the plain basin; a lane
+    claimed twice; a falsified "margin > 0.03"
+    retuned with the prefix spelling
+    (fingerprint "margin>3"); a prefix twin
+    split the tie streak; the plain member plus
+    its twin took two blind seats (same for the
+    word form "three" after the sign, the per
+    mille and per ten thousand signs, and "a
+    dozen" after the sign). Now a prefix pass
+    claims the sign plus the whole following
+    numeric token (mixed/fraction, scientific,
+    radix, thousands-grouped, or plain, optional
+    ordinal suffix and leading sign) and divides
+    by 100/1000/10000, running before number
+    words so digit forms flow through count
+    phrases and digit scale like their plain
+    value, and again after so word forms claim
+    the digits the words pass leaves. Distinct
+    values stay distinct, and lookalikes stay
+    piecewise: an ASCII % or permille sign
+    before a number, joined letters, a dotted
+    tail, a malformed group, a slash chain, a
+    zero denominator, a double sign, a sign in
+    suffix position between digits, exponents
+    past 999, a bare scale word after the sign,
+    and a bare per. Residual: a fraction
+    remainder (a dozen and a half -- 12.5 or
+    18, no one exact reading), crossed P,
+    squared second screen, squared
+    CJK/katakana, ASCII prefix percent/permille,
+    exponents past 999, dotted version chains,
+    the numeral reading of "mix" (1009), a bare
+    scale word, oh-for-zero, ordinal
+    plurals/adverbs, and Vai/runic homoglyphs
+    still differ -- noted, not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -3591,6 +3640,90 @@ def _percent_skeleton(match):
     # so the exact spelling is the value: 50% -> "0.5".
     return _value_skeleton(
         Fraction(match.group(1)) / _PERCENT_DIVISORS[match.group(2)])
+
+
+# One prefix Arabic percent token (22:44): the Arabic percent
+# sign (U+066A), Arabic-Indic per mille sign (U+0609), or
+# Arabic-Indic per ten thousand sign (U+060A) stands BEFORE
+# its number -- that is its standard position -- so the sign
+# plus the whole following numeric token (mixed/fraction,
+# scientific, radix, thousands-grouped, or plain, with an
+# optional ordinal suffix on the grouped/plain forms and an
+# optional leading sign) is claimed and divided by
+# 100/1000/10000. The suffix spellings folded since 00:14
+# (3% with the Arabic sign = 0.03); the prefix spelling
+# dropped the sign and kept the number (prefix-3 = 3, not
+# 0.03). Guards: a sign right after a digit/dot is in suffix
+# position (3, then the sign, then 3 stays piecewise), a
+# dotted tail / malformed group / slash chain / joined
+# letters stay piecewise, a zero denominator and exponents
+# or radix digits past 999 are left as spelled (the
+# fraction/scientific/radix caps). This pass runs before AND
+# after number words (see _normalize_numbers): digit forms
+# claim first so the value flows through count phrases and
+# digit scale (prefix-3 dozen = 0.36, prefix-3 thousand =
+# 30, prefix-50 per pair = 0.25), word forms claim after
+# the words fold (prefix-three = 0.03, prefix-a-dozen =
+# 0.12). Only the Arabic signs claim a prefix position: an
+# ASCII % or permille sign before a number (modulo/format
+# lookalikes) stays piecewise.
+_PREFIX_ARABIC_PERCENT = re.compile(
+    r"(?<![0-9.])"
+    r"([\u066a\u0609\u060a])\s*([+\-\u2212])?"
+    r"(?:([0-9]+)[ ]+([0-9]+)\s*[/\u2044\u2215\u00f7]\s*([0-9]+)"
+    r"|([0-9]+(?:\.[0-9]+)?)\s*[/\u2044\u2215\u00f7]\s*"
+    r"([0-9]+(?:\.[0-9]+)?)"
+    r"|([0-9]+(?:\.[0-9]+)?|\.[0-9]+)e([+\-\u2212]?[0-9]+)"
+    r"|0(?:x([0-9a-f]+)|b([01]+)|o([0-7]+))"
+    r"|([0-9]{1,3}(?:[ ,_'][0-9]{3})+(?:\.[0-9]+)?)"
+    r"(?:st|nd|rd|th)?"
+    r"|([0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:st|nd|rd|th)?)"
+    r"(?![0-9a-z])(?!\.[0-9])(?![,_'][0-9])"
+    r"(?!\s*[/\u2044\u2215\u00f7]\s*[0-9])")
+_PREFIX_ARABIC_DIVISORS = {"\u066a": 100, "\u0609": 1000,
+                           "\u060a": 10000}
+
+
+def _prefix_arabic_percent_skeleton(match):
+    (sign, num_sign, mixed_whole, mixed_num, mixed_den,
+     frac_num, frac_den, sci_mantissa, sci_exponent,
+     hex_digits, bin_digits, oct_digits,
+     grouped, plain) = match.groups()
+    if mixed_whole is not None:
+        if not int(mixed_den):
+            return match.group(0)
+        value = (int(mixed_whole)
+                 + Fraction(int(mixed_num), int(mixed_den)))
+    elif frac_num is not None:
+        if not Fraction(frac_den):
+            return match.group(0)
+        value = Fraction(frac_num) / Fraction(frac_den)
+    elif sci_mantissa is not None:
+        exponent = int(sci_exponent.replace("\u2212", "-"))
+        if abs(exponent) > 999:
+            return match.group(0)
+        value = Fraction(sci_mantissa)
+        if exponent >= 0:
+            value *= 10 ** exponent
+        else:
+            value /= 10 ** -exponent
+    elif hex_digits is not None or bin_digits is not None \
+            or oct_digits is not None:
+        for digits, base in ((hex_digits, 16), (bin_digits, 2),
+                             (oct_digits, 8)):
+            if digits is not None:
+                break
+        if len(digits) > 999:
+            return match.group(0)
+        value = Fraction(int(digits, base))
+    elif grouped is not None:
+        value = Fraction(re.sub(r"[ ,_']", "", grouped))
+    else:
+        value = Fraction(plain)
+    if num_sign in ("-", "\u2212"):
+        value = -value
+    return _value_skeleton(
+        value / _PREFIX_ARABIC_DIVISORS[sign])
 
 
 # One scientific-notation token (00:44): mantissa, e (already
@@ -6149,7 +6282,17 @@ def _normalize_numbers(text):
     # 0x1.8p1% = 0.03); the trailing-letter guard keeps a
     # joined lookalike (0x1.8p1th) piecewise.
     text = _HEX_FLOAT.sub(_hex_float_skeleton, text)
+    # 22:44: prefix Arabic percent signs claim their number
+    # before number words (digit forms flow through count
+    # phrases and digit scale like their plain value) and
+    # again after (word forms the words pass just folded to
+    # digits: the sign before "three" / "a dozen" claims
+    # the 3 / 12 it leaves behind).
+    text = _PREFIX_ARABIC_PERCENT.sub(
+        _prefix_arabic_percent_skeleton, text)
     text = _fold_number_words(text)
+    text = _PREFIX_ARABIC_PERCENT.sub(
+        _prefix_arabic_percent_skeleton, text)
     # 21:44: grouped digit scale coefficient, after number
     # words, before ordinal suffixes can leave synthetic
     # digit tokens space-adjacent (see _GROUPED_DIGIT_SCALE).

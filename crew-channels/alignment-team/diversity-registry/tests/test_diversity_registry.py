@@ -9569,5 +9569,166 @@ class TestHexFloat2214(unittest.TestCase):
                          "margin > 0x1.8p2")
 
 
+class TestPrefixArabicPercent2244(unittest.TestCase):
+    # 22:44: the Arabic percent sign stands before
+    # its number; the prefix spelling dropped the
+    # sign and kept the number (the sign then 3
+    # folded to 3, not 0.03), while the suffix
+    # spelling folded since 00:14. The Arabic-Indic
+    # per mille / per ten thousand signs are prefix
+    # signs too. The pass runs before and after
+    # number words, so digit forms flow through
+    # count phrases and digit scale and word forms
+    # claim the folded digits.
+    FORMS = (
+        ("\u066a3", "0.03"),
+        ("\u066a\u0663", "0.03"),
+        ("\u0609500", "0.5"),
+        ("\u060a5000", "0.5"),
+        ("\u066athree", "0.03"),
+        ("\u066aa dozen", "0.12"),
+        ("\u066a3 dozen", "0.36"),
+        ("\u066a3 thousand", "30"),
+        ("\u066athree dozen", "0.36"),
+        ("\u066a1/2", "0.005"),
+        ("\u066a1 1/2", "0.015"),
+        ("\u066a1,000", "10"),
+        ("\u066a1e3", "10"),
+        ("\u066a0x10", "0.16"),
+        ("\u066a0x1.8p1", "0.03"),
+        ("\u066a3rd", "0.03"),
+        ("\u066athird", "0.03"),
+        ("\u066a.5", "0.005"),
+        ("\u066a 3", "0.03"),
+        ("\u066a50 per pair", "0.25"),
+        ("\u066a3 per million", "0.00000003"),
+        ("a dozen and \u066a3", "12.03"),
+        ("\u066aa dozen and three", "0.15"),
+        ("\u066ax", "0.1"),
+        ("minus \u066a3", "minus-0.03"),
+        ("\u066a3%", "0.0003"),
+        ("\u066a\u066a3", "0.0003"),
+    )
+
+    def test_prefix_arabic_percent_folds(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}",
+                    "struct")
+            with self.assertRaises(ValueError,
+                                   msg=spelling):
+                b.claim("lane-z", f"seed-{spelling}",
+                        "struct")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-0.03", "struct-0.03")
+        with self.assertRaises(ValueError):
+            b.claim("lane-z", "seed-\u066a3",
+                    "struct-\u066a3")
+        b2 = BasinRegistry()
+        b2.claim("lane-0.5", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-\u0609500", "seed-2",
+                     "struct-2")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-0.03", "prism-\u066a3"),
+                ("prism-0.03", "prism-\u066athree"),
+                ("prism-0.5", "prism-\u0609500"),
+                ("prism-0.5", "prism-\u060a5000"),
+                ("prism-0.12", "prism-\u066aa dozen")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 0.03", "margin > \u066a3"),
+                ("margin > 0.5",
+                 "margin > \u0609500"),
+                ("margin > -0.03",
+                 "margin > \u066a-3")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling):
+                h.register("chaos", spelling)
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 0.03")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > \u066a6")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"],
+                         "margin > \u066a6")
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-0.03", "falsifier one")
+        h.record("box-0.03", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-\u066a3", "falsifier one")
+        self.assertEqual(
+            h.record("box-\u066a3", "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-0.03"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-0.03",
+                        "phoenix-\u066a3"])
+
+    def test_distinct_values_and_words_stay_distinct(
+            self):
+        # A distinct value, an ASCII % / permille
+        # sign before a number, joined letters, a
+        # dotted tail, a malformed group, a zero
+        # denominator, a slash chain, a double sign,
+        # a bare sign, a bare scale word, a bare
+        # per, a sign in suffix position between
+        # digits, and exponents past 999 stay
+        # distinct.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-0.03", "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-\u066a6",
+                 "seed-0-06"),
+                ("lane-c", "seed-%3", "seed-3"),
+                ("lane-d", "seed-\u2030500",
+                 "seed-500"),
+                ("lane-e", "seed-\u066a3x",
+                 "seed-3x"),
+                ("lane-f", "seed-\u066a3.5.2",
+                 "seed-3-5-2"),
+                ("lane-g", "seed-\u066a3,05",
+                 "seed-3-05"),
+                ("lane-h", "seed-\u066a3/0",
+                 "seed-3-0"),
+                ("lane-i", "seed-\u066a1/2/3",
+                 "seed-1-2-3"),
+                ("lane-j", "seed-\u066a--3",
+                 "seed-3"),
+                ("lane-k", "seed-\u066a", "seed"),
+                ("lane-l", "seed-\u066ahundred",
+                 "seed-hundred"),
+                ("lane-m", "seed-per \u066a3",
+                 "seed-per-0-03"),
+                ("lane-n", "seed-3\u066a3",
+                 "seed-3-3"),
+                ("lane-o", "seed-\u066a1e1000",
+                 "seed-1e1000")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm,
+                             msg=seed)
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 0.03")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > \u066a6")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"],
+                         "margin > \u066a6")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1451,6 +1451,32 @@ were prose there are now enforced in code.
   `0x1.8p1th`, no mantissa digits, exponents past
   999, a double sign, a bare per) stay distinct. A
   fraction remainder stays distinct — residual.
+  (22:44 Dec 19 hardening) A prefix Arabic percent
+  spelling folds to its exact value: the Arabic
+  percent sign stands before its number, but the
+  prefix spelling dropped the sign and kept the
+  number (`٪3` folded to 3, not 0.03; `؉500` to
+  500, not 0.5; `؊5000` to 5000), while the suffix
+  spelling folded since 00:14 — a blocked member
+  submitted under a prefix-spelled status key, and
+  a falsified `margin > 0.03` retuned as
+  `> ٪3` — now a prefix pass claims the sign plus
+  the whole following numeric token (mixed/
+  fraction, scientific, radix, thousands-grouped,
+  or plain, optional ordinal suffix and leading
+  sign) and divides by 100/1000/10000, running
+  before number words so digit forms flow through
+  count phrases and digit scale (`٪3 dozen` =
+  0.36, `٪3 thousand` = 30, `٪50 per pair` =
+  0.25) and again after so word forms claim the
+  folded digits (`٪three` = 0.03, `٪a dozen` =
+  0.12); distinct values and lookalikes (an ASCII
+  `%`/permille sign before a number, joined
+  letters, a dotted tail, a malformed group, a
+  slash chain, a zero denominator, a double sign,
+  a bare scale word, a bare per, exponents past
+  999) stay distinct. A fraction remainder stays
+  distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -1507,6 +1533,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 413 tests.
+`python3 -m unittest discover -s tests -v` — 419 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
