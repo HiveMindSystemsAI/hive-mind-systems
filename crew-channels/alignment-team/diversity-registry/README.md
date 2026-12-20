@@ -2130,7 +2130,40 @@ were prose there are now enforced in code.
   percent sign, a zero numerator/denominator,
   and a slash chain stay distinct. A
   per-fraction divisor with a scale-word
-  numerator stays distinct — residual. A second
+  numerator stays distinct — residual. (11:14 Dec 20 hardening)
+  a plain (non-fraction) per divisor with an
+  attached percent-sign tail canonicalizes: the
+  spelled plain divisor already divided exactly
+  (`480 per two` = 240), the signed plain digit
+  divisor divided (`480 per minus 2`), an
+  attached sign binds a standalone plain value
+  (`2%` = 0.02), and the fraction divisor
+  claimed the sign since 10:44, but no plain
+  branch did, so the sign folded piecewise
+  after a literal `per` — before,
+  `480 per 2%` never matched 24000,
+  `480 per two%` was not 24000,
+  `480 per minus 2%` was not -24000,
+  `480 per 2 dozen%` was not 2000, and
+  `480 per second%` was not 24000 — a blocked
+  member submitted under those status keys, and
+  a falsified falsifier retuned as the
+  respelling — now every plain divisor branch
+  (digit, spelled cardinal, count phrase/unit,
+  digit/spelled coefficient plus scale/count/
+  denominator, ordinal, bare scale, signed or
+  unsigned) claims the attached percent sign
+  into its exact divisor value (a chained
+  `per`, a percent word, and a plain remainder
+  still follow the quotient), while an unsigned
+  plain digit divisor with no sign
+  (`480 per 2`, piecewise by design), a
+  composing count/scale/denominator word after
+  the sign, distinct values, joined lookalikes,
+  a second percent sign, and a zero divisor
+  stay distinct. A per-fraction divisor with a
+  scale-word numerator and a spaced percent
+  sign stay distinct — residual. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).

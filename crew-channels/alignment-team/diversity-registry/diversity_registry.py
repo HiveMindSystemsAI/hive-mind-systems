@@ -7249,12 +7249,29 @@ def _fold_number_words(text):
                 # third% was not 144000, 480 per
                 # half% was not 96000; probe: all
                 # 30 gate trials accepted, blocked
-                # member submitted). A plain
-                # unsigned divisor still does not
-                # divide (480 per 2, 480 per 2%
-                # stay piecewise); only the
-                # fraction divisor that already
-                # divides claims the sign. Not
+                # member submitted). 11:14 Dec 20:
+                # a plain (non-fraction) divisor
+                # claims the sign too -- the
+                # spelled plain divisor already
+                # divides (480 per two is 240),
+                # the signed plain digit divisor
+                # divides (480 per minus 2), and
+                # an attached sign binds a
+                # standalone plain value (2% is
+                # 0.02), but no plain branch
+                # claimed it, so 480 per 2% never
+                # matched 24000, 480 per two% was
+                # not 24000, 480 per minus 2% was
+                # not -24000, 480 per 2 dozen%
+                # was not 2000, and 480 per
+                # second% was not 24000 (probe:
+                # all 30 gate trials accepted,
+                # blocked member submitted). An
+                # unsigned plain digit divisor
+                # with no sign still does not
+                # divide (480 per 2 stays
+                # piecewise by design); the sign
+                # is what claims it. Not
                 # claimed: a joined lookalike or a
                 # second sign (1000/3%x, 1000/3%%),
                 # a slash/dot tail, or a composing
@@ -7302,6 +7319,32 @@ def _fold_number_words(text):
                                 is not None:
                             return None
                 return _PERCENT_DIVISORS[text[end]]
+
+            def with_percent_tail(value, k, end):
+                # 11:14 Dec 20: a plain divisor
+                # branch claims an attached
+                # percent sign into its exact
+                # divisor value, like the
+                # fraction divisor (see
+                # percent_sign_tail). Returns
+                # the divisor tuple, or False
+                # when an attached sign is
+                # refused (a joined lookalike, a
+                # second sign, a composing word
+                # after the sign): then nothing
+                # is claimed, and False blocks
+                # later branches from claiming
+                # a sub-phrase of the same
+                # spelling (per minus 2% dozen
+                # must not claim the dozen).
+                if end < len(text) and text[end] in \
+                        _PERCENT_DIVISORS:
+                    factor = percent_sign_tail(end, k)
+                    if factor is None:
+                        return False
+                    return (Fraction(value) / factor,
+                            k, end + 1)
+                return (value, k, end)
 
             def ordinal_coeff_divisor(coeff, k,
                                       coeff_end):
@@ -7383,13 +7426,14 @@ def _fold_number_words(text):
                             or tail[:1].isalnum() \
                             or tail[:1] in (
                                 "/", "\u2044", "\u2215",
-                                "\u00f7", "%", "\u066a",
-                                "\u2030", "\u2031", ":") \
+                                "\u00f7", ":") \
                             or (len(tail) == 2
                                 and tail[0] in ".,_'"
                                 and tail[1].isdigit()):
-                        return None
-                    return (sign * value, k, end)
+                        return False if tail[:1] in \
+                            _PERCENT_DIVISORS else None
+                    return with_percent_tail(
+                        sign * value, k, end)
                 unit = count_unit(k)
                 if unit is not None:
                     value, k = coeff * unit[0], unit[1]
@@ -7404,8 +7448,8 @@ def _fold_number_words(text):
                                 in ("-", "_")):
                             break
                         value, k = value * nxt[0], nxt[1]
-                    return (sign * value, k,
-                            tokens[k - 1][2])
+                    return with_percent_tail(
+                        sign * value, k, tokens[k - 1][2])
                 den = denominator(k)
                 if den is not None:
                     # Ordinal-coefficient denominator
@@ -7487,13 +7531,14 @@ def _fold_number_words(text):
                             or tail[:1].isalnum() \
                             or tail[:1] in (
                                 "/", "\u2044", "\u2215",
-                                "\u00f7", "%", "\u066a",
-                                "\u2030", "\u2031", ":") \
+                                "\u00f7", ":") \
                             or (len(tail) == 2
                                 and tail[0] in ".,_'"
                                 and tail[1].isdigit()):
-                        return None
-                    return (sign * value, k, end)
+                        return False if tail[:1] in \
+                            _PERCENT_DIVISORS else None
+                    return with_percent_tail(
+                        sign * value, k, end)
                 return None
 
             unit = count_unit(s)
@@ -7501,11 +7546,32 @@ def _fold_number_words(text):
                     and unit is not None \
                     and joined(i, unit[1]):
                 k = unit[1]
+                unit_value = Fraction(unit[0])
                 while True:
                     nxt = count_unit(k)
                     if nxt is None or not joined(i, nxt[1]):
                         break
+                    unit_value *= nxt[0]
                     k = nxt[1]
+                # 11:14 Dec 20: an attached
+                # percent sign after the unit
+                # claims the exact divisor
+                # (480 per dozen% is 4000); with
+                # no sign, or a refused sign, the
+                # unit still leaves unfolded for
+                # the per-count-unit pass.
+                claimed = with_percent_tail(
+                    unit_value, k, tokens[k - 1][2])
+                if claimed and claimed[2] != \
+                        tokens[k - 1][2]:
+                    out.append(text[copied:start])
+                    out.append(
+                        "per \ue001"
+                        f"{claimed[0].numerator}:"
+                        f"{claimed[0].denominator}"
+                        "\ue001")
+                    copied, i = claimed[2], k
+                    continue
                 i = k
                 continue
             if numerator:
@@ -7661,8 +7727,8 @@ def _fold_number_words(text):
                                 divisor_joined(nxt[1]):
                             break
                         value, k = value * nxt[0], nxt[1]
-                    divisor = (sign * value, k,
-                               tokens[k - 1][2])
+                    divisor = with_percent_tail(
+                        sign * value, k, tokens[k - 1][2])
                 if divisor is None and coeff and word(s) in (
                         "hundred", *_NUMBER_SCALES):
                     # Digit-coefficient scale divisor
@@ -7732,18 +7798,22 @@ def _fold_number_words(text):
                             "thousand", "million",
                             "billion", "trillion",
                             "quadrillion"))
-                    if not (hyphen_tail or stem_tail
-                            or denominator(k) is not None
-                            or count_unit(k) is not None
-                            or tail[:1].isalnum()
+                    if hyphen_tail or stem_tail \
+                            or denominator(k) is not None \
+                            or count_unit(k) is not None \
+                            or tail[:1].isalnum() \
                             or tail[:1] in (
                                 "/", "\u2044", "\u2215",
-                                "\u00f7", "%", "\u066a",
-                                "\u2030", "\u2031", ":")
+                                "\u00f7", ":") \
                             or (len(tail) == 2
                                 and tail[0] in ".,_'"
-                                and tail[1].isdigit())):
-                        divisor = (sign * value, k, end)
+                                and tail[1].isdigit()):
+                        if tail[:1] in \
+                                _PERCENT_DIVISORS:
+                            divisor = False
+                    else:
+                        divisor = with_percent_tail(
+                            sign * value, k, end)
                 if divisor is None and coeff \
                         and denominator(s) is not None:
                     # Digit-coefficient denominator
@@ -7811,20 +7881,24 @@ def _fold_number_words(text):
                         count_unit(k + 1) is not None
                         or denominator(k + 1)
                         is not None)
-                    if not (hyphen_tail or stem_tail
-                            or article_tail
-                            or denominator(k) is not None
-                            or count_unit(k) is not None
-                            or tail[:1].isalnum()
+                    if hyphen_tail or stem_tail \
+                            or article_tail \
+                            or denominator(k) is not None \
+                            or count_unit(k) is not None \
+                            or tail[:1].isalnum() \
                             or tail[:1] in (
                                 "/", "\u2044", "\u2215",
-                                "\u00f7", "%", "\u066a",
-                                "\u2030", "\u2031", ":")
+                                "\u00f7", ":") \
                             or (len(tail) == 2
                                 and tail[0] in ".,_'"
-                                and tail[1].isdigit())):
-                        divisor = (sign * value, k, end)
-                if divisor is None and signed:
+                                and tail[1].isdigit()):
+                        if tail[:1] in \
+                                _PERCENT_DIVISORS:
+                            divisor = False
+                    else:
+                        divisor = with_percent_tail(
+                            sign * value, k, end)
+                if divisor is None:
                     # 18:14: the signed plain divisor
                     # may be thousands-grouped too
                     # (per minus 1,000, per minus
@@ -7948,9 +8022,20 @@ def _fold_number_words(text):
                             r"|[0-9]+)\s*"
                             r"[/\u2044\u2215\u00f7]\s*[0-9]",
                             text[end:])
+                        # 11:14 Dec 20: an unsigned
+                        # plain digit divisor claims
+                        # an attached percent sign
+                        # (480 per 2% is 24000, 480
+                        # per 1,000% is 48) and a
+                        # signed one does too (480
+                        # per minus 2% is -24000);
+                        # unsigned with no sign
+                        # stays piecewise by design.
                         if Fraction(re.sub(
                                 r"[ ,_']", "",
                                 plain.group(1))) \
+                                and (signed or tail[:1]
+                                     in _PERCENT_DIVISORS) \
                                 and not composing \
                                 and mixed_tail is None \
                                 and grouped_ord_tail \
@@ -7963,15 +8048,13 @@ def _fold_number_words(text):
                                 and tail[:1] not in (
                                     "/", "\u2044",
                                     "\u2215", "\u00f7",
-                                    "%", "\u066a",
-                                    "\u2030", "\u2031",
                                     ":") \
                                 and not (len(tail) == 2
                                          and tail[0] in
                                          ".,_'"
                                          and tail[1]
                                          .isdigit()):
-                            divisor = (
+                            divisor = with_percent_tail(
                                 sign * Fraction(re.sub(
                                     r"[ ,_']", "",
                                     plain.group(1))),
@@ -7997,8 +8080,9 @@ def _fold_number_words(text):
                                     divisor_joined(nxt[1]):
                                 break
                             value, k = value * nxt[0], nxt[1]
-                        divisor = (sign * value, k,
-                                   tokens[k - 1][2])
+                        divisor = with_percent_tail(
+                            sign * value, k,
+                            tokens[k - 1][2])
                 if divisor is None and unit is None:
                     # Fraction divisor (signed 11:14,
                     # unsigned 11:44): per minus half,
@@ -8326,17 +8410,19 @@ def _fold_number_words(text):
                                 and tail[:1] not in (
                                     "/", "\u2044",
                                     "\u2215", "\u00f7",
-                                    "%", "\u066a",
-                                    "\u2030", "\u2031",
                                     ":") \
                                 and not (len(tail) == 2
                                          and tail[0] in
                                          ".,_'"
                                          and tail[1]
                                          .isdigit()):
-                            divisor = (
+                            divisor = with_percent_tail(
                                 sign * ord_value,
                                 k, end)
+                        elif divisor is None \
+                                and tail[:1] in \
+                                _PERCENT_DIVISORS:
+                            divisor = False
                 if divisor is None and unit is None \
                         and not symbol_coeff:
                     # Ordinal / bare-scale divisor
@@ -8479,8 +8565,13 @@ def _fold_number_words(text):
                                 hyphen_tail or stem_tail
                                 or denominator(k) is not None
                                 or count_unit(k) is not None):
-                            divisor = (sign * value, k,
-                                       tokens[k - 1][2])
+                            divisor = with_percent_tail(
+                                sign * value, k,
+                                tokens[k - 1][2])
+                        elif text[tokens[k - 1][2]:
+                                  tokens[k - 1][2] + 1] \
+                                in _PERCENT_DIVISORS:
+                            divisor = False
                 if divisor is None and unit is None \
                         and not symbol_coeff:
                     # Spelled cardinal divisor (10:14):
@@ -8547,9 +8638,10 @@ def _fold_number_words(text):
                                     and longer[1] > k)
                                 or (ordinal is not None
                                     and ordinal[1] > k)):
-                            divisor = (sign * value, k,
-                                       tokens[k - 1][2])
-                if divisor is not None:
+                            divisor = with_percent_tail(
+                                sign * value, k,
+                                tokens[k - 1][2])
+                if divisor:
                     value, k, end = divisor
                     if not (end < len(text)
                             and text[end].isalnum()):
