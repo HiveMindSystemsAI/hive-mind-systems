@@ -14535,13 +14535,13 @@ class TestPerComposingAfterPercentWord1414(unittest.TestCase):
         # denominator word after the word, a
         # tab/underscore/comma join, a joined
         # lookalike, an attached sign, and a zero
-        # divisor stay distinct; a spelled/signed/
-        # fraction percent-word composing tail
-        # (percent of the quotient there), a
-        # per-fraction divisor with a scale-word
-        # numerator, and a composing count-unit
-        # divisor percent tail keep their piecewise
-        # fold (residual, not claimed).
+        # divisor stay distinct; a per-fraction
+        # divisor with a scale-word numerator and
+        # a composing count-unit divisor percent
+        # tail keep their piecewise fold
+        # (residual, not claimed; the spelled/
+        # signed/fraction percent-word composing
+        # count tail folds since 14:44).
         b = BasinRegistry()
         b.claim("lane-a", "seed-2000", "struct-a")
         for lane, seed, norm in (
@@ -14589,8 +14589,8 @@ class TestPerComposingAfterPercentWord1414(unittest.TestCase):
                  "seed-480 per 0 percent dozen",
                  "seed-480-per-0-12"),
                 ("lane-q",
-                 "seed-480 per two percent dozen",
-                 "seed-2-4-12"),
+                 "seed-480 per two percent dozens",
+                 "seed-2-4-dozens"),
                 ("lane-r",
                  "seed-480 per 1 thousand/3",
                  "seed-480-per-333-3333333333333"),
@@ -14604,6 +14604,238 @@ class TestPerComposingAfterPercentWord1414(unittest.TestCase):
         h.register("chaos", "margin > 2000")
         h.record("chaos", "falsified")
         out = h.register("chaos", "margin > 2001")
+        self.assertEqual(out["version"], 2)
+
+class TestPerComposingTailSpelledSignedFraction1444(
+        unittest.TestCase):
+    # 14:44: a composing count unit after a joined
+    # percent/permille/permyriad word in a spelled/
+    # signed/fraction per divisor claims the same
+    # percent-of-the-quotient composition the
+    # spaced spelling already had (480 per two per
+    # cent dozen is 28.8, 480 per minus 2 per cent
+    # dozen is 28.8 in magnitude, 480 per 1/2 per
+    # cent dozen is 115.2) and the joined word
+    # alone already had (480 per two percent is
+    # 2.4), but refusing the composing unit left
+    # the tail piecewise: 480 per two percent
+    # dozen never matched 28.8, 480 per minus 2
+    # percent dozen was not 28.8, 480 per 1/2
+    # percent dozen was not 115.2, 480 per two
+    # permille dozen was not 2.88, and 480 per
+    # half percent dozen was not 115.2 (probe:
+    # all 36 gate trials accepted on the 14:14
+    # base, blocked member submitted).
+    FORMS = (
+        ("480 per two percent dozen", "28.8"),
+        ("480 per two permille dozen", "2.88"),
+        ("480 per two permyriad dozen", "0.288"),
+        ("480 per two percent gross", "345.6"),
+        ("480 per two percent small gross", "345.6"),
+        ("480 per two percent baker's dozen", "31.2"),
+        ("480 per two percent score", "48"),
+        ("480 per two percent pair", "4.8"),
+        ("480 per two percent century", "240"),
+        ("480 per two percent myriad", "24000"),
+        ("480 per two percents dozen", "28.8"),
+        ("480 per two percent-dozen", "28.8"),
+        ("480 per two-percent dozen", "28.8"),
+        ("480 per minus 2 percent dozen", "28.8"),
+        ("480 per minus two percent dozen", "28.8"),
+        ("480 per minus 2-percent dozen", "28.8"),
+        ("480 per minus 2 permille dozen", "2.88"),
+        ("480 per minus 2 permyriad dozen", "0.288"),
+        ("480 per 1/2 percent dozen", "115.2"),
+        ("480 per half percent dozen", "115.2"),
+        ("480 per one half percent dozen", "115.2"),
+        ("480 per one third percent dozen", "172.8"),
+        ("480 per 1000/3 percent dozen", "0.1728"),
+        ("480 per 1 1/2 percent dozen", "38.4"),
+        ("480 per two percent dozen eggs", "28.8 eggs"),
+        ("480 per two percent dozen and one",
+         "28.8 and one"),
+        ("four hundred eighty per two percent dozen",
+         "28.8"),
+        ("480 per two percent dozen per two", "14.4"),
+        ("480 per two percent dozen percent", "0.288"),
+        ("480 per two percent dozen dozen", "28.8-12"),
+        ("480 per two percent dozen thousand",
+         "28.8-1000"),
+    )
+
+    def test_composing_tail_folds(self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    f"struct-{plain}")
+            with self.assertRaises(
+                    ValueError, msg=spelling[:40]):
+                b.claim("lane-z", f"seed-{spelling}",
+                        f"struct-{spelling}")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-28.8", "struct-28.8")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c",
+                    "seed-480 per two percent dozen",
+                    "struct-480 per two percent dozen")
+        b2 = BasinRegistry()
+        b2.claim("lane-28.8", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim(
+                "lane-480 per minus 2 percent dozen",
+                "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-28.8",
+                 "prism-480 per two percent dozen"),
+                ("prism-28.8",
+                 "prism-480 per minus 2 percent "
+                 "dozen"),
+                ("prism-115.2",
+                 "prism-480 per 1/2 percent dozen"),
+                ("prism-2.88",
+                 "prism-480 per two permille "
+                 "dozen")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 28.8",
+                 "margin > 480 per two percent "
+                 "dozen"),
+                ("margin > -28.8",
+                 "margin > 480 per minus 2 percent "
+                 "dozen"),
+                ("margin > 115.2",
+                 "margin > 480 per 1/2 percent "
+                 "dozen"),
+                ("margin > 2.88",
+                 "margin > 480 per two permille "
+                 "dozen")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-28.8", "falsifier one")
+        h.record("box-28.8", "tie")
+        with self.assertRaises(ValueError):
+            h.register(
+                "box-480 per two percent dozen",
+                "falsifier one")
+        self.assertEqual(
+            h.record("box-480 per two percent dozen",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-28.8"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-115.2",
+                 "phoenix-480 per half percent "
+                 "dozen"])
+
+    def test_distinct_values_and_lookalikes(self):
+        # Distinct values, a plural/lookalike stem,
+        # a denominator word after the word, a
+        # tab/underscore/comma join, a joined
+        # lookalike, an attached sign, an article,
+        # a great-dozen lookalike, and a zero
+        # divisor stay distinct; the unsigned
+        # plain-digit divisor keeps its 14:14
+        # divisor claim (480 per 2 percent dozen
+        # is 2000); a scale-word composing tail
+        # in either spelling, an ordinal divisor,
+        # a per-fraction divisor with a scale-word
+        # numerator, and a composing count-unit
+        # divisor percent tail keep their
+        # piecewise fold (residual, not claimed).
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-28.8", "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-28.9", "seed-28-9"),
+                ("lane-c",
+                 "seed-480 per three percent dozen",
+                 "seed-19-2"),
+                ("lane-d",
+                 "seed-480 per two percent dozens",
+                 "seed-2-4-dozens"),
+                ("lane-e",
+                 "seed-480 per two percent dozenx",
+                 "seed-2-4-dozenx"),
+                ("lane-f",
+                 "seed-480 per two percent "
+                 "hundredth",
+                 "seed-2-4-100"),
+                ("lane-g",
+                 "seed-480 per two percent third",
+                 "seed-2-4-3"),
+                ("lane-h",
+                 "seed-480 per two percent half",
+                 "seed-2-4-0-5"),
+                ("lane-i",
+                 "seed-480 per two percent\tdozen",
+                 "seed-2-4-12"),
+                ("lane-j",
+                 "seed-480 per two percent_dozen",
+                 "seed-2-4-12"),
+                ("lane-k",
+                 "seed-480 per two percent, dozen",
+                 "seed-2-4-12"),
+                ("lane-l",
+                 "seed-480 per two percentdozen",
+                 "seed-240-percentdozen"),
+                ("lane-m",
+                 "seed-480 per two percent% dozen",
+                 "seed-240-percent-12"),
+                ("lane-n",
+                 "seed-480 per two percent a dozen",
+                 "seed-2-4-12"),
+                ("lane-o",
+                 "seed-480 per two percent great "
+                 "dozen",
+                 "seed-2-4-great-12"),
+                ("lane-p",
+                 "seed-480 per zero percent dozen",
+                 "seed-480-per-0"),
+                ("lane-q",
+                 "seed-480 per two percent "
+                 "thousand",
+                 "seed-2-4-thousand"),
+                ("lane-r",
+                 "seed-480 per two per cent "
+                 "thousand",
+                 "seed-2-4-1000"),
+                ("lane-s",
+                 "seed-480 per second percent "
+                 "dozen",
+                 "seed-2-4-12"),
+                ("lane-t",
+                 "seed-480 per 1 thousand/3",
+                 "seed-480-per-333-3333333333333"),
+                ("lane-u",
+                 "seed-480 per dozen dozen%",
+                 "seed-4-8"),
+                ("lane-v",
+                 "seed-480 per 2 percent dozen",
+                 "seed-2000")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 28.8")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > 28.9")
         self.assertEqual(out["version"], 2)
 
 

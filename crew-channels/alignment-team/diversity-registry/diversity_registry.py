@@ -7609,8 +7609,12 @@ def _fold_number_words(text):
                 # word as percent of the
                 # quotient (480 per two percent
                 # is 2.4, 480 per two per cent
-                # dozen is 28.8), so a composing
-                # tail there stays residual.
+                # dozen is 28.8); a composing
+                # count unit there claims the
+                # same composition since 14:44
+                # (480 per two percent dozen is
+                # 28.8), a scale word stays
+                # residual in both spellings.
                 # 12:44 Dec 20: the permille /
                 # permyriad word after this
                 # divisor binds the same way, as
@@ -9658,15 +9662,61 @@ def _normalize_numbers(text):
         # the quotient composed), as do
         # per-count / per-scale numerator
         # tails (one third per pair dozen).
+        # 14:44 Dec 20: the joined spelling in
+        # every other divisor form claims the
+        # same protection the spaced spelling
+        # already had -- percent of the quotient
+        # composed (480 per two per cent dozen
+        # is 28.8, 480 per minus 2 per cent
+        # dozen is 28.8 in magnitude, 480 per
+        # 1/2 per cent dozen is 115.2) -- but
+        # the joined word was refused here, so
+        # its composing count unit folded bare
+        # and the whole tail stayed piecewise:
+        # 480 per two percent dozen never
+        # matched 28.8, 480 per minus 2 percent
+        # dozen was not 28.8, 480 per 1/2
+        # percent dozen was not 115.2, 480 per
+        # two permille dozen was not 2.88, and
+        # 480 per half percent dozen was not
+        # 115.2 (probe: all 36 gate trials
+        # accepted, blocked member submitted).
+        # The unsigned plain-digit divisor
+        # keeps the 14:14 divisor claim (480
+        # per 2 percent dozen is 2000, never
+        # the quotient composition), a scale
+        # word after the word stays piecewise
+        # in both spellings (480 per two
+        # percent thousand, 480 per two per
+        # cent thousand), and a plural /
+        # lookalike / denominator word, a
+        # tab/underscore/comma join, an
+        # article, and a zero divisor stay
+        # distinct, as the spaced spelling
+        # leaves them.
+        unsigned_plain = re.search(
+            r"\bper[ \-]+\.?[0-9]"
+            r"[0-9 ,._']*$", before) is not None
         rate_tail = re.fullmatch(
             r"per[ \-]+(?:cent|mille|myriad)s?",
             match.group("tail")) is not None \
+            and unsigned_plain
+        # A hyphen joining the plain divisor to
+        # the joined word (480 per 2-percent
+        # dozen is 2000) is still the unsigned
+        # plain form, never the quotient
+        # composition.
+        joined_rate = re.fullmatch(
+            r"(?:percent|permille|permyriad)s?",
+            match.group("tail")) is not None \
             and re.search(
                 r"\bper[ \-]+\.?[0-9]"
-                r"[0-9 ,._']*$", before) is not None
-        if (rate_tail or not match.group(
+                r"[0-9 ,._']*[ \-]*$",
+                before) is None
+        if (rate_tail or (not joined_rate
+                and not match.group(
                 "tail").startswith(
-                ("per ", "per-", "parts"))) \
+                ("per ", "per-", "parts")))) \
                 and re.search(
                 r"\bper[ \-]+"
                 r"(?!(?:pair|dozen|gross|score|century"

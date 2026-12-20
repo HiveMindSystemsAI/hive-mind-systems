@@ -2336,10 +2336,36 @@ were prose there are now enforced in code.
   join, a joined lookalike, an attached sign, and a zero
   divisor stay distinct; every other divisor form keeps the
   word as percent of the quotient (`480 per two percent`
-  = 2.4, `480 per two per cent dozen` = 28.8), so a composing
-  tail there, a per-fraction divisor with a scale-word
-  numerator, and a composing count-unit divisor percent
-  tail stay distinct — residual. A second
+  = 2.4, `480 per two per cent dozen` = 28.8).
+  (14:44 Dec 20 hardening) a composing count unit after a
+  joined percent/permille/permyriad word canonicalizes in a
+  spelled/signed/fraction divisor: the spaced spelling
+  already claimed it as percent of the quotient composed
+  (`480 per two per cent dozen` = 28.8, `480 per minus 2
+  per cent dozen` = 28.8 in magnitude, `480 per 1/2 per
+  cent dozen` = 115.2) and the joined word alone already
+  did (`480 per two percent` = 2.4), but refusing the
+  composing unit left the joined tail piecewise — before,
+  `480 per two percent dozen` never matched 28.8,
+  `480 per minus 2 percent dozen` was not 28.8,
+  `480 per 1/2 percent dozen` was not 115.2, and
+  `480 per two permille dozen` was not 2.88 — a blocked
+  member submitted under those status keys, and a
+  falsified falsifier retuned as the respelling — now the
+  joined spelling claims the same composition as the
+  spaced spelling, while the unsigned plain-digit divisor
+  keeps its divisor claim (`480 per 2 percent dozen`
+  = 2000, `480 per 2-percent dozen` = 2000), and a
+  plural/lookalike stem (`dozens`, `dozenx`), a
+  denominator word (`hundredth`, `third`, `half`), a
+  tab/underscore/comma join, a joined lookalike, an
+  attached sign, an article, and a zero divisor stay
+  distinct; a scale-word composing tail in either
+  spelling (`480 per two percent thousand`,
+  `480 per two per cent thousand`), an ordinal divisor,
+  a per-fraction divisor with a scale-word numerator,
+  and a composing count-unit divisor percent tail stay
+  distinct — residual. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -2395,6 +2421,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 605 tests.
+`python3 -m unittest discover -s tests -v` — 611 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
