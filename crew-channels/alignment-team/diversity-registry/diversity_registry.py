@@ -3439,6 +3439,52 @@ def _canonical(value):
     oh-for-zero, ordinal plurals/adverbs, and
     Vai/runic homoglyphs still differ -- noted,
     not claimed fixed.
+
+    22:14 (Dec 19): hex-float spellings fold to
+    their exact value. 0x10 folded to 16, but
+    "0x1.8p1" folded piecewise to 0x1-8p1,
+    "0x1p4" to 1p4, "0x.8p1" to 0x0-8p1, and
+    "0x1.8p-1" to 0x1-8p-1 (probe: all 30 gate
+    trials accepted): a status key
+    "prism-0x1.8p1" never matched member
+    "prism-3" and the blocked member submitted;
+    seed/struct spelled that way duplicated
+    seed-3/struct-3; a lane claimed twice; a
+    falsified "margin > 3" retuned as
+    "> 0x1.8p1" (fingerprint "margin>0x1.8p1");
+    a hex-float twin split the tie streak;
+    "phoenix-3" plus its twin took two blind
+    seats (same for 0x1p4 = 16, 0x.8p1 = 1,
+    0x1.8p-1 = 0.75, and 0x1p10 = 1024). Now a
+    hex-float pass (0x, hex mantissa with
+    optional point, p, signed decimal binary
+    exponent) runs before number words, so the
+    exact value flows through every later pass
+    like its plain spelling (0x1.8p1 dozen = 36,
+    0x1.8p1 thousand = 3000, 0x1.8p1 percent =
+    0.03, 0x1.8p1/2 = 1.5, a dozen and
+    0x1.8p1 = 15, like a dozen and 3). The p
+    exponent is
+    required: a bare dotted hex form (0x10.5,
+    0x1.8) stays a dotted chain. Distinct
+    values (0x1.8p2 = 6, > 3 vs > -3 in the
+    fingerprint) stay distinct, and lookalikes
+    stay piecewise: no exponent digits
+    (0x1.8p), a dotted tail (0x1.8p1.5),
+    joined letters (0x1.8p1x, 0x1.8p1th,
+    0x1.8pp1, 0x1.8p1e3), no mantissa digits
+    (0x.p1), a double sign, a bare per, and
+    exponents past 999 / mantissas past 999
+    digits (the radix/scientific caps). Residual:
+    a fraction remainder (a dozen and a half --
+    12.5 or 18, no one exact reading), crossed
+    P, squared second screen, squared
+    CJK/katakana, prefix Arabic percent,
+    exponents past 999, dotted version chains,
+    the numeral reading of "mix" (1009), a bare
+    scale word, oh-for-zero, ordinal
+    plurals/adverbs, and Vai/runic homoglyphs
+    still differ -- noted, not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -3594,6 +3640,45 @@ def _radix_skeleton(match):
         # would mint a huge identity from one token.
         return match.group(0)
     return str(int(digits, base))
+
+
+# One hex-float token (22:14): 0x, hex mantissa (whole and/or
+# fraction digits around an optional point), p, signed decimal
+# binary exponent -- 0x1.8p1 is 3, 0x1p4 is 16, 0x.8p1 is 1,
+# 0x1.8p-1 is 0.75 (prefix, digits, and p already casefolded and
+# confusable-folded by the time this runs). The p exponent is
+# required: a bare dotted hex form (0x10.5) stays a dotted chain,
+# as before. Guards keep dotted tails (0x1.8p1.5),
+# separator-joined pairs, and joined-letter lookalikes
+# (0x1.8p1x, 0x1.8p1th, 0x1.8pp1) untouched; a mantissa with no
+# hex digits (0x.p1) or an exponent with no digits (0x1.8p)
+# never matches. This pass runs before number words (see
+# _normalize_numbers) so the exact value flows through every
+# later pass like its plain spelling (0x1.8p1 dozen = 36,
+# 0x1.8p1 thousand = 3000, 0x1.8p1% = 0.03, 0x1.8p1/2 = 1.5).
+_HEX_FLOAT = re.compile(
+    r"(?<![0-9.])(?<!\d[,_'])"
+    r"0x([0-9a-f]+(?:\.[0-9a-f]*)?|\.[0-9a-f]+)p"
+    r"([+\-\u2212]?[0-9]+)"
+    r"(?![0-9a-z])(?!\.[0-9])(?![,_'][0-9])")
+
+
+def _hex_float_skeleton(match):
+    mantissa = match.group(1)
+    exponent = int(match.group(2).replace("\u2212", "-"))
+    digits = mantissa.replace(".", "")
+    if len(digits) > 999 or abs(exponent) > 999:
+        # Left as spelled: expanding 0x1p100000 would mint a
+        # huge identity from a short token (the radix and
+        # scientific caps, same bound).
+        return match.group(0)
+    whole, _, frac = mantissa.partition(".")
+    value = Fraction(int(whole + frac, 16), 16 ** len(frac))
+    if exponent >= 0:
+        value *= 2 ** exponent
+    else:
+        value /= 2 ** -exponent
+    return _value_skeleton(value)
 
 
 # One mixed number (01:44): whole number, space(s), fraction
@@ -6057,6 +6142,13 @@ def _normalize_numbers(text):
     # twenty-one/two folds 21/2 -> 10.5. The digit-scale
     # pass repeats so 5 hundred thousand folds 500 thousand
     # -> 500000.
+    # 22:14: hex floats first of all, before number words,
+    # so the exact value flows through count phrases, digit
+    # scale, fractions, and percent like its plain spelling
+    # (0x1.8p1 dozen = 36, 0x1.8p1 thousand = 3000,
+    # 0x1.8p1% = 0.03); the trailing-letter guard keeps a
+    # joined lookalike (0x1.8p1th) piecewise.
+    text = _HEX_FLOAT.sub(_hex_float_skeleton, text)
     text = _fold_number_words(text)
     # 21:44: grouped digit scale coefficient, after number
     # words, before ordinal suffixes can leave synthetic

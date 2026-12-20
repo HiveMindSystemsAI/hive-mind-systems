@@ -1428,6 +1428,29 @@ were prose there are now enforced in code.
   `1,000th thousand`, `1,000 thousands`, a double
   sign, a denominator/point tail) stay distinct. A
   fraction remainder stays distinct — residual.
+  (22:14 Dec 19 hardening) A hex-float spelling
+  folds to its exact value: `0x10` folded to 16,
+  while `0x1.8p1` folded piecewise to `0x1-8p1`,
+  `0x1p4` to `1p4`, `0x.8p1` to `0x0-8p1`, and
+  `0x1.8p-1` to `0x1-8p-1` — `prism-0x1.8p1` was
+  a different identity from `prism-3` and a blocked
+  member submitted under that status key, and a
+  falsified `margin > 3` retuned as `> 0x1.8p1` —
+  now a hex-float pass (`0x`, hex mantissa with
+  optional point, `p`, signed decimal binary
+  exponent) runs before number words, so the exact
+  value flows through every later pass like its
+  plain spelling (`0x1.8p1` = 3, `0x1p4` = 16,
+  `0x.8p1` = 1, `0x1.8p-1` = 0.75, `0x1.8p1 dozen`
+  = 36, `0x1.8p1 thousand` = 3000, `0x1.8p1
+  percent` = 0.03, `0x1.8p1/2` = 1.5); the `p`
+  exponent is required, so a bare dotted hex form
+  (`0x10.5`) stays a dotted chain, while distinct
+  values and lookalikes (no exponent digits, a
+  dotted tail, joined letters `0x1.8p1x`/
+  `0x1.8p1th`, no mantissa digits, exponents past
+  999, a double sign, a bare per) stay distinct. A
+  fraction remainder stays distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -1484,6 +1507,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 407 tests.
+`python3 -m unittest discover -s tests -v` — 413 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
