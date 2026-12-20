@@ -7236,11 +7236,25 @@ def _fold_number_words(text):
                 # 144000; probe: all 30 gate trials
                 # accepted, blocked member
                 # submitted). Claim the sign into
-                # the divisor value, signed only:
-                # an unsigned per quotient with a
-                # percent tail (480 per 1000/3%)
-                # keeps its piecewise fold, as a
-                # plain unsigned divisor does. Not
+                # the divisor value. 10:44 Dec 20:
+                # the unsigned form divides too --
+                # the unsigned fraction divisor
+                # already divides exactly (480 per
+                # 1000/3 is 1.44, 480 per one third
+                # is 1440), so refusing the sign
+                # left 480 per 1000/3% piecewise,
+                # never matching 144 (480 per 1/3%
+                # was not 144000, 480 per 1 1/3%
+                # was not 36000, 480 per one
+                # third% was not 144000, 480 per
+                # half% was not 96000; probe: all
+                # 30 gate trials accepted, blocked
+                # member submitted). A plain
+                # unsigned divisor still does not
+                # divide (480 per 2, 480 per 2%
+                # stay piecewise); only the
+                # fraction divisor that already
+                # divides claims the sign. Not
                 # claimed: a joined lookalike or a
                 # second sign (1000/3%x, 1000/3%%),
                 # a slash/dot tail, or a composing
@@ -7255,7 +7269,7 @@ def _fold_number_words(text):
                 # chained per after the sign still
                 # joins the quotient, and a plain
                 # remainder follows it.
-                if not signed or end >= len(text) \
+                if end >= len(text) \
                         or text[end] not in \
                         _PERCENT_DIVISORS:
                     return None
@@ -8103,6 +8117,7 @@ def _fold_number_words(text):
                                         r"[ ,_']", "",
                                         digit_frac.group(2)))
                         # 10:14 Dec 20: a signed
+                        # (10:44: or unsigned)
                         # fraction divisor with an
                         # attached percent sign
                         # claims the sign into the
@@ -8182,7 +8197,9 @@ def _fold_number_words(text):
                                     is not None):
                                 # 10:14 Dec 20: the
                                 # spelled fraction
-                                # divisor claims an
+                                # divisor (10:44:
+                                # signed or unsigned)
+                                # claims an
                                 # attached percent
                                 # sign the same way
                                 # (480 per minus one

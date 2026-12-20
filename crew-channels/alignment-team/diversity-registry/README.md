@@ -2102,6 +2102,34 @@ were prose there are now enforced in code.
   percent sign, a zero numerator/denominator,
   and a slash chain stay distinct. A
   per-fraction divisor with a scale-word
+  numerator stays distinct — residual. (10:44 Dec 20 hardening)
+  an unsigned per quotient with an attached
+  percent-sign tail canonicalizes: the unsigned
+  fraction divisor already divided exactly
+  (`480 per 1000/3` = 1.44, `480 per one third`
+  = 1440) and the signed form divided since
+  10:14, but the percent-sign claim was
+  signed-only, so the fraction folded to its
+  float skeleton after a literal `per` — before,
+  `480 per 1000/3%` never matched 144,
+  `480 per 1/3%` was not 144000,
+  `480 per 1 1/3%` was not 36000,
+  `480 per one third%` was not 144000, and
+  `480 per half%` was not 96000 — a blocked
+  member submitted under those status keys, and
+  a falsified falsifier retuned as the
+  respelling — now the unsigned digit/mixed/
+  spelled fraction divisor claims the attached
+  percent sign into its exact divisor value
+  (a chained `per`, a percent word, and a plain
+  remainder still follow the quotient), while a
+  plain unsigned divisor percent tail
+  (`480 per 2%`), a composing
+  count/scale/denominator word after the sign,
+  distinct values, joined lookalikes, a second
+  percent sign, a zero numerator/denominator,
+  and a slash chain stay distinct. A
+  per-fraction divisor with a scale-word
   numerator stays distinct — residual. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
