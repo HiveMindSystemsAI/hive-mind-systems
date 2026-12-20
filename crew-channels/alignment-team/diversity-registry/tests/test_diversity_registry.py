@@ -9730,5 +9730,160 @@ class TestPrefixArabicPercent2244(unittest.TestCase):
                          "margin > \u066a6")
 
 
+class TestOhForZero2314(unittest.TestCase):
+    # 23:14: "oh" is how zero is read aloud in a
+    # digit sequence (one oh one, oh seven,
+    # double oh seven) and a point decimal (oh
+    # point five, one point oh five), but it
+    # folded as a plain word. It now reads as
+    # zero only inside a joined digit-word /
+    # point chain containing a real digit word,
+    # or joined onto a digit character.
+    FORMS = (
+        ("one oh one", "one zero one"),
+        ("oh seven", "zero seven"),
+        ("seven oh", "seven zero"),
+        ("oh oh seven", "zero zero seven"),
+        ("one point oh five", "1.05"),
+        ("oh point five", "0.5"),
+        ("five point oh", "5"),
+        ("double oh seven", "double zero seven"),
+        ("one-oh-one", "one-zero-one"),
+        ("minus oh seven", "minus zero seven"),
+        ("point oh five", "point zero five"),
+        ("1 oh", "1-0"),
+        ("oh 1", "0-1"),
+        ("one point oh oh five", "1.005"),
+        ("one oh", "one zero"),
+        ("oh one hundred", "zero one hundred"),
+    )
+
+    def test_oh_for_zero_folds(self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    "struct")
+            with self.assertRaises(ValueError,
+                                   msg=spelling):
+                b.claim("lane-z", f"seed-{spelling}",
+                        "struct")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-one zero one",
+                "struct-one zero one")
+        with self.assertRaises(ValueError):
+            b.claim("lane-z", "seed-one oh one",
+                    "struct-one oh one")
+        b2 = BasinRegistry()
+        b2.claim("lane-0.5", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-oh point five", "seed-2",
+                     "struct-2")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-one zero one",
+                 "prism-one oh one"),
+                ("prism-0.5", "prism-oh point five"),
+                ("prism-1.05",
+                 "prism-one point oh five"),
+                ("prism-zero seven",
+                 "prism-oh seven"),
+                ("prism-double zero seven",
+                 "prism-double oh seven")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 101",
+                 "margin > one oh one"),
+                ("margin > 0.5",
+                 "margin > oh point five"),
+                ("margin > 1.05",
+                 "margin > one point oh five")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling):
+                h.register("chaos", spelling)
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 101")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > oh")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"],
+                         "margin > oh")
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-one zero one",
+                   "falsifier one")
+        h.record("box-one zero one", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-one oh one",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-one oh one", "tie")
+            ["status"], "retired-ties")
+        self.assertFalse(
+            h.is_active("box-one zero one"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-0.5",
+                        "phoenix-oh point five"])
+
+    def test_distinct_values_and_words_stay_distinct(
+            self):
+        # Standalone "oh" is an interjection, not
+        # zero: "oh", "oh oh" and "double oh" with
+        # no digit word, "oh no", "oh
+        # percent/dozen/hundred" (no digit
+        # sequence), a comma list, joined letters,
+        # "oh point"/"point oh" with no digit
+        # word, and "twenty oh" stay distinct.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-0", "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-oh", "seed-oh"),
+                ("lane-c", "seed-oh oh",
+                 "seed-oh-oh"),
+                ("lane-d", "seed-oh no",
+                 "seed-oh-no"),
+                ("lane-e", "seed-oh percent",
+                 "seed-oh-percent"),
+                ("lane-f", "seed-oh dozen",
+                 "seed-oh-12"),
+                ("lane-g", "seed-one, oh, one",
+                 "seed-1-oh-1"),
+                ("lane-h", "seed-ohseven",
+                 "seed-ohseven"),
+                ("lane-i", "seed-double oh",
+                 "seed-double-oh"),
+                ("lane-j", "seed-oh point",
+                 "seed-oh-point"),
+                ("lane-k", "seed-point oh",
+                 "seed-point-oh"),
+                ("lane-l", "seed-twenty oh",
+                 "seed-20-oh"),
+                ("lane-m", "seed-oh hundred",
+                 "seed-oh-hundred"),
+                ("lane-n", "seed-one oh one",
+                 "seed-1-0-1")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm,
+                             msg=seed)
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 0")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > oh")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"],
+                         "margin > oh")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -3534,6 +3534,51 @@ def _canonical(value):
     scale word, oh-for-zero, ordinal
     plurals/adverbs, and Vai/runic homoglyphs
     still differ -- noted, not claimed fixed.
+
+    23:14 (Dec 19): oh-for-zero folds inside a
+    digit sequence. "Oh" is how zero is read
+    aloud in a digit string (one oh one, oh
+    seven, double oh seven) and in a point
+    decimal (oh point five, one point oh
+    five), but it folded as a plain word, so
+    every gate saw a different identity
+    (probe: all 30 gate trials accepted): a
+    status key "prism-oh point five" never
+    matched member "prism-0.5" and the blocked
+    member submitted; seed/struct spelled
+    "one oh one" duplicated the "one zero
+    one" basin; a lane claimed twice; a
+    falsified "margin > 101" retuned as
+    "> one oh one" (fingerprint "margin>1oh1")
+    and "> 0.5" as "> oh point five"; an
+    oh twin split the tie streak; the plain
+    member plus its twin took two blind
+    seats. Now _fold_number_words reads "oh"
+    as zero only inside a joined chain of
+    digit words (zero..nine), "oh", and
+    "point" that contains a real digit word,
+    or joined straight onto a digit character
+    (1 oh, oh 1) -- so it mirrors the "zero"
+    spelling exactly, point tail included.
+    Standalone "oh" is an interjection and
+    stays a word, as do "oh oh" with no digit
+    word, "oh no", "oh percent/dozen/hundred"
+    (no digit sequence), a comma list
+    ("one, oh, one"), joined letters
+    ("ohseven"), "double oh" with no digit
+    word, "oh point"/"point oh" with no digit
+    word, and "twenty oh" (a tens word is not
+    a digit sequence). Residual: a fraction
+    remainder (a dozen and a half -- 12.5 or
+    18, no one exact reading), crossed P,
+    squared second screen, squared
+    CJK/katakana, ASCII prefix percent/permille,
+    exponents past 999, dotted version chains,
+    the numeral reading of "mix" (1009), a bare
+    scale word, standalone/scale-adjacent
+    oh-for-zero, ordinal plurals/adverbs, and
+    Vai/runic homoglyphs still differ -- noted,
+    not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -4097,6 +4142,45 @@ def _fold_number_words(text):
                 and text[tokens[k][2]:tokens[k + 1][1]]
                 in ("'", "\u2019"))
             for k in range(i, j - 1))
+
+    # 23:14: oh-for-zero inside a digit sequence
+    # (one oh one, oh seven, oh point five, one
+    # point oh five). Alias the token label to
+    # "zero" -- offsets stay the caller's, so
+    # joined() gaps and replacement spans are
+    # unchanged -- only in a joined chain of
+    # digit words / "oh" / "point" containing a
+    # real digit word, or joined straight onto a
+    # digit character (1 oh, oh 1). Standalone
+    # "oh" (interjection), "oh oh" / "double oh"
+    # with no digit word, "oh percent", a comma
+    # list, and "twenty oh" stay words.
+    _digit_words = {w for w, v in _NUMBER_UNITS.items()
+                    if v <= 9}
+    _chain_words = _digit_words | {"oh", "point"}
+    _i = 0
+    while _i < len(tokens):
+        if tokens[_i][0] not in _chain_words:
+            _i += 1
+            continue
+        _j = _i
+        while _j + 1 < len(tokens) \
+                and tokens[_j + 1][0] in _chain_words \
+                and joined(_j, _j + 2):
+            _j += 1
+        _chain = [tokens[k][0] for k in range(_i, _j + 1)]
+        if "oh" in _chain and any(
+                w in _digit_words for w in _chain):
+            for k in range(_i, _j + 1):
+                if tokens[k][0] == "oh":
+                    tokens[k] = ("zero", tokens[k][1],
+                                 tokens[k][2])
+        _i = _j + 1
+    for _k, (_w, _s, _e) in enumerate(tokens):
+        if _w == "oh" and (
+                re.search(r"[0-9][ \-_]$", text[:_s])
+                or re.match(r"[ \-_][0-9]", text[_e:])):
+            tokens[_k] = ("zero", _s, _e)
 
     def word(i):
         return tokens[i][0] if i < len(tokens) else None

@@ -1477,6 +1477,29 @@ were prose there are now enforced in code.
   a bare scale word, a bare per, exponents past
   999) stay distinct. A fraction remainder stays
   distinct — residual.
+  (23:14 Dec 19 hardening) Oh-for-zero folds
+  inside a digit sequence: "oh" is how zero is
+  read aloud in a digit string and a point
+  decimal, but it folded as a plain word
+  (`one oh one` was a different identity from
+  `one zero one`, `oh point five` from `0.5`,
+  `one point oh five` from `1.05`) — a blocked
+  member submitted under an oh-spelled status
+  key, and a falsified `margin > 101` retuned
+  as `> one oh one` — now "oh" reads as zero
+  only inside a joined chain of digit words,
+  "oh", and "point" containing a real digit
+  word, or joined straight onto a digit
+  character (`1 oh`, `oh 1`), mirroring the
+  "zero" spelling exactly (`oh seven`,
+  `double oh seven`, `five point oh` = 5);
+  standalone "oh" is an interjection and stays
+  a word, as do `oh oh`/`double oh` with no
+  digit word, `oh no`, `oh percent/dozen/
+  hundred`, a comma list (`one, oh, one`),
+  joined letters, `oh point`/`point oh` with
+  no digit word, and `twenty oh`. A fraction
+  remainder stays distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -1533,6 +1556,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 419 tests.
+`python3 -m unittest discover -s tests -v` — 425 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
