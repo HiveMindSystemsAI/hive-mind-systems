@@ -2264,7 +2264,35 @@ were prose there are now enforced in code.
   divisor stay distinct. A per-fraction divisor
   with a scale-word numerator and a composing
   count-unit divisor percent tail stay distinct
-  — residual. A second
+  — residual. (13:14 Dec 20 hardening) a chained
+  `per` after a per-cent/per-mille tail
+  canonicalizes: the joined rate words chained
+  exactly (`480 per 2 percent per two` = 12000,
+  `480 per 2 permille per two` = 120000), but the
+  spaced `per cent` / `per mille` spelling and
+  every plural tail (`percents`, `per cents`,
+  `permilles`, `per milles`, `permyriads`,
+  `per myriads`) did not count as a numerator
+  ending, so the chained divisor folded to a
+  literal `per 2` after the quotient — before,
+  `480 per 2 per cent per two` never matched
+  12000 and `480 per 2 per mille per two` was
+  not 120000 — a blocked member submitted under
+  those status keys, and a falsified falsifier
+  retuned as the respelling — now a rate-word
+  tail in any of those spellings counts as the
+  numerator ending it is, so the chained divisor
+  divides exactly as after the joined spelling,
+  while a bare chained `per cent` stays percent
+  of the quotient (`480 per 2 per cent per cent`
+  = 240), a bare `cent`/`mille` with no `per`, an
+  underscore/tab/comma join, a lookalike
+  (`per center`, `per mill`), a tail with no
+  value before it, and a plain digit or zero
+  chained divisor stay distinct. A per-fraction
+  divisor with a scale-word numerator and a
+  composing count-unit divisor percent tail stay
+  distinct — residual. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -2320,6 +2348,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 587 tests.
+`python3 -m unittest discover -s tests -v` — 593 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

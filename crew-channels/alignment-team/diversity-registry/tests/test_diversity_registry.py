@@ -13924,6 +13924,228 @@ class TestPerPermilleWord1244(unittest.TestCase):
         self.assertEqual(out["version"], 2)
 
 
+class TestChainedPerRateTail1314(unittest.TestCase):
+    # 13:14: a chained per after a per-cent /
+    # per-mille tail divides exactly. The joined
+    # rate words chain (480 per 2 percent per two
+    # is 12000, 480 per 2 permille per two is
+    # 120000, 480 per 2 per myriad per two is
+    # 1200000), but the spaced per-cent / per-mille
+    # spelling and every plural tail did not count
+    # as a numerator ending, so the chained divisor
+    # folded to a literal per 2 after the quotient:
+    # 480 per 2 per cent per two never matched
+    # 12000, 480 per 2 per mille per two was not
+    # 120000, and 480 per 2 percents per two was
+    # not 12000 (probe: all 36 gate trials accepted
+    # on the 12:44 base, blocked member submitted).
+    FORMS = (
+        ("480 per 2 per cent per two", "12000"),
+        ("480 per 24 per cent per two", "1000"),
+        ("480 per 2.5 per cent per two", "9600"),
+        ("480 per 1,000 per cent per two", "24"),
+        ("480 per 1 000 per cent per two", "24"),
+        ("480 per .5 per cent per two", "48000"),
+        ("480 per 2 per cents per two", "12000"),
+        ("480 per 2 percents per two", "12000"),
+        ("480 per 2 per-cent per two", "12000"),
+        ("480 per 2 per - cent per two", "12000"),
+        ("480 per 2 per  cent per two", "12000"),
+        ("480 per 2 per mille per two", "120000"),
+        ("480 per 24 per mille per two", "10000"),
+        ("480 per 2.5 per mille per two", "96000"),
+        ("480 per 1,000 per mille per two", "240"),
+        ("480 per .5 per mille per two", "480000"),
+        ("480 per 2 per milles per two", "120000"),
+        ("480 per 2 permilles per two", "120000"),
+        ("480 per 2 per-mille per two", "120000"),
+        ("480 per 2 per myriads per two", "1200000"),
+        ("480 per 2 permyriads per two", "1200000"),
+        ("480 per 2 per cent per two eggs",
+         "12000 eggs"),
+        ("480 per 2 per cent per two and one",
+         "12000 and 1"),
+        ("four hundred eighty per 2 per cent per two",
+         "12000"),
+        ("480 per 2 per cent per dozen", "2000"),
+        ("480 per 2 per cent per pair", "12000"),
+        ("480 per 2 per cent per century", "240"),
+        ("480 per 2 per cent per two dozen", "1000"),
+        ("480 per 2 per cent per two thousand", "12"),
+        ("480 per 2 per cent per second", "12000"),
+        ("480 per 2 per cent per 2 percent",
+         "1200000"),
+        ("480 per 2 per cent per 1000/3", "72"),
+        ("480 per 2 per cent per two per two", "6000"),
+        ("480 per 2 per mille per two per two",
+         "60000"),
+        ("480 per 2 per cent per two per cent per two",
+         "60"),
+        ("480 per two per cent per two", "1.2"),
+        ("480 per dozen per cent per two", "0.2"),
+        ("480 per 1000/3 per cent per two", "0.0072"),
+        ("2 per cent per two", "0.01"),
+        ("2 per mille per two", "0.001"),
+        ("hundred per cent per two", "0.5"),
+        ("480 per cent per two", "2.4"),
+        # Boundary: already-exact spellings are
+        # unchanged, including a bare chained
+        # per cent / per mille as percent /
+        # permille of the quotient.
+        ("480 per 2 percent per two", "12000"),
+        ("480 per 2 permille per two", "120000"),
+        ("480 per 2 per myriad per two", "1200000"),
+        ("480 per 2 per cent", "24000"),
+        ("480 per 2 per mille", "240000"),
+        ("480 per 2 per cent per cent", "240"),
+        ("480 per 2 per cent per mille", "24"),
+        ("480 per 2 per cent percent", "240"),
+    )
+
+    def test_chained_per_rate_tail_folds(self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    f"struct-{plain}")
+            with self.assertRaises(
+                    ValueError, msg=spelling[:40]):
+                b.claim("lane-z", f"seed-{spelling}",
+                        f"struct-{spelling}")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-12000", "struct-12000")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c",
+                    "seed-480 per 2 per cent per two",
+                    "struct-480 per 2 per cent per two")
+        b2 = BasinRegistry()
+        b2.claim("lane-12000", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-480 per 2 per cent per two",
+                     "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-12000",
+                 "prism-480 per 2 per cent per two"),
+                ("prism-1000",
+                 "prism-480 per 24 per cent per two"),
+                ("prism-24",
+                 "prism-480 per 1,000 per cent per two"),
+                ("prism-120000",
+                 "prism-480 per 2 per mille per two")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 12000",
+                 "margin > 480 per 2 per cent per two"),
+                ("margin > 1000",
+                 "margin > 480 per 24 per cent per two"),
+                ("margin > 24",
+                 "margin > 480 per 1,000 per cent per two"),
+                ("margin > 120000",
+                 "margin > 480 per 2 per mille per two")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-12000", "falsifier one")
+        h.record("box-12000", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-480 per 2 per cent per two",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-480 per 2 per cent per two",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-12000"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-12000",
+                 "phoenix-480 per 2 per cent per two"])
+
+    def test_distinct_values_and_lookalikes(self):
+        # Distinct values, joined lookalikes, an
+        # underscore/tab/comma join, a bare cent
+        # with no per, a tail with no value before
+        # it, a plain digit / zero chained divisor,
+        # and a composing count word after the tail
+        # stay distinct; a per-fraction divisor with
+        # a scale-word numerator and a composing
+        # count-unit divisor percent tail keep
+        # their piecewise fold (residual, not
+        # claimed).
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-12000", "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-24000", "seed-24000"),
+                ("lane-c",
+                 "seed-480 per 3 per cent per two",
+                 "seed-8000"),
+                ("lane-d",
+                 "seed-480 per 2 per center per two",
+                 "seed-480-per-2-per-center-per-2"),
+                ("lane-e",
+                 "seed-480 per 2 per mill per two",
+                 "seed-480-per-2-per-mill-per-2"),
+                ("lane-f",
+                 "seed-480 per 2 per_cent per two",
+                 "seed-480-per-2-per-cent-per-2"),
+                ("lane-g",
+                 "seed-480 per 2 per\tcent per two",
+                 "seed-480-per-2-per-cent-per-2"),
+                ("lane-h",
+                 "seed-480 per 2 per cent\tper two",
+                 "seed-24000-per-2"),
+                ("lane-i",
+                 "seed-480 per 2 per cent, per two",
+                 "seed-24000-per-2"),
+                ("lane-j",
+                 "seed-480 per 2 per cent per twos",
+                 "seed-24000-per-twos"),
+                ("lane-k",
+                 "seed-480 per 0 per cent per two",
+                 "seed-480-per-0"),
+                ("lane-l", "seed-eggs per cent per two",
+                 "seed-eggs-per-cent-per-2"),
+                ("lane-m", "seed-2 cent per two",
+                 "seed-2-cent-per-2"),
+                ("lane-n",
+                 "seed-480 per 2 per cent dozen",
+                 "seed-480-per-0-24"),
+                ("lane-o",
+                 "seed-480 per 2 per cent per 1,000",
+                 "seed-24000-per-1000"),
+                ("lane-p",
+                 "seed-480 per 2 per cent per zero",
+                 "seed-24000-per-0"),
+                ("lane-q",
+                 "seed-480 per 1 thousand/3",
+                 "seed-480-per-333-3333333333333"),
+                ("lane-r",
+                 "seed-480 per dozen dozen%",
+                 "seed-4-8")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 12000")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > 12001")
+        self.assertEqual(out["version"], 2)
+
+
 
 if __name__ == "__main__":
     unittest.main()

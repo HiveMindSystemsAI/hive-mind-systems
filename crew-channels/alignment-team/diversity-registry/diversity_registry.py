@@ -7160,7 +7160,48 @@ def _fold_number_words(text):
             # per 2, which stays piecewise, instead
             # of the sentinel exact divisor a digit
             # or spelled numerator gets.
+            # 13:14 Dec 20: a rate-word tail right
+            # before a chained "per" is a numerator
+            # too, in every spelling the tail itself
+            # folds in -- joined percent / permille /
+            # permyriad already counted, but the
+            # spaced per cent / per mille spelling
+            # and every plural (percents, per cents,
+            # permilles, per milles, permyriads,
+            # per myriads) did not, so the chained
+            # divisor folded to a literal per 2
+            # after the quotient: 480 per 2 per cent
+            # per two never matched 12000 (the joined
+            # 480 per 2 percent per two), 480 per 2
+            # per mille per two was not 120000, and
+            # 480 per 2 percents per two was not
+            # 12000 (probe: all 36 gate trials
+            # accepted, blocked member submitted).
+            # The spaced tail needs its own "per"
+            # joined by spaces/hyphens only, as the
+            # rate-word passes claim it: a bare cent
+            # / mille, an underscore/tab/comma join
+            # (per_cent, per<tab>cent), and a
+            # lookalike (per center, per mill) stay
+            # distinct. With no value before the
+            # tail (eggs per cent per two) the
+            # sentinel spells back piecewise, exactly
+            # as eggs percent per two already did.
+            rate_tail = j >= 0 and (
+                word(j) in ("percents", "permilles",
+                            "permyriads")
+                or (word(j) in ("cent", "cents",
+                                "mille", "milles",
+                                "myriad", "myriads")
+                    and j >= 1
+                    and word(j - 1) == "per"
+                    and re.fullmatch(
+                        r"[ \-]+",
+                        text[tokens[j - 1][2]:
+                             tokens[j][1]])
+                    is not None))
             numerator = bool(
+                rate_tail or
                 before and (before[-1].isdigit()
                             or before[-1] in "%\u2030\u2031"
                             or "\ue010" <= before[-1]
