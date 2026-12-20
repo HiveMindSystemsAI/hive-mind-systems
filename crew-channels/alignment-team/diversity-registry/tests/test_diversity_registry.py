@@ -10976,8 +10976,11 @@ class TestCountFractionPast9990344(unittest.TestCase):
                  "seed-1e100012"),
                 ("lane-f", "seed-1e1000/3", "seed-1e1000-3"),
                 ("lane-g", "seed-1e1000/0", "seed-1e1000-0"),
+                # 06:14: the per-dozen quotient now
+                # claims its exact rational, still
+                # distinct from 12e1000.
                 ("lane-h", "seed-1e1000 per dozen",
-                 "seed-1e1000-per-12"),
+                 "seed-25e998-3"),
                 ("lane-i", "seed-1e1000 dozen and one",
                  "seed-12e1000-and-1")):
             out = b.claim(lane, seed, f"struct-{lane}")
@@ -11423,11 +11426,14 @@ class TestExpandedDenominator0514(unittest.TestCase):
         for lane, seed, norm in (
                 ("lane-b", "seed-2/" + self.H,
                  "seed-2e-1000"),
+                # 06:14: the non-terminating quotient
+                # now claims its exact rational, still
+                # distinct from plain 1e-1000.
                 ("lane-c", "seed-1/" + "3" + "0" * 1000,
-                 "seed-1-3e1000"),
+                 "seed-1e-1000-3"),
                 ("lane-d",
                  "seed-1/" + "3" + "0" * 999,
-                 "seed-1-" + "3" + "0" * 999),
+                 "seed-1e-999-3"),
                 ("lane-e", f"seed-1/{self.H}/2",
                  "seed-1-1e1000-2"),
                 ("lane-f", f"seed-1/2/{self.H}",
@@ -11612,6 +11618,148 @@ class TestMixedExpandedDenominator0544(unittest.TestCase):
         out = h.register("chaos", spelling)
         self.assertEqual(out["version"], 2)
         self.assertEqual(out["falsifier"], spelling)
+
+
+class TestNonterminatingQuotient0614(unittest.TestCase):
+    # 06:14: a non-terminating quotient past the
+    # float range claims its exact rational. Before,
+    # 2e1000/6 never matched 1e1000/3, 1 over 3e-1000
+    # never matched either, dozen/percent composed on
+    # the denominator piece alone, and 1e1000 per
+    # dozen stayed spelled (probe: all 30 gate trials
+    # accepted on the 05:44 base, blocked member
+    # submitted); 1e400/3, 1e998/3, 1e400 per dozen,
+    # and 1e400 1/3 crashed normalization with
+    # OverflowError, and 1e-400/3 underflowed to 0.
+    # Now the reduced rational A e E / B claims as a
+    # sentinel token in the composition loop, so
+    # compositions rescale it exactly; within the
+    # float range the float skeleton stands.
+    H = "1" + "0" * 1000
+    FORMS = (
+        ("2e1000/6", "1e1000/3"),
+        ("1e1001/30", "1e1000/3"),
+        ("1/3e-1000", "1e1000/3"),
+        (H + "/3", "1e1000/3"),
+        ("1e1000/6", "5e999/3"),
+        ("1/" + "3" + "0" * 1000, "1e-1000/3"),
+        ("1/3e1000", "1e-1000/3"),
+        ("1e1000/3 dozen", "4e1000"),
+        ("1e1000/3%", "1e998/3"),
+        ("%1e1000/3", "1e998/3"),
+        ("1e1000/3 percent", "1e998/3"),
+        ("1e1000/3 per pair", "5e999/3"),
+        ("1e1000 per dozen", "25e998/3"),
+        ("1e1000/3 thousand", "1e1003/3"),
+        ("1e400/3", "2e400/6"),
+        ("1" + "0" * 400 + "/3", "1e400/3"),
+        ("1e400 per dozen", "25e398/3"),
+        ("0 1e400/3", "1e400/3"),
+        ("1e-400/3", "2e-400/6"),
+    )
+
+    def test_nonterminating_quotient_folds(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                b.claim("lane-c", f"seed-{spelling}",
+                        "struct")
+        # Boundary: within the float range the float
+        # skeleton already folded, as before.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-1/3", "struct")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-2/6", "struct")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-1e1000/3",
+                "struct-1e1000/3")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-2e1000/6",
+                    "struct-1/3e-1000")
+        b2 = BasinRegistry()
+        b2.claim("lane-4e1000", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-1e1000/3 dozen",
+                     "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-1e1000/3", "prism-2e1000/6"),
+                ("prism-1e1000/3", "prism-1/3e-1000"),
+                ("prism-4e1000", "prism-1e1000/3 dozen")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 1e1000/3",
+                 "margin > 2e1000/6"),
+                ("margin > 1e1000/3",
+                 "margin > 1/3e-1000"),
+                ("margin > 1e-1000/3",
+                 "margin > 1/" + "3" + "0" * 1000)):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-1e1000/3", "falsifier one")
+        h.record("box-1e1000/3", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-2e1000/6", "falsifier one")
+        self.assertEqual(
+            h.record("box-2e1000/6", "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-1e1000/3"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-1e1000/3",
+                        "phoenix-1/3e-1000"])
+
+    def test_distinct_values_and_lookalikes(self):
+        # Distinct values, joined letters, a signed
+        # denominator, a trailing remainder, and a
+        # non-terminating sum within the float range
+        # stay distinct; the tiny quotient is not 0.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-1e1000/3", "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-1e1000/7",
+                 "seed-1e1000-7"),
+                ("lane-c", "seed-2e1000/3",
+                 "seed-2e1000-3"),
+                ("lane-d", "seed-1e999/3",
+                 "seed-1e999-3"),
+                ("lane-e", "seed-1e1000/3x",
+                 "seed-1e1000-3x"),
+                ("lane-f", "seed-1/-3e1000",
+                 "seed-1-3e1000"),
+                ("lane-g", "seed-1e1000/3 and one",
+                 "seed-1e1000-3-and-1"),
+                ("lane-h", "seed-1e-400/3",
+                 "seed-1e-400-3")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm,
+                             msg=seed[:40])
+        # Distinct falsifier still allowed, stored
+        # verbatim: the quotient is not 1e1000.
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 1e1000/3")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > 1e1000")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"],
+                         "margin > 1e1000")
 
 
 if __name__ == "__main__":

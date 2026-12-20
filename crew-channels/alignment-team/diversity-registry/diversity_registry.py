@@ -4126,6 +4126,55 @@ def _canonical(value):
     past-999 quotients, and hex-float effective
     exponents past +-3999 still differ -- noted,
     not claimed fixed.
+
+    06:14 (Dec 20): a non-terminating quotient past
+    the float range canonicalizes. Earlier residuals
+    were checked first and skipped honestly, as at
+    05:44; a hex-float effective exponent past
+    +-3999 is exact but matching its plain expanded
+    spelling needs the bounded expansion capped at
+    04:44, and a compact dyadic identity would have
+    to re-claim every plain/scientific spelling of
+    the same value -- a separate redesign. A
+    non-terminating quotient needs no expansion: its
+    reduced rational A e E / B (B coprime to 10, A
+    coprime to B, common powers of ten in E) is one
+    exact compact reading. Before, the past-999
+    forms stayed piecewise (2e1000/6 never matched
+    1e1000/3, 1 over 3e-1000 never matched either,
+    dozen/percent composed on the denominator piece
+    alone, 1e1000 per dozen stayed spelled), the
+    in-range spellings past the float range crashed
+    normalization (1e400/3, 1e998/3, 1e400 per
+    dozen, and 1e400 1/3 raised OverflowError from
+    the float skeleton), and the tiny spellings
+    underflowed to a false 0 (1e-400/3, 1e-999/3)
+    (probe: all 30 gate trials accepted, blocked
+    member submitted). Now a non-terminating
+    quotient (or mixed sum, or per-count quotient)
+    whose magnitude is past the float range claims
+    its exact rational as a sentinel token in the
+    composition loop, so percent/scale/count/
+    per-count/fraction compositions rescale it
+    exactly with plain precedence (1e1000/3 dozen
+    is 4e1000, as 1/3 dozen = 4); a composition
+    landing back within the float range spells the
+    float skeleton the plain spelling claims, and
+    one landing terminating claims the decimal
+    sentinel. Within the float range the plain
+    fraction keeps its float skeleton exactly as
+    before (1/3, 1e308/3). Bounded: a canonical A
+    or B past 2000 digits, or both operand
+    exponents past 15 digits, stays piecewise.
+    Residual: a fraction remainder, squared
+    CJK/katakana romanization, dotted version
+    chains, the numeral reading of "mix" (1009),
+    standalone/scale-adjacent oh-for-zero,
+    Vai/runic homoglyphs, hex-float effective
+    exponents past +-3999, and a non-terminating
+    quotient or sum within the float range in
+    sentinel spelling still differ -- noted, not
+    claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -4749,6 +4798,278 @@ def _sci_rescaled(mantissa_text, exponent_text,
     return f"{stripped}e{shifted}".translate(_SCI_ENCODE)
 
 
+# Non-terminating quotients past the float range
+# (06:14 Dec 20). Earlier residuals were checked first
+# and skipped honestly, as at 05:44; a hex-float
+# effective exponent past +-3999 is exact but matching
+# its plain expanded spelling needs the bounded
+# expansion capped at 04:44, and a compact dyadic
+# identity would have to re-claim every plain and
+# scientific spelling of the same value -- a separate
+# redesign. A non-terminating quotient needs no
+# expansion: its reduced rational A e E / B (B coprime
+# to 10, A coprime to B, common powers of ten folded
+# into E) is one exact compact reading. Before, the
+# past-999 forms stayed piecewise (2e1000/6 never
+# matched 1e1000/3, 1 over 3e-1000 never matched
+# either, dozen/percent/per-pair composed on the
+# denominator piece alone, 1e1000 per dozen stayed
+# spelled), the in-range spellings past the float
+# range crashed normalization outright (1e400/3,
+# 1e998/3, 1e400 per dozen, 1e400 1/3 raised
+# OverflowError from the float skeleton), and the
+# tiny spellings underflowed to a false 0 (1e-400/3,
+# 1e-999/3). Now a non-terminating quotient whose
+# magnitude is past the float range claims its exact
+# rational as a sentinel token (slash sentinel-encoded
+# too, decoded at the end of _normalize_numbers), in
+# the composition loop, so percent/scale/count/
+# per-count/fraction compositions rescale it exactly
+# with plain precedence (1e1000/3 dozen = 4e1000, as
+# 1/3 dozen = 4); a composition landing back within
+# the float range spells the float skeleton the plain
+# spelling claims, and one landing terminating claims
+# the decimal sentinel. Within the float range the
+# plain fraction keeps its float skeleton exactly as
+# before (1/3, 1e308/3), so the vulgar-fraction
+# spelling still merges. Bounded: a canonical A or B
+# past 2000 digits, or both operand exponents past
+# 15 digits, stays piecewise. A non-terminating sum
+# or quotient within the float range in sentinel
+# spelling, a vulgar numerator, an in-range slash
+# chain, and a rational in denominator or
+# mixed-whole position stay distinct -- residual.
+_RAT_SENTINEL = (
+    r"([\ue010-\ue019]+)\ue01a"
+    r"(\ue01b?[\ue010-\ue019]+)\ue01c"
+    r"([\ue010-\ue019]+)")
+_RAT_SUFFIX = re.compile(
+    _RAT_SENTINEL
+    + r"(?:\s*([%\u066a\u2030\u2031])"
+      r"(?![0-9%\u066a\u2030\u2031])"
+      r"|[ \-](hundred|thousand|million|billion|trillion"
+      r"|quadrillion)(?![0-9a-z])"
+      r"|[ \-]*(percent|per[ \-]+cent|permille"
+      r"|per[ \-]+mille|permyriad|per[ \-]+myriad)s?"
+      r"(?![0-9a-z%\u066a\u2030\u2031])"
+      r"|[ \-]*(?:(?:parts?[ \-]*)?per[ \-]*"
+      r"(thousand|million|billion|trillion|quadrillion)s?"
+      r"|(ppt|ppm|ppb))"
+      r"(?![0-9a-z%\u066a\u2030\u2031]))")
+_RAT_PREFIX = re.compile(
+    r"(?<![0-9.])([%\u066a\u2030\u0609\u2031\u060a])\s*"
+    + _RAT_SENTINEL + r"(?![0-9a-z])(?!\.[0-9])")
+_RAT_COUNT = re.compile(
+    _RAT_SENTINEL + r"[ \-](" + _SCI_COUNT_UNIT
+    + r")(?![0-9a-z])")
+_RAT_PER_COUNT = re.compile(
+    _RAT_SENTINEL
+    + r"[ \-]*(?:parts?[ \-]*)?per[ \-]+("
+    + _SCI_COUNT_UNIT + r")(?![0-9a-z%\u066a\u2030\u2031])")
+_RAT_FRACTION = re.compile(
+    _RAT_SENTINEL
+    + r"\s*[/\u2044\u2215\u00f7]\s*([0-9]+)"
+    + r"(?![0-9a-z])(?!\.[0-9])")
+_RAT_ENCODE = {**_SCI_ENCODE, ord("/"): "\ue01c"}
+# A float skeleton a rational composition lands on,
+# sentinel-encoded so the scientific pass cannot
+# expand it into digits the plain spelling never
+# claims; decoded verbatim at the end.
+_FLOAT_ENCODE = str.maketrans(
+    {**{str(d): chr(0xE020 + d) for d in range(10)},
+     "e": "\ue02a", ".": "\ue02b",
+     "+": "\ue02c", "-": "\ue02d"})
+_FLOAT_DECODE = {chr(0xE020 + d): str(d) for d in range(10)}
+_FLOAT_DECODE.update({"\ue02a": "e", "\ue02b": ".",
+                      "\ue02c": "+", "\ue02d": "-"})
+
+
+def _rational_canonical(num_mantissa, num_exponent,
+                        den_mantissa, den_exponent):
+    """(A, E, B, magnitude) for the exact rational
+    num_mantissa * 10**num_exponent /
+    (den_mantissa * 10**den_exponent), reduced to
+    A e E / B with B coprime to 10 and A coprime to
+    B, or None when the value terminates, an operand
+    mantissa runs past 2000 digits, both exponents
+    run past 15 digits, or the canonical A or B runs
+    past 2000 digits. Magnitude is E + digits(A) -
+    digits(B), or None when E itself is huge."""
+    if len(num_mantissa) > 2000 \
+            or len(den_mantissa) > 2000:
+        return None
+    exponent0 = _exponent_difference(
+        num_exponent, den_exponent, 0)
+    if exponent0 is None:
+        return None
+    a, b = int(num_mantissa), int(den_mantissa)
+    if not a or not b:
+        return None
+    common = _gcd(a, b)
+    a //= common
+    b //= common
+
+    def strip(n, prime):
+        count = 0
+        while n % prime == 0:
+            n //= prime
+            count += 1
+        return count, n
+
+    a_twos, a = strip(a, 2)
+    a_fives, a = strip(a, 5)
+    b_twos, b = strip(b, 2)
+    b_fives, b = strip(b, 5)
+    if b == 1:
+        return None  # terminating: existing paths claim it
+    v_twos = a_twos - b_twos
+    v_fives = a_fives - b_fives
+    exponent = _shift_exponent(
+        exponent0, min(v_twos, v_fives))
+    if v_twos > v_fives:
+        a *= 2 ** (v_twos - v_fives)
+    elif v_fives > v_twos:
+        a *= 5 ** (v_fives - v_twos)
+    if len(str(a)) > 2000 or len(str(b)) > 2000:
+        return None
+    magnitude = (
+        None if len(exponent.lstrip("-")) > 4
+        else int(exponent) + len(str(a)) - len(str(b)))
+    return str(a), exponent, str(b), magnitude
+
+
+def _rational_claim(num_mantissa, num_exponent,
+                    den_mantissa, den_exponent):
+    """Sentinel rational token, or None when the
+    quotient terminates, is bounded out, or lands
+    within the float range (magnitude within +-308),
+    where the plain float skeleton is the identity."""
+    canon = _rational_canonical(
+        num_mantissa, num_exponent,
+        den_mantissa, den_exponent)
+    if canon is None:
+        return None
+    magnitude = canon[3]
+    if magnitude is not None and -308 <= magnitude <= 308:
+        return None
+    return f"{canon[0]}e{canon[1]}/{canon[2]}".translate(
+        _RAT_ENCODE)
+
+
+def _rat_rescaled(a_text, e_text, b_text,
+                  numerator, denominator, shift=0):
+    """Rational token times numerator/denominator *
+    10**shift, canonicalized: a rational sentinel, a
+    decimal sentinel when the result terminates, the
+    float skeleton when it lands within the float
+    range, or None when bounded out."""
+    a = int("".join(_SCI_DECODE[ch] for ch in a_text))
+    exponent = "".join(
+        _SCI_DECODE[ch] for ch in e_text)
+    b = int("".join(_SCI_DECODE[ch] for ch in b_text))
+    a *= numerator
+    b *= denominator
+    exponent = _shift_exponent(exponent, shift)
+    if len(str(a)) > 2000 or len(str(b)) > 2000:
+        return None
+    canon = _rational_canonical(
+        str(a), exponent, str(b), "0")
+    if canon is not None:
+        magnitude = canon[3]
+        if magnitude is not None \
+                and -308 <= magnitude <= 308:
+            return _value_skeleton(
+                Fraction(int(canon[0]), int(canon[2]))
+                * Fraction(10) ** int(canon[1])
+            ).translate(_FLOAT_ENCODE)
+        return f"{canon[0]}e{canon[1]}/{canon[2]}" \
+            .translate(_RAT_ENCODE)
+    # Terminating (or bounded): claim the exact
+    # decimal sentinel only when it really terminates.
+    common = _gcd(a, b)
+    a //= common
+    b //= common
+    rest, twos, fives = b, 0, 0
+    while rest % 2 == 0:
+        rest //= 2
+        twos += 1
+    while rest % 5 == 0:
+        rest //= 5
+        fives += 1
+    if rest != 1:
+        return None  # bounded out, stays piecewise
+    places = max(twos, fives)
+    mantissa = str(a * 2 ** (places - twos)
+                   * 5 ** (places - fives))
+    stripped = mantissa.rstrip("0")
+    shifted = _shift_exponent(
+        exponent, (len(mantissa) - len(stripped)) - places)
+    return f"{stripped}e{shifted}".translate(_SCI_ENCODE)
+
+
+def _rat_suffix_skeleton(match):
+    if _after_slash(match):
+        return match.group(0)
+    (a, exponent, b, sign, scale, word,
+     per_scale, abbrev) = match.groups()
+    if sign is not None:
+        delta = _SCI_SIGN_SHIFTS[sign]
+    elif scale is not None:
+        delta = _SCI_SCALE_SHIFTS[scale]
+    elif word is not None:
+        delta = (-4 if "myriad" in word
+                 else -3 if "mille" in word else -2)
+    else:
+        delta = -_SCI_SCALE_SHIFTS[per_scale or abbrev]
+    rescaled = _rat_rescaled(a, exponent, b, 1, 1, delta)
+    return match.group(0) if rescaled is None else rescaled
+
+
+def _rat_prefix_skeleton(match):
+    if _after_slash(match):
+        return match.group(0)
+    if match.group(1) in "%\u2030\u2031":
+        before = match.string[:match.start()].rstrip()
+        if before and (before[-1].isalnum()
+                       or before[-1] in "._)]}%\u2030\u2031") \
+                and not _PREFIX_PERCENT_TAIL.search(before):
+            return match.group(0)
+    rescaled = _rat_rescaled(
+        match.group(2), match.group(3), match.group(4),
+        1, 1, _SCI_SIGN_SHIFTS[match.group(1)])
+    return match.group(0) if rescaled is None else rescaled
+
+
+def _rat_count_skeleton(match):
+    if _after_slash(match):
+        return match.group(0)
+    rescaled = _rat_rescaled(
+        match.group(1), match.group(2), match.group(3),
+        _sci_count_value(match.group(4)), 1)
+    return match.group(0) if rescaled is None else rescaled
+
+
+def _rat_per_count_skeleton(match):
+    if _after_slash(match):
+        return match.group(0)
+    rescaled = _rat_rescaled(
+        match.group(1), match.group(2), match.group(3),
+        1, _sci_count_value(match.group(4)))
+    return match.group(0) if rescaled is None else rescaled
+
+
+def _rat_fraction_skeleton(match):
+    if _after_slash(match):
+        return match.group(0)
+    digits = match.group(4)
+    if len(digits) > 15 or not int(digits):
+        return match.group(0)
+    rescaled = _rat_rescaled(
+        match.group(1), match.group(2), match.group(3),
+        1, int(digits))
+    return match.group(0) if rescaled is None else rescaled
+
+
 def _sci_count_skeleton(match):
     if _after_slash(match):
         return match.group(0)
@@ -4760,10 +5081,20 @@ def _sci_count_skeleton(match):
 def _sci_per_count_skeleton(match):
     if _after_slash(match):
         return match.group(0)
+    unit = _sci_count_value(match.group(3))
     rescaled = _sci_rescaled(
-        match.group(1), match.group(2), 1,
-        _sci_count_value(match.group(3)))
-    return match.group(0) if rescaled is None else rescaled
+        match.group(1), match.group(2), 1, unit)
+    if rescaled is not None:
+        return rescaled
+    # 06:14: a non-terminating per-count quotient past
+    # the float range claims its exact rational.
+    mantissa = "".join(
+        _SCI_DECODE[ch] for ch in match.group(1))
+    exponent = "".join(
+        _SCI_DECODE[ch] for ch in match.group(2))
+    rational = _rational_claim(
+        mantissa, exponent, str(unit), "0")
+    return match.group(0) if rational is None else rational
 
 
 def _sci_fraction_skeleton(match):
@@ -4774,7 +5105,17 @@ def _sci_fraction_skeleton(match):
         return match.group(0)
     rescaled = _sci_rescaled(
         match.group(1), match.group(2), 1, int(digits))
-    return match.group(0) if rescaled is None else rescaled
+    if rescaled is not None:
+        return rescaled
+    # 06:14: a non-terminating sentinel quotient past
+    # the float range claims its exact rational.
+    mantissa = "".join(
+        _SCI_DECODE[ch] for ch in match.group(1))
+    exponent = "".join(
+        _SCI_DECODE[ch] for ch in match.group(2))
+    rational = _rational_claim(
+        mantissa, exponent, digits, "0")
+    return match.group(0) if rational is None else rational
 
 
 # Expanded-denominator fractions (05:14 Dec 20). The
@@ -4834,10 +5175,12 @@ def _operand_pattern(prefix):
     return (
         r"(?:(?P<" + prefix + r"_sent>" + _SCI_SENTINEL + r")"
         r"|(?P<" + prefix
-        + r"_sci>[0-9]+(?:\.[0-9]+)?e[+\-\u2212]?[0-9]+)"
+        + r"_sci>(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
+          r"e[+\-\u2212]?[0-9]+)"
         r"|(?P<" + prefix
         + r"_plain>[0-9]{1,3}(?:[ ,_'][0-9]{3})+"
-          r"(?:\.[0-9]+)?|[0-9]+(?:\.[0-9]+)?))")
+          r"(?:\.[0-9]+)?|[0-9]+(?:\.[0-9]+)?"
+          r"|\.[0-9]+))")
 
 
 _SCI_DENOMINATOR = re.compile(
@@ -4910,6 +5253,17 @@ def _sci_denominator_skeleton(match):
         rest //= 5
         fives += 1
     if rest != 1:
+        # 06:14: a non-terminating quotient past the
+        # float range claims its exact rational,
+        # whatever spelling the operands took (the
+        # in-range scientific/plain spellings crashed
+        # the float skeleton, the tiny ones underflowed
+        # to 0); within the float range it stays
+        # piecewise / plain exactly as before.
+        rational = _rational_claim(
+            num[0], num[1], den[0], den[1])
+        if rational is not None:
+            return rational
         # Non-terminating: piecewise, never the plain
         # fraction pass's float-underflow 0 -- but only
         # where the claim applies (an expanded/sentinel
@@ -5047,7 +5401,15 @@ def _sci_mixed_skeleton(match):
         rest //= 5
         fives += 1
     if rest != 1:
-        return match.group(0)  # non-terminating
+        # 06:14: a non-terminating mixed sum past the
+        # float range claims its exact rational (the
+        # plain spelling crashed the float skeleton);
+        # within the float range it stays piecewise.
+        rational = _rational_claim(
+            str(total.numerator), "0",
+            str(total.denominator), "0")
+        return match.group(0) if rational is None \
+            else rational
     places = max(twos, fives)
     mantissa = str(total.numerator
                    * 2 ** (places - twos)
@@ -5061,6 +5423,45 @@ def _sci_mixed_skeleton(match):
         # existing plain flow untouched.
         return match.group(0)
     return f"{stripped}e{exponent}".translate(_SCI_ENCODE)
+
+
+# Operand per-count quotient (06:14 Dec 20). A
+# sentinel numerator per count unit claimed since
+# 03:44, but a scientific/plain numerator past the
+# float range crashed the late per-count pass
+# (1e400 per dozen raised OverflowError). Claim the
+# exact rational in the composition loop when the
+# quotient is non-terminating past the float range;
+# terminating and in-range forms return untouched and
+# keep their existing plain flow exactly. Spacing
+# mirrors the plain per-count pass (joined forms fold
+# there); a sentinel numerator keeps the 03:44 flow.
+_OPERAND_PER_COUNT = re.compile(
+    r"(?<![0-9./\u2044\u2215\u00f7])(?<!\d[,_'])"
+    + _operand_pattern("p")
+    + r"[ \-_]*"
+      r"(?:parts?[ \-_]*)?per[ \-_]*(?P<p_unit>"
+      + _SCI_COUNT_UNIT + r")"
+      r"(?![0-9a-z%\u066a\u2030\u2031])")
+
+
+def _operand_per_count_skeleton(match):
+    if _after_slash(match):
+        return match.group(0)
+    groups = match.groupdict()
+    for kind in ("sent", "sci", "plain"):
+        text = groups[f"p_{kind}"]
+        if text is not None:
+            break
+    if kind == "sent":
+        return match.group(0)
+    operand = _operand_canonical(kind, text)
+    if operand is None:
+        return match.group(0)
+    rational = _rational_claim(
+        operand[0], operand[1],
+        str(_sci_count_value(groups["p_unit"])), "0")
+    return match.group(0) if rational is None else rational
 
 
 # One radix literal (01:14): 0x hex, 0b binary, 0o octal (prefix
@@ -7852,22 +8253,38 @@ def _normalize_numbers(text):
     # denominator claims its exact sum before the
     # denominator pass each round (see _SCI_MIXED),
     # so compositions apply to the sum.
+    # 06:14 Dec 20: a non-terminating quotient past
+    # the float range claims its exact rational
+    # sentinel (see _rational_claim), and the rational
+    # compositions rescale it in the same loop.
     for _ in range(8):
         folded = _SCI_FRACTION.sub(
             _sci_fraction_skeleton,
-            _SCI_COUNT.sub(
-                _sci_count_skeleton,
-                _SCI_PER_COUNT.sub(
-                    _sci_per_count_skeleton,
-                    _SCI_SUFFIX.sub(
-                        _sci_suffix_skeleton,
-                        _SCI_PREFIX.sub(
-                            _sci_prefix_skeleton,
-                            _SCI_DENOMINATOR.sub(
-                                _sci_denominator_skeleton,
-                                _SCI_MIXED.sub(
-                                    _sci_mixed_skeleton,
-                                    text)))))))
+            _RAT_FRACTION.sub(
+                _rat_fraction_skeleton,
+                _SCI_COUNT.sub(
+                    _sci_count_skeleton,
+                    _RAT_COUNT.sub(
+                        _rat_count_skeleton,
+                        _SCI_PER_COUNT.sub(
+                            _sci_per_count_skeleton,
+                            _RAT_PER_COUNT.sub(
+                                _rat_per_count_skeleton,
+                                _SCI_SUFFIX.sub(
+                                    _sci_suffix_skeleton,
+                                    _RAT_SUFFIX.sub(
+                                        _rat_suffix_skeleton,
+                                        _SCI_PREFIX.sub(
+                                            _sci_prefix_skeleton,
+                                            _RAT_PREFIX.sub(
+                                                _rat_prefix_skeleton,
+                                                _OPERAND_PER_COUNT.sub(
+                                                    _operand_per_count_skeleton,
+                                                    _SCI_DENOMINATOR.sub(
+                                                        _sci_denominator_skeleton,
+                                                        _SCI_MIXED.sub(
+                                                            _sci_mixed_skeleton,
+                                                            text)))))))))))))
         if folded == text:
             break
         text = folded
@@ -7985,7 +8402,17 @@ def _normalize_numbers(text):
             return _expand_scientific(mantissa, exponent)
         return spelled
 
-    return re.sub(r"[\ue010-\ue01b]+", _sci_decode, text)
+    # 06:14: spell the rational sentinel back out
+    # (A e E / B) before the scientific decode, so no
+    # sentinel ever reaches an identity key.
+    def _rat_decode(match):
+        parts = ["".join(_SCI_DECODE[ch] for ch in group)
+                 for group in match.groups()]
+        return f"{parts[0]}e{parts[1]}/{parts[2]}"
+
+    text = re.sub(_RAT_SENTINEL, _rat_decode, text)
+    text = re.sub(r"[\ue010-\ue01b]+", _sci_decode, text)
+    return "".join(_FLOAT_DECODE.get(ch, ch) for ch in text)
 
 
 def _norm(value, field):
