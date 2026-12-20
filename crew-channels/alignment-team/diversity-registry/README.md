@@ -1964,9 +1964,39 @@ were prose there are now enforced in code.
   terminating spelled fraction keeps its exact
   decimal (`half percent` = `0.005`), and a
   per-fraction divisor keeps its precedence
-  (`480 per one third` = 1440). A scale-word
-  numerator composed and a chained composition
-  after an in-range rescale stay distinct —
+  (`480 per one third` = 1440). A chained
+  composition after an in-range rescale stays
+  distinct — residual. (08:14 Dec 20 hardening) a
+  scale-word numerator composed canonicalizes:
+  earlier residuals checked first and skipped
+  honestly (as at 07:44), and the plain spelling
+  already claimed the rational token while digit
+  scale claimed `1 thousand` as 1000 only after
+  the composition loop, so the fraction folded to
+  the float skeleton first — before,
+  `1 thousand/3%` never matched `10/3`,
+  `1 hundred/3%` was not `1/3`,
+  `1 thousand/3 per pair` was not `500/3`,
+  `1 thousand/7 dozen` stayed piecewise, and
+  `1.5 thousand/7%` was not `15/7` — a blocked
+  member submitted under those status keys, and a
+  falsified falsifier retuned as the respelling —
+  now a digit/grouped/decimal coefficient plus a
+  scale-word tail over a denominator claims the
+  same rational sentinel token in the composition
+  loop, a denominator scale tail still binds the
+  denominator (`1 thousand/7 thousand` = `1/7`),
+  and a spelled or bare scale coefficient
+  (`one thousand/3%`, `thousand/3%`) claims
+  through the denominator pass running once more
+  after the number-words pass, so percent/
+  permille/per-scale/per-count/count/prefix
+  compositions rescale it exactly; an unconsumed
+  token decodes to the float skeleton the plain
+  spelling claims (`1 thousand/3` = `1000/3`), and
+  a terminating quotient keeps its exact decimal
+  (`1 thousand/2%` = 5). A chained composition
+  after an in-range rescale stays distinct —
   residual. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is

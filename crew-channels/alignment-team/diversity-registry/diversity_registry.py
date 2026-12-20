@@ -5721,6 +5721,82 @@ def _sci_mixed_skeleton(match):
         _SCI_ENCODE) + tail
 
 
+# Scale-word numerator quotient (08:14 Dec 20). The
+# plain quotient claimed the rational token since
+# 07:14 and the spelled fraction since 07:44, but a
+# scale-word numerator still folded piecewise: digit
+# scale claimed 1 thousand as 1000 only after the
+# composition loop, so the fraction folded to the
+# float skeleton first and a composition after it
+# rescaled the float (1 thousand/3% never matched
+# 10/3, 1 hundred/3% was not 1/3, 1 thousand/3 per
+# pair was not 500/3, 1 thousand/7 dozen stayed
+# piecewise, 1.5 thousand/7% was not 15/7; probe:
+# all 30 gate trials accepted, blocked member
+# submitted). Now a digit/grouped/decimal (or
+# ordinal-suffixed) coefficient plus a scale-word
+# tail over a denominator operand claims the same
+# rational token in the composition loop, the
+# numerator scale shifting its exponent exactly and
+# a denominator scale tail still binding the
+# denominator (1 thousand/7 thousand is 1/7, as in
+# the plain flow), so percent/permille/per-scale/
+# per-count/count/prefix/slash and a spelled
+# per-divisor rescale it exactly. A spelled or bare
+# scale coefficient (one thousand/3%, thousand/3%)
+# folds to the plain digits in the number-words
+# pass, so the denominator pass runs once more
+# after that pass (see _normalize_numbers). A
+# terminating quotient, a zero coefficient or
+# denominator, and a spelled/digit whole or
+# per-fraction divisor before it keep their plain
+# flow exactly; joined letters, a slash chain, and
+# a dotted tail stay piecewise. Bounded as at
+# 06:14: a canonical mantissa past 2000 digits
+# stays piecewise.
+_SCALE_NUMERATOR = re.compile(
+    r"(?<![0-9./\u2044\u2215\u00f7])(?<!\d[,_'])"
+    r"(?P<s_coef>[0-9]{1,3}(?:[ ,_'][0-9]{3})+"
+    r"(?:\.[0-9]+)?|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
+    r"(?:(?:st|nd|rd|th)(?:s|ly)?)?"
+    r"(?P<s_scale>" + _SCALE_TAIL + r")"
+    + r"\s*[/\u2044\u2215\u00f7]\s*"
+    + _operand_pattern("sd")
+    + r"(?![0-9a-z\ue010-\ue01b])(?!\.[0-9])"
+      r"(?![,_'][0-9])"
+      r"(?!\s*[/\u2044\u2215\u00f7]\s*"
+      r"(?:[0-9]|[\ue010-\ue019]))"
+    + r"(?P<sd_scale>" + _SCALE_TAIL + r")?")
+
+
+def _scale_numerator_skeleton(match):
+    if _preceded_by_numberish(match):
+        return match.group(0)
+    groups = match.groupdict()
+    coef = _operand_canonical("plain", groups["s_coef"])
+    if coef is None:
+        return match.group(0)  # zero, plain flow exact
+    for kind in ("sent", "sci", "plain"):
+        text = groups[f"sd_{kind}"]
+        if text is not None:
+            break
+    den = _operand_canonical(kind, text)
+    if den is None:
+        return match.group(0)  # zero denominator, as plain
+    num_exponent = _shift_exponent(
+        coef[1], _scale_tail_shift(groups["s_scale"]))
+    den_exponent = _shift_exponent(
+        den[1], _scale_tail_shift(groups.get("sd_scale")))
+    canon = _rational_canonical(
+        coef[0], num_exponent, den[0], den_exponent)
+    if canon is None:
+        # Terminating (or bounded): the plain flow
+        # claims it exactly, untouched.
+        return match.group(0)
+    return f"{canon[0]}e{canon[1]}/{canon[2]}" \
+        .translate(_RAT_ENCODE)
+
+
 # Operand per-count quotient (06:14 Dec 20). A
 # sentinel numerator per count unit claimed since
 # 03:44, but a scientific/plain numerator past the
@@ -8587,7 +8663,15 @@ def _normalize_numbers(text):
     # claims the same token, so its compositions
     # rescale exactly instead of rescaling the float
     # skeleton (1/3% is 1/300, 1/3 per pair is 1/6).
+    # 08:14 Dec 20: a scale-word numerator claims the
+    # same token first each round (see
+    # _SCALE_NUMERATOR), so 1 thousand/3% is 10/3
+    # exactly instead of digit scale claiming the
+    # numerator after the loop and the composition
+    # rescaling the float skeleton.
     for _ in range(8):
+        text = _SCALE_NUMERATOR.sub(
+            _scale_numerator_skeleton, text)
         folded = _SCI_FRACTION.sub(
             _sci_fraction_skeleton,
             _RAT_FRACTION.sub(
@@ -8648,7 +8732,18 @@ def _normalize_numbers(text):
     # skeleton, so a chained second composition
     # stays piecewise, as the plain spelling does
     # (one third percent dozen -- residual).
+    # 08:14 Dec 20: a spelled or bare scale
+    # coefficient folds to plain digits in the words
+    # pass (one thousand/3% -> 1000/3%, thousand/3%
+    # likewise), after the first composition loop,
+    # so the denominator pass runs once more here
+    # and claims that quotient token before the
+    # rational compositions rescale it; its
+    # whole/per-divisor guard keeps that plain
+    # precedence exactly.
     for _ in range(8):
+        text = _SCI_DENOMINATOR.sub(
+            _sci_denominator_skeleton, text)
         folded = _RAT_FRACTION.sub(
             _rat_fraction_skeleton,
             _RAT_COUNT.sub(
