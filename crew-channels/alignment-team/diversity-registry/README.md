@@ -2314,8 +2314,30 @@ were prose there are now enforced in code.
   stem (`dozens`, `thousands`), a denominator word
   (`hundredth`, `third`, `half`), a tab/underscore/comma
   join, a joined lookalike, a second sign, and a zero
-  divisor stay distinct. A composing tail after a percent
-  word, a per-fraction divisor with a scale-word
+  divisor stay distinct. (14:14 Dec 20 hardening) a composing
+  count/scale word after a percent/permille word canonicalizes
+  in the unsigned plain-digit divisor: it binds a standalone
+  rate-word value (`2 percent dozen` = 0.24,
+  `2 per cent dozen` = 0.24, `2 permille dozen` = 0.024) and
+  the word alone already claimed the divisor
+  (`480 per 2 percent` = 24000, `480 per 2 per cent` = 24000,
+  `480 per 2 permille` = 240000), but refusing the composing
+  word left the whole divisor piecewise — before,
+  `480 per 2 percent dozen` never matched 2000,
+  `480 per 2 per cent dozen` was not 2000,
+  `480 per 2 percent thousand` was not 24, and
+  `480 per 2 permille dozen` was not 20000 — a blocked member
+  submitted under those status keys, and a falsified falsifier
+  retuned as the respelling — now the composing chain (dozen
+  thousand, thousand dozen, hundred thousand) binds the
+  divisor exactly, joined by spaces/hyphens only, while a
+  plural/lookalike stem (`dozens`, `thousands`), a denominator
+  word (`hundredth`, `third`, `half`), a tab/underscore/comma
+  join, a joined lookalike, an attached sign, and a zero
+  divisor stay distinct; every other divisor form keeps the
+  word as percent of the quotient (`480 per two percent`
+  = 2.4, `480 per two per cent dozen` = 28.8), so a composing
+  tail there, a per-fraction divisor with a scale-word
   numerator, and a composing count-unit divisor percent
   tail stay distinct — residual. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
@@ -2373,6 +2395,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 599 tests.
+`python3 -m unittest discover -s tests -v` — 605 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

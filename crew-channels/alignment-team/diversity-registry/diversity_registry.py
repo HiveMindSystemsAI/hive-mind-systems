@@ -7563,18 +7563,54 @@ def _fold_number_words(text):
                 # (percentile, percentage, per
                 # center), an attached sign
                 # (percent%), a slash/dot tail,
-                # or a composing count/scale/
-                # denominator word after the
-                # word (percent dozen, percent
-                # thousand), which would rescale
-                # the quotient instead -- those
-                # keep their piecewise fold, and
-                # False blocks later branches
-                # from claiming a sub-phrase. A
+                # or a denominator word after
+                # the word -- those keep their
+                # piecewise fold, and False
+                # blocks later branches from
+                # claiming a sub-phrase. A
                 # percent word, a spaced sign, a
                 # chained per, and a plain
                 # remainder still follow the
                 # quotient.
+                # 14:14 Dec 20: a composing
+                # count/scale word after the
+                # word binds the divisor, as it
+                # binds a standalone rate-word
+                # value (2 percent dozen is
+                # 0.24, 2 per cent dozen is
+                # 0.24, 2 permille dozen is
+                # 0.024) and as a composing word
+                # after an attached sign binds
+                # it since 13:44 (480 per 2%
+                # dozen is 2000) -- refusing it
+                # left 480 per 2 percent dozen
+                # piecewise, never matching 2000
+                # (480 per 2 per cent dozen was
+                # not 2000, 480 per 2 percent
+                # thousand was not 24, 480 per
+                # 2 permille dozen was not
+                # 20000, 480 per 2 per mille
+                # dozen was not 20000; probe:
+                # all 36 gate trials accepted,
+                # blocked member submitted).
+                # Claim the composing chain
+                # (dozen thousand, thousand
+                # dozen, hundred thousand) into
+                # the divisor value, joined by
+                # spaces/hyphens only, as the
+                # sign tail claims it: a
+                # tab/underscore/comma join, a
+                # plural/lookalike stem
+                # (dozens, thousands, dozenx), a
+                # denominator word (hundredth,
+                # third, half), and an article
+                # (a dozen) stay distinct. Every
+                # other divisor form keeps the
+                # word as percent of the
+                # quotient (480 per two percent
+                # is 2.4, 480 per two per cent
+                # dozen is 28.8), so a composing
+                # tail there stays residual.
                 # 12:44 Dec 20: the permille /
                 # permyriad word after this
                 # divisor binds the same way, as
@@ -7607,12 +7643,17 @@ def _fold_number_words(text):
                 # lookalike (permill,
                 # permilleage, per million, per
                 # mill), an attached sign, a
-                # slash/dot tail, or a composing
-                # count/scale/denominator word
-                # after the word (permille
-                # dozen, per mille dozen,
-                # permyriad thousand) -- those
-                # keep their piecewise fold. A
+                # slash/dot tail, or a
+                # denominator word after the
+                # word -- those keep their
+                # piecewise fold; a composing
+                # count/scale chain after the
+                # word claims into the divisor
+                # since 14:14 (480 per 2
+                # permille dozen is 20000, 480
+                # per 2 per mille dozen is
+                # 20000, 480 per 2 permyriad
+                # dozen is 200000). A
                 # second rate word, a spaced
                 # sign, a chained per, and a
                 # plain remainder still follow
@@ -7621,10 +7662,12 @@ def _fold_number_words(text):
                 # tail stays residual, as after
                 # a per-cent tail.
                 # Returns (divisor 100 / 1000 /
-                # 10000, end past word, next
-                # token), False when a word is
-                # present but refused, or None
-                # when no word follows.
+                # 10000, end past word and any
+                # composing chain, next token,
+                # composing multiplier), False
+                # when a word is present but
+                # refused, or None when no word
+                # follows.
                 word_match = re.match(
                     r"[ \-]*(percent"
                     r"|per[ \-]+cent"
@@ -7651,15 +7694,66 @@ def _fold_number_words(text):
                     # / per-mille / per-myriad tail
                     # rides the protected-unit
                     # sentinel through this pass
-                    # (480 per 2 per cent dozen,
-                    # 480 per 2 per mille dozen);
-                    # it is a composing tail, not
-                    # a remainder.
+                    # when the divisor is not the
+                    # unsigned plain digit form
+                    # claimed here (14:14: that
+                    # form leaves the unit as a
+                    # token for the composing
+                    # chain below); it is a
+                    # composing tail, not a
+                    # remainder.
                     return False
                 while k < len(tokens) and \
                         tokens[k][1] < word_end:
                     k += 1
-                if k < len(tokens):
+                # 14:14: claim a composing
+                # count/scale chain after the
+                # word (see above), exactly as
+                # percent_sign_tail claims it
+                # after a sign; a composing word
+                # that is not claimed -- wrong
+                # join, lookalike stem, or
+                # denominator word -- refuses
+                # the word, keeping the existing
+                # piecewise fold.
+                multiplier, kk, pos = 1, k, word_end
+                while kk < len(tokens):
+                    gap = text[pos:tokens[kk][1]]
+                    if re.fullmatch(r"[ \-]+",
+                                    gap) is None:
+                        break
+                    unit = count_unit(kk)
+                    if unit is not None and all(
+                            re.fullmatch(
+                                r"[ \-]+",
+                                text[tokens[m][2]:
+                                     tokens[m + 1][1]])
+                            is not None
+                            or (tokens[m][0]
+                                == "baker"
+                                and tokens[m + 1][0]
+                                == "s"
+                                and text[tokens[m][2]:
+                                         tokens[m + 1]
+                                         [1]]
+                                in ("'", "\u2019"))
+                            for m in range(
+                                kk, unit[1] - 1)):
+                        multiplier *= unit[0]
+                        kk = unit[1]
+                    elif word(kk) == "hundred" \
+                            or word(kk) \
+                            in _NUMBER_SCALES:
+                        multiplier *= (
+                            100 if word(kk)
+                            == "hundred"
+                            else _NUMBER_SCALES[
+                                word(kk)])
+                        kk += 1
+                    else:
+                        break
+                    pos = tokens[kk - 1][2]
+                if multiplier == 1 and k < len(tokens):
                     gap = text[word_end:tokens[k][1]]
                     if gap and not gap.strip(
                             " \t\r\n-_"):
@@ -7680,10 +7774,10 @@ def _fold_number_words(text):
                             return False
                 rate_word = word_match.group(1)
                 if "mille" in rate_word:
-                    return (1000, word_end, k)
+                    return (1000, pos, kk, multiplier)
                 if "myriad" in rate_word:
-                    return (10000, word_end, k)
-                return (100, word_end, k)
+                    return (10000, pos, kk, multiplier)
+                return (100, pos, kk, multiplier)
 
             def ordinal_coeff_divisor(coeff, k,
                                       coeff_end):
@@ -8442,6 +8536,7 @@ def _fold_number_words(text):
                                     Fraction(re.sub(
                                         r"[ ,_']", "",
                                         plain.group(1)))
+                                    * word_claim[3]
                                     / word_claim[0],
                                     word_claim[2],
                                     word_claim[1])
@@ -9549,8 +9644,30 @@ def _normalize_numbers(text):
                     r"[0-9a-z/.,+\- ]*$",
                     before)):
             return match.group(0)
-        if not match.group("tail").startswith(
-                ("per ", "per-", "parts")) and re.search(
+        # 14:14: a per-cent / per-mille /
+        # per-myriad tail inside an unsigned
+        # plain-digit per divisor (480 per 2
+        # per cent dozen) binds its composing
+        # unit to the divisor in the words
+        # pass, like the percent spelling;
+        # protecting it rescaled the quotient
+        # instead and hid the unit from the
+        # divisor claim. Other divisor forms
+        # keep the protection (480 per two
+        # per cent dozen is 28.8, percent of
+        # the quotient composed), as do
+        # per-count / per-scale numerator
+        # tails (one third per pair dozen).
+        rate_tail = re.fullmatch(
+            r"per[ \-]+(?:cent|mille|myriad)s?",
+            match.group("tail")) is not None \
+            and re.search(
+                r"\bper[ \-]+\.?[0-9]"
+                r"[0-9 ,._']*$", before) is not None
+        if (rate_tail or not match.group(
+                "tail").startswith(
+                ("per ", "per-", "parts"))) \
+                and re.search(
                 r"\bper[ \-]+"
                 r"(?!(?:pair|dozen|gross|score|century"
                 r"|myriad|thousand|million|billion"

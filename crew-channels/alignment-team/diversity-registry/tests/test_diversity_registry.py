@@ -13666,13 +13666,13 @@ class TestPerPercentWord1214(unittest.TestCase):
                  "seed-480-per-0"),
                 ("lane-j",
                  "seed-480 per 2 percent dozen",
-                 "seed-480-per-0-02-12"),
+                 "seed-2000"),
                 ("lane-k",
                  "seed-480 per 2 per cent dozen",
-                 "seed-480-per-0-24"),
+                 "seed-2000"),
                 ("lane-l",
                  "seed-480 per 2 percent thousand",
-                 "seed-480-per-0-02-thousand"),
+                 "seed-24"),
                 ("lane-m",
                  "seed-480 per 2 percent hundredth",
                  "seed-480-per-0-02-100"),
@@ -13880,13 +13880,13 @@ class TestPerPermilleWord1244(unittest.TestCase):
                  "seed-480-per-0"),
                 ("lane-k",
                  "seed-480 per 2 permille dozen",
-                 "seed-480-per-0-002-12"),
+                 "seed-20000"),
                 ("lane-l",
                  "seed-480 per 2 per mille dozen",
-                 "seed-480-per-0-024"),
+                 "seed-20000"),
                 ("lane-m",
                  "seed-480 per 2 permille thousand",
-                 "seed-480-per-0-002-thousand"),
+                 "seed-240"),
                 ("lane-n",
                  "seed-480 per 2 permille hundredth",
                  "seed-480-per-0-002-100"),
@@ -13900,10 +13900,10 @@ class TestPerPermilleWord1244(unittest.TestCase):
                  "seed-480-per-2"),
                 ("lane-s",
                  "seed-480 per 2 permyriad dozen",
-                 "seed-480-per-0-0002-12"),
+                 "seed-200000"),
                 ("lane-t",
                  "seed-480 per 2 per myriad dozen",
-                 "seed-480-per-0-0024"),
+                 "seed-200000"),
                 ("lane-u",
                  "seed-480 per 1 thousand/3",
                  "seed-480-per-333-3333333333333"),
@@ -14119,7 +14119,7 @@ class TestChainedPerRateTail1314(unittest.TestCase):
                  "seed-2-cent-per-2"),
                 ("lane-n",
                  "seed-480 per 2 per cent dozen",
-                 "seed-480-per-0-24"),
+                 "seed-2000"),
                 ("lane-o",
                  "seed-480 per 2 per cent per 1,000",
                  "seed-24000-per-1000"),
@@ -14360,10 +14360,10 @@ class TestPerComposingAfterSign1344(unittest.TestCase):
                  "seed-480-per-0-12"),
                 ("lane-q",
                  "seed-480 per 2 percent dozen",
-                 "seed-480-per-0-02-12"),
+                 "seed-2000"),
                 ("lane-r",
                  "seed-480 per 2 per cent dozen",
-                 "seed-480-per-0-24"),
+                 "seed-2000"),
                 ("lane-s",
                  "seed-480 per 1 thousand/3",
                  "seed-480-per-333-3333333333333"),
@@ -14377,6 +14377,233 @@ class TestPerComposingAfterSign1344(unittest.TestCase):
         h.register("chaos", "margin > 12")
         h.record("chaos", "falsified")
         out = h.register("chaos", "margin > 13")
+        self.assertEqual(out["version"], 2)
+
+
+class TestPerComposingAfterPercentWord1414(unittest.TestCase):
+    # 14:14: a composing count/scale word after a
+    # percent/permille word binds the unsigned
+    # plain-digit per divisor, as it binds a
+    # standalone rate-word value (2 percent dozen
+    # is 0.24, 2 per cent dozen is 0.24, 2
+    # permille dozen is 0.024) and as the word
+    # alone already claimed the divisor (480 per
+    # 2 percent is 24000, 480 per 2 per cent is
+    # 24000, 480 per 2 permille is 240000), but
+    # refusing the composing word left the whole
+    # divisor piecewise: 480 per 2 percent dozen
+    # never matched 2000, 480 per 2 per cent
+    # dozen was not 2000, 480 per 2 percent
+    # thousand was not 24, and 480 per 2 permille
+    # dozen was not 20000 (probe: all 36 gate
+    # trials accepted on the 13:44 base, blocked
+    # member submitted).
+    FORMS = (
+        ("480 per 2 percent dozen", "2000"),
+        ("480 per 2 per cent dozen", "2000"),
+        ("480 per 2 percent thousand", "24"),
+        ("480 per 2 per cent thousand", "24"),
+        ("480 per 2 permille dozen", "20000"),
+        ("480 per 2 per mille dozen", "20000"),
+        ("480 per 2 permyriad dozen", "200000"),
+        ("480 per 2 per myriad dozen", "200000"),
+        ("480 per 2.5 percent dozen", "1600"),
+        ("480 per 1,000 percent dozen", "4"),
+        ("480 per 1 000 percent dozen", "4"),
+        ("480 per .5 percent dozen", "8000"),
+        ("480 per 24 percent dozen",
+         "166.66666666666666"),
+        ("480 per 2 percent gross",
+         "166.66666666666666"),
+        ("480 per 2 percent small gross",
+         "166.66666666666666"),
+        ("480 per 2 per cent small gross",
+         "166.66666666666666"),
+        ("480 per 2 percent baker's dozen",
+         "1846.1538461538462"),
+        ("480 per 2 per cent baker's dozen",
+         "1846.1538461538462"),
+        ("480 per 2 percent score", "1200"),
+        ("480 per 2 percent pair", "12000"),
+        ("480 per 2 percent century", "240"),
+        ("480 per 2 percent myriad", "2.4"),
+        ("480 per 2 percent hundred", "240"),
+        ("480 per 2 percent million", "0.024"),
+        ("480 per 2 percent dozen dozen",
+         "166.66666666666666"),
+        ("480 per 2 per cent dozen dozen",
+         "166.66666666666666"),
+        ("480 per 2 percent dozen thousand", "2"),
+        ("480 per 2 per cent dozen thousand", "2"),
+        ("480 per 2 percent thousand dozen", "2"),
+        ("480 per 2 percent hundred thousand", "0.24"),
+        ("480 per 2 percent-dozen", "2000"),
+        ("480 per 2 percent dozen-dozen",
+         "166.66666666666666"),
+        ("480 per 2-percent dozen", "2000"),
+        ("480 per 2 percents dozen", "2000"),
+        ("480 per 2 per cents dozen", "2000"),
+        ("480 per 2 percent dozen eggs", "2000 eggs"),
+        ("480 per 2 per cent dozen eggs", "2000 eggs"),
+        ("480 per 2 percent dozen and one",
+         "2000 and one"),
+        ("four hundred eighty per 2 percent dozen",
+         "2000"),
+        ("480 per 2 percent dozen per two", "1000"),
+        ("480 per 2 per cent dozen per two", "1000"),
+        ("480 per 2 percent dozen percent", "20"),
+        ("480 per 2 per cent dozen percent", "20"),
+    )
+
+    def test_composing_after_percent_word_folds(self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    f"struct-{plain}")
+            with self.assertRaises(
+                    ValueError, msg=spelling[:40]):
+                b.claim("lane-z", f"seed-{spelling}",
+                        f"struct-{spelling}")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-2000", "struct-2000")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c",
+                    "seed-480 per 2 percent dozen",
+                    "struct-480 per 2 percent dozen")
+        b2 = BasinRegistry()
+        b2.claim("lane-2000", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-480 per 2 per cent dozen",
+                     "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-2000",
+                 "prism-480 per 2 percent dozen"),
+                ("prism-2000",
+                 "prism-480 per 2 per cent dozen"),
+                ("prism-24",
+                 "prism-480 per 2 percent thousand"),
+                ("prism-20000",
+                 "prism-480 per 2 permille dozen")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 2000",
+                 "margin > 480 per 2 percent dozen"),
+                ("margin > 2000",
+                 "margin > 480 per 2 per cent dozen"),
+                ("margin > 24",
+                 "margin > 480 per 2 percent "
+                 "thousand"),
+                ("margin > 20000",
+                 "margin > 480 per 2 permille "
+                 "dozen")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-2000", "falsifier one")
+        h.record("box-2000", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-480 per 2 percent dozen",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-480 per 2 percent dozen",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-2000"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-2000",
+                 "phoenix-480 per 2 per cent dozen"])
+
+    def test_distinct_values_and_lookalikes(self):
+        # Distinct values, plural/lookalike stems, a
+        # denominator word after the word, a
+        # tab/underscore/comma join, a joined
+        # lookalike, an attached sign, and a zero
+        # divisor stay distinct; a spelled/signed/
+        # fraction percent-word composing tail
+        # (percent of the quotient there), a
+        # per-fraction divisor with a scale-word
+        # numerator, and a composing count-unit
+        # divisor percent tail keep their piecewise
+        # fold (residual, not claimed).
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-2000", "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-2001", "seed-2001"),
+                ("lane-c",
+                 "seed-480 per 3 percent dozen",
+                 "seed-1333-3333333333333"),
+                ("lane-d",
+                 "seed-480 per 2 percent dozens",
+                 "seed-480-per-0-02-dozens"),
+                ("lane-e",
+                 "seed-480 per 2 percent thousands",
+                 "seed-480-per-0-02-thousands"),
+                ("lane-f",
+                 "seed-480 per 2 percent dozenx",
+                 "seed-480-per-0-02-dozenx"),
+                ("lane-g",
+                 "seed-480 per 2 percent hundredish",
+                 "seed-480-per-0-02-hundredish"),
+                ("lane-h",
+                 "seed-480 per 2 percent hundredth",
+                 "seed-480-per-0-02-100"),
+                ("lane-i",
+                 "seed-480 per 2 percent third",
+                 "seed-480-per-0-02-3"),
+                ("lane-j",
+                 "seed-480 per 2 percent half",
+                 "seed-480-per-0-02-0-5"),
+                ("lane-k",
+                 "seed-480 per 2 percent\tdozen",
+                 "seed-480-per-0-02-12"),
+                ("lane-l",
+                 "seed-480 per 2 percent_dozen",
+                 "seed-480-per-0-02-12"),
+                ("lane-m",
+                 "seed-480 per 2 percent, dozen",
+                 "seed-24000-12"),
+                ("lane-n",
+                 "seed-480 per 2 percentdozen",
+                 "seed-480-per-2-percentdozen"),
+                ("lane-o",
+                 "seed-480 per 2 percent% dozen",
+                 "seed-480-per-2-percent-12"),
+                ("lane-p",
+                 "seed-480 per 0 percent dozen",
+                 "seed-480-per-0-12"),
+                ("lane-q",
+                 "seed-480 per two percent dozen",
+                 "seed-2-4-12"),
+                ("lane-r",
+                 "seed-480 per 1 thousand/3",
+                 "seed-480-per-333-3333333333333"),
+                ("lane-s",
+                 "seed-480 per dozen dozen%",
+                 "seed-4-8")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 2000")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > 2001")
         self.assertEqual(out["version"], 2)
 
 
