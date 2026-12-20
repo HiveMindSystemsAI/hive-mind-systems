@@ -1309,6 +1309,35 @@ were prose there are now enforced in code.
   second count phrase (`four score and 7/2 dozen` =
   122). A fraction remainder and a thousands-grouped
   digit remainder stay distinct — residual.
+  (20:14 Dec 19 hardening) A tight thousands-grouped
+  digit remainder folds to its exact sum: `1,000`
+  folded alone to 1000 and a plain digit remainder
+  added (`a dozen and 1000` = 1012), while `a dozen
+  and 1,000` folded piecewise to `12-and-1000` and
+  `four score and 1,000` to `80-and-1000`, with a sign
+  dropped (`minus`/`plus a dozen and 1,000` both to
+  `12-and-1000`) — `prism-a dozen and 1,000` was a
+  different identity from `prism-1012` and a blocked
+  member submitted under that status key, and a
+  falsified `margin > 1012` retuned as `> a dozen and
+  1,000` — now a count phrase plus `and` plus a tight
+  thousands-grouped digit number (comma, underscore,
+  or apostrophe groups, mixed separators, optional
+  decimal tail) adds exactly (`a dozen and 1,000` =
+  1012, `four score and 1,000` = 1080, `minus a dozen
+  and 1,000` = -1012, `a dozen and 1,000.5` = 1012.5),
+  and the sum flows through the numeric passes (`a
+  dozen and 1,000 percent` = 10.12, `a dozen and 1,000
+  per pair` = 506), while distinct values and
+  lookalikes (`a dozen and 2,000`, a comma list,
+  malformed groups `1,00`/`1,0000`, a curly
+  apostrophe, `1,000th`, `1,000/2`, a double sign, a
+  scale/denominator/point tail) stay distinct; a
+  space-grouped remainder keeps the
+  grouping-of-the-sum reading (`a dozen and 1 000` =
+  13000) and a grouped digit coefficient (`and 1,000
+  dozen`) stays piecewise. A fraction remainder stays
+  distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -1365,6 +1394,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 383 tests.
+`python3 -m unittest discover -s tests -v` — 389 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

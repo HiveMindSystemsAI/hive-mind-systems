@@ -3170,6 +3170,79 @@ def _canonical(value):
     oh-for-zero, ordinal plurals/adverbs,
     and Vai/runic homoglyphs still differ
     -- noted, not claimed fixed.
+
+    20:14 (Dec 19): a tight thousands-
+    grouped digit remainder folds to its
+    exact sum. 1,000 folded alone to 1000
+    (comma, underscore, space, apostrophe),
+    a plain digit remainder added (a dozen
+    and 1000 = 1012), and a decimal
+    remainder added (four score and 1007.5
+    = 1087.5), but "a dozen and 1,000"
+    folded piecewise to 12-and-1000, "four
+    score and 1,000" to 80-and-1000, and a
+    sign was dropped (minus/plus a dozen
+    and 1,000 both to 12-and-1000) (probe:
+    all 30 gate trials accepted): a status
+    key "prism-a dozen and 1,000" never
+    matched member "prism-1012" and the
+    blocked member submitted; seed/struct
+    spelled that way duplicated seed-1012/
+    struct-1012; a lane claimed twice; a
+    falsified "margin > 1012" retuned as
+    "> a dozen and 1,000" (fingerprint
+    "margin>12and1000"); a grouped twin
+    split the tie streak; "phoenix-1012"
+    plus its twin took two blind seats
+    (same for four score and 1,000 = 1080,
+    two dozen and 1,000 = 1024, minus a
+    dozen and 1,000 = -1012, and a dozen
+    and 1,000.5 = 1012.5). Now a count
+    phrase plus "and" plus a tight
+    thousands-grouped digit number (comma,
+    underscore, or apostrophe groups, mixed
+    separators, optional decimal tail) adds
+    exactly (a dozen and 1,000 = 1012, four
+    score and 1,000 = 1080, a dozen and
+    12,345 = 12357, a dozen and 1,000 and
+    a half = 1012.5), signed through a sign
+    on the whole head phrase, and the sum
+    flows through the numeric passes (a
+    dozen and 1,000 percent = 10.12, a
+    dozen and 1,000 per pair = 506).
+    Distinct values (a dozen and 2,000,
+    > 1012 vs > -1012 in the fingerprint)
+    stay distinct, and lookalikes stay
+    piecewise: a comma list (a dozen, and
+    1,000), malformed groups (1,00,
+    1,0000), a curly apostrophe, an
+    ordinal/plural tail (1,000th, 1,000s),
+    a slash or dotted tail (1,000/2,
+    1,000.5.5), a sign inside the
+    remainder, a double sign, a bare per,
+    and a scale/denominator/point tail the
+    remainder did not consume (1,000
+    hundred, 1,000 quarters, 1,000 point
+    five); a count unit after the grouped
+    digits stays a grouped digit
+    coefficient (a dozen and 1,000 dozen =
+    12-and-1000-12, which does not fold
+    standalone either). Residual: a
+    fraction remainder (a dozen and a half
+    -- 12.5 or 18, no one exact reading),
+    a space-grouped digit remainder (a
+    dozen and 1 000 keeps the grouping-of-
+    the-sum reading, 13000), a grouped
+    digit coefficient (and 1,000 dozen),
+    crossed P, squared second screen,
+    squared CJK/katakana, prefix Arabic
+    percent, hex floats (0x1.8p1),
+    exponents past 999, dotted version
+    chains, the numeral reading of "mix"
+    (1009), a bare scale word, oh-for-zero,
+    ordinal plurals/adverbs, and Vai/runic
+    homoglyphs still differ -- noted, not
+    claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -3927,10 +4000,15 @@ def _fold_number_words(text):
         # a fraction phrase (four score and seven
         # quarters / and 7 quarters), a digit scale phrase
         # (four score and 7 thousand), a digit ordinal
-        # (four score and 7th), a thousands-grouped
-        # digit remainder (a dozen and 1,000), and a
-        # grouped digit coefficient (and 1,000 dozen,
-        # which does not fold standalone either).
+        # (four score and 7th), and a grouped digit
+        # coefficient (and 1,000 dozen, which does
+        # not fold standalone either). A tight
+        # thousands-grouped digit remainder (a
+        # dozen and 1,000 = 1012) is claimed by
+        # the digit-remainder branch below (20:14);
+        # a space-grouped remainder (a dozen and
+        # 1 000 = 13000, grouping of the sum) is
+        # not.
         if word(k) != "and" or k == 0:
             return None
         if not joined(k - 1, k + 1):
@@ -4094,9 +4172,29 @@ def _fold_number_words(text):
                         m, end)
             # Digit remainder (08:44): digits right
             # after the "and", with the same joining.
+            # Thousands-grouped digit remainder
+            # (20:14): a tight grouped form (1,000 /
+            # 1_000 / 1'000, mixed separators, decimal
+            # tail 1,000.5) adds exactly, like 1,000
+            # alone and a plain digit remainder (a
+            # dozen and 1000 = 1012); a dozen and
+            # 1,000 = 1012, signed through the head
+            # phrase. A space-grouped form is not
+            # claimed here: a dozen and 1 000 keeps
+            # the grouping-of-the-sum reading (13
+            # 000 = 13000). Malformed groups (1,00,
+            # 1,0000), a count unit / scale /
+            # denominator / point tail, and an
+            # ordinal/plural/exponent tail stay
+            # piecewise via the tail checks below,
+            # as before; a grouped digit coefficient
+            # (and 1,000 dozen) does not fold
+            # standalone either and stays residual.
             match = re.match(
                 r"(?:\s+|[-_])"
-                r"([0-9]+(?:\.[0-9]+)?|\.[0-9]+)",
+                r"([0-9]{1,3}(?:[,_'][0-9]{3})+"
+                r"(?:\.[0-9]+)?"
+                r"|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)",
                 text[tokens[k][2]:])
             if match is None:
                 return None
@@ -4108,7 +4206,8 @@ def _fold_number_words(text):
                     or tail[:1] in ("/", "\u2044",
                                      "\u2215", "\u00f7"):
                 return None
-            value, m = Fraction(match.group(1)), k + 1
+            value, m = Fraction(re.sub(
+                r"[,_']", "", match.group(1))), k + 1
             # A following count unit / denominator /
             # scale word / point makes the digits a
             # coefficient or decimal head, not a plain
