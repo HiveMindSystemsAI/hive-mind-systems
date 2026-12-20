@@ -182,9 +182,12 @@ _CONFUSABLES.update(
 # word it renders, the same skeleton NFKC already gives the
 # HV..WC forms; _normalize_numbers then treats 5.1/22.2 as
 # numbers. Distinct words (FREE vs OK) stay distinct. Squared
-# second screen (no plain-text spelling), squared
-# CJK/katakana, and parenthesized letters stay distinct --
-# residual, noted not claimed fixed. Crossed P joins this
+# CJK/katakana and parenthesized letters stay distinct --
+# residual, noted not claimed fixed. Squared second screen
+# joins this table at 02:14 Dec 20: its glyph spells
+# "2nd SCR", so it folds to "2nd-scr" (the ordinal pass then
+# gives "2-scr", one identity with "second-scr"; the full
+# word "second-screen" stays distinct). Crossed P joins this
 # table at 01:44 Dec 20: fail-closed, the letter it renders
 # is P (the slash is the no-parking mark, kept distinct as
 # the words "no parking"), the same skeleton the negative
@@ -197,7 +200,8 @@ _CONFUSABLES.update({
     0x1F194: "id", 0x1F195: "new", 0x1F196: "ng",
     0x1F197: "ok", 0x1F198: "sos", 0x1F199: "up",
     0x1F19A: "vs",
-    0x1F19B: "3d", 0x1F19D: "2k", 0x1F19E: "4k", 0x1F19F: "8k",
+    0x1F19B: "3d", 0x1F19C: "2nd-scr",
+    0x1F19D: "2k", 0x1F19E: "4k", 0x1F19F: "8k",
     0x1F1A0: "5.1", 0x1F1A1: "7.1", 0x1F1A2: "22.2",
     0x1F1A3: "60p", 0x1F1A4: "120p", 0x1F1A5: "d",
     0x1F1A6: "hc", 0x1F1A7: "hdr", 0x1F1A8: "hi-res",

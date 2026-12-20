@@ -1622,6 +1622,23 @@ were prose there are now enforced in code.
   `p`), the words `no parking`, and squared
   second screen stay distinct. A fraction
   remainder stays distinct — residual.
+  (02:14 Dec 20 hardening) Squared second screen
+  folds to the text its glyph spells: the
+  multi-letter squared words folded since 22:44
+  and crossed P since 01:44, but squared second
+  screen (U+1F19C, glyph `2nd SCR`) was skipped
+  in the table and vanished as category So
+  (`prism-` + it normalized to `prism`, never
+  `prism-2-scr`) — a blocked member submitted
+  under that status key, and a falsified
+  `margin > 2-scr` retuned as `> ` + it — now it
+  folds to `2nd-scr`, so the ordinal pass gives
+  `2-scr`, one identity with `second-scr`/
+  `2nd-scr` standalone, joined, and in
+  falsifiers; the full word `second-screen`
+  (`2-screen`), bare `scr`, and neighboring
+  broadcast forms `3d`/`2k` stay distinct. A
+  fraction remainder stays distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -1678,6 +1695,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 455 tests.
+`python3 -m unittest discover -s tests -v` — 461 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

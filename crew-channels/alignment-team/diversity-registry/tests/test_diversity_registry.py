@@ -1756,12 +1756,12 @@ class TestSquaredWords2244(unittest.TestCase):
         out = b.claim("lane-c", "seed-" + self.OK, "struct")
         self.assertEqual(out["seed_family"], "seed-ok")
         # Crossed P folds to p since 01:44 Dec 20;
-        # squared second screen is not folded
-        # (residual): it stays a vanishing identity.
+        # squared second screen folds to 2-scr since
+        # 02:14 Dec 20 (its glyph spells "2nd SCR").
         out = b.claim("lane-d", "seed-\U0001f18a", "struct")
         self.assertEqual(out["seed_family"], "seed-p")
         out = b.claim("lane-e", "seed-\U0001f19c", "struct")
-        self.assertEqual(out["seed_family"], "seed")
+        self.assertEqual(out["seed_family"], "seed-2-scr")
         # Distinct falsifier still allowed, stored verbatim.
         h = HypothesisRegistry()
         h.register("chaos", "free > 0")
@@ -10529,8 +10529,8 @@ class TestCrossedP0144(unittest.TestCase):
 
     def test_distinct_letters_and_residuals(self):
         # Distinct letters, the words "no parking",
-        # and squared second screen (residual,
-        # vanishing) stay distinct from p.
+        # and squared second screen (2-scr since
+        # 02:14 Dec 20) stay distinct from p.
         b = BasinRegistry()
         b.claim("lane-a", "seed-p", "struct-a")
         for lane, seed, norm in (
@@ -10539,9 +10539,98 @@ class TestCrossedP0144(unittest.TestCase):
                 ("lane-d", "seed-qrism", "seed-qrism"),
                 ("lane-e", "seed-no-parking",
                  "seed-no-parking"),
-                ("lane-f", "seed-\U0001f19c", "seed"),
+                ("lane-f", "seed-\U0001f19c", "seed-2-scr"),
                 ("lane-g", "seed-pp", "seed-pp"),
                 ("lane-h", "seed-bark", "seed-bark")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm,
+                             msg=seed)
+
+
+class TestSquaredSecondScreen0214(unittest.TestCase):
+    """02:14 Dec 20: squared second screen folds to 2-scr.
+
+    The multi-letter squared words folded since 22:44
+    and crossed P since 01:44, but squared second
+    screen (U+1F19C, glyph "2nd SCR") was skipped in
+    the table and vanished as category So: "prism-" +
+    it normalized to "prism", never "prism-2-scr"
+    (probe: all 30 gate trials accepted on the
+    01:44 base, blocked member submitted).
+    """
+
+    SS = "\U0001f19c"  # squared second screen
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-2-scr", "struct-2-scr")
+        with self.assertRaises(ValueError):
+            b.claim("lane-z", "seed-" + self.SS,
+                    "struct-" + self.SS)
+        b2 = BasinRegistry()
+        b2.claim("lane-prism-2-scr", "s1", "st1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-prism-" + self.SS, "s2", "st2")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-2-scr", "prism-" + self.SS),
+                ("prism-second-scr", "prism-" + self.SS),
+                ("2-scr", self.SS),
+                ("prism-2nd-scr", "prism-" + self.SS)):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("2-scr > 0", self.SS + " > 0"),
+                ("margin > 2-scr", "margin > " + self.SS),
+                ("second-scr > 0", self.SS + " > 0")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-2-scr", "falsifier one")
+        h.record("box-2-scr", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-" + self.SS,
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-" + self.SS, "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-2-scr"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-2-scr",
+                        "phoenix-" + self.SS])
+
+    def test_standalone_and_joined_fold(self):
+        b = BasinRegistry()
+        out = b.claim("lane-a", "seed-" + self.SS,
+                      "struct-prism-" + self.SS)
+        self.assertEqual(out["seed_family"], "seed-2-scr")
+        self.assertEqual(out["structure"],
+                         "struct-prism-2-scr")
+
+    def test_distinct_words_stay_distinct(self):
+        # The full word "second-screen" (2-screen),
+        # bare "scr", and the neighboring broadcast
+        # forms 3d/2k stay distinct from 2-scr.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-2-scr", "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-second-screen",
+                 "seed-2-screen"),
+                ("lane-c", "seed-scr", "seed-scr"),
+                ("lane-d", "seed-3d", "seed-3d"),
+                ("lane-e", "seed-2k", "seed-2k"),
+                ("lane-f", "seed-p", "seed-p")):
             out = b.claim(lane, seed, f"struct-{lane}")
             self.assertEqual(out["seed_family"], norm,
                              msg=seed)
