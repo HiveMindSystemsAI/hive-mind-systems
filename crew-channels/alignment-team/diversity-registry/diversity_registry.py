@@ -3378,6 +3378,67 @@ def _canonical(value):
     scale word, oh-for-zero, ordinal
     plurals/adverbs, and Vai/runic homoglyphs
     still differ -- noted, not claimed fixed.
+
+    21:44 (Dec 19): a grouped digit scale
+    coefficient folds to its exact product.
+    1000 thousand folded to 1000000, but
+    "1,000 thousand" folded piecewise to
+    1000-thousand, "1 000 thousand" to 1-0, and
+    "1,000.5 thousand" to 1000-5-thousand
+    (probe: all 30 gate trials accepted): a
+    status key "prism-1,000 thousand" never
+    matched member "prism-1000000" and the
+    blocked member submitted; seed/struct
+    spelled that way duplicated
+    seed-1000000/struct-1000000; a lane claimed
+    twice; a falsified "margin > 1000000"
+    retuned as "> 1,000 thousand" (fingerprint
+    "margin>1000thousand"); a grouped-scale
+    twin split the tie streak; "phoenix-1000000"
+    plus its twin took two blind seats (same
+    for 1 000 thousand = 1000000, 1,000.5
+    thousand = 1000500, 12,345 thousand =
+    12345000, and 1,000 million = 1000000000).
+    Now a grouped digit-scale pass (comma,
+    underscore, apostrophe, or space groups,
+    mixed separators, optional decimal tail)
+    claims the whole coefficient after number
+    words and before ordinal suffixes -- so a
+    space group never joins synthetic digit
+    tokens ordinal stripping leaves adjacent
+    (2nd hundredth thousand stays
+    480-per-2-100000) and a count phrase keeps
+    the plain spelling's reading (a dozen and
+    1,000 thousand = 12-and-1000000) -- and a
+    composing second scale word folds through
+    the plain pass (1,000 hundred thousand =
+    100000000, 1,000 thousand thousand =
+    1000000000); the product flows through the
+    numeric passes (1,000 thousand percent =
+    10000, 1,000 thousand per pair = 500000,
+    1/1,000 thousand = 0.000001). Distinct
+    values (2,000 thousand = 2000000,
+    > 1000000 vs > -1000000 in the fingerprint)
+    stay distinct, and lookalikes stay
+    piecewise: malformed groups (1,00, 1,0000,
+    1 00, a double space, 1000 000), a grouped
+    ordinal coefficient (1,000th thousand),
+    plural/joined units (1,000 thousands,
+    1,000 thousandx), a dotted tail (1,000.5.5
+    thousand), a double sign, a bare per, a
+    denominator/point tail (1,000 thousand
+    quarters, 1,000 thousand point five), and
+    a sign inside the remainder. Residual: a
+    fraction remainder (a dozen and a half --
+    12.5 or 18, no one exact reading), crossed
+    P, squared second screen, squared
+    CJK/katakana, prefix Arabic percent, hex
+    floats (0x1.8p1), exponents past 999,
+    dotted version chains, the numeral reading
+    of "mix" (1009), a bare scale word,
+    oh-for-zero, ordinal plurals/adverbs, and
+    Vai/runic homoglyphs still differ -- noted,
+    not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -5958,12 +6019,35 @@ _DIGIT_SCALE = re.compile(
     r"([0-9]+(?:\.[0-9]+)?|\.[0-9]+)[ \-]"
     r"(hundred|thousand|million|billion|trillion|quadrillion)"
     r"(?![0-9a-z])")
+# 21:44: the coefficient may itself be thousands-grouped
+# (comma, underscore, apostrophe, or space groups, mixed
+# separators, optional decimal tail), claimed whole --
+# 1,000 thousand = 1 000 thousand = 1000000, 1,000.5
+# thousand = 1000500 -- like the plain coefficient;
+# malformed groups (1,00 / 1,0000 / 1 00 thousand) match
+# neither pass and stay piecewise. This pass runs after
+# number words but BEFORE ordinal suffixes (see
+# _normalize_numbers) so a space group never joins the
+# synthetic digit tokens ordinal stripping leaves adjacent
+# ("2nd hundredth thousand" -> "2 100 thousand" must not
+# read as grouped 2100 thousand), and a count phrase the
+# words pass already claimed keeps the plain spelling's
+# reading (a dozen and 1,000 thousand = 12-and-1000000,
+# like a dozen and 1000 thousand); a composing second
+# scale word is left to the plain pass (1,000 hundred
+# thousand -> 100000 thousand -> 100000000). A grouped
+# ordinal coefficient (1,000th thousand) stays piecewise.
+_GROUPED_DIGIT_SCALE = re.compile(
+    r"(?<![0-9.])(?<!\d[,_'])"
+    r"([0-9]{1,3}(?:[ ,_'][0-9]{3})+(?:\.[0-9]+)?)[ \-]"
+    r"(hundred|thousand|million|billion|trillion|quadrillion)"
+    r"(?![0-9a-z])")
 _DIGIT_SCALE_VALUES = {"hundred": 100, **_NUMBER_SCALES}
 
 
 def _digit_scale_skeleton(match):
     return _value_skeleton(
-        Fraction(match.group(1))
+        Fraction(re.sub(r"[ ,_']", "", match.group(1)))
         * _DIGIT_SCALE_VALUES[match.group(2)])
 
 
@@ -5974,6 +6058,11 @@ def _normalize_numbers(text):
     # pass repeats so 5 hundred thousand folds 500 thousand
     # -> 500000.
     text = _fold_number_words(text)
+    # 21:44: grouped digit scale coefficient, after number
+    # words, before ordinal suffixes can leave synthetic
+    # digit tokens space-adjacent (see _GROUPED_DIGIT_SCALE).
+    text = _GROUPED_DIGIT_SCALE.sub(
+        _digit_scale_skeleton, text)
     # After number words, before digit-scale/thousands/
     # percent, so 1st thousand folds 1 thousand -> 1000,
     # 1,000th folds 1,000 -> 1000, and 50th percent folds

@@ -5843,11 +5843,12 @@ class TestPerThousandsGroupedCoefficient1414(
         # hundred alone), and a forged sentinel
         # (stripped, never a divisor).
         for lane, seed, norm in (
-                ("lane-e", "seed-per 1,000 hundred",
-                 "seed-per-1000-hundred"),
+                ("lane-e",  # grouped scale, 21:44
+                 "seed-per 1,000 hundred",
+                 "seed-per-100000"),
                 ("lane-f",
                  "seed-480 per 0,000 hundred",
-                 "seed-480-per-0-hundred"),
+                 "seed-480-per-0"),
                 ("lane-g",
                  "seed-480 per 1,00 hundred",
                  "seed-480-per-1-00-hundred"),
@@ -5867,20 +5868,20 @@ class TestPerThousandsGroupedCoefficient1414(
                  "seed-480-per-1000"),
                 ("lane-m",
                  "seed-480 per 1,000 hundred-rate",
-                 "seed-480-per-1000-hundred-rate"),
+                 "seed-480-per-100000-rate"),
                 ("lane-n",
                  "seed-480 per 1,000 hundred dozen",
-                 "seed-480-per-1000-hundred-12"),
+                 "seed-480-per-100000-12"),
                 ("lane-o",
                  "seed-480 per 1,000 hundred/2",
-                 "seed-480-per-1000-hundred-2"),
+                 "seed-480-per-50000"),
                 ("lane-p",
                  "seed-480 per 1,000 hundred%",
-                 "seed-480-per-1000-hundred"),
+                 "seed-480-per-1000"),
                 ("lane-q",
                  "seed-480 per minus -1,000 "
                  "hundred",
-                 "seed-480-per-minus-1000-hundred"),
+                 "seed-480-per-minus-100000"),
                 ("lane-r",
                  "seed-480 per 1,000 hundred "
                  "and one",
@@ -5902,7 +5903,7 @@ class TestPerThousandsGroupedCoefficient1414(
                  "seed-480 per -1,000 half",
                  "seed-0-96"),
                 ("lane-x", "seed-1,000 hundred",
-                 "seed-1000-hundred"),
+                 "seed-100000"),
                 ("lane-y",
                  "seed-480 per \ue001100000:1\ue001",
                  "seed-480-per-100000-1")):
@@ -7328,7 +7329,7 @@ class TestPerSpaceGroupedFractionCoefficient1714(
                  "seed-480-per-1000-0"),
                 ("lane-h",
                  "seed-480 per 1 000/0 000 hundred",
-                 "seed-480-per-1000-0-0"),
+                 "seed-480-per-1000-0"),  # 21:44
                 ("lane-i",
                  "seed-480 per 1 00/2 hundred",
                  "seed-4-8"),
@@ -7855,15 +7856,16 @@ class TestPerSignedGroupedPlainDivisor1814(
                 ("lane-i",
                  "seed-480 per minus 1 0000",
                  "seed-480-per-minus-1-0"),
-                ("lane-j",
+                ("lane-j",  # grouped scale, 21:44
                  "seed-480 per minus 1,000 "
                  "thousand-rate",
-                 "seed-480-per-minus-1000-"
-                 "thousand-rate"),
+                 "seed-480-per-minus-1000000-"
+                 "rate"),
                 ("lane-k",
                  "seed-480 per minus 1 000 "
                  "thousand-rate",
-                 "seed-480-per-minus-1-0-rate"),
+                 "seed-480-per-minus-1000000-"
+                 "rate"),
                 ("lane-l",
                  "seed-480 per minus 1,000 "
                  "thousands",
@@ -7883,7 +7885,7 @@ class TestPerSignedGroupedPlainDivisor1814(
                 ("lane-q",
                  "seed-480 per -1 000 "
                  "thousand-rate",
-                 "seed-480-per-1-0-rate"),
+                 "seed-480-per-1000000-rate"),
                 ("lane-r",
                  "seed-480 per minus 1,000 "
                  "and one",
@@ -8068,12 +8070,12 @@ class TestPerMixedGroupedDenominator1844(
                 ("lane-b",
                  "seed-480 per 1 1/3 000 hundred",
                  "seed-4-798400533155615"),
-                ("lane-c",
+                ("lane-c",  # grouped scale, 21:44
                  "seed-per 1 1/2 000 hundred",
-                 "seed-per-1-5-0"),
+                 "seed-per-1-000005"),
                 ("lane-d",
                  "seed-480 per 1 1/0,000 hundred",
-                 "seed-480-per-1-1-0-hundred"),
+                 "seed-480-per-1-1-0"),  # 21:44
                 ("lane-e",
                  "seed-480 per 1 1/2,00 hundred",
                  "seed-480-per-1-5-00-hundred"),
@@ -8089,24 +8091,24 @@ class TestPerMixedGroupedDenominator1844(
                 ("lane-i",
                  "seed-480 per 1 1/2 000 "
                  "hundred-rate",
-                 "seed-480-per-1-5-0-rate"),
+                 "seed-480-per-1-000005-rate"),
                 ("lane-j",
                  "seed-480 per 1 1/2 000 hundreds",
                  "seed-479-76011994003-hundreds"),
                 ("lane-k",
                  "seed-480 per 1 1/2 000 "
                  "hundred dozen",
-                 "seed-480-per-1-5-0-12"),
+                 "seed-480-per-1-000005-12"),
                 ("lane-l",
                  "seed-480 per 1 1/2 000 hundred/2",
-                 "seed-480-per-1-5-0"),
+                 "seed-480-per-1-1-200000-2"),
                 ("lane-m",
                  "seed-480 per 1 1/2 000 hundred%",
-                 "seed-480-per-1-5-0"),
+                 "seed-480-per-0-01000005"),
                 ("lane-n",
                  "seed-480 per minus -1 1/2 000 "
                  "hundred",
-                 "seed-480-per-minus-1-5-0"),
+                 "seed-480-per-minus-1-000005"),
                 ("lane-o",
                  "seed-480 per 1 1/2 000 hundred "
                  "and one",
@@ -8748,13 +8750,13 @@ class TestThousandsGroupedDigitRemainder2014(
                 ("lane-o",
                  "seed-a dozen and 1,000%",
                  "seed-10-12"),
-                ("lane-p",
+                ("lane-p",  # grouped scale, 21:44
                  "seed-a dozen and 1,000 hundred",
-                 "seed-12-and-1000-hundred"),
+                 "seed-12-and-100000"),
                 ("lane-q",
                  "seed-a dozen and 1,000 "
                  "thousand",
-                 "seed-12-and-1000-thousand"),
+                 "seed-12-and-1000000"),
                 ("lane-r",  # grouped numerator, 21:14
                  "seed-a dozen and 1,000 "
                  "quarters",
@@ -8963,13 +8965,13 @@ class TestSpaceGroupedDigitRemainder2044(
                 ("lane-o",
                  "seed-a dozen and 1 000%",
                  "seed-10-12"),
-                ("lane-p",
+                ("lane-p",  # grouped scale, 21:44
                  "seed-a dozen and 1 000 hundred",
-                 "seed-12-and-1-0"),
+                 "seed-12-and-100000"),
                 ("lane-q",
                  "seed-a dozen and 1 000 "
                  "thousand",
-                 "seed-12-and-1-0"),
+                 "seed-12-and-1000000"),
                 ("lane-r",  # grouped numerator, 21:14
                  "seed-a dozen and 1 000 "
                  "quarters",
@@ -9018,8 +9020,8 @@ class TestGroupedDigitCoefficient2114(
     # numerator / mixed whole part folds whole
     # too (1,000 quarters = 250, 1,000 and a
     # half dozen = 12006). A fraction remainder
-    # and a grouped digit scale coefficient
-    # (1,000 thousand) stay piecewise.
+    # stays piecewise; a grouped digit scale
+    # coefficient folds at 21:44.
     FORMS = (
         ("1,000 dozen", "12000"),
         ("1 000 dozen", "12000"),
@@ -9146,8 +9148,7 @@ class TestGroupedDigitCoefficient2114(
         # plural/joined-unit lookalikes, a dotted
         # tail, a double sign, a bare per, a
         # percent-sign tail (the exact value,
-        # distinct), a grouped digit scale
-        # coefficient, denominator/point tails, a
+        # distinct), denominator/point tails, a
         # comma list, a sign inside the remainder,
         # and a fraction remainder (no one exact
         # reading) stay distinct.
@@ -9179,8 +9180,9 @@ class TestGroupedDigitCoefficient2114(
                  "seed-per-12000"),
                 ("lane-m", "seed-1,000 dozen%",
                  "seed-120"),
-                ("lane-n", "seed-1,000 thousand",
-                 "seed-1000-thousand"),
+                ("lane-n",  # grouped scale, 21:44
+                 "seed-1,000 thousand",
+                 "seed-1000000"),
                 ("lane-o",
                  "seed-1,000 dozen quarters",
                  "seed-12000-quarters"),
@@ -9207,6 +9209,203 @@ class TestGroupedDigitCoefficient2114(
         self.assertEqual(out["version"], 2)
         self.assertEqual(out["falsifier"],
                          "margin > 2,000 dozen")
+
+
+class TestGroupedDigitScaleCoefficient2144(
+        unittest.TestCase):
+    # 21:44: a grouped digit scale coefficient
+    # (1,000 thousand / 1 000 thousand =
+    # 1000000, 1,000.5 thousand = 1000500) folds
+    # to its exact product, like 1000 thousand
+    # (1000000). Before, it folded piecewise
+    # (seed-1000-thousand / seed-1-0 /
+    # seed-1000-5-thousand). Composing scale
+    # words fold through the plain pass (1,000
+    # hundred thousand = 100000000), and the
+    # product flows through the numeric passes
+    # (1,000 thousand percent = 10000, per pair
+    # = 500000, 1/1,000 thousand = 0.000001).
+    # A fraction remainder and a grouped ordinal
+    # coefficient (1,000th thousand) stay
+    # piecewise.
+    FORMS = (
+        ("1,000 thousand", "1000000"),
+        ("1 000 thousand", "1000000"),
+        ("1_000 thousand", "1000000"),
+        ("1'000 thousand", "1000000"),
+        ("01,000 thousand", "1000000"),
+        ("0,000 thousand", "0"),
+        ("1,000.5 thousand", "1000500"),
+        ("1 000.5 thousand", "1000500"),
+        ("12,345 thousand", "12345000"),
+        ("1,000,000 thousand", "1000000000"),
+        ("1 000 000 thousand", "1000000000"),
+        ("1,000 000 thousand", "1000000000"),
+        ("1,000 hundred", "100000"),
+        ("1,000 hundred thousand", "100000000"),
+        ("1,000 thousand thousand", "1000000000"),
+        ("1,000 million", "1000000000"),
+        ("1,000-thousand", "1000000"),
+        ("minus 1,000 thousand", "minus-1000000"),
+        ("1,000 thousand percent", "10000"),
+        ("1,000 thousand per pair", "500000"),
+        ("1/1,000 thousand", "0.000001"),
+        ("1,000 thousand dozen", "1000000-12"),
+        ("a dozen and 1,000 thousand",
+         "12-and-1000000"),
+    )
+
+    def test_grouped_scale_coefficient_folds(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}",
+                    "struct")
+            with self.assertRaises(ValueError,
+                                   msg=spelling):
+                b.claim("lane-z", f"seed-{spelling}",
+                        "struct")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-1000000", "seed-1000000",
+                "struct-1000000")
+        with self.assertRaises(ValueError):
+            b.claim("lane-z", "seed-1,000 thousand",
+                    "struct-1,000 thousand")
+        b2 = BasinRegistry()
+        b2.claim("lane-1000500", "seed-1",
+                 "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim(
+                "lane-1,000.5 thousand",
+                "seed-3", "struct-3")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-1000000",
+                 "prism-1,000 thousand"),
+                ("prism-1000000",
+                 "prism-1 000 thousand"),
+                ("prism-1000500",
+                 "prism-1,000.5 thousand"),
+                ("prism-12345000",
+                 "prism-12,345 thousand"),
+                ("prism-1000000000",
+                 "prism-1,000 million")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 1000000",
+                 "margin > 1,000 thousand"),
+                ("margin > 1000500",
+                 "margin > 1,000.5 thousand")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling):
+                h.register("chaos", spelling)
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > -1000000")
+        h.record("chaos", "falsified")
+        out = h.register(
+            "chaos", "margin > 1,000 thousand")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(
+            out["falsifier"],
+            "margin > 1,000 thousand")
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-1000000", "falsifier one")
+        h.record("box-1000000", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-1,000 thousand",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-1,000 thousand",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-1000000"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-1000000",
+                        "phoenix-1 000 thousand"])
+
+    def test_distinct_values_and_words_stay_distinct(
+            self):
+        # Distinct values, malformed groups, a
+        # double space, an over-long head group,
+        # a grouped ordinal coefficient, plural/
+        # joined-unit lookalikes, a dotted tail, a
+        # double sign, a bare per, a percent-sign
+        # tail (the exact value, distinct),
+        # denominator/point tails, a comma list
+        # (the plain reading, distinct), a sign
+        # inside the remainder, and a fraction
+        # remainder (no one exact reading) stay
+        # distinct.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-1000000", "struct")
+        for lane, seed, norm in (
+                ("lane-b", "seed-2,000 thousand",
+                 "seed-2000000"),
+                ("lane-c", "seed-1,00 thousand",
+                 "seed-1-00-thousand"),
+                ("lane-d", "seed-1,0000 thousand",
+                 "seed-1-0000-thousand"),
+                ("lane-e", "seed-1 00 thousand",
+                 "seed-1-0"),
+                ("lane-f", "seed-1  000 thousand",
+                 "seed-1-0"),
+                ("lane-g", "seed-1000 000 thousand",
+                 "seed-1000-0"),
+                ("lane-h", "seed-1,000th thousand",
+                 "seed-1000-thousand"),
+                ("lane-i", "seed-1,000 thousands",
+                 "seed-1000-thousands"),
+                ("lane-j", "seed-1,000 thousandx",
+                 "seed-1000-thousandx"),
+                ("lane-k", "seed-1,000.5.5 thousand",
+                 "seed-1000-5-5-thousand"),
+                ("lane-l",
+                 "seed-minus minus 1,000 thousand",
+                 "seed-minus-minus-1000000"),
+                ("lane-m", "seed-per 1,000 thousand",
+                 "seed-per-1000000"),
+                ("lane-n", "seed-1,000 thousand%",
+                 "seed-10000"),
+                ("lane-o",
+                 "seed-1,000 thousand quarters",
+                 "seed-1000000-quarters"),
+                ("lane-p",
+                 "seed-1,000 thousand point five",
+                 "seed-1000000-point-5"),
+                ("lane-q",
+                 "seed-a dozen, and 1,000 "
+                 "thousand",
+                 "seed-12-and-1000000"),
+                ("lane-r",
+                 "seed-a dozen and minus 1,000 "
+                 "thousand",
+                 "seed-12-and-minus-1000000"),
+                ("lane-s", "seed-a dozen and a half",
+                 "seed-12-and-0-5")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm,
+                             msg=seed)
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 1000000")
+        h.record("chaos", "falsified")
+        out = h.register(
+            "chaos",
+            "margin > 2,000 thousand")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"],
+                         "margin > 2,000 thousand")
 
 
 if __name__ == "__main__":

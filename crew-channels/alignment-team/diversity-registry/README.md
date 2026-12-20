@@ -1400,6 +1400,34 @@ were prose there are now enforced in code.
   digit scale coefficient (`1,000 thousand`) stays
   piecewise. A fraction remainder stays distinct —
   residual.
+  (21:44 Dec 19 hardening) A grouped digit scale
+  coefficient folds to its exact product: `1000
+  thousand` folded to 1000000, while `1,000 thousand`
+  folded piecewise to `1000-thousand`, `1 000
+  thousand` to `1-0`, and `1,000.5 thousand` to
+  `1000-5-thousand` — `prism-1,000 thousand` was a
+  different identity from `prism-1000000` and a blocked
+  member submitted under that status key, and a
+  falsified `margin > 1000000` retuned as `> 1,000
+  thousand` — now a grouped digit-scale pass claims
+  the whole coefficient (comma, underscore,
+  apostrophe, or space groups, mixed separators,
+  optional decimal tail) after number words and before
+  ordinal suffixes, so a space group never joins
+  synthetic digit tokens (`2nd hundredth thousand`
+  stays piecewise) and a count phrase keeps the plain
+  reading (`a dozen and 1,000 thousand` =
+  `12-and-1000000`); a composing second scale word
+  folds through the plain pass (`1,000 hundred
+  thousand` = 100000000) and the product flows
+  through the numeric passes (`1,000 thousand
+  percent` = 10000, `1,000 thousand per pair` =
+  500000, `1/1,000 thousand` = 0.000001), while
+  distinct values and lookalikes (malformed groups
+  `1,00`/`1,0000`, a double space, `1000 000`,
+  `1,000th thousand`, `1,000 thousands`, a double
+  sign, a denominator/point tail) stay distinct. A
+  fraction remainder stays distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -1456,6 +1484,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 401 tests.
+`python3 -m unittest discover -s tests -v` — 407 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
