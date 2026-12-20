@@ -1134,6 +1134,48 @@ were prose there are now enforced in code.
   second count phrase as remainder, and a
   digit fraction remainder stay distinct —
   residual.
+  (17:44 Dec 19 hardening) Per plus a grouped mixed
+  coefficient folds to its exact quotient: the standalone
+  spelling folded (`1,000 1/2` = `1 000 1/2` = 1000.5) and
+  a plain mixed coefficient divided (`480 per 1 1/2
+  hundred` = 3.2), but `2001 per 1,000 1/2 thousand` and
+  `2001 per 1 000 1/2 thousand` folded piecewise to
+  `2001-per-1000-0005`, the plain divisor `2001 per 1,000
+  1/2` to `2001-per-1000-5`, and a sign minted a wrong
+  identity (`2001 per -1,000 1/2 thousand` and `2001 per
+  +1,000 1/2 thousand` both folded to `2-001`, `2001 per
+  minus 1 000 1/2` claimed the head group alone) —
+  `prism-2001 per 1,000 1/2 thousand` was a different
+  identity from `prism-0.002` and a blocked member
+  submitted under that status key, and a falsified `margin
+  > 0.002` retuned as `> 2001 per 1,000 1/2 thousand` —
+  now a number plus (parts) per plus a mixed coefficient
+  whose whole part is thousands-grouped (comma, space,
+  underscore, or apostrophe: `per 1,000 1/2 thousand`,
+  `per 1 000 1/2 thousand`, `per 1_000 1/2 thousand`, `per
+  1'000 1/2 thousand`) divides exactly, as a coefficient
+  before a scale, count, or denominator word and as the
+  plain mixed divisor (`2001 per 1,000 1/2 thousand` =
+  0.002, `2001 per 1,000 1/2` = 2, `2001 per minus 1,000
+  1/2 thousand` = -0.002), signed or unsigned, carried to
+  the division pass as the same sentinel exact value,
+  stripped from caller text first (so a literal `per
+  1000500` stays piecewise and a forged sentinel cannot
+  mint a divisor), and the quotient flows through the
+  numeric passes (`2001 per 1,000 1/2 thousand percent` =
+  0.00002), while distinct values and lookalikes (`2001
+  per 1,000 1/3 thousand`, a bare `per 1,000 1/2
+  thousand`, `per 1,000 1/0 thousand`, a malformed group,
+  a decimal whole part, a hyphen-joined mixed form, `per
+  1,000 1/2 thousand-rate`, `per 1,000 1/2 thousand
+  dozen`, a remainder after the divisor) stay distinct. A
+  mixed coefficient with a space-grouped denominator (`480
+  per 1 1/2 000 hundred`) or a grouped denominator (`2001
+  per 1,000 1/2,000`), a signed space-grouped or grouped
+  plain divisor (`480 per minus 1 000`, `480 per minus
+  1,000`), a fraction remainder, a second count phrase as
+  remainder, and a digit fraction remainder stay distinct
+  — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -1190,6 +1232,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 353 tests.
+`python3 -m unittest discover -s tests -v` — 359 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

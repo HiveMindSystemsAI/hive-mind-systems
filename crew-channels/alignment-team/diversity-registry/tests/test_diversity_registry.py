@@ -7051,9 +7051,8 @@ class TestPerDecimalFractionCoefficient1644(
         # phrase after the denominator (per
         # 1000.0/2 half a dozen), a remainder
         # after the divisor, the next residuals
-        # (per 1 000/2 hundred, per minus 1 000,
-        # per minus 1,000, per 1,000 1/2
-        # hundred), and a forged sentinel
+        # (per minus 1 000, per minus 1,000),
+        # and a forged sentinel
         # (stripped, never a divisor).
         for lane, seed, norm in (
                 ("lane-e",
@@ -7119,7 +7118,7 @@ class TestPerDecimalFractionCoefficient1644(
                  "seed-480-per-minus-1000"),
                 ("lane-x",
                  "seed-480 per 1,000 1/2 hundred",
-                 "seed-480-per-1000-005"),
+                 "seed-0-0047976011994002995"),
                 ("lane-y",
                  "seed-480 per "
                  "\ue00150000:1\ue001",
@@ -7314,9 +7313,8 @@ class TestPerSpaceGroupedFractionCoefficient1714(
         # phrase after the denominator (per
         # 1 000/2 half a dozen), a remainder
         # after the divisor, the next residuals
-        # (per 1,000 1/2 hundred, per 1 000 1/2
-        # hundred, per minus 1 000, per minus
-        # 1,000), and a forged sentinel
+        # (per minus 1 000, per minus 1,000),
+        # and a forged sentinel
         # (stripped, never a divisor).
         for lane, seed, norm in (
                 ("lane-e",
@@ -7370,10 +7368,10 @@ class TestPerSpaceGroupedFractionCoefficient1714(
                  "seed-0-0096-and-1"),
                 ("lane-t",
                  "seed-480 per 1,000 1/2 hundred",
-                 "seed-480-per-1000-005"),
+                 "seed-0-0047976011994002995"),
                 ("lane-u",
                  "seed-480 per 1 000 1/2 hundred",
-                 "seed-480-per-1000-005"),
+                 "seed-0-0047976011994002995"),
                 ("lane-v",
                  "seed-480 per minus 1 000",
                  "seed-480-0"),
@@ -7397,6 +7395,306 @@ class TestPerSpaceGroupedFractionCoefficient1714(
         self.assertEqual(
             out["falsifier"],
             "margin > 480 per 1 000/3 hundred")
+
+
+class TestPerGroupedMixedCoefficient1744(
+        unittest.TestCase):
+    # 17:44: per plus a grouped mixed
+    # coefficient (2001 per 1,000 1/2 thousand
+    # = 0.002, 2001 per 1 000 1/2 thousand =
+    # 0.002, 2001 per 1,000 1/2 = 2, 2001 per
+    # minus 1,000 1/2 thousand = -0.002) folds
+    # to its exact quotient, signed or
+    # unsigned, like the standalone spelling
+    # (1,000 1/2 = 1000.5) and the plain mixed
+    # coefficient (480 per 1 1/2 hundred =
+    # 3.2).
+    FORMS = (
+        ("2001 per 1,000 1/2 thousand", "0.002"),
+        ("2001 per 1 000 1/2 thousand", "0.002"),
+        ("2001 per 1_000 1/2 thousand", "0.002"),
+        ("2001 per 1'000 1/2 thousand", "0.002"),
+        ("2001 per 1,000 1/2", "2"),
+        ("2001 per 1 000 1/2", "2"),
+        ("2001 per 1,000 1/2 score", "0.1"),
+        ("2001 per 1,000 1/2 pair", "1"),
+        ("2001 per 1,000 1/2 hundredth", "200"),
+        ("2001 per 1,000 1/2 halves", "4"),
+        ("2000001 per 1,000,000 1/2 thousand",
+         "0.002"),
+        ("2000001 per 1 000 000 1/2 thousand",
+         "0.002"),
+        ("2001 per minus 1,000 1/2 thousand",
+         "-0.002"),
+        ("2001 per -1,000 1/2 thousand",
+         "-0.002"),
+        ("2001 per minus 1 000 1/2 thousand",
+         "-0.002"),
+        ("2001 per plus 1,000 1/2 thousand",
+         "0.002"),
+        ("2001 per +1,000 1/2 thousand",
+         "0.002"),
+        ("2001 per minus 1,000 1/2", "-2"),
+        ("2001 per -1 000 1/2", "-2"),
+        ("2001 per minus 1 000 1/2", "-2"),
+        ("2001 per +1 000 1/2", "2"),
+        ("2001 parts per 1,000 1/2 thousand",
+         "0.002"),
+        ("two thousand one per 1,000 1/2 "
+         "thousand", "0.002"),
+        ("2001 per 1,000 1/2 thousand percent",
+         "0.00002"),
+        ("2001 per 1,000 1/2 thousand per pair",
+         "0.001"),
+        ("2001 per 1,000 1\u20442 thousand",
+         "0.002"),
+        ("480 per 1,000 1/2 hundred",
+         "0.0047976011994002995"),
+        ("480 per 1 000 1/2 hundred",
+         "0.0047976011994002995"),
+    )
+
+    def test_grouped_mixed_folds(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}",
+                    "struct")
+            with self.assertRaises(ValueError,
+                                   msg=spelling):
+                b.claim("lane-z", f"seed-{spelling}",
+                        "struct")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-0.002", "seed-0.002",
+                "struct-0.002")
+        with self.assertRaises(ValueError):
+            b.claim("lane-z",
+                    "seed-2001 per 1,000 1/2 "
+                    "thousand",
+                    "struct-2001 per 1,000 1/2 "
+                    "thousand")
+        with self.assertRaises(ValueError):
+            b.claim("lane-2001 per 1 000 1/2 "
+                    "thousand",
+                    "seed-3", "struct-3")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-0.002",
+                 "prism-2001 per 1,000 1/2 "
+                 "thousand"),
+                ("prism-0.002",
+                 "prism-2001 per 1 000 1/2 "
+                 "thousand"),
+                ("prism-2",
+                 "prism-2001 per 1,000 1/2"),
+                ("prism--0.002",
+                 "prism-2001 per minus 1,000 "
+                 "1/2 thousand"),
+                ("prism--0.002",
+                 "prism-2001 per -1,000 1/2 "
+                 "thousand")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 0.002",
+                 "margin > 2001 per 1,000 1/2 "
+                 "thousand"),
+                ("margin > 0.002",
+                 "margin > 2001 per 1 000 1/2 "
+                 "thousand"),
+                ("margin > 2",
+                 "margin > 2001 per 1,000 1/2"),
+                ("margin > -0.002",
+                 "margin > 2001 per minus 1,000 "
+                 "1/2 thousand"),
+                ("margin > -0.002",
+                 "margin > 2001 per -1,000 1/2 "
+                 "thousand")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling):
+                h.register("chaos", spelling)
+        # The fingerprint keeps the unary minus:
+        # > -0.002 and > 0.002 are distinct
+        # claims.
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > -0.002")
+        h.record("chaos", "falsified")
+        out = h.register(
+            "chaos",
+            "margin > 2001 per 1,000 1/2 thousand")
+        self.assertEqual(out["version"], 2)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-0.002", "falsifier one")
+        h.record("box-0.002", "tie")
+        with self.assertRaises(ValueError):
+            h.register(
+                "box-2001 per 1,000 1/2 thousand",
+                "falsifier one")
+        self.assertEqual(
+            h.record("box-2001 per 1 000 1/2 "
+                     "thousand",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-0.002"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-0.002",
+                 "phoenix-2001 per 1,000 1/2 "
+                 "thousand"])
+
+    def test_distinct_values_and_words_stay_distinct(
+            self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-0.002", "struct")
+        out = b.claim("lane-z",
+                      "seed-2001 per 1,000 1/3 "
+                      "thousand",
+                      "struct")
+        self.assertEqual(
+            out["seed_family"],
+            "seed-0-002000333222259247")
+        # An honest plain mixed coefficient
+        # still reads as mixed (480 per 1 1/2
+        # hundred = 3.2), and the sign no
+        # longer mints a wrong identity (2001
+        # per -1,000 1/2 thousand and 2001 per
+        # +1,000 1/2 thousand were both
+        # seed-2-001, now -0.002 resp. 0.002 in
+        # the fingerprint).
+        out = b.claim(
+            "lane-b",
+            "seed-480 per 1 1/2 hundred",
+            "struct-b")
+        self.assertEqual(out["seed_family"],
+                         "seed-3-2")
+        # Lookalikes stay piecewise or
+        # remainder-only, exactly as the plain
+        # mixed form: a bare per 1,000 1/2
+        # thousand, a zero denominator (per
+        # 1,000 1/0 thousand), a malformed
+        # group (per 1,00 1/2 thousand, per
+        # 1 00 1/2 thousand, per 1,0000 1/2
+        # thousand), a decimal whole part (per
+        # 1,000.0 1/2 thousand), a
+        # hyphen-joined mixed form, a
+        # plural/hyphen/count tail (per 1,000
+        # 1/2 thousands, per 1,000 1/2
+        # thousand-rate, per 1,000 1/2
+        # thousand dozen), a
+        # fraction/percent-sign tail (per 1,000
+        # 1/2 thousand/2, per 1,000 1/2
+        # thousand%), a double sign, a literal
+        # per 1000500, a remainder after the
+        # divisor, the next residuals (per
+        # 1 1/2 000 hundred, per 1,000 1/2,000,
+        # per minus 1 000, per minus 1,000),
+        # and a forged sentinel (stripped,
+        # never a divisor).
+        for lane, seed, norm in (
+                ("lane-e",
+                 "seed-per 1,000 1/2 thousand",
+                 "seed-per-1000-0005"),
+                ("lane-f",
+                 "seed-2001 per 1,000 1/0 "
+                 "thousand",
+                 "seed-2001-per-1000-1-0"),
+                ("lane-g",
+                 "seed-2001 per 1,00 1/2 "
+                 "thousand",
+                 "seed-2001-per-1-00-0-0005"),
+                ("lane-h",
+                 "seed-2001 per 1 00 1/2 "
+                 "thousand",
+                 "seed-2001-per-1-0-0005"),
+                ("lane-i",
+                 "seed-2001 per 1,0000 1/2 "
+                 "thousand",
+                 "seed-2001-per-1-0000-0-0005"),
+                ("lane-j",
+                 "seed-2001 per 1,000.0 1/2 "
+                 "thousand",
+                 "seed-2001-per-1000-0-0005"),
+                ("lane-k",
+                 "seed-2001-per-1,000-1/2-"
+                 "thousand",
+                 "seed-2001-per-1000-0-0005"),
+                ("lane-l",
+                 "seed-2001 per 1,000 1/2 "
+                 "thousands",
+                 "seed-2-thousands"),
+                ("lane-m",
+                 "seed-2001 per 1,000 1/2 "
+                 "thousand-rate",
+                 "seed-2001-per-1000-0005-rate"),
+                ("lane-n",
+                 "seed-2001 per 1,000 1/2 "
+                 "thousand dozen",
+                 "seed-2001-per-1000-0005-12"),
+                ("lane-o",
+                 "seed-2001 per 1,000 1/2 "
+                 "thousand/2",
+                 "seed-2001-per-1000-1-2000-2"),
+                ("lane-p",
+                 "seed-2001 per 1,000 1/2 "
+                 "thousand%",
+                 "seed-2001-per-10-000005"),
+                ("lane-q",
+                 "seed-2001 per minus -1,000 "
+                 "1/2 thousand",
+                 "seed-2001-per-minus-1000-0005"),
+                ("lane-r",
+                 "seed-2001 per -1 000 1/2 "
+                 "thousand-rate",
+                 "seed-2001-per-1000-0005-rate"),
+                ("lane-s",
+                 "seed-2001 per 1000500",
+                 "seed-2001-per-1000500"),
+                ("lane-t",
+                 "seed-2001 per 1,000 1/2 "
+                 "thousand and one",
+                 "seed-0-002-and-1"),
+                ("lane-u",
+                 "seed-480 per 1 1/2 000 "
+                 "hundred",
+                 "seed-320-0"),
+                ("lane-v",
+                 "seed-2001 per 1,000 1/2,000",
+                 "seed-2001-per-1000-0005"),
+                ("lane-w",
+                 "seed-480 per minus 1 000",
+                 "seed-480-0"),
+                ("lane-x",
+                 "seed-480 per minus 1,000",
+                 "seed-480-per-minus-1000"),
+                ("lane-y",
+                 "seed-2001 per "
+                 "\ue0011000500:1\ue001",
+                 "seed-2001-per-1000500-1")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm,
+                             msg=seed)
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 0.002")
+        h.record("chaos", "falsified")
+        out = h.register(
+            "chaos",
+            "margin > 2001 per 1,000 1/3 thousand")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(
+            out["falsifier"],
+            "margin > 2001 per 1,000 1/3 thousand")
+
 
 
 
