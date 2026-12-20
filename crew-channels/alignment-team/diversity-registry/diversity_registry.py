@@ -19,6 +19,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from fractions import Fraction
+from math import gcd as _gcd
 
 _OUTCOMES = ("tie", "held", "improved", "falsified")
 _STATUSES = ("active", "bounded", "pending", "blocked")
@@ -4038,6 +4039,53 @@ def _canonical(value):
     expanded spelling), and hex-float effective
     exponents past +-3999 still differ -- noted,
     not claimed fixed.
+
+    05:14 (Dec 20): an expanded denominator
+    canonicalizes. Earlier residuals were checked
+    first and skipped honestly: a fraction remainder
+    and squared CJK/katakana romanization have no
+    one exact reading, dotted 1.02.3 is a distinct
+    version component, uppercase MIX already folds
+    to 1009 while lowercase mix is the honest word
+    deliberately excepted, standalone oh keeps its
+    interjection reading, a non-terminating
+    quotient has no finite decimal mantissa, and a
+    hex-float effective exponent past +-3999 stays
+    spelled (bounded expansion). The plain expanded
+    spelling canonicalized since 04:14, but a
+    fraction over it stayed piecewise: 1 over the
+    expanded 1e1000 never matched 1e-1000, 1 over
+    the expanded 1e-1000 never matched 1e1000, the
+    expanded spelling over itself was not 1, and
+    1 over 25 followed by 999 zeros spelled its
+    quotient out instead of matching 4e-1001 -- while
+    1 over 3 followed by 999 zeros folded to plain
+    0, a false merge (probe: all 30 gate trials
+    accepted, blocked member submitted). Now a
+    fraction whose denominator is the expanded
+    spelling (or the same sentinel value in
+    scientific/hex spelling, or a scientific
+    denominator whose quotient lands past +-999)
+    claims its exact quotient as the same sentinel
+    token when that quotient terminates, before the
+    composition loop, so the 03:14/03:44
+    compositions apply to the quotient with plain
+    precedence (1 over expanded dozen = 12e-1000,
+    percent = 1e-1002, as 1/1000 dozen = 0.012).
+    A non-terminating quotient stays piecewise
+    (never 0), slash chains are not half-folded,
+    and a sentinel in denominator position takes no
+    composition of its own. Residual: a fraction
+    remainder, squared CJK/katakana
+    romanization, dotted version chains, the
+    numeral reading of "mix" (1009),
+    standalone/scale-adjacent oh-for-zero,
+    Vai/runic homoglyphs, non-terminating
+    past-999 quotients, hex-float effective
+    exponents past +-3999, and a mixed sum over an
+    expanded denominator (1 1 over the expanded
+    spelling) still differ -- noted, not claimed
+    fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -4515,7 +4563,21 @@ def _sci_shifted(mantissa_text, exponent_text, delta):
     return f"{mantissa}e{shifted}".translate(_SCI_ENCODE)
 
 
+def _after_slash(match):
+    # 05:14 Dec 20: a sentinel in denominator position
+    # (right after a fraction slash) takes no composition
+    # of its own -- the composition belongs to the whole
+    # quotient, claimed by _SCI_DENOMINATOR below. Without
+    # this, 1 over the expanded spelling followed by /2
+    # first folded the denominator /2 and then read as
+    # 1 over half the denominator, a different value.
+    return match.string[:match.start()].rstrip().endswith(
+        ("/", "\u2044", "\u2215", "\u00f7"))
+
+
 def _sci_suffix_skeleton(match):
+    if _after_slash(match):
+        return match.group(0)
     (mantissa, exponent, sign, scale, word,
      per_scale, abbrev) = match.groups()
     if sign is not None:
@@ -4531,6 +4593,8 @@ def _sci_suffix_skeleton(match):
 
 
 def _sci_prefix_skeleton(match):
+    if _after_slash(match):
+        return match.group(0)
     # Same modulo guard as _prefix_arabic_percent_skeleton:
     # an ASCII sign right after an operand is modulo, not
     # a prefix percent; the Arabic signs claim outright.
@@ -4646,12 +4710,16 @@ def _sci_rescaled(mantissa_text, exponent_text,
 
 
 def _sci_count_skeleton(match):
+    if _after_slash(match):
+        return match.group(0)
     return _sci_rescaled(
         match.group(1), match.group(2),
         _sci_count_value(match.group(3)), 1)
 
 
 def _sci_per_count_skeleton(match):
+    if _after_slash(match):
+        return match.group(0)
     rescaled = _sci_rescaled(
         match.group(1), match.group(2), 1,
         _sci_count_value(match.group(3)))
@@ -4659,12 +4727,177 @@ def _sci_per_count_skeleton(match):
 
 
 def _sci_fraction_skeleton(match):
+    if _after_slash(match):
+        return match.group(0)
     digits = match.group(3)
     if len(digits) > 15 or not int(digits):
         return match.group(0)
     rescaled = _sci_rescaled(
         match.group(1), match.group(2), 1, int(digits))
     return match.group(0) if rescaled is None else rescaled
+
+
+# Expanded-denominator fractions (05:14 Dec 20). The
+# plain expanded spelling canonicalized since 04:14,
+# but a fraction over it stayed piecewise: 1 over the
+# expanded 1e1000 normalized as 1-1e1000, never
+# 1e-1000, 1 over the expanded 1e-1000 never matched
+# 1e1000, the expanded spelling over itself was not
+# 1, and 1 over 25 followed by 999 zeros (canonical
+# exponent 999, so no sentinel claim) spelled its
+# quotient out instead of matching 4e-1001 -- while
+# 1 over 3 followed by 999 zeros folded through the
+# plain fraction pass to 0, a false merge (probe: all
+# 30 gate trials accepted, blocked member submitted).
+# A fraction whose denominator is the expanded
+# spelling (a plain/grouped token past 999 digits, or
+# the same sentinel value in scientific/hex spelling)
+# or a scientific denominator whose quotient lands
+# past +-999 claims its exact quotient as the same
+# sentinel token when the quotient terminates, before
+# the composition loop in _normalize_numbers, so the
+# 03:14/03:44 compositions apply to the quotient
+# with plain precedence (1 over expanded dozen =
+# 12e-1000 and percent = 1e-1002, as 1/1000 dozen =
+# 0.012 and 1/1000% = 0.00001). A non-terminating
+# quotient stays piecewise with both operands
+# sentinel-encoded (never the float-underflow 0, and
+# no later pass can claim it); slash chains, a signed
+# or bare-decimal denominator, joined letters, and a
+# dotted tail stay piecewise, as plain fractions do.
+# Bounded: a mantissa past 2000 digits, or both
+# exponents past 15 digits, stays piecewise.
+def _operand_canonical(kind, text):
+    """(mantissa, exponent, digit count) or None for a
+    zero operand, from a sentinel/scientific/plain
+    fraction operand spelling."""
+    if kind == "sent":
+        spelled = "".join(_SCI_DECODE[ch] for ch in text)
+        mantissa, _, exponent = spelled.partition("e")
+        return mantissa, exponent, len(mantissa)
+    if kind == "sci":
+        mantissa, _, exponent = text.partition("e")
+        canon = _canonical_scientific(mantissa, exponent)
+        if canon is None:
+            return None
+        return canon[0], canon[1], len(
+            re.sub(r"[^0-9]", "", mantissa))
+    digits = re.sub(r"[ ,_']", "", text)
+    canon = _canonical_scientific(digits, "0")
+    if canon is None:
+        return None
+    return canon[0], canon[1], len(
+        re.sub(r"[^0-9]", "", digits))
+
+
+def _operand_pattern(prefix):
+    return (
+        r"(?:(?P<" + prefix + r"_sent>" + _SCI_SENTINEL + r")"
+        r"|(?P<" + prefix
+        + r"_sci>[0-9]+(?:\.[0-9]+)?e[+\-\u2212]?[0-9]+)"
+        r"|(?P<" + prefix
+        + r"_plain>[0-9]{1,3}(?:[ ,_'][0-9]{3})+"
+          r"(?:\.[0-9]+)?|[0-9]+(?:\.[0-9]+)?))")
+
+
+_SCI_DENOMINATOR = re.compile(
+    r"(?<![0-9./\u2044\u2215\u00f7])(?<!\d[,_'])"
+    + _operand_pattern("n")
+    + r"\s*[/\u2044\u2215\u00f7]\s*"
+    + _operand_pattern("d")
+    + r"(?![0-9a-z\ue010-\ue01b])(?!\.[0-9])"
+      r"(?![,_'][0-9])"
+      r"(?!\s*[/\u2044\u2215\u00f7]\s*"
+      r"(?:[0-9]|[\ue010-\ue019]))")
+
+
+def _exponent_difference(num_exp, den_exp, delta):
+    """num_exp - den_exp + delta as a canonical signed
+    decimal string, or None when both exponents run
+    past 15 digits (bounded, stays piecewise)."""
+    if len(den_exp.lstrip("-")) <= 15:
+        return _shift_exponent(num_exp, delta - int(den_exp))
+    if len(num_exp.lstrip("-")) <= 15:
+        shifted = _shift_exponent(
+            den_exp, delta - int(num_exp))
+        return shifted[1:] if shifted[:1] == "-" \
+            else "-" + shifted
+    return None
+
+
+def _sci_denominator_skeleton(match):
+    groups = match.groupdict()
+    sides = []
+    for prefix in ("n", "d"):
+        for kind in ("sent", "sci", "plain"):
+            text = groups[f"{prefix}_{kind}"]
+            if text is not None:
+                sides.append((kind, text))
+                break
+    (num_kind, num_text), (den_kind, den_text) = sides
+    num = _operand_canonical(num_kind, num_text)
+    den = _operand_canonical(den_kind, den_text)
+    if den is None:
+        return match.group(0)  # zero denominator, as plain
+    # Claim only the expanded/sentinel denominator, or
+    # a scientific denominator whose quotient lands
+    # past +-999; every other fraction keeps its
+    # existing plain flow untouched.
+    claim = den_kind == "sent" or (
+        den_kind == "plain" and den[2] > 999)
+    if num is None:
+        return "0" if claim or den_kind == "sci" \
+            else match.group(0)
+    exponent = _exponent_difference(num[1], den[1], 0)
+    piecewise = (
+        f"{num[0]}e{num[1]}/{den[0]}e{den[1]}"
+        .translate(_SCI_ENCODE))
+    if exponent is None or len(num[0]) > 2000 \
+            or len(den[0]) > 2000:
+        # Bounded: piecewise only where the claim
+        # applies; a scientific denominator past the
+        # bound keeps its existing plain flow.
+        return piecewise if claim else match.group(0)
+    num_mantissa, den_mantissa = int(num[0]), int(den[0])
+    common = _gcd(num_mantissa, den_mantissa)
+    num_mantissa //= common
+    den_mantissa //= common
+    rest, twos, fives = den_mantissa, 0, 0
+    while rest % 2 == 0:
+        rest //= 2
+        twos += 1
+    while rest % 5 == 0:
+        rest //= 5
+        fives += 1
+    if rest != 1:
+        # Non-terminating: piecewise, never the plain
+        # fraction pass's float-underflow 0 -- but only
+        # where the claim applies (an expanded/sentinel
+        # denominator, or a scientific denominator whose
+        # quotient magnitude lands past +-999).
+        magnitude = int(exponent) + len(num[0]) - len(den[0]) \
+            if len(exponent.lstrip("-")) <= 15 else None
+        if claim or (den_kind == "sci" and magnitude is not None
+                     and not -998 <= magnitude <= 999):
+            return piecewise
+        if den_kind == "sci" and magnitude is None:
+            return piecewise
+        return match.group(0)
+    places = max(twos, fives)
+    mantissa = str(num_mantissa
+                   * 2 ** (places - twos)
+                   * 5 ** (places - fives))
+    stripped = mantissa.rstrip("0")
+    exponent = _exponent_difference(
+        num[1], den[1],
+        (len(mantissa) - len(stripped)) - places)
+    if exponent is None:
+        return piecewise if claim else match.group(0)
+    if not claim and len(exponent.lstrip("-")) <= 3:
+        # A scientific denominator whose quotient lands
+        # within +-999 keeps its existing plain flow.
+        return match.group(0)
+    return f"{stripped}e{exponent}".translate(_SCI_ENCODE)
 
 
 # One radix literal (01:14): 0x hex, 0b binary, 0o octal (prefix
@@ -7446,6 +7679,12 @@ def _normalize_numbers(text):
     # in the same loop, so chains compose either way
     # (1e1000 dozen thousand, 1e1000/2 dozen). The loop
     # composes chains; eight rounds bound it.
+    # 05:14 Dec 20: an expanded-denominator fraction
+    # claims its exact quotient first each round (see
+    # _SCI_DENOMINATOR), so the compositions below
+    # apply to the quotient with plain precedence and
+    # a numerator composition (expanded dozen over
+    # expanded) claims on the next round.
     for _ in range(8):
         folded = _SCI_FRACTION.sub(
             _sci_fraction_skeleton,
@@ -7456,7 +7695,10 @@ def _normalize_numbers(text):
                     _SCI_SUFFIX.sub(
                         _sci_suffix_skeleton,
                         _SCI_PREFIX.sub(
-                            _sci_prefix_skeleton, text)))))
+                            _sci_prefix_skeleton,
+                            _SCI_DENOMINATOR.sub(
+                                _sci_denominator_skeleton,
+                                text))))))
         if folded == text:
             break
         text = folded

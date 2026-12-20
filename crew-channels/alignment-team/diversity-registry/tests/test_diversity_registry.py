@@ -11294,5 +11294,162 @@ class TestHexFloatPast9990444(unittest.TestCase):
                          "margin > 1e1000")
 
 
+
+class TestExpandedDenominator0514(unittest.TestCase):
+    # 05:14 Dec 20: an expanded denominator claims
+    # its exact quotient. Before, 1 over the expanded
+    # 1e1000 never matched 1e-1000, 1 over the
+    # expanded 1e-1000 never matched 1e1000, the
+    # expanded spelling over itself was not 1, and
+    # 1 over 25 followed by 999 zeros spelled its
+    # quotient out instead of matching 4e-1001 --
+    # while 1 over 3 followed by 999 zeros folded
+    # to plain 0, a false merge (probe: all 30 gate
+    # trials accepted on the 04:44 base, blocked
+    # member submitted). Now the exact terminating
+    # quotient claims as the sentinel token before
+    # the composition loop, so dozen/thousand/
+    # percent compose on the quotient with plain
+    # precedence; a non-terminating quotient stays
+    # piecewise, never 0.
+    H = "1" + "0" * 1000
+    SMALL = "0." + "0" * 999 + "1"
+    GROUPED = ",".join(["1"] + ["000"] * 334)
+    FORMS = (
+        ("1/" + H, "1e-1000"),
+        ("3/" + H, "3e-1000"),
+        ("1/" + "2" + "0" * 1000, "5e-1001"),
+        ("5/" + "2" + "0" * 1000, "25e-1001"),
+        ("1.5/" + H, "15e-1001"),
+        ("0/" + H, "0"),
+        ("1,000/" + H, "1e-997"),
+        ("1/" + GROUPED, "1e-1002"),
+        ("1/" + SMALL, "1e1000"),
+        ("3/" + SMALL, "3e1000"),
+        (H + "/" + H, "1"),
+        ("2" + "0" * 1000 + "/" + H, "2"),
+        (H + "/" + "2" + "0" * 1000, "0.5"),
+        (SMALL + "/" + H, "1e-2000"),
+        (H + "/" + SMALL, "1e2000"),
+        ("1/" + "25" + "0" * 999, "4e-1001"),
+        ("1/25e999", "4e-1001"),
+        ("1/1e1000", "1e-1000"),
+        ("1/" + H + " dozen", "12e-1000"),
+        ("1/" + H + " thousand", "1e-997"),
+        ("1/" + H + "%", "1e-1002"),
+        ("%1/" + H, "1e-1002"),
+        ("1/" + H + " per pair", "5e-1001"),
+    )
+
+    def test_expanded_denominator_folds(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                b.claim("lane-c", f"seed-{spelling}",
+                        "struct")
+        # Boundary: a denominator exponent of 999
+        # already folded as before.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-1e-999", "struct")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c",
+                    "seed-1/" + "1" + "0" * 999,
+                    "struct")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-1e-1000",
+                "struct-1e1000")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", f"seed-1/{self.H}",
+                    f"struct-1/{self.SMALL}")
+        b2 = BasinRegistry()
+        b2.claim("lane-1e-1000", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim(f"lane-1/{self.H}",
+                     "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-1e-1000", f"prism-1/{self.H}"),
+                ("prism-1e1000",
+                 f"prism-1/{self.SMALL}"),
+                ("prism-1", f"prism-{self.H}/{self.H}")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 1e-1000",
+                 f"margin > 1/{self.H}"),
+                ("margin > 1e1000",
+                 f"margin > 1/{self.SMALL}"),
+                ("margin > 1",
+                 f"margin > {self.H}/{self.H}")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-1e-1000", "falsifier one")
+        h.record("box-1e-1000", "tie")
+        with self.assertRaises(ValueError):
+            h.register(f"box-1/{self.H}",
+                       "falsifier one")
+        self.assertEqual(
+            h.record(f"box-1/{self.H}", "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-1e-1000"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-1e-1000",
+                        f"phoenix-1/{self.H}"])
+
+    def test_distinct_values_and_lookalikes(self):
+        # Distinct values, a non-terminating quotient
+        # (piecewise, never 0), slash chains, a signed
+        # denominator, a mixed sum, and a trailing
+        # remainder stay distinct.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-1e-1000", "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-2/" + self.H,
+                 "seed-2e-1000"),
+                ("lane-c", "seed-1/" + "3" + "0" * 1000,
+                 "seed-1-3e1000"),
+                ("lane-d",
+                 "seed-1/" + "3" + "0" * 999,
+                 "seed-1-" + "3" + "0" * 999),
+                ("lane-e", f"seed-1/{self.H}/2",
+                 "seed-1-1e1000-2"),
+                ("lane-f", f"seed-1/2/{self.H}",
+                 "seed-0-5-1e1000"),
+                ("lane-g", f"seed-1/-{self.H}",
+                 "seed-1-1e1000"),
+                ("lane-h", f"seed-1 1/{self.H}",
+                 "seed-1-1e-1000"),
+                ("lane-i", f"seed-1/{self.H} and one",
+                 "seed-1e-1000-and-1")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm,
+                             msg=seed[:40])
+        # Distinct falsifier still allowed, stored
+        # verbatim: 1e-1000 is not 2 over expanded.
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 1e-1000")
+        h.record("chaos", "falsified")
+        spelling = "margin > 2/" + self.H
+        out = h.register("chaos", spelling)
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"], spelling)
+
 if __name__ == "__main__":
     unittest.main()

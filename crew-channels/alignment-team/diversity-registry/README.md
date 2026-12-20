@@ -1785,6 +1785,42 @@ were prose there are now enforced in code.
   distinct values, joined letters, a dotted
   tail, and a trailing remainder stay distinct.
   A fraction remainder stays distinct — residual.
+  (05:14 Dec 20 hardening) An expanded
+  denominator canonicalizes: earlier residuals
+  checked first and skipped honestly (fraction
+  remainder and squared CJK/katakana
+  romanization have no one exact reading; `MIX`
+  already folds to 1009 while `mix`/`oh` are
+  honest words; a non-terminating quotient has
+  no finite decimal mantissa; a hex-float
+  effective exponent past +-3999 stays spelled),
+  and the plain expanded spelling canonicalized
+  since 04:14 while a fraction over it stayed
+  piecewise — 1 over the expanded `1e1000` never
+  matched `1e-1000`, 1 over the expanded
+  `1e-1000` never matched `1e1000`, the expanded
+  spelling over itself was not `1`, and 1 over
+  25 followed by 999 zeros spelled its quotient
+  out instead of matching `4e-1001`, while 1
+  over 3 followed by 999 zeros folded to plain
+  `0`, a false merge — a blocked member
+  submitted under those status keys, and a
+  falsified falsifier retuned as the expanded-
+  denominator spelling — now a fraction whose
+  denominator is the expanded spelling (or the
+  same sentinel value in scientific/hex
+  spelling, or a scientific denominator whose
+  quotient lands past +-999) claims its exact
+  terminating quotient as the sentinel token
+  before the composition loop, so dozen/
+  thousand/percent compose on the quotient with
+  plain precedence (1 over expanded dozen =
+  `12e-1000`, percent = `1e-1002`); a
+  non-terminating quotient stays piecewise
+  (never `0`), slash chains are not
+  half-folded, and a sentinel in denominator
+  position takes no composition of its own.
+  A fraction remainder stays distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -1841,6 +1877,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 491 tests.
+`python3 -m unittest discover -s tests -v` — 497 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
