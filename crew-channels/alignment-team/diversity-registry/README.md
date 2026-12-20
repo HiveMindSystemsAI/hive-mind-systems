@@ -2194,10 +2194,43 @@ were prose there are now enforced in code.
   distinct values, joined lookalikes, a second
   attached percent sign, and a zero divisor stay
   distinct. A per-fraction divisor with a
+  scale-word numerator and a composing count-unit
+  divisor percent tail stay distinct — residual.
+  (12:14 Dec 20 hardening) a percent word after an
+  unsigned plain digit per divisor canonicalizes:
+  the word binds a standalone plain value
+  (`2 percent` = 0.02) and signs claimed this
+  divisor, but the unsigned plain digit divisor
+  does not divide with no tail, so the word folded
+  piecewise after a literal `per` — before,
+  `480 per 2 percent` never matched 24000,
+  `480 per 24 percent` was not 2000,
+  `480 per 2.5 percent` was not 19200,
+  `480 per 1,000 percent` was not 48, and
+  `480 per 2 per cent` was not 24000 — a blocked
+  member submitted under those status keys, and
+  a falsified falsifier retuned as the
+  respelling — now that branch claims a percent
+  word (`percent` / `per cent`, plural, joined,
+  spaced, or hyphenated) into its exact divisor
+  value (a chained `per`, a second percent word,
+  a spaced sign, and a plain remainder still
+  follow the quotient), while every other divisor
+  form keeps a percent word as percent of its
+  already-divided quotient
+  (`480 per two percent` = 2.4,
+  `480 per minus 2 percent` = -2.4,
+  `480 per 1000/3 percent` = 0.0144), an unsigned
+  plain digit divisor with no tail stays
+  piecewise by design, and a composing
+  count/scale/denominator word after the word,
+  distinct values, joined lookalikes, an attached
+  sign after the word, and a zero divisor stay
+  distinct. A per-fraction divisor with a
   scale-word numerator, a composing count-unit
-  divisor percent tail, and a percent word after
-  an unsigned plain digit divisor stay distinct
-  — residual. A second
+  divisor percent tail, and a permille/permyriad
+  word after an unsigned plain digit divisor stay
+  distinct — residual. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -2253,6 +2286,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 575 tests.
+`python3 -m unittest discover -s tests -v` — 581 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

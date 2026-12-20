@@ -13469,11 +13469,11 @@ class TestPerSpacedPercent1144(unittest.TestCase):
         # divisor, a malformed group, and a
         # hyphen/underscore-joined sign stay
         # distinct; a composing count/scale/
-        # denominator word after the sign, a
-        # percent word after this divisor, and a
+        # denominator word after the sign and a
         # per-fraction divisor with a scale-word
         # numerator keep their piecewise fold
-        # (residual, not claimed).
+        # (residual, not claimed). A percent word
+        # after this divisor claims since 12:14.
         b = BasinRegistry()
         b.claim("lane-a", "seed-24000", "struct-a")
         for lane, seed, norm in (
@@ -13505,7 +13505,7 @@ class TestPerSpacedPercent1144(unittest.TestCase):
                 ("lane-n", "seed-480 per 2",
                  "seed-480-per-2"),
                 ("lane-o", "seed-480 per 2 percent",
-                 "seed-480-per-0-02"),
+                 "seed-24000"),
                 ("lane-p",
                  "seed-480 per 1 thousand/3",
                  "seed-480-per-333-3333333333333")):
@@ -13517,6 +13517,194 @@ class TestPerSpacedPercent1144(unittest.TestCase):
         h.record("chaos", "falsified")
         out = h.register("chaos", "margin > 24001")
         self.assertEqual(out["version"], 2)
+
+
+class TestPerPercentWord1214(unittest.TestCase):
+    # 12:14: a percent word after an unsigned plain
+    # digit per divisor claims exactly. The word
+    # binds a standalone plain value (2 percent is
+    # 0.02) and signs claim this divisor (480 per 2%
+    # and 480 per 2 % are 24000), but the unsigned
+    # plain digit divisor does not divide with no
+    # tail, so the word folded piecewise after a
+    # literal per: 480 per 2 percent never matched
+    # 24000, 480 per 24 percent was not 2000,
+    # 480 per 2.5 percent was not 19200, 480 per
+    # 1,000 percent was not 48, and 480 per 2 per
+    # cent was not 24000 (probe: all 30 gate trials
+    # accepted on the 11:44 base, blocked member
+    # submitted). Every other divisor form already
+    # divides, so a percent word there stays
+    # percent of the quotient.
+    FORMS = (
+        ("480 per 2 percent", "24000"),
+        ("480 per 24 percent", "2000"),
+        ("480 per 2.5 percent", "19200"),
+        ("480 per 1,000 percent", "48"),
+        ("480 per 1 000 percent", "48"),
+        ("480 per .5 percent", "96000"),
+        ("480 per 2 per cent", "24000"),
+        ("480 per 2 per-cent", "24000"),
+        ("480 per 2 percents", "24000"),
+        ("480 per 2 per cents", "24000"),
+        ("480 per 2percent", "24000"),
+        ("480 per 2-percent", "24000"),
+        ("480 per 2  percent", "24000"),
+        ("480 per 2 percent eggs", "24000 eggs"),
+        ("480 per 2 percent per two", "12000"),
+        ("480 per 2 percent percent", "240"),
+        ("480 per 2 percent %", "240"),
+        ("four hundred eighty per 2 percent",
+         "24000"),
+        ("480 per 2 percent and one",
+         "24000 and 1"),
+        # Boundary: already-exact spellings are
+        # unchanged, including a percent word as
+        # percent of an already-divided quotient,
+        # and an unsigned plain digit divisor with
+        # no tail stays piecewise by design.
+        ("480 per 2%", "24000"),
+        ("480 per 2 %", "24000"),
+        ("480 per two percent", "2.4"),
+        ("480 per minus 2 percent", "2.4"),
+        ("480 per 1000/3 percent", "0.0144"),
+        ("480 per dozen percent", "0.4"),
+        ("480 per second percent", "2.4"),
+    )
+
+    def test_per_percent_word_folds(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                b.claim("lane-c", f"seed-{spelling}",
+                        "struct")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-24000", "struct-24000")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-480 per 2 percent",
+                    "struct-480 per 2 percent")
+        b2 = BasinRegistry()
+        b2.claim("lane-24000", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-480 per 2 percent",
+                     "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-24000",
+                 "prism-480 per 2 percent"),
+                ("prism-2000",
+                 "prism-480 per 24 percent"),
+                ("prism-48",
+                 "prism-480 per 1,000 percent")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 24000",
+                 "margin > 480 per 2 percent"),
+                ("margin > 2000",
+                 "margin > 480 per 24 percent"),
+                ("margin > 48",
+                 "margin > 480 per 1,000 percent")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-24000", "falsifier one")
+        h.record("box-24000", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-480 per 2 percent",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-480 per 2 percent",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-24000"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-24000",
+                        "phoenix-480 per 2 percent"])
+
+    def test_distinct_values_and_lookalikes(self):
+        # Distinct values, joined lookalikes, an
+        # attached percent sign after the word, a
+        # zero divisor, a malformed group, and an
+        # underscore/tab-joined word stay distinct;
+        # a composing count/scale/denominator word
+        # after the word, a permille word after
+        # this divisor, a per-fraction divisor with
+        # a scale-word numerator, and a composing
+        # count-unit divisor percent tail keep
+        # their piecewise fold (residual, not
+        # claimed).
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-24000", "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-240", "seed-240"),
+                ("lane-c", "seed-480 per 3 percent",
+                 "seed-16000"),
+                ("lane-d", "seed-480 per 2 percentx",
+                 "seed-480-per-2-percentx"),
+                ("lane-e", "seed-480 per 2 percentile",
+                 "seed-480-per-2-percentile"),
+                ("lane-f", "seed-480 per 2 percentage",
+                 "seed-480-per-2-percentage"),
+                ("lane-g", "seed-480 per 2 per center",
+                 "seed-480-per-2-per-center"),
+                ("lane-h", "seed-480 per 2 percent%",
+                 "seed-480-per-2-percent"),
+                ("lane-i", "seed-480 per 0 percent",
+                 "seed-480-per-0"),
+                ("lane-j",
+                 "seed-480 per 2 percent dozen",
+                 "seed-480-per-0-02-12"),
+                ("lane-k",
+                 "seed-480 per 2 per cent dozen",
+                 "seed-480-per-0-24"),
+                ("lane-l",
+                 "seed-480 per 2 percent thousand",
+                 "seed-480-per-0-02-thousand"),
+                ("lane-m",
+                 "seed-480 per 2 percent hundredth",
+                 "seed-480-per-0-02-100"),
+                ("lane-n", "seed-480 per 1,00 percent",
+                 "seed-480-per-1-00-percent"),
+                ("lane-o", "seed-480 per 2_percent",
+                 "seed-480-per-2-percent"),
+                ("lane-p", "seed-480 per 2\tpercent",
+                 "seed-480-per-2-percent"),
+                ("lane-q", "seed-480 per 2",
+                 "seed-480-per-2"),
+                ("lane-r", "seed-480 per 2 permille",
+                 "seed-480-per-0-002"),
+                ("lane-s",
+                 "seed-480 per 1 thousand/3",
+                 "seed-480-per-333-3333333333333"),
+                ("lane-t",
+                 "seed-480 per dozen dozen%",
+                 "seed-4-8")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 24000")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > 24001")
+        self.assertEqual(out["version"], 2)
+
 
 
 if __name__ == "__main__":

@@ -7407,6 +7407,108 @@ def _fold_number_words(text):
                             claimed[1])
                 return (value, k, end)
 
+            def percent_word_tail(end, k):
+                # 12:14 Dec 20: a percent word
+                # after an unsigned plain digit
+                # divisor binds the divisor, as
+                # it binds a standalone plain
+                # value (2 percent is 0.02, 2 per
+                # cent is 0.02) and as attached /
+                # spaced signs claim this divisor
+                # (480 per 2% and 480 per 2 % are
+                # 24000). The unsigned plain
+                # digit divisor does not divide
+                # with no tail (480 per 2 stays
+                # piecewise by design), so the
+                # word folded piecewise after a
+                # literal per: 480 per 2 percent
+                # never matched 24000, 480 per
+                # 24 percent was not 2000, 480
+                # per 2.5 percent was not 19200,
+                # 480 per 1,000 percent was not
+                # 48, and 480 per 2 per cent was
+                # not 24000 (probe: all 30 gate
+                # trials accepted, blocked
+                # member submitted). Every other
+                # divisor form already divides,
+                # so a percent word there stays
+                # percent of the quotient (480
+                # per two percent is 2.4, 480 per
+                # minus 2 percent is -2.4, 480
+                # per 1000/3 percent is 0.0144)
+                # and is not claimed here. Not
+                # claimed: a joined lookalike
+                # (percentile, percentage, per
+                # center), an attached sign
+                # (percent%), a slash/dot tail,
+                # or a composing count/scale/
+                # denominator word after the
+                # word (percent dozen, percent
+                # thousand), which would rescale
+                # the quotient instead -- those
+                # keep their piecewise fold, and
+                # False blocks later branches
+                # from claiming a sub-phrase. A
+                # percent word, a spaced sign, a
+                # chained per, and a plain
+                # remainder still follow the
+                # quotient. The permille/
+                # permyriad word after this
+                # divisor stays residual.
+                # Returns (100, end past word,
+                # next token), False when a word
+                # is present but refused, or
+                # None when no word follows.
+                word_match = re.match(
+                    r"[ \-]*(?:percent"
+                    r"|per[ \-]+cent)s?",
+                    text[end:])
+                if word_match is None:
+                    return None
+                word_end = end + word_match.end()
+                after = text[word_end:word_end + 1]
+                if after.isalnum() or after in (
+                        "/", "\u2044", "\u2215",
+                        "\u00f7", "%", "\u066a",
+                        "\u2030", "\u2031", ":"):
+                    return False
+                if after in ".,_'" and text[
+                        word_end + 1:word_end + 2
+                        ].isdigit():
+                    return False
+                if re.match(r"[ \-]+\ue030",
+                            text[word_end:]):
+                    # A count unit after a per-cent
+                    # tail rides the protected-unit
+                    # sentinel through this pass
+                    # (480 per 2 per cent dozen);
+                    # it is a composing tail, not
+                    # a remainder.
+                    return False
+                while k < len(tokens) and \
+                        tokens[k][1] < word_end:
+                    k += 1
+                if k < len(tokens):
+                    gap = text[word_end:tokens[k][1]]
+                    if gap and not gap.strip(
+                            " \t\r\n-_"):
+                        stem = word(k) is not None \
+                            and word(k).startswith((
+                                "dozen", "gross",
+                                "score", "pair",
+                                "century", "myriad",
+                                "baker", "hundred",
+                                "thousand", "million",
+                                "billion", "trillion",
+                                "quadrillion"))
+                        if stem \
+                                or denominator(k) \
+                                is not None \
+                                or count_unit(k) \
+                                is not None:
+                            return False
+                return (100, word_end, k)
+
             def ordinal_coeff_divisor(coeff, k,
                                       coeff_end):
                 # Ordinal coefficient plus a scale/
@@ -8105,12 +8207,24 @@ def _fold_number_words(text):
                                 r"\s+[%\u066a"
                                 r"\u2030\u2031]",
                                 text[end:]) is not None
+                        # 12:14 Dec 20: the unsigned
+                        # form claims a percent word
+                        # too (480 per 2 percent is
+                        # 24000); a signed percent
+                        # word stays percent of the
+                        # quotient (480 per minus
+                        # 2 percent is -2.4), so word
+                        # claiming is unsigned only.
+                        word_claim = None if signed \
+                            else percent_word_tail(
+                                end, s)
                         if Fraction(re.sub(
                                 r"[ ,_']", "",
                                 plain.group(1))) \
                                 and (signed or tail[:1]
                                      in _PERCENT_DIVISORS
-                                     or spaced_sign) \
+                                     or spaced_sign
+                                     or word_claim) \
                                 and not composing \
                                 and mixed_tail is None \
                                 and grouped_ord_tail \
@@ -8119,7 +8233,9 @@ def _fold_number_words(text):
                                 is None \
                                 and grouped_mixed_tail \
                                 is None \
-                                and not tail[:1].isalnum() \
+                                and (word_claim
+                                     or not tail[:1]
+                                     .isalnum()) \
                                 and tail[:1] not in (
                                     "/", "\u2044",
                                     "\u2215", "\u00f7",
@@ -8129,12 +8245,41 @@ def _fold_number_words(text):
                                          ".,_'"
                                          and tail[1]
                                          .isdigit()):
-                            divisor = with_percent_tail(
-                                sign * Fraction(re.sub(
-                                    r"[ ,_']", "",
-                                    plain.group(1))),
-                                s, end,
-                                spaced=spaced_sign)
+                            if word_claim:
+                                divisor = (
+                                    Fraction(re.sub(
+                                        r"[ ,_']", "",
+                                        plain.group(1)))
+                                    / word_claim[0],
+                                    word_claim[2],
+                                    word_claim[1])
+                            else:
+                                divisor = \
+                                    with_percent_tail(
+                                        sign * Fraction(
+                                            re.sub(
+                                                r"[ ,_']",
+                                                "",
+                                                plain
+                                                .group(1))),
+                                        s, end,
+                                        spaced=spaced_sign)
+                        elif word_claim is False \
+                                and not composing \
+                                and mixed_tail is None \
+                                and grouped_ord_tail \
+                                is None \
+                                and grouped_coeff_tail \
+                                is None \
+                                and grouped_mixed_tail \
+                                is None:
+                            # A refused percent word
+                            # (lookalike, attached
+                            # sign, composing tail)
+                            # stays piecewise; block
+                            # later branches from
+                            # claiming a sub-phrase.
+                            divisor = False
                 if divisor is None and (unit is None
                                         or signed) \
                         and not symbol_coeff:
