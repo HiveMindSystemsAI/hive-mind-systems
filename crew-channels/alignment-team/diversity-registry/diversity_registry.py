@@ -2657,6 +2657,98 @@ def _canonical(value):
     for-zero, ordinal plurals/adverbs, and
     Vai/runic homoglyphs still differ -- noted,
     not claimed fixed.
+
+    17:14 (Dec 19): per plus a space-grouped
+    fraction coefficient folds to its exact
+    quotient. The residual named at 16:44: the
+    standalone spelling divided thousands-first
+    ("1 000/2" = 500) and the comma-grouped
+    coefficient divided ("480 per 1,000/2
+    hundred" = 0.0096), but "480 per 1 000/2
+    hundred" read as the mixed number 1 + 000/2
+    and folded to 4.8, the plain divisor "480
+    per 1 000/2" to 480, and a space-grouped
+    denominator "480 per 2/1 000 hundred" to
+    240-0 (probe: all 24 gate trials accepted),
+    and the mixed reading minted a wrong
+    identity -- "480 per 1 000/2 hundred", "480
+    per 1 000/3 hundred", "480 per minus 1
+    000/2 hundred", and "480 per +1 000/2
+    hundred" all folded to seed-4-8, merging
+    distinct and signed/unsigned spellings: a
+    status key "prism-480 per 1 000/2 hundred"
+    never matched member "prism-0.0096" and the
+    blocked member submitted; seed/struct
+    spelled that way duplicated
+    seed-0.0096/struct-0.0096; a lane claimed
+    twice; a falsified "margin > 0.0096"
+    retuned as "> 480 per 1 000/2 hundred"
+    (fingerprint "margin>4.8"); a space-grouped
+    twin split the tie streak; "phoenix-0.0096"
+    plus its twin took two blind seats (same
+    for 480 per 1 000/2 = 0.96, 480 per minus
+    1 000/2 hundred = -0.0096, and 480 per
+    -1 000/2 hundred = -0.0096). Now a number
+    plus (parts) per plus a fraction whose
+    numerator and/or denominator is
+    space-grouped (per 1 000/2 hundred, per
+    2/1 000 hundred, per 1 000.0/2 hundred, per
+    1 000 000/2 hundred) divides exactly, as a
+    coefficient before a scale, count, or
+    denominator word and as the plain fraction
+    divisor (480 per 1 000/2 hundred = 0.0096,
+    480 per 1 000/2 = 0.96, 480 per minus
+    1 000/2 hundred = -0.0096), signed or
+    unsigned, hyphen joining, a spelled or
+    percent numerator too, chained per, and
+    the quotient flows through the numeric
+    passes (480 per 1 000/2 hundred percent =
+    0.000096), carried to the per-count pass
+    as the same sentinel exact value (stripped
+    from caller text first, so a forged
+    sentinel spells back piecewise and a
+    literal per 50000 stays piecewise). The
+    fraction alternative claims before the
+    mixed-number one, thousands-first like the
+    standalone pass, while an honest mixed
+    coefficient whose fraction part is not a
+    three-digit group (per 1 1/2 hundred =
+    3.2, per 1 00/2 hundred = 4.8) still reads
+    as mixed. Distinct values (0.0096 vs 480
+    per 1 000/3 hundred = 0.0144, > 0.0096 vs
+    > -0.0096 in the fingerprint) stay
+    distinct, and lookalikes stay piecewise or
+    remainder-only exactly as the comma form:
+    a bare per 1 000/2 hundred with no
+    numerator, a zero numerator or denominator
+    (per 0 000/2 hundred, per 1 000/0 hundred,
+    per 1 000/0 000 hundred), a literal per
+    50000, a hyphen/count tail (per 1 000/2
+    hundred-rate, per 1 000/2 hundred dozen),
+    a fraction/percent-sign tail (per 1 000/2
+    hundred/2, per 1 000/2 hundred%), a double
+    sign, a count phrase after the denominator
+    (per 1 000/2 half a dozen), and a remainder
+    after the divisor (per 1 000/2 hundred and
+    one = 0-0096-and-1 in canonical form).
+    Residual: a grouped mixed coefficient (480
+    per 1,000 1/2 hundred, 480 per 1 000 1/2
+    hundred), a mixed coefficient with a
+    space-grouped denominator (480 per 1 1/2
+    000 hundred), a signed space-grouped or
+    grouped plain divisor with no scale/count
+    word (480 per minus 1 000, 480 per minus
+    1,000), a fraction remainder, a second
+    count phrase as remainder, a digit fraction
+    remainder, a thousands-grouped digit
+    remainder, crossed P, squared second
+    screen, squared CJK/katakana, prefix Arabic
+    percent, hex floats (0x1.8p1), exponents
+    past 999, dotted version chains, the
+    numeral reading of "mix" (1009), a bare
+    scale word, oh-for-zero, ordinal
+    plurals/adverbs, and Vai/runic homoglyphs
+    still differ -- noted, not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -3825,31 +3917,37 @@ def _fold_number_words(text):
                 # numerator and/or denominator may be
                 # thousands-grouped too (per 1,000/2
                 # hundred, per 1/1,000 hundred), with a
-                # comma, underscore, or apostrophe --
-                # a space group is the mixed-number
-                # reading above (per 1 000/2 hundred
-                # stays residual), and a decimal
-                # fraction coefficient (per 1000.0/2
-                # hundred) matched neither
-                # alternative; 16:44 claims it: either
-                # side may be decimal, grouped-decimal
-                # (per 1,000.0/2 hundred), or leading-
-                # dot (per .5/0.001 hundred), exact via
+                # comma, underscore, or apostrophe;
+                # 16:44: either side may be decimal,
+                # grouped-decimal (per 1,000.0/2
+                # hundred), or leading-dot (per
+                # .5/0.001 hundred), exact via
                 # Fraction, a malformed group or a
                 # trailing dot (per 1,00.0/2 hundred,
                 # per 1000./2 hundred) still matches
-                # neither.
+                # neither. 17:14: either side may be
+                # space-grouped too (per 1 000/2
+                # hundred, per 2/1 000 hundred) --
+                # the fraction alternative now claims
+                # before the mixed-number one, the
+                # same thousands-first reading the
+                # standalone pass gives 1 000/2 = 500,
+                # while an honest mixed coefficient
+                # whose fraction part is not a
+                # three-digit group (per 1 1/2
+                # hundred, per 1 00/2 hundred) still
+                # reads as mixed.
                 digit = re.match(
                     digit_prefix
-                    + r"(?:([0-9]+)[ ]+([0-9]+)"
-                    r"\s*[/\u2044\u2215\u00f7]\s*([0-9]+)"
-                    r"|([0-9]{1,3}(?:[,_'][0-9]{3})+"
+                    + r"(?:([0-9]{1,3}(?:[ ,_'][0-9]{3})+"
                     r"(?:\.[0-9]+)?"
                     r"|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
                     r"\s*[/\u2044\u2215\u00f7]\s*"
-                    r"([0-9]{1,3}(?:[,_'][0-9]{3})+"
+                    r"([0-9]{1,3}(?:[ ,_'][0-9]{3})+"
                     r"(?:\.[0-9]+)?"
                     r"|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
+                    r"|([0-9]+)[ ]+([0-9]+)"
+                    r"\s*[/\u2044\u2215\u00f7]\s*([0-9]+)"
                     r"|([0-9]{1,3}(?:[ ,_'][0-9]{3})+"
                     r"(?:\.[0-9]+)?"
                     r"|[0-9]+(?:\.[0-9]+)?|\.[0-9]+))"
@@ -3862,22 +3960,22 @@ def _fold_number_words(text):
                     if coeff_end <= tokens[s][1] and \
                             not text[coeff_end:
                                      tokens[s][1]].strip():
-                        if digit.group(1) is not None:
-                            if int(digit.group(3)):
-                                coeff = int(digit.group(1)) \
+                        if digit.group(3) is not None:
+                            if int(digit.group(5)):
+                                coeff = int(digit.group(3)) \
                                     + Fraction(
-                                        int(digit.group(2)),
-                                        int(digit.group(3)))
-                        elif digit.group(4) is not None:
+                                        int(digit.group(4)),
+                                        int(digit.group(5)))
+                        elif digit.group(1) is not None:
                             if Fraction(re.sub(
-                                    r"[,_']", "",
-                                    digit.group(5))):
+                                    r"[ ,_']", "",
+                                    digit.group(2))):
                                 coeff = Fraction(re.sub(
-                                        r"[,_']", "",
-                                        digit.group(4))) \
+                                        r"[ ,_']", "",
+                                        digit.group(1))) \
                                     / Fraction(re.sub(
-                                        r"[,_']", "",
-                                        digit.group(5)))
+                                        r"[ ,_']", "",
+                                        digit.group(2)))
                         else:
                             coeff = Fraction(re.sub(
                                 r"[ ,_']", "",
@@ -4224,28 +4322,32 @@ def _fold_number_words(text):
                     # 16:14: the plain fraction divisor
                     # may be thousands-grouped too (per
                     # 1,000/2, per 1/1,000, per minus
-                    # 1,000/2), comma, underscore, or
-                    # apostrophe groups like the
-                    # coefficient above; a space group
-                    # is the mixed reading and a
-                    # malformed group (per 1,00/2)
-                    # matches neither alternative.
-                    # 16:44: a grouped side may carry a
-                    # decimal too (per 1,000.0/2), like
-                    # the plain decimal side already
-                    # claimed (per 1000.0/2).
+                    # 1,000/2); a malformed group (per
+                    # 1,00/2) matches neither
+                    # alternative. 16:44: a grouped side
+                    # may carry a decimal too (per
+                    # 1,000.0/2), like the plain decimal
+                    # side already claimed (per
+                    # 1000.0/2). 17:14: either side may
+                    # be space-grouped too (per 1 000/2,
+                    # per 1/2 000), the fraction
+                    # alternative claiming before the
+                    # mixed-number one, thousands-first
+                    # like the coefficient above; an
+                    # honest mixed divisor (per 1 1/2)
+                    # still reads as mixed.
                     digit_frac = re.match(
                         digit_prefix
-                        + r"(?:([0-9]+)[ ]+([0-9]+)"
-                        r"\s*[/\u2044\u2215\u00f7]\s*"
-                        r"([0-9]+)"
-                        r"|([0-9]{1,3}(?:[,_'][0-9]{3})+"
+                        + r"(?:([0-9]{1,3}(?:[ ,_'][0-9]{3})+"
                         r"(?:\.[0-9]+)?"
                         r"|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
                         r"\s*[/\u2044\u2215\u00f7]\s*"
-                        r"([0-9]{1,3}(?:[,_'][0-9]{3})+"
+                        r"([0-9]{1,3}(?:[ ,_'][0-9]{3})+"
                         r"(?:\.[0-9]+)?"
-                        r"|[0-9]+(?:\.[0-9]+)?|\.[0-9]+))",
+                        r"|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
+                        r"|([0-9]+)[ ]+([0-9]+)"
+                        r"\s*[/\u2044\u2215\u00f7]\s*"
+                        r"([0-9]+))",
                         text[digit_at:])
                     if digit_frac is not None:
                         end = digit_at + digit_frac.end()
@@ -4264,27 +4366,27 @@ def _fold_number_words(text):
                                      "hundred", "point",
                                      "st", "nd", "rd",
                                      "th"))
-                        if digit_frac.group(1) is not None:
+                        if digit_frac.group(3) is not None:
                             value = None
-                            if int(digit_frac.group(3)):
+                            if int(digit_frac.group(5)):
                                 value = int(
-                                    digit_frac.group(1)) \
+                                    digit_frac.group(3)) \
                                     + Fraction(
                                         int(digit_frac
-                                            .group(2)),
+                                            .group(4)),
                                         int(digit_frac
-                                            .group(3)))
+                                            .group(5)))
                         else:
                             value = None
                             if Fraction(re.sub(
-                                    r"[,_']", "",
-                                    digit_frac.group(5))):
+                                    r"[ ,_']", "",
+                                    digit_frac.group(2))):
                                 value = Fraction(re.sub(
-                                    r"[,_']", "",
-                                    digit_frac.group(4))) \
+                                    r"[ ,_']", "",
+                                    digit_frac.group(1))) \
                                     / Fraction(re.sub(
-                                        r"[,_']", "",
-                                        digit_frac.group(5)))
+                                        r"[ ,_']", "",
+                                        digit_frac.group(2)))
                         if value and not composing \
                                 and not tail[:1].isalnum() \
                                 and tail[:1] not in (
