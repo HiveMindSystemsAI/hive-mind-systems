@@ -3101,6 +3101,75 @@ def _canonical(value):
     plurals/adverbs, and Vai/runic
     homoglyphs still differ -- noted, not
     claimed fixed.
+
+    19:44 (Dec 19): a digit fraction
+    remainder folds to its exact sum. The
+    fraction remainder named first (a dozen
+    and a half) still has no one exact
+    reading (12.5 or 18), so it stays
+    piecewise; the next residual is genuine:
+    7/2 folded alone to 3.5, a digit
+    remainder added (four score and 7 = 87),
+    a decimal remainder added (four score
+    and 7.5 = 87.5), and 1/2 dozen folded as
+    a coefficient (four score and 1/2 dozen
+    = 86), but "four score and 7/2" folded
+    piecewise to 80-and-3-5, "a dozen and
+    7/2" to 12-and-3-5, and a sign was
+    dropped (minus/plus four score and 7/2
+    both to 80-and-3-5) (probe: all 30 gate
+    trials accepted): a status key
+    "prism-four score and 7/2" never matched
+    member "prism-83.5" and the blocked
+    member submitted; seed/struct spelled
+    that way duplicated seed-83.5/
+    struct-83.5; a lane claimed twice; a
+    falsified "margin > 83.5" retuned as
+    "> four score and 7/2" (fingerprint
+    "margin>80and3.5"); a digit-fraction
+    twin split the tie streak; "phoenix-
+    83.5" plus its twin took two blind seats
+    (same for a dozen and 7/2 = 15.5, two
+    dozen and 3/2 = 25.5, minus four score
+    and 7/2 = -83.5, and four score and 1/2
+    = 80.5). Now a count phrase plus "and"
+    plus a tight digit fraction adds exactly
+    (four score and 7/2 = 83.5, a dozen and
+    7/2 = 15.5, four score and 10/4 = 82.5),
+    signed through a sign on the whole head
+    phrase, and the sum flows through the
+    numeric passes (four score and 7/2
+    percent = 0.835, four score and 7/2 per
+    pair = 41.75). Distinct values (four
+    score and 9/2, > 83.5 vs > -83.5 in the
+    fingerprint) stay distinct, and
+    lookalikes stay piecewise: a comma list
+    (four score, and 7/2), a space before
+    the slash (four score and 7 /2 = 43.5,
+    the division reading), an ordinal/plural
+    tail (7/2th, 7/2s), a zero denominator
+    (7/0), a second slash (7/2/2), a decimal
+    numerator or denominator (7.5/2, 7/2.5),
+    a sign inside the remainder, a double
+    sign, a bare per, and a scale/
+    denominator/point tail the fraction did
+    not consume (7/2 hundred, 7/2 quarters,
+    7/2 point five); a count unit after the
+    fraction stays the digit-coefficient
+    second count phrase (four score and 7/2
+    dozen = 122). Residual: a fraction
+    remainder (a dozen and a half -- 12.5
+    or 18, no one exact reading), a
+    thousands-grouped digit remainder (a
+    dozen and 1,000), crossed P, squared
+    second screen, squared CJK/katakana,
+    prefix Arabic percent, hex floats
+    (0x1.8p1), exponents past 999, dotted
+    version chains, the numeral reading of
+    "mix" (1009), a bare scale word,
+    oh-for-zero, ordinal plurals/adverbs,
+    and Vai/runic homoglyphs still differ
+    -- noted, not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -3856,8 +3925,7 @@ def _fold_number_words(text):
         # as before: a fraction remainder (a dozen and
         # a half -- 12.5 or 18, no one exact reading),
         # a fraction phrase (four score and seven
-        # quarters / and 7 quarters), a digit fraction
-        # (four score and 7/2), a digit scale phrase
+        # quarters / and 7 quarters), a digit scale phrase
         # (four score and 7 thousand), a digit ordinal
         # (four score and 7th), a thousands-grouped
         # digit remainder (a dozen and 1,000), and a
@@ -3978,6 +4046,52 @@ def _fold_number_words(text):
                                     is not None):
                             return None
                         return value, m, end
+            # Digit fraction remainder (19:44): and
+            # 7/2 = 3.5 adds exactly, like 7/2 alone,
+            # a digit remainder (and 7), and a decimal
+            # remainder (and 7.5); four score and 7/2
+            # = 83.5, signed through the head phrase.
+            # The slash must be tight against the
+            # numerator: a space before it (and 7 /2)
+            # is the division reading (87/2 = 43.5),
+            # never claimed here. A count unit after
+            # the fraction was the digit-coefficient
+            # second count phrase above (and 7/2
+            # dozen = 42); a scale/denominator/point
+            # tail, a zero denominator, a decimal
+            # numerator or denominator (7.5/2, 7/2.5),
+            # and an ordinal/plural tail stay
+            # piecewise, as before.
+            frac = re.match(
+                r"(?:\s+|[-_])"
+                r"([0-9]+)[/\u2044\u2215\u00f7]\s*([0-9]+)",
+                text[tokens[k][2]:])
+            if frac is not None:
+                if not int(frac.group(2)):
+                    return None
+                end = tokens[k][2] + frac.end()
+                tail = text[end:end + 2]
+                if tail[:1].isalnum() \
+                        or (len(tail) == 2
+                            and tail[0] in ".,_'"
+                            and tail[1].isdigit()) \
+                        or tail[:1] in ("/", "\u2044",
+                                         "\u2215", "\u00f7"):
+                    return None
+                m = k + 1
+                if m < len(tokens) and (
+                        text[end:tokens[m][1]].isspace()
+                        or text[end:tokens[m][1]]
+                        in ("-", "_")) and (
+                            count_unit(m) is not None
+                            or denominator(m) is not None
+                            or word(m) in _NUMBER_SCALES
+                            or word(m)
+                            in ("hundred", "point")):
+                    return None
+                return (Fraction(int(frac.group(1)),
+                                 int(frac.group(2))),
+                        m, end)
             # Digit remainder (08:44): digits right
             # after the "and", with the same joining.
             match = re.match(

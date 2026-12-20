@@ -1279,6 +1279,36 @@ were prose there are now enforced in code.
   distinct. A fraction remainder, a digit fraction
   remainder, and a thousands-grouped digit remainder
   stay distinct — residual.
+  (19:44 Dec 19 hardening) A digit fraction remainder
+  folds to its exact sum: the fraction remainder named
+  first (`a dozen and a half`) has no one exact reading
+  (12.5 or 18) and stays piecewise, but `7/2` folded
+  alone to 3.5, a digit remainder added (`four score
+  and 7` = 87), and a decimal remainder added (`four
+  score and 7.5` = 87.5), while `four score and 7/2`
+  folded piecewise to `80-and-3-5` and `a dozen and
+  7/2` to `12-and-3-5`, with a sign dropped (`minus`/
+  `plus four score and 7/2` both to `80-and-3-5`) —
+  `prism-four score and 7/2` was a different identity
+  from `prism-83.5` and a blocked member submitted
+  under that status key, and a falsified `margin >
+  83.5` retuned as `> four score and 7/2` — now a
+  count phrase plus `and` plus a tight digit fraction
+  adds exactly (`four score and 7/2` = 83.5, `a dozen
+  and 7/2` = 15.5, `minus four score and 7/2` = -83.5,
+  `four score and 1/2` = 80.5), and the sum flows
+  through the numeric passes (`four score and 7/2
+  percent` = 0.835, `four score and 7/2 per pair` =
+  41.75), while distinct values and lookalikes (`four
+  score and 9/2`, a comma list, a space before the
+  slash — `four score and 7 /2` = 43.5, the division
+  reading — `7/2th`, `7/0`, `7/2/2`, a decimal
+  numerator/denominator, a double sign, a scale/
+  denominator/point tail) stay distinct; a count unit
+  after the fraction stays the digit-coefficient
+  second count phrase (`four score and 7/2 dozen` =
+  122). A fraction remainder and a thousands-grouped
+  digit remainder stay distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -1335,6 +1365,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 377 tests.
+`python3 -m unittest discover -s tests -v` — 383 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
