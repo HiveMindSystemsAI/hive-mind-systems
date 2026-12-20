@@ -3699,9 +3699,9 @@ class TestCountRemainder0744(unittest.TestCase):
                  "seed-80-and-7"),
                 ("lane-j",
                  "seed-four score and seven dozen",
-                 "seed-80-and-84"),
+                 "seed-164"),  # second count, 19:14
                 ("lane-k", "seed-four score and a dozen",
-                 "seed-80-and-12"),
+                 "seed-92"),  # second count, 19:14
                 ("lane-l", "seed-four score and 7",
                  "seed-87"),  # digit remainder, 08:44
                 ("lane-m", "seed-1 and a half and seven",
@@ -3959,9 +3959,9 @@ class TestDigitRemainder0844(unittest.TestCase):
                 ("lane-e", "seed-four score, and 7",
                  "seed-80-and-7"),
                 ("lane-f", "seed-four score and 7 dozen",
-                 "seed-80-and-84"),
+                 "seed-164"),  # second count, 19:14
                 ("lane-g", "seed-four score and a dozen",
-                 "seed-80-and-12"),
+                 "seed-92"),  # second count, 19:14
                 ("lane-h", "seed-four score and 7th",
                  "seed-80-and-7"),
                 ("lane-i", "seed-four score and 7/2",
@@ -8116,7 +8116,7 @@ class TestPerMixedGroupedDenominator1844(
                  "seed-12-and-0-5"),
                 ("lane-q",
                  "seed-four score and seven dozen",
-                 "seed-80-and-84"),
+                 "seed-164"),  # second count, 19:14
                 ("lane-r",
                  "seed-480 per "
                  "\ue0011000:1\ue001",
@@ -8136,6 +8136,226 @@ class TestPerMixedGroupedDenominator1844(
             out["falsifier"],
             "margin > 480 per 1 1/3 000 hundred")
 
+
+class TestSecondCountRemainder1914(
+        unittest.TestCase):
+    # 19:14: a second count phrase as remainder
+    # (four score and seven dozen = 164, four score
+    # and a dozen = 92, four score and 7 dozen =
+    # 164) folds to its exact sum, like each phrase
+    # alone (four score = 80, seven dozen = 84) and
+    # a cardinal remainder (four score and seven =
+    # 87). A fraction remainder (a dozen and a half
+    # -- 12.5 or 18, no one exact reading) stays
+    # piecewise.
+    FORMS = (
+        ("four score and seven dozen", "164"),
+        ("four score and a dozen", "92"),
+        ("four score and 7 dozen", "164"),
+        ("minus four score and seven dozen", "-164"),
+        ("plus four score and seven dozen", "164"),
+        ("four score and half a dozen", "86"),
+        ("two dozen and six dozen", "96"),
+        ("a dozen and two dozen", "36"),
+        ("four score and dozen", "92"),
+        ("four score and a baker's dozen", "93"),
+        ("four score and a gross", "224"),
+        ("four score and a century", "180"),
+        ("four score and a pair", "82"),
+        ("four score and one and a half dozen",
+         "98"),
+        ("four score and seven and a half dozen",
+         "170"),
+        ("four score and seven dozen dozen", "1088"),
+        ("four score and seven dozen and one", "165"),
+        ("four score and seven dozen and a dozen",
+         "176"),
+        ("four score and 1.5 dozen", "98"),
+        ("four score and .5 dozen", "86"),
+        ("four score and 1/2 dozen", "86"),
+        ("four score and 1 1/2 dozen", "98"),
+        ("four score and 1 and a half dozen", "98"),
+        ("four score and seven dozen percent",
+         "1.64"),
+        ("four score and seven dozen per pair", "82"),
+        ("4 score and seven dozen", "164"),
+        ("four score and seven-dozen", "164"),
+    )
+
+    def test_second_count_remainder_folds(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}",
+                    "struct")
+            with self.assertRaises(ValueError,
+                                   msg=spelling):
+                b.claim("lane-z", f"seed-{spelling}",
+                        "struct")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-164", "seed-164", "struct-164")
+        with self.assertRaises(ValueError):
+            b.claim("lane-z",
+                    "seed-four score and seven dozen",
+                    "struct-four score and seven "
+                    "dozen")
+        # lane-92 is the a-dozen lane spelling.
+        b2 = BasinRegistry()
+        b2.claim("lane-92", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-four score and a dozen",
+                     "seed-3", "struct-3")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-164",
+                 "prism-four score and seven dozen"),
+                ("prism-92",
+                 "prism-four score and a dozen"),
+                ("prism-164",
+                 "prism-four score and 7 dozen"),
+                ("prism--164",
+                 "prism-minus four score and seven "
+                 "dozen"),
+                ("prism-86",
+                 "prism-four score and half a "
+                 "dozen")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 164",
+                 "margin > four score and seven "
+                 "dozen"),
+                ("margin > -164",
+                 "margin > minus four score and "
+                 "seven dozen"),
+                ("margin > 92",
+                 "margin > four score and a "
+                 "dozen")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling):
+                h.register("chaos", spelling)
+        # The fingerprint keeps the unary minus:
+        # > -164 and > 164 differ.
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > -164")
+        h.record("chaos", "falsified")
+        out = h.register(
+            "chaos",
+            "margin > four score and seven dozen")
+        self.assertEqual(out["version"], 2)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-164", "falsifier one")
+        h.record("box-164", "tie")
+        with self.assertRaises(ValueError):
+            h.register(
+                "box-four score and seven dozen",
+                "falsifier one")
+        self.assertEqual(
+            h.record("box-four score and 7 dozen",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-164"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-164",
+                 "phoenix-four score and seven "
+                 "dozen"])
+
+    def test_distinct_values_and_words_stay_distinct(
+            self):
+        # Distinct values, a comma list, plural /
+        # lookalike / hyphen tails, a fraction
+        # remainder (no one exact reading), a sign
+        # inside the remainder, a double sign, a bare
+        # per, a percent-sign / fraction tail (the
+        # exact quotient/value, distinct), a grouped
+        # digit coefficient, a scale tail, and the
+        # next residuals (a digit fraction remainder,
+        # a thousands-grouped digit remainder) stay
+        # distinct.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-164", "struct")
+        for lane, seed, norm in (
+                ("lane-b",
+                 "seed-four score and eight dozen",
+                 "seed-176"),
+                ("lane-c",
+                 "seed-four score, and seven dozen",
+                 "seed-80-and-84"),
+                ("lane-d",
+                 "seed-four score and seven dozens",
+                 "seed-87-dozens"),
+                ("lane-e",
+                 "seed-four score and seven "
+                 "dozenish",
+                 "seed-87-dozenish"),
+                ("lane-f",
+                 "seed-four score and seven "
+                 "dozen-rate",
+                 "seed-164-rate"),
+                ("lane-g",
+                 "seed-four score and seven dozen "
+                 "and a half",
+                 "seed-164-and-0-5"),
+                ("lane-h",
+                 "seed-a dozen and a half",
+                 "seed-12-and-0-5"),
+                ("lane-i",
+                 "seed-four score and minus seven "
+                 "dozen",
+                 "seed-80-and-84"),
+                ("lane-j",
+                 "seed-minus minus four score and "
+                 "seven dozen",
+                 "seed-minus-164"),
+                ("lane-k",
+                 "seed-per four score and seven "
+                 "dozen",
+                 "seed-per-164"),
+                ("lane-l",
+                 "seed-four score and seven dozen%",
+                 "seed-1-64"),
+                ("lane-m",
+                 "seed-four score and seven "
+                 "dozen/2",
+                 "seed-82"),
+                ("lane-n",
+                 "seed-four score and 1,000 dozen",
+                 "seed-80-and-1000-12"),
+                ("lane-o",
+                 "seed-four score and seven dozen "
+                 "hundred",
+                 "seed-80-and-8400"),
+                ("lane-p",
+                 "seed-four score and 7/2",
+                 "seed-80-and-3-5"),
+                ("lane-q",
+                 "seed-a dozen and 1,000",
+                 "seed-12-and-1000")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm,
+                             msg=seed)
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 164")
+        h.record("chaos", "falsified")
+        out = h.register(
+            "chaos",
+            "margin > four score and eight dozen")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(
+            out["falsifier"],
+            "margin > four score and eight dozen")
 
 
 if __name__ == "__main__":

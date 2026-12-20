@@ -1245,6 +1245,40 @@ were prose there are now enforced in code.
   a remainder after the divisor) stay distinct. A
   fraction remainder, a second count phrase as remainder,
   and a digit fraction remainder stay distinct — residual.
+  (19:14 Dec 19 hardening) A second count phrase as
+  remainder folds to its exact sum: the fraction
+  remainder named first (`a dozen and a half`) has no
+  one exact reading (12.5 or 18) and stays piecewise,
+  but both phrases folded alone (`four score` = 80,
+  `seven dozen` = 84) and a cardinal remainder added
+  (`four score and seven` = 87), while `four score and
+  seven dozen` folded piecewise to `80-and-84` and
+  `four score and a dozen` to `80-and-12`, with a sign
+  dropped (`minus`/`plus four score and seven dozen`
+  both to `80-and-84`) — `prism-four score and seven
+  dozen` was a different identity from `prism-164` and
+  a blocked member submitted under that status key,
+  and a falsified `margin > 164` retuned as `> four
+  score and seven dozen` — now a count phrase plus
+  `and` plus a second count phrase adds exactly
+  (`four score and seven dozen` = 164, `four score and
+  a dozen` = 92, `four score and 7 dozen` = 164,
+  `minus four score and seven dozen` = -164, `four
+  score and half a dozen` = 86), the second phrase
+  being any count phrase the standalone pass claims
+  (bare/`a`-`an` unit, spelled/fraction/mixed
+  coefficient, composing units, its own trailing
+  remainder) or a digit coefficient before a unit
+  (`1/2 dozen`, `1 1/2 dozen`, `1 and a half dozen`),
+  and the sum flows through the numeric passes (`four
+  score and seven dozen percent` = 1.64), while
+  distinct values and lookalikes (`four score and
+  eight dozen`, a comma list, `seven dozens`, `seven
+  dozen-rate`, a fraction remainder, a double sign, a
+  grouped digit coefficient, a scale tail) stay
+  distinct. A fraction remainder, a digit fraction
+  remainder, and a thousands-grouped digit remainder
+  stay distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -1301,6 +1335,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 371 tests.
+`python3 -m unittest discover -s tests -v` — 377 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

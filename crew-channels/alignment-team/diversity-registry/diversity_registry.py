@@ -3023,6 +3023,84 @@ def _canonical(value):
     for-zero, ordinal plurals/adverbs, and
     Vai/runic homoglyphs still differ -- noted,
     not claimed fixed.
+
+    19:14 (Dec 19): a second count phrase as
+    remainder folds to its exact sum. The
+    fraction remainder named first (a dozen
+    and a half) has no one exact reading
+    (12.5 or 18), so it stays piecewise; the
+    next residual is genuine: both phrases
+    folded alone (four score = 80, seven
+    dozen = 84, a dozen = 12, 7 dozen = 84,
+    half a dozen = 6) and a cardinal
+    remainder added (four score and seven =
+    87), but "four score and seven dozen"
+    folded piecewise to 80-and-84, "four
+    score and a dozen" to 80-and-12, and a
+    sign was dropped (minus/plus four score
+    and seven dozen both to 80-and-84)
+    (probe: all 30 gate trials accepted): a
+    status key "prism-four score and seven
+    dozen" never matched member "prism-164"
+    and the blocked member submitted;
+    seed/struct spelled that way duplicated
+    seed-164/struct-164; a lane claimed
+    twice; a falsified "margin > 164"
+    retuned as "> four score and seven
+    dozen" (fingerprint "margin>80and84"); a
+    second-count twin split the tie streak;
+    "phoenix-164" plus its twin took two
+    blind seats (same for four score and a
+    dozen = 92, four score and 7 dozen =
+    164, minus four score and seven dozen =
+    -164, and four score and half a dozen =
+    86). Now a count phrase plus "and" plus
+    a second count phrase adds exactly
+    (four score and seven dozen = 164, two
+    dozen and six dozen = 96, four score
+    and seven dozen dozen = 1088, four
+    score and seven dozen and one = 165),
+    the second phrase being any count
+    phrase the standalone pass claims
+    (bare/a-an unit, spelled/fraction/mixed
+    coefficient, composing units, its own
+    trailing remainder) or a digit
+    coefficient before a unit (7 dozen,
+    1.5 dozen, 1/2 dozen, 1 1/2 dozen, 1
+    and a half dozen), signed through a
+    sign on the whole head phrase, and the
+    sum flows through the numeric passes
+    (four score and seven dozen percent =
+    1.64, four score and seven dozen per
+    pair = 82). Distinct values (four score
+    and eight dozen, > 164 vs > -164 in the
+    fingerprint) stay distinct, and
+    lookalikes stay piecewise: a comma list
+    (four score, and seven dozen), a
+    plural/lookalike/hyphen tail (seven
+    dozens, seven dozenish, seven
+    dozen-rate), a fraction remainder (a
+    dozen and a half, seven dozen and a
+    half), a sign inside the remainder, a
+    double sign, a bare per, a grouped
+    digit coefficient (and 1,000 dozen), and
+    a scale/denominator tail the second
+    phrase did not consume (seven dozen
+    hundred). Residual: a fraction
+    remainder (a dozen and a half -- 12.5
+    or 18, no one exact reading), a digit
+    fraction remainder (four score and
+    7/2), a thousands-grouped digit
+    remainder (a dozen and 1,000), crossed
+    P, squared second screen, squared
+    CJK/katakana, prefix Arabic percent, hex
+    floats (0x1.8p1), exponents past 999,
+    dotted version chains, the numeral
+    reading of "mix" (1009), a bare scale
+    word, oh-for-zero, ordinal
+    plurals/adverbs, and Vai/runic
+    homoglyphs still differ -- noted, not
+    claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -3754,23 +3832,152 @@ def _fold_number_words(text):
         # remainder. "end" is the character offset just
         # past the remainder (a digit remainder has no
         # word token of its own, so next is k + 1).
-        # Not claimed, folding piecewise as before: a
-        # fraction remainder (a dozen and a half --
-        # 12.5 or 18, no one exact reading), a second
-        # count phrase (four score and seven dozen /
-        # and a dozen / and 7 dozen), a fraction phrase
-        # (four score and seven quarters / and 7
-        # quarters), a digit fraction (four score and
-        # 7/2), a digit scale phrase (four score and 7
-        # thousand), a digit ordinal (four score and
-        # 7th), and a thousands-grouped digit remainder
-        # (a dozen and 1,000).
+        # 19:14 (Dec 19): a second count phrase as
+        # remainder adds exactly too -- four score and
+        # seven dozen = 164, four score and a dozen =
+        # 92, four score and 7 dozen = 164, four score
+        # and half a dozen = 86. Both phrases folded
+        # alone (four score = 80, seven dozen = 84)
+        # and a cardinal remainder added (four score
+        # and seven = 87), but the second count phrase
+        # was refused here and folded piecewise to
+        # 80-and-84, so a blocked member submitted
+        # under that status key. The second phrase is
+        # any count phrase the standalone pass claims
+        # (bare/a-an unit, spelled/fraction/mixed
+        # coefficient, composing units, its own
+        # trailing remainder: seven dozen and one =
+        # 85), or a digit coefficient before a unit
+        # (7 dozen, 1.5 dozen, 1/2 dozen, 1 1/2 dozen,
+        # 1 and a half dozen), signed only through a
+        # sign on the whole head phrase (minus four
+        # score and seven dozen = -164 in the
+        # fingerprint). Not claimed, folding piecewise
+        # as before: a fraction remainder (a dozen and
+        # a half -- 12.5 or 18, no one exact reading),
+        # a fraction phrase (four score and seven
+        # quarters / and 7 quarters), a digit fraction
+        # (four score and 7/2), a digit scale phrase
+        # (four score and 7 thousand), a digit ordinal
+        # (four score and 7th), a thousands-grouped
+        # digit remainder (a dozen and 1,000), and a
+        # grouped digit coefficient (and 1,000 dozen,
+        # which does not fold standalone either).
         if word(k) != "and" or k == 0:
             return None
         if not joined(k - 1, k + 1):
             return None
+        second = count_phrase_at(k + 1)
+        if second is not None and not any(
+                ch.isdigit() for ch in
+                text[tokens[k][2]:tokens[k + 1][1]]):
+            # Joined throughout, allowing a digit
+            # coefficient gap inside the second phrase
+            # (seven dozen and 7 dozen); a digit right
+            # after this "and" is the digit-coefficient
+            # form below, never a bare unit. A scale or
+            # denominator tail the phrase did not
+            # consume (seven dozen hundred = 8400
+            # standalone) is not claimed, so the sum
+            # skeleton never multiplies by it.
+            def gap_ok(idx):
+                gap = text[tokens[idx][2]:
+                           tokens[idx + 1][1]]
+                return gap in ("-", "_") \
+                    or gap.isspace() \
+                    or (tokens[idx][0] == "baker"
+                        and tokens[idx + 1][0] == "s"
+                        and gap in ("'", "\u2019")) \
+                    or re.fullmatch(
+                        r"\s+(?:[0-9]+(?:\.[0-9]+)?"
+                        r"|\.[0-9]+|[0-9]+"
+                        r"(?:\s+[0-9]+)?\s*"
+                        r"[/\u2044\u2215\u00f7]"
+                        r"\s*[0-9]+)\s+", gap) \
+                    is not None
+            m = second[1]
+            tail_word = m < len(tokens) and (
+                text[second[2]:tokens[m][1]].isspace()
+                or text[second[2]:tokens[m][1]]
+                in ("-", "_")) and (
+                    word(m) in _NUMBER_SCALES
+                    or word(m) == "hundred"
+                    or denominator(m) is not None)
+            if not tail_word and all(
+                    gap_ok(idx)
+                    for idx in range(k - 1, m - 1)):
+                return second
         parsed = cardinal(k + 1)
         if parsed is None:
+            # Digit-coefficient second count phrase
+            # (19:14): and 7 dozen = 84, and 1.5 dozen
+            # = 18, and 1/2 dozen = 6, and 1 1/2 dozen
+            # = 18 -- the same digit coefficients the
+            # standalone unit pass claims, composing
+            # units and a trailing remainder included.
+            # A zero denominator or a grouped/malformed
+            # coefficient matches no unit gap and stays
+            # piecewise, as standalone.
+            coeff = re.match(
+                r"(?:\s+|[-_])"
+                r"(?:([0-9]+)[ ]+([0-9]+)"
+                r"\s*[/\u2044\u2215\u00f7]\s*([0-9]+)"
+                r"|([0-9]+)\s*[/\u2044\u2215\u00f7]"
+                r"\s*([0-9]+)"
+                r"|([0-9]+(?:\.[0-9]+)?|\.[0-9]+))",
+                text[tokens[k][2]:])
+            if coeff is not None:
+                coeff_end = tokens[k][2] + coeff.end()
+                m = k + 1
+                unit = count_unit(m) if m < len(tokens) \
+                    and tokens[m][1] >= coeff_end and (
+                        text[coeff_end:tokens[m][1]].isspace()
+                        or text[coeff_end:tokens[m][1]]
+                        in ("-", "_")) else None
+                if unit is not None:
+                    if coeff.group(1) is not None:
+                        value = None
+                        if int(coeff.group(3)):
+                            value = int(coeff.group(1)) \
+                                + Fraction(
+                                    int(coeff.group(2)),
+                                    int(coeff.group(3)))
+                    elif coeff.group(4) is not None:
+                        value = None
+                        if int(coeff.group(5)):
+                            value = Fraction(
+                                int(coeff.group(4)),
+                                int(coeff.group(5)))
+                    else:
+                        value = Fraction(coeff.group(6))
+                    if value is not None:
+                        multiplier, m = unit
+                        while True:
+                            nxt = count_unit(m)
+                            if nxt is None or not joined(
+                                    k, nxt[1]):
+                                break
+                            multiplier, m = \
+                                multiplier * nxt[0], nxt[1]
+                        value = value * multiplier
+                        end = tokens[m - 1][2]
+                        remainder = count_remainder(m)
+                        if remainder is not None and joined(
+                                m - 1, m + 1):
+                            value = value + remainder[0]
+                            m, end = remainder[1], \
+                                remainder[2]
+                        if m < len(tokens) and (
+                                text[end:tokens[m][1]]
+                                .isspace()
+                                or text[end:tokens[m][1]]
+                                in ("-", "_")) and (
+                                    word(m) in _NUMBER_SCALES
+                                    or word(m) == "hundred"
+                                    or denominator(m)
+                                    is not None):
+                            return None
+                        return value, m, end
             # Digit remainder (08:44): digits right
             # after the "and", with the same joining.
             match = re.match(
@@ -3804,9 +4011,12 @@ def _fold_number_words(text):
                     return None
                 # Mixed digit remainder: and 7 and a
                 # half = 87.5, like seven and a half.
-                # A count unit after the fraction is
-                # ambiguous ((7.5 dozen) vs 7 + half a
-                # dozen), so that form is not claimed.
+                # A count unit after the fraction makes
+                # it a mixed-coefficient second count
+                # phrase (19:14: and 1 and a half dozen
+                # = 18, the standalone reading), with
+                # composing units and a trailing
+                # remainder.
                 if value.denominator == 1 \
                         and word(m) == "and":
                     frac = fraction_at(m + 1)
@@ -3815,7 +4025,39 @@ def _fold_number_words(text):
                         unit = count_unit(frac[1])
                         if unit is not None and joined(
                                 m, unit[1]):
-                            return None
+                            multiplier, m = unit
+                            while True:
+                                nxt = count_unit(m)
+                                if nxt is None or not \
+                                        joined(k, nxt[1]):
+                                    break
+                                multiplier, m = \
+                                    multiplier * nxt[0], \
+                                    nxt[1]
+                            value = (value + frac[0]) \
+                                * multiplier
+                            end = tokens[m - 1][2]
+                            remainder = \
+                                count_remainder(m)
+                            if remainder is not None \
+                                    and joined(m - 1, m + 1):
+                                value = value \
+                                    + remainder[0]
+                                m, end = remainder[1], \
+                                    remainder[2]
+                            if m < len(tokens) and (
+                                    text[end:tokens[m][1]]
+                                    .isspace()
+                                    or text[end:tokens[m][1]]
+                                    in ("-", "_")) and (
+                                        word(m)
+                                        in _NUMBER_SCALES
+                                        or word(m)
+                                        == "hundred"
+                                        or denominator(m)
+                                        is not None):
+                                return None
+                            return value, m, end
                         value = value + frac[0]
                         end = tokens[frac[1] - 1][2]
                         m = frac[1]
