@@ -1369,6 +1369,37 @@ were prose there are now enforced in code.
   grouped digit coefficient (`and 1 000 dozen`) stays
   piecewise. A fraction remainder stays distinct —
   residual.
+  (21:14 Dec 19 hardening) A grouped digit coefficient
+  before a count unit folds to its exact product:
+  `1000 dozen` folded to 12000 and a plain digit
+  coefficient remainder added (`a dozen and 1000
+  dozen` = 12012), while `1,000 dozen` folded
+  piecewise to `1000-12`, `1 000 dozen` to `1-0`, and
+  `a dozen and 1,000 dozen` to `12-and-1000-12` —
+  `prism-1,000 dozen` was a different identity from
+  `prism-12000` and a blocked member submitted under
+  that status key, and a falsified `margin > 12000`
+  retuned as `> 1,000 dozen` — now the
+  digit-coefficient branches claim the whole grouped
+  form (comma, underscore, apostrophe, or space
+  groups, mixed separators, optional decimal tail),
+  standalone and as a second count phrase, composing
+  units and a trailing remainder included (`1,000
+  dozen` = 12000, `a dozen and 1,000 dozen` = 12012,
+  `four score and 1 000 dozen` = 12080, `1,000.5
+  dozen` = 12006), signed through a sign on the whole
+  head phrase, and the product flows through the
+  numeric passes (`1,000 dozen percent` = 120, `1,000
+  dozen per pair` = 6000); a grouped digit numerator /
+  mixed whole part folds whole too (`1,000 quarters`
+  = 250, `1,000 and a half dozen` = 12006), while
+  distinct values and lookalikes (malformed groups
+  `1,00`/`1,0000`, a double space, `1000 000`,
+  `1,000 dozens`, a double sign, a
+  denominator/point tail) stay distinct; a grouped
+  digit scale coefficient (`1,000 thousand`) stays
+  piecewise. A fraction remainder stays distinct —
+  residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -1425,6 +1456,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 395 tests.
+`python3 -m unittest discover -s tests -v` — 401 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

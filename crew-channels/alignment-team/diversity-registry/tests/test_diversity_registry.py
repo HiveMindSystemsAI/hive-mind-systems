@@ -8330,9 +8330,9 @@ class TestSecondCountRemainder1914(
                  "seed-four score and seven "
                  "dozen/2",
                  "seed-82"),
-                ("lane-n",
+                ("lane-n",  # grouped coeff, 21:14
                  "seed-four score and 1,000 dozen",
-                 "seed-80-and-1000-12"),
+                 "seed-12080"),
                 ("lane-o",
                  "seed-four score and seven dozen "
                  "hundred",
@@ -8755,17 +8755,17 @@ class TestThousandsGroupedDigitRemainder2014(
                  "seed-a dozen and 1,000 "
                  "thousand",
                  "seed-12-and-1000-thousand"),
-                ("lane-r",
+                ("lane-r",  # grouped numerator, 21:14
                  "seed-a dozen and 1,000 "
                  "quarters",
-                 "seed-12-and-1-0"),
+                 "seed-12-and-250"),
                 ("lane-s",
                  "seed-a dozen and 1,000 point "
                  "five",
                  "seed-12-and-1000-point-5"),
-                ("lane-t",
+                ("lane-t",  # grouped coeff, 21:14
                  "seed-a dozen and 1,000 dozen",
-                 "seed-12-and-1000-12"),
+                 "seed-12012"),
                 ("lane-u",
                  "seed-a dozen and a half",
                  "seed-12-and-0-5")):
@@ -8970,17 +8970,17 @@ class TestSpaceGroupedDigitRemainder2044(
                  "seed-a dozen and 1 000 "
                  "thousand",
                  "seed-12-and-1-0"),
-                ("lane-r",
+                ("lane-r",  # grouped numerator, 21:14
                  "seed-a dozen and 1 000 "
                  "quarters",
-                 "seed-12-and-1-0"),
+                 "seed-12-and-250"),
                 ("lane-s",
                  "seed-a dozen and 1 000 point "
                  "five",
                  "seed-12-and-1000-point-5"),
-                ("lane-t",
+                ("lane-t",  # grouped coeff, 21:14
                  "seed-a dozen and 1 000 dozen",
-                 "seed-12-and-1-0"),
+                 "seed-12012"),
                 ("lane-u",
                  "seed-a dozen and a half",
                  "seed-12-and-0-5"),
@@ -9000,6 +9000,213 @@ class TestSpaceGroupedDigitRemainder2044(
         self.assertEqual(
             out["falsifier"],
             "margin > a dozen and 2 000")
+
+
+
+class TestGroupedDigitCoefficient2114(
+        unittest.TestCase):
+    # 21:14: a grouped digit coefficient before a
+    # count unit (1,000 dozen / 1 000 dozen =
+    # 12000, a dozen and 1,000 dozen = 12012)
+    # folds to its exact product/sum, like 1000
+    # dozen (12000), a plain digit coefficient
+    # remainder (a dozen and 1000 dozen =
+    # 12012), and the grouped remainder (a dozen
+    # and 1,000 = 1012). Before, it folded
+    # piecewise (seed-1000-12 / seed-1-0 /
+    # seed-12-and-1000-12). A grouped digit
+    # numerator / mixed whole part folds whole
+    # too (1,000 quarters = 250, 1,000 and a
+    # half dozen = 12006). A fraction remainder
+    # and a grouped digit scale coefficient
+    # (1,000 thousand) stay piecewise.
+    FORMS = (
+        ("1,000 dozen", "12000"),
+        ("1 000 dozen", "12000"),
+        ("1_000 dozen", "12000"),
+        ("1'000 dozen", "12000"),
+        ("01,000 dozen", "12000"),
+        ("0,000 dozen", "0"),
+        ("1,000.5 dozen", "12006"),
+        ("1 000.5 dozen", "12006"),
+        ("12,345 dozen", "148140"),
+        ("1,000,000 dozen", "12000000"),
+        ("1 000 000 dozen", "12000000"),
+        ("1,000 000 dozen", "12000000"),
+        ("1,000 dozen dozen", "144000"),
+        ("1,000 score", "20000"),
+        ("1,000 pair", "2000"),
+        ("1,000 great gross", "1728000"),
+        ("1,000 baker's dozen", "13000"),
+        ("1,000 dozen and one", "12001"),
+        ("1,000 dozen and 1,000", "13000"),
+        ("1,000 and a half dozen", "12006"),
+        ("1,000 quarters", "250"),
+        ("1,000 dozen percent", "120"),
+        ("1,000 dozen per pair", "6000"),
+        ("a dozen and 1,000 dozen", "12012"),
+        ("a dozen and 1 000 dozen", "12012"),
+        ("four score and 1 000 dozen", "12080"),
+        ("a dozen and 1,000.5 dozen", "12018"),
+        ("minus a dozen and 1,000 dozen",
+         "-12012"),
+        ("1,000 dozen and 1,000 dozen", "24000"),
+    )
+
+    def test_grouped_coefficient_folds(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}",
+                    "struct")
+            with self.assertRaises(ValueError,
+                                   msg=spelling):
+                b.claim("lane-z", f"seed-{spelling}",
+                        "struct")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-12000", "seed-12000",
+                "struct-12000")
+        with self.assertRaises(ValueError):
+            b.claim("lane-z", "seed-1,000 dozen",
+                    "struct-1,000 dozen")
+        b2 = BasinRegistry()
+        b2.claim("lane-12012", "seed-1",
+                 "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim(
+                "lane-a dozen and 1,000 dozen",
+                "seed-3", "struct-3")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-12000",
+                 "prism-1,000 dozen"),
+                ("prism-12000",
+                 "prism-1 000 dozen"),
+                ("prism-12012",
+                 "prism-a dozen and 1,000 dozen"),
+                ("prism-12080",
+                 "prism-four score and 1 000 "
+                 "dozen"),
+                ("prism-12006",
+                 "prism-1,000.5 dozen")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 12000",
+                 "margin > 1,000 dozen"),
+                ("margin > 12012",
+                 "margin > a dozen and 1,000 "
+                 "dozen"),
+                ("margin > -12012",
+                 "margin > minus a dozen and "
+                 "1,000 dozen")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling):
+                h.register("chaos", spelling)
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > -12012")
+        h.record("chaos", "falsified")
+        out = h.register(
+            "chaos", "margin > a dozen and "
+            "1,000 dozen")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(
+            out["falsifier"],
+            "margin > a dozen and 1,000 dozen")
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-12000", "falsifier one")
+        h.record("box-12000", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-1,000 dozen",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-1,000 dozen",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-12000"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-12000",
+                        "phoenix-1 000 dozen"])
+
+    def test_distinct_values_and_words_stay_distinct(
+            self):
+        # Distinct values, malformed groups, a
+        # double space, an over-long head group,
+        # plural/joined-unit lookalikes, a dotted
+        # tail, a double sign, a bare per, a
+        # percent-sign tail (the exact value,
+        # distinct), a grouped digit scale
+        # coefficient, denominator/point tails, a
+        # comma list, a sign inside the remainder,
+        # and a fraction remainder (no one exact
+        # reading) stay distinct.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-12000", "struct")
+        for lane, seed, norm in (
+                ("lane-b", "seed-2,000 dozen",
+                 "seed-24000"),
+                ("lane-c", "seed-1,00 dozen",
+                 "seed-1-00-12"),
+                ("lane-d", "seed-1,0000 dozen",
+                 "seed-1-0000-12"),
+                ("lane-e", "seed-1 00 dozen",
+                 "seed-1-0"),
+                ("lane-f", "seed-1  000 dozen",
+                 "seed-1-0"),
+                ("lane-g", "seed-1000 000 dozen",
+                 "seed-1000-0"),
+                ("lane-h", "seed-1,000 dozens",
+                 "seed-1000-dozens"),
+                ("lane-i", "seed-1,000 dozenx",
+                 "seed-1000-dozenx"),
+                ("lane-j", "seed-1,000.5.5 dozen",
+                 "seed-1000-5-5-12"),
+                ("lane-k",
+                 "seed-minus minus 1,000 dozen",
+                 "seed-minus-minus-12000"),
+                ("lane-l", "seed-per 1,000 dozen",
+                 "seed-per-12000"),
+                ("lane-m", "seed-1,000 dozen%",
+                 "seed-120"),
+                ("lane-n", "seed-1,000 thousand",
+                 "seed-1000-thousand"),
+                ("lane-o",
+                 "seed-1,000 dozen quarters",
+                 "seed-12000-quarters"),
+                ("lane-p",
+                 "seed-1,000 dozen point five",
+                 "seed-12000-point-5"),
+                ("lane-q",
+                 "seed-a dozen, and 1,000 dozen",
+                 "seed-12-and-12000"),
+                ("lane-r",
+                 "seed-a dozen and minus 1,000 "
+                 "dozen",
+                 "seed-12-and-minus-12000"),
+                ("lane-s", "seed-a dozen and a half",
+                 "seed-12-and-0-5")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm,
+                             msg=seed)
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 12000")
+        h.record("chaos", "falsified")
+        out = h.register(
+            "chaos", "margin > 2,000 dozen")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"],
+                         "margin > 2,000 dozen")
 
 
 if __name__ == "__main__":

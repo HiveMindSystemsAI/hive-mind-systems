@@ -3318,6 +3318,66 @@ def _canonical(value):
     ordinal plurals/adverbs, and Vai/runic
     homoglyphs still differ -- noted, not
     claimed fixed.
+
+    21:14 (Dec 19): a grouped digit coefficient
+    before a count unit folds to its exact
+    product. 1000 dozen folded to 12000, a plain
+    digit coefficient remainder added (a dozen
+    and 1000 dozen = 12012), and the grouped
+    remainder added (a dozen and 1,000 = 1012),
+    but "1,000 dozen" folded piecewise to
+    1000-12, "1 000 dozen" to 1-0, and "a dozen
+    and 1,000 dozen" to 12-and-1000-12 (probe:
+    all 30 gate trials accepted): a status key
+    "prism-1,000 dozen" never matched member
+    "prism-12000" and the blocked member
+    submitted; seed/struct spelled that way
+    duplicated seed-12000/struct-12000; a lane
+    claimed twice; a falsified "margin > 12000"
+    retuned as "> 1,000 dozen" (fingerprint
+    "margin>100012"); a grouped-coefficient twin
+    split the tie streak; "phoenix-12000" plus
+    its twin took two blind seats (same for
+    1 000 dozen = 12000, a dozen and 1,000
+    dozen = 12012, four score and 1 000 dozen
+    = 12080, and 1,000.5 dozen = 12006). Now
+    the digit-coefficient branches claim the
+    whole grouped form (comma, underscore,
+    apostrophe, or space groups, mixed
+    separators, optional decimal tail),
+    standalone and as a second count phrase,
+    composing units and a trailing remainder
+    included (1,000 dozen dozen = 144000,
+    1,000 dozen and one = 12001), signed
+    through a sign on the whole head phrase
+    (minus a dozen and 1,000 dozen = -12012),
+    and the product flows through the numeric
+    passes (1,000 dozen percent = 120, 1,000
+    dozen per pair = 6000); a grouped digit
+    numerator / mixed whole part folds whole
+    too (1,000 quarters = 250, 1,000 and a half
+    dozen = 12006). Distinct values (2,000
+    dozen = 24000, > 12012 vs > -12012 in the
+    fingerprint) stay distinct, and lookalikes
+    stay piecewise: malformed groups (1,00,
+    1,0000, 1 00, a double space, 1000 000),
+    plural/joined units (1,000 dozens,
+    1,000 dozenx), a dotted tail (1,000.5.5
+    dozen), a double sign, a bare per, a
+    denominator/point tail (1,000 dozen
+    quarters, 1,000 dozen point five), a comma
+    list, and a sign inside the remainder.
+    Residual: a fraction remainder (a dozen and
+    a half -- 12.5 or 18, no one exact
+    reading), a grouped digit scale coefficient
+    (1,000 thousand), crossed P, squared second
+    screen, squared CJK/katakana, prefix Arabic
+    percent, hex floats (0x1.8p1), exponents
+    past 999, dotted version chains, the
+    numeral reading of "mix" (1009), a bare
+    scale word, oh-for-zero, ordinal
+    plurals/adverbs, and Vai/runic homoglyphs
+    still differ -- noted, not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -4135,16 +4195,21 @@ def _fold_number_words(text):
             # = 18 -- the same digit coefficients the
             # standalone unit pass claims, composing
             # units and a trailing remainder included.
-            # A zero denominator or a grouped/malformed
+            # A zero denominator or a malformed
             # coefficient matches no unit gap and stays
-            # piecewise, as standalone.
+            # piecewise, as standalone. A grouped digit
+            # coefficient (21:14: and 1,000 dozen /
+            # and 1 000 dozen = 12000) is claimed whole,
+            # like the grouped remainder below.
             coeff = re.match(
                 r"(?:\s+|[-_])"
                 r"(?:([0-9]+)[ ]+([0-9]+)"
                 r"\s*[/\u2044\u2215\u00f7]\s*([0-9]+)"
                 r"|([0-9]+)\s*[/\u2044\u2215\u00f7]"
                 r"\s*([0-9]+)"
-                r"|([0-9]+(?:\.[0-9]+)?|\.[0-9]+))",
+                r"|([0-9]{1,3}(?:[,_' ][0-9]{3})+"
+                r"(?:\.[0-9]+)?"
+                r"|[0-9]+(?:\.[0-9]+)?|\.[0-9]+))",
                 text[tokens[k][2]:])
             if coeff is not None:
                 coeff_end = tokens[k][2] + coeff.end()
@@ -4169,7 +4234,9 @@ def _fold_number_words(text):
                                 int(coeff.group(4)),
                                 int(coeff.group(5)))
                     else:
-                        value = Fraction(coeff.group(6))
+                        value = Fraction(re.sub(
+                            r"[,_' ]", "",
+                            coeff.group(6)))
                     if value is not None:
                         multiplier, m = unit
                         while True:
@@ -5674,7 +5741,11 @@ def _fold_number_words(text):
         # 1.5 dozen = 18, 1/2 gross = 72, 1 1/2 dozen =
         # 18), composing
         # with a directly following unit (2 dozen dozen =
-        # 288). Guards keep a slash/dot/letter before the
+        # 288). A grouped digit coefficient folds whole
+        # too (21:14: 1,000 dozen / 1 000 dozen = 12000,
+        # mixed separators, optional decimal tail), like
+        # 1000 dozen and the grouped remainder. Guards
+        # keep a slash/dot/letter before the
         # coefficient from half-folding; a zero
         # denominator leaves the unit as spelled too.
         unit = count_unit(i)
@@ -5690,7 +5761,9 @@ def _fold_number_words(text):
                 r"([ \-])$", text[:start])
             plain = re.search(
                 r"(?<![0-9A-Za-z./,_'\u2044\u2215\u00f7])"
-                r"([0-9]+(?:\.[0-9]+)?|\.[0-9]+)([ \-])$",
+                r"([0-9]{1,3}(?:[,_' ][0-9]{3})+"
+                r"(?:\.[0-9]+)?"
+                r"|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)([ \-])$",
                 text[:start])
             if mixed is not None and int(mixed.group(3)):
                 coeff = (int(mixed.group(1)) + Fraction(
@@ -5701,8 +5774,9 @@ def _fold_number_words(text):
                                   int(frac.group(2))),
                          frac.start(1))
             elif plain is not None and frac is None:
-                coeff = (Fraction(plain.group(1)),
-                         plain.start(1))
+                coeff = (Fraction(re.sub(
+                    r"[,_' ]", "", plain.group(1))),
+                    plain.start(1))
             if coeff is not None and copied <= coeff[1]:
                 multiplier, k = unit
                 while True:
@@ -5730,13 +5804,33 @@ def _fold_number_words(text):
                 # the whole spelling (unit included) alone.
                 i += 1
                 continue
-        digit = re.search(r"(?<![0-9.])([0-9]+)([ \-])$",
-                          text[:start])
+        # A grouped digit numerator / mixed whole part
+        # folds whole too (21:14: 1,000 quarters = 250,
+        # 1,000 and a half dozen = 12006), like 1000.
+        # The plain form keeps its old guard (a digit
+        # after a slash still claims: 7/2 quarters);
+        # only the grouped form needs the strong guard,
+        # and it wins when it starts earlier (1,000
+        # quarters, not the plain tail 000).
+        digit = re.search(
+            r"(?<![0-9.])([0-9]+)([ \-])$",
+            text[:start])
+        grouped_digit = re.search(
+            r"(?<![0-9A-Za-z./,_'\u2044\u2215\u00f7])"
+            r"([0-9]{1,3}(?:[,_' ][0-9]{3})+)"
+            r"([ \-])$",
+            text[:start])
+        if grouped_digit is not None and (
+                digit is None or grouped_digit.start(1)
+                < digit.start(1)):
+            digit = grouped_digit
         if digit is not None and copied <= digit.start(1):
             den = denominator(i)
             if den is not None:
-                value, k = Fraction(int(digit.group(1)),
-                                    den[0]), den[1]
+                value, k = Fraction(
+                    int(re.sub(r"[,_' ]", "",
+                               digit.group(1))),
+                    den[0]), den[1]
                 end = tokens[k - 1][2]
                 if not (end < len(text) and text[end].isalnum()):
                     out.append(text[copied:digit.start(1)])
@@ -5746,7 +5840,9 @@ def _fold_number_words(text):
             if word(i) == "and" and digit.group(2) == " ":
                 frac = fraction_at(i + 1)
                 if frac is not None and joined(i, frac[1]):
-                    value, k = int(digit.group(1)) + frac[0], frac[1]
+                    value, k = int(re.sub(
+                        r"[,_' ]", "",
+                        digit.group(1))) + frac[0], frac[1]
                     # 1 and a half gross = 216 (05:44), not
                     # 1.5 followed by a bare gross; composing
                     # units multiply too (1 and a half dozen
