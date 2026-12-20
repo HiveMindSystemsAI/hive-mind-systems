@@ -9265,7 +9265,9 @@ class TestGroupedDigitScaleCoefficient2144(
         ("1,000 thousand percent", "10000"),
         ("1,000 thousand per pair", "500000"),
         ("1/1,000 thousand", "0.000001"),
-        ("1,000 thousand dozen", "1000000-12"),
+        # 08:44: a chained scale+count composition
+        # claims exactly (was piecewise 1000000-12).
+        ("1,000 thousand dozen", "12000000"),
         ("a dozen and 1,000 thousand",
          "12-and-1000000"),
     )
@@ -12177,8 +12179,8 @@ class TestSpelledFractionComposition0744(unittest.TestCase):
         # scale-word numerator composed folded at
         # 08:14 (exact 10/3 skeleton, distinct here);
         # a chained composition after an in-range
-        # rescale stays residual, noted not claimed
-        # fixed.
+        # rescale folded at 08:44 (one third percent
+        # dozen is 0.04, distinct from 1/300 here).
         b = BasinRegistry()
         b.claim("lane-a", "seed-1/300", "struct-a")
         for lane, seed, norm in (
@@ -12193,8 +12195,8 @@ class TestSpelledFractionComposition0744(unittest.TestCase):
                 ("lane-f", "seed-1 thousand/3%",
                  "seed-3-3333333333333335"),
                 ("lane-g",
-                 "seed-one third percent dozen",
-                 "seed-0-0033333333333333335-12")):
+                 "seed-one third percent dozens",
+                 "seed-0-0033333333333333335-dozens")):
             out = b.claim(lane, seed, f"struct-{lane}")
             self.assertEqual(out["seed_family"], norm,
                              msg=seed[:40])
@@ -12346,8 +12348,8 @@ class TestScaleWordNumeratorComposition0814(
         # Distinct values, joined letters, a modulo
         # tail, plural per-count lookalikes, and a
         # trailing remainder stay distinct. A chained
-        # composition after an in-range rescale stays
-        # residual, noted not claimed fixed.
+        # composition after an in-range rescale folded
+        # at 08:44 (1 thousand/3% dozen is 40).
         b = BasinRegistry()
         b.claim("lane-a", "seed-10/3", "struct-a")
         for lane, seed, norm in (
@@ -12359,10 +12361,10 @@ class TestScaleWordNumeratorComposition0814(
                  "seed-333-3333333333333-per-pairs"),
                 ("lane-e", "seed-1 thousand/3 and one",
                  "seed-333-3333333333333-and-1"),
-                ("lane-f", "seed-1 thousand/3% dozen",
-                 "seed-3-3333333333333335-12"),
-                ("lane-g", "seed-1/3% dozen",
-                 "seed-0-0033333333333333335-12")):
+                ("lane-f", "seed-1 thousand/3% dozens",
+                 "seed-3-3333333333333335-dozens"),
+                ("lane-g", "seed-1/3% dozenx",
+                 "seed-0-0033333333333333335-dozenx")):
             out = b.claim(lane, seed, f"struct-{lane}")
             self.assertEqual(out["seed_family"], norm,
                              msg=seed[:40])
@@ -12375,6 +12377,158 @@ class TestScaleWordNumeratorComposition0814(
         self.assertEqual(out["version"], 2)
         self.assertEqual(out["falsifier"],
                          "margin > 20/7")
+
+
+class TestChainedComposition0844(unittest.TestCase):
+    # 08:44: a chained composition after an in-range
+    # rescale claims exactly. Before, the first
+    # composition on the rational token landing
+    # within the float range spelled the float
+    # skeleton, so a second composition stayed
+    # piecewise: 1/3% dozen never matched 0.04,
+    # 1 thousand/3% dozen was not 40, 1/3% per pair
+    # was not 1/600, one third percent dozen stayed
+    # piecewise (the words pass folded the bare dozen
+    # to 12 first), and 1/7 dozen percent was not
+    # 3/175 (probe: all 30 gate trials accepted on
+    # the 08:14 base, blocked member submitted).
+    FORMS = (
+        ("1/3% dozen", "0.04"),
+        ("1/3 percent dozen", "0.04"),
+        ("1/3% gross", "0.48"),
+        ("1/3% thousand", "10/3"),
+        ("1/3% per pair", "1/600"),
+        ("1/3% per dozen", "1/3600"),
+        ("1/7% dozen", "3/175"),
+        ("2/3% dozen", "0.08"),
+        ("1 thousand/3% dozen", "40"),
+        ("10/3% dozen", "0.4"),
+        ("1/3 per pair percent", "1/600"),
+        ("1/3 per pair dozen", "2"),
+        ("1/7 dozen percent", "3/175"),
+        ("1/7 dozen thousand", "12000/7"),
+        ("one third thousand dozen", "4000"),
+        ("%1/3 dozen", "0.04"),
+        ("one third percent dozen", "0.04"),
+        ("one third per pair percent", "1/600"),
+        ("one third percent per pair", "1/600"),
+        ("one third thousand percent", "10/3"),
+        ("1 1/3% dozen", "0.16"),
+        ("1/3% dozen percent", "0.0004"),
+        ("1/3% dozen dozen", "0.48"),
+        ("1/3 percent percent", "1/30000"),
+        ("1/7% dozen thousand", "120/7"),
+        ("1/3% /2", "1/600"),
+        ("one third percent /2", "1/600"),
+        ("50% dozen", "6"),
+        ("1/2% dozen", "0.06"),
+        ("50 percent dozen percent", "0.06"),
+        ("one third percent dozen percent", "0.0004"),
+        ("one third per pair dozen", "2"),
+        # Boundary: a scale tail binds a plain
+        # denominator, an unconsumed token keeps its
+        # float skeleton, and a single composition is
+        # unchanged.
+        ("1/3 thousand percent", "1/300000"),
+        ("1/3 thousand dozen", "0.004"),
+        ("1/3%", "1/300"),
+        ("1/3", "1/3"),
+        ("one third dozen percent", "0.04"),
+    )
+
+    def test_chained_composition_folds(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                b.claim("lane-c", f"seed-{spelling}",
+                        "struct")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-0.04", "struct-0.04")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-1/3% dozen",
+                    "struct-1/3% dozen")
+        b2 = BasinRegistry()
+        b2.claim("lane-40", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-1 thousand/3% dozen",
+                     "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-0.04", "prism-1/3% dozen"),
+                ("prism-40",
+                 "prism-1 thousand/3% dozen"),
+                ("prism-1/600", "prism-1/3% per pair")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 0.04",
+                 "margin > 1/3% dozen"),
+                ("margin > 40",
+                 "margin > 1 thousand/3% dozen"),
+                ("margin > 1/600",
+                 "margin > 1/3% per pair")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-0.04", "falsifier one")
+        h.record("box-0.04", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-1/3% dozen",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-1/3% dozen",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-0.04"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-0.04",
+                        "phoenix-1/3% dozen"])
+
+    def test_distinct_values_and_lookalikes(self):
+        # Distinct values, plural/joined lookalikes, a
+        # modulo tail, a literal digit or spelled
+        # cardinal after the tail, a slash chain, and
+        # a per-divisor scale tail stay distinct.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-0.04", "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-1/7% dozen",
+                 "seed-0-017142857142857144"),
+                ("lane-c", "seed-1/3% dozens",
+                 "seed-0-0033333333333333335-dozens"),
+                ("lane-d", "seed-1/3% dozenx",
+                 "seed-0-0033333333333333335-dozenx"),
+                ("lane-e", "seed-one third percent twelve",
+                 "seed-0-0033333333333333335-12"),
+                ("lane-f", "seed-one third percent 12",
+                 "seed-0-0033333333333333335-12"),
+                ("lane-g", "seed-480 per 2 hundred dozen",
+                 "seed-480-per-200-12"),
+                ("lane-h", "seed-1/3/2", "seed-1-3-2")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 0.04")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > 0.05")
+        self.assertEqual(out["version"], 2)
 
 
 if __name__ == "__main__":

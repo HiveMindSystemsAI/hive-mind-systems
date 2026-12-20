@@ -1995,8 +1995,36 @@ were prose there are now enforced in code.
   token decodes to the float skeleton the plain
   spelling claims (`1 thousand/3` = `1000/3`), and
   a terminating quotient keeps its exact decimal
-  (`1 thousand/2%` = 5). A chained composition
-  after an in-range rescale stays distinct —
+  (`1 thousand/2%` = 5). (08:44 Dec 20 hardening)
+  a chained composition after an in-range rescale
+  canonicalizes: earlier residuals checked first
+  and skipped honestly (as at 08:14), and the
+  out-of-range chain already claimed while the
+  in-range first composition spelled the float
+  skeleton — before, `1/3% dozen` never matched
+  `0.04`, `1 thousand/3% dozen` was not `40`,
+  `1/3% per pair` was not `1/600`, `one third
+  percent dozen` stayed piecewise, and `1/7 dozen
+  percent` was not `3/175` — a blocked member
+  submitted under those status keys, and a
+  falsified falsifier retuned as the respelling —
+  now a rescale landing within the float range
+  stays the rational sentinel token, so a second
+  (and third) composition rescales it exactly and
+  an unconsumed token still decodes to the float
+  skeleton the plain spelling claims; a count unit
+  after a composition tail is protected through
+  the number-words pass (which folded the bare
+  unit to 12 first), so the spelled and
+  terminating chains claim too (`one third percent
+  dozen` = `0.04`, `50% dozen` = 6), while a
+  literal digit or spelled cardinal after the tail
+  (`one third percent 12` / `percent twelve`) and
+  a per-divisor scale tail (`480 per 2 hundred
+  dozen`) stay distinct. A plain/scale quotient
+  over a spelled per-divisor, a word-minus before
+  a digit quotient, and a per-fraction divisor
+  with a scale-word numerator stay distinct —
   residual. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -2053,6 +2081,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 527 tests.
+`python3 -m unittest discover -s tests -v` — 539 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

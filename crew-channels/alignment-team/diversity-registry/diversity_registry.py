@@ -5005,10 +5005,14 @@ _RAT_PER_DIVISOR = re.compile(
       r"\ue001(-?[0-9]+):([0-9]+)\ue001"
       r"(?![0-9a-z%\u066a\u2030\u2031])")
 _RAT_ENCODE = {**_SCI_ENCODE, ord("/"): "\ue01c"}
-# A float skeleton a rational composition lands on,
-# sentinel-encoded so the scientific pass cannot
-# expand it into digits the plain spelling never
-# claims; decoded verbatim at the end.
+# A float skeleton a rational composition used to
+# land on within the float range, sentinel-encoded
+# so the scientific pass could not expand it into
+# digits the plain spelling never claims. 08:44 Dec
+# 20: _rat_rescaled no longer emits it (the rational
+# token stays rational so compositions chain); the
+# decode at the end of _normalize_numbers remains
+# for any such sentinel already in the text.
 _FLOAT_ENCODE = str.maketrans(
     {**{str(d): chr(0xE020 + d) for d in range(10)},
      "e": "\ue02a", ".": "\ue02b",
@@ -5102,9 +5106,20 @@ def _rat_rescaled(a_text, e_text, b_text,
                   numerator, denominator, shift=0):
     """Rational token times numerator/denominator *
     10**shift, canonicalized: a rational sentinel, a
-    decimal sentinel when the result terminates, the
-    float skeleton when it lands within the float
-    range, or None when bounded out."""
+    decimal sentinel when the result terminates, or
+    None when bounded out. 08:44 Dec 20: a result
+    landing within the float range stays the rational
+    sentinel instead of spelling the float skeleton,
+    so a chained second composition rescales it
+    exactly (1/3% dozen is 0.04, 1/3 per pair percent
+    is 1/600, one third percent dozen is 0.04);
+    before, the float skeleton (sentinel-encoded)
+    blocked every later composition and the chain
+    stayed piecewise. An unconsumed token still
+    decodes to the float skeleton the plain spelling
+    claims (see _rat_decode), and a terminating
+    result still claims the decimal sentinel, whose
+    own compositions already chained."""
     a = int("".join(_SCI_DECODE[ch] for ch in a_text))
     exponent = "".join(
         _SCI_DECODE[ch] for ch in e_text)
@@ -5117,13 +5132,6 @@ def _rat_rescaled(a_text, e_text, b_text,
     canon = _rational_canonical(
         str(a), exponent, str(b), "0")
     if canon is not None:
-        magnitude = canon[3]
-        if magnitude is not None \
-                and -308 <= magnitude <= 308:
-            return _value_skeleton(
-                Fraction(int(canon[0]), int(canon[2]))
-                * Fraction(10) ** int(canon[1])
-            ).translate(_FLOAT_ENCODE)
         return f"{canon[0]}e{canon[1]}/{canon[2]}" \
             .translate(_RAT_ENCODE)
     # Terminating (or bounded): claim the exact
@@ -6085,6 +6093,32 @@ def _per_count_unit_skeleton(match):
             divisor *= _PER_COUNT_DIVISORS[words[k]]
             k += 1
     return _value_skeleton(Fraction(match.group(1)) / divisor)
+
+
+# 08:44 Dec 20: a count unit after a composition
+# tail (50 percent dozen, 1/2% dozen) is protected
+# through the number-words pass (see
+# _normalize_numbers), which used to fold the bare
+# unit to its digit value (12) before the percent
+# pass could claim, so the chain stayed piecewise
+# (0.5-12, never 6). The percent/permille/per-scale/
+# per-count passes then leave a plain decimal before
+# the unit, and this pass claims it exactly as the
+# words pass claims 0.5 dozen = 6. A literal digit
+# or spelled cardinal after the tail (one third
+# percent 12 / percent twelve) is not a unit and
+# stays a second number, distinct.
+_COUNT_UNIT_LATE = re.compile(
+    r"(?<![0-9.])(?<!\d[,_'])"
+    r"([0-9]+(?:\.[0-9]+)?(?:e[+\-]?[0-9]+)?"
+    r"|\.[0-9]+(?:e[+\-]?[0-9]+)?)[ \-]+"
+    r"(" + _SCI_COUNT_UNIT + r")(?![0-9a-z])")
+
+
+def _count_unit_late_skeleton(match):
+    return _value_skeleton(
+        Fraction(match.group(1))
+        * _sci_count_value(match.group(2)))
 
 
 # Spelled-out cardinal numbers (02:44): fifty = 50, twenty-one
@@ -8717,7 +8751,94 @@ def _normalize_numbers(text):
     # modulo-guarded in the skeleton.
     text = _PREFIX_ARABIC_PERCENT.sub(
         _prefix_arabic_percent_skeleton, text)
+    # 08:44 Dec 20: a count unit right after a
+    # composition tail (one third percent dozen,
+    # one third thousand dozen, 50 percent dozen,
+    # 1/2% dozen) folds bare in the number-words
+    # pass (dozen -> 12) before any composition can
+    # claim it, so the chain stayed piecewise even
+    # once the rational token stayed rational.
+    # Protect such a unit (only where a number or
+    # spelled fraction precedes the tail, so a bare
+    # percent dozen keeps its existing fold) through
+    # the words pass and restore it for the rational
+    # compositions below / the late count pass; a
+    # literal digit or spelled cardinal after the
+    # tail is not protected and stays distinct.
+    _protected_units = []
+    text = text.replace("\ue030", "").replace(
+        "\ue031", "")
+
+    def _protect_count_unit(match):
+        before = match.string[:match.start("tail")]
+        # A tail inside a per-divisor phrase (480 per
+        # 2 hundred dozen, 480 per one third percent
+        # dozen) binds the divisor, not the whole
+        # quotient; protecting the unit there would
+        # rescale the quotient instead (28.8, never
+        # the divisor reading), so those keep their
+        # existing piecewise fold. A per-count or
+        # per-scale tail is a composition on the
+        # numerator and still protects (one third per
+        # pair dozen, 1/3 per pair percent dozen).
+        if not match.group("tail").startswith(
+                ("per ", "per-", "parts")) and re.search(
+                r"\bper[ \-]+"
+                r"(?!(?:pair|dozen|gross|score|century"
+                r"|myriad|thousand|million|billion"
+                r"|trillion|quadrillion|cent|mille)\b)"
+                r"[0-9a-z/., \-]*$",
+                before):
+            return match.group(0)
+        if not re.search(
+                r"(?:[0-9%\u066a\u2030\u2031]"
+                r"|\b(?:zero|one|two|three|four|five"
+                r"|six|seven|eight|nine|ten|eleven"
+                r"|twelve|thirteen|fourteen|fifteen"
+                r"|sixteen|seventeen|eighteen|nineteen"
+                r"|twenty|thirty|forty|fifty|sixty"
+                r"|seventy|eighty|ninety|hundred"
+                r"|thousand|million|billion|trillion"
+                r"|quadrillion|half|halves|third|thirds"
+                r"|quarter|quarters|fourth|fourths"
+                r"|fifth|fifths|sixth|sixths|seventh"
+                r"|sevenths|eighth|eighths|ninth|ninths"
+                r"|tenth|tenths|percent|permille"
+                r"|permyriad|ppt|ppm|ppb|a|an))"
+                r"[ \-]*$",
+                before):
+            return match.group(0)
+        unit = match.group("unit")
+        _protected_units.append(unit)
+        return (match.group("tail") + match.group("gap")
+                + "\ue030"
+                + str(len(_protected_units) - 1)
+                + "\ue031")
+
+    text = re.sub(
+        r"(?P<tail>[%\u066a\u2030\u2031]"
+        r"|(?:percent|per[ \-]+cent|permille"
+        r"|per[ \-]+mille|permyriad"
+        r"|per[ \-]+myriad)s?"
+        r"|hundred|thousand|million|billion"
+        r"|trillion|quadrillion|ppt|ppm|ppb"
+        r"|(?:parts?[ \-]*)?per[ \-]*"
+        r"(?:thousand|million|billion|trillion"
+        r"|quadrillion|pair|dozen|gross|score"
+        r"|century|myriad|baker['\u2019]?s?[ \-]*dozen"
+        r"|(?:small|great)[ \-]*gross)s?)"
+        r"(?P<gap>[ \-]+)"
+        r"(?P<unit>" + _SCI_COUNT_UNIT + r")"
+        r"(?![0-9a-z])",
+        _protect_count_unit, text)
     text = _fold_number_words(text)
+    if _protected_units:
+        text = re.sub(
+            r"\ue030([0-9]+)\ue031",
+            lambda m: _protected_units[int(m.group(1))]
+            if int(m.group(1)) < len(_protected_units)
+            else m.group(0),
+            text)
     # 07:44 Dec 20: a spelled fraction claimed the
     # rational token in the words pass above, after
     # the composition loop already ran, so the
@@ -8727,11 +8848,12 @@ def _normalize_numbers(text):
     # it exactly (one third percent is 1/300, one
     # third per pair is 1/6, one seventh thousand
     # is 1000/7), instead of rescaling the float
-    # skeleton the words pass used to emit. A
-    # composition landing in range spells the float
-    # skeleton, so a chained second composition
-    # stays piecewise, as the plain spelling does
-    # (one third percent dozen -- residual).
+    # skeleton the words pass used to emit. 08:44
+    # Dec 20: a composition landing in range stays
+    # the rational token (see _rat_rescaled), so a
+    # chained second composition claims too (one
+    # third percent dozen is 0.04), as the plain
+    # spelling does since this cycle.
     # 08:14 Dec 20: a spelled or bare scale
     # coefficient folds to plain digits in the words
     # pass (one thousand/3% -> 1000/3%, thousand/3%
@@ -8744,19 +8866,34 @@ def _normalize_numbers(text):
     for _ in range(8):
         text = _SCI_DENOMINATOR.sub(
             _sci_denominator_skeleton, text)
-        folded = _RAT_FRACTION.sub(
-            _rat_fraction_skeleton,
-            _RAT_COUNT.sub(
-                _rat_count_skeleton,
-                _RAT_PER_COUNT.sub(
-                    _rat_per_count_skeleton,
-                    _RAT_PER_DIVISOR.sub(
-                        _rat_per_divisor_skeleton,
-                        _RAT_SUFFIX.sub(
-                            _rat_suffix_skeleton,
-                            _RAT_PREFIX.sub(
-                                _rat_prefix_skeleton,
-                                text))))))
+        # 08:44: the decimal-sentinel compositions
+        # run here too, so a spelled chain landing
+        # terminating still chains (one third percent
+        # dozen percent is 0.0004), as in the first
+        # loop.
+        folded = _SCI_FRACTION.sub(
+            _sci_fraction_skeleton,
+            _RAT_FRACTION.sub(
+                _rat_fraction_skeleton,
+                _SCI_COUNT.sub(
+                    _sci_count_skeleton,
+                    _RAT_COUNT.sub(
+                        _rat_count_skeleton,
+                        _SCI_PER_COUNT.sub(
+                            _sci_per_count_skeleton,
+                            _RAT_PER_COUNT.sub(
+                                _rat_per_count_skeleton,
+                                _RAT_PER_DIVISOR.sub(
+                                    _rat_per_divisor_skeleton,
+                                    _SCI_SUFFIX.sub(
+                                        _sci_suffix_skeleton,
+                                        _RAT_SUFFIX.sub(
+                                            _rat_suffix_skeleton,
+                                            _SCI_PREFIX.sub(
+                                                _sci_prefix_skeleton,
+                                                _RAT_PREFIX.sub(
+                                                    _rat_prefix_skeleton,
+                                                    text)))))))))))
         if folded == text:
             break
         text = folded
@@ -8819,6 +8956,28 @@ def _normalize_numbers(text):
     # percent per pair, 500 permille per pair, 500 per
     # million per pair); idempotent on a quotient.
     text = _PER_COUNT_UNIT.sub(_per_count_unit_skeleton, text)
+    # 08:44 Dec 20: a protected count unit after a
+    # composition tail (50 percent dozen, 1/2% dozen)
+    # claims on the decimal the passes above leave,
+    # and the compositions rerun so a further tail
+    # chains too (50 percent dozen percent is 0.06).
+    for _ in range(4):
+        folded = _PER_COUNT_UNIT.sub(
+            _per_count_unit_skeleton,
+            _PER_SCALE_WORD.sub(
+                _per_scale_word_skeleton,
+                _PERMILLE_WORD.sub(
+                    _permille_word_skeleton,
+                    _PERCENT_WORD.sub(
+                        _percent_word_skeleton,
+                        _PERCENT.sub(
+                            _percent_skeleton,
+                            _COUNT_UNIT_LATE.sub(
+                                _count_unit_late_skeleton,
+                                text))))))
+        if folded == text:
+            break
+        text = folded
     # 09:44: a sentinel divisor no numerator pass
     # consumed (hundred per two dozen, percent per
     # two dozen) spells its value back out, so the
