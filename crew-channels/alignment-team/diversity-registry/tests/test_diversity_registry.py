@@ -2711,14 +2711,14 @@ class TestOrdinals0344(unittest.TestCase):
         self.assertEqual(out["seed_family"], "seed-2")
         # Lookalike words are not an ordinal token.
         # (00:44 Dec 20: firstly/secondly/thirds/
-        # firsts now fold to their value -- the
-        # ordinal plural/adverb residual that cycle
-        # fixes; joined/digit lookalikes stay words.)
+        # firsts now fold to their value; 01:14
+        # Dec 20: the digit 1sts/1stly fold too --
+        # joined lookalikes stay words.)
         for lane, seed in (("lane-d", "seed-firstses"),
                            ("lane-e", "seed-firstlyx"),
                            ("lane-f", "seed-hundreds"),
-                           ("lane-g", "seed-1sts"),
-                           ("lane-h", "seed-1stly"),
+                           ("lane-g", "seed-1stses"),
+                           ("lane-h", "seed-1stlyx"),
                            ("lane-i", "seed-1stone")):
             out = b.claim(lane, seed, "struct")
             self.assertEqual(out["seed_family"], seed, msg=seed)
@@ -4990,8 +4990,8 @@ class TestPerOrdinalBareScaleDivisor1214(unittest.TestCase):
         # twenty-fourth / per hundred, per zeroth,
         # per twenty-fourthx / hundredx, plurals
         # (per hundreds; per firsts divides since
-        # 00:44 Dec 20, the digit per 1sts stays
-        # piecewise), a literal
+        # 00:44 Dec 20 and the digit per 1sts since
+        # 01:14 Dec 20), a literal
         # per 24 / per 100, a hyphen/count/scale/
         # denominator tail (per first-rate, per
         # hundred dozen, per twenty-fourth
@@ -5013,8 +5013,8 @@ class TestPerOrdinalBareScaleDivisor1214(unittest.TestCase):
                  "seed-480-per-20-fourthx"),
                 ("lane-i", "seed-480 per hundredx",
                  "seed-480-per-hundredx"),
-                ("lane-j", "seed-480 per 1sts",
-                 "seed-480-per-1sts"),
+                ("lane-j", "seed-480 per 1stses",
+                 "seed-480-per-1stses"),
                 ("lane-k", "seed-480 per hundreds",
                  "seed-480-per-hundreds"),
                 ("lane-l", "seed-480 per 24",
@@ -5205,8 +5205,10 @@ class TestPerDigitOrdinalCompoundScaleDivisor1244(
                          "seed-19-2")
         # Lookalikes stay piecewise: a bare per
         # 24th / per hundred thousand, per 0th,
-        # per 24thx, plurals (per 24ths, per
-        # hundred thousands), a literal per 24 /
+        # per 24thx, joined plurals (per 24thses,
+        # per hundred thousands; per 24ths itself
+        # divides since 01:14 Dec 20), a literal
+        # per 24 /
         # per 200, a digit-coefficient scale
         # divisor (per 2 hundreds, residual --
         # per 2 hundred itself folds since
@@ -5216,9 +5218,10 @@ class TestPerDigitOrdinalCompoundScaleDivisor1244(
         # dozen, per 24th thousand), a descending
         # or equal scale chain (per thousand
         # hundred, per hundred hundred), a
-        # thousands-grouped digit ordinal plural
-        # (per 1,000ths, residual -- per 1,000th
-        # itself folds since 13:44), a double
+        # thousands-grouped digit ordinal joined
+        # plural (per 1,000thses; per 1,000ths
+        # itself divides since 01:14 Dec 20), a
+        # double
         # sign, a cardinal
         # remainder (per hundred and one), a
         # remainder after the divisor, and a
@@ -5234,8 +5237,8 @@ class TestPerDigitOrdinalCompoundScaleDivisor1244(
                  "seed-480-per-0"),
                 ("lane-h", "seed-480 per 24thx",
                  "seed-480-per-24thx"),
-                ("lane-i", "seed-480 per 24ths",
-                 "seed-480-per-24ths"),
+                ("lane-i", "seed-480 per 24thses",
+                 "seed-480-per-24thses"),
                 ("lane-j",
                  "seed-480 per hundred thousands",
                  "seed-480-per-100-thousands"),
@@ -5262,8 +5265,8 @@ class TestPerDigitOrdinalCompoundScaleDivisor1244(
                 ("lane-s",
                  "seed-480 per hundred hundred",
                  "seed-0-048"),
-                ("lane-t", "seed-480 per 1,000ths",
-                 "seed-480-per-1000ths"),
+                ("lane-t", "seed-480 per 1,000thses",
+                 "seed-480-per-1000thses"),
                 ("lane-u",
                  "seed-480 per minus -24th",
                  "seed-480-per-minus-24"),
@@ -5615,8 +5618,10 @@ class TestPerThousandsGroupedDigitOrdinal1344(
         # Lookalikes stay piecewise: a bare per
         # 1,000th, per 0,000th, malformed groups
         # (per 1,00th, per 1,0000th, per
-        # 10,00th), plurals/lookalikes (per
-        # 1,000ths, per 1,000thx), a literal per
+        # 10,00th), joined plurals/lookalikes (per
+        # 1,000thses, per 1,000thx; per 1,000ths
+        # itself divides since 01:14 Dec 20), a
+        # literal per
         # 1,000, a hyphen/count/scale tail (per
         # 1,000th-rate, per 1,000th dozen, per
         # 1,000th thousand), a fraction/percent
@@ -5637,8 +5642,8 @@ class TestPerThousandsGroupedDigitOrdinal1344(
                  "seed-480-per-1-0000"),
                 ("lane-i", "seed-480 per 10,00th",
                  "seed-480-per-10-00"),
-                ("lane-j", "seed-480 per 1,000ths",
-                 "seed-480-per-1000ths"),
+                ("lane-j", "seed-480 per 1,000thses",
+                 "seed-480-per-1000thses"),
                 ("lane-k", "seed-480 per 1,000thx",
                  "seed-480-per-1000thx"),
                 ("lane-l", "seed-480 per 1,000",
@@ -10270,9 +10275,10 @@ class TestOrdinalPluralsAdverbs0044(unittest.TestCase):
                         "phoenix-firsts"])
 
     def test_distinct_fraction_and_lookalikes(self):
-        # Distinct values, joined letters, the
-        # inexact hundreds, and the digit forms
-        # 1sts/1stly stay distinct; a plural
+        # Distinct values, joined letters, and the
+        # inexact hundreds stay distinct (the digit
+        # forms 1sts/1stly fold since 01:14
+        # Dec 20); a plural
         # denominator keeps its fraction reading
         # where one already claimed the phrase
         # (two thirds, twenty thirds, three
@@ -10288,10 +10294,10 @@ class TestOrdinalPluralsAdverbs0044(unittest.TestCase):
                  "seed-firstlyx"),
                 ("lane-e", "seed-hundreds",
                  "seed-hundreds"),
-                ("lane-f", "seed-1sts",
-                 "seed-1sts"),
-                ("lane-g", "seed-1stly",
-                 "seed-1stly"),
+                ("lane-f", "seed-1stses",
+                 "seed-1stses"),
+                ("lane-g", "seed-1stlyx",
+                 "seed-1stlyx"),
                 ("lane-h", "seed-twenty thirds",
                  "seed-6-666666666666667"),
                 ("lane-i", "seed-two thirds",
@@ -10302,6 +10308,142 @@ class TestOrdinalPluralsAdverbs0044(unittest.TestCase):
                  "seed-33-333333333333336"),
                 ("lane-l", "seed-a thirds",
                  "seed-0-3333333333333333")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm,
+                             msg=seed)
+
+
+class TestDigitOrdinalPluralsAdverbs0114(unittest.TestCase):
+    """01:14 (Dec 20): digit ordinal plurals/adverbs fold.
+
+    1st/21st/100th folded since 03:44 and the spelled
+    firsts/firstly since 00:44, but 1sts/1stly/21sts/
+    100ths survived as words (probe: all 30 gate trials
+    accepted), so a status key prism-1sts never
+    matched member prism-1 and the blocked member
+    submitted.
+    """
+
+    FORMS = (
+        ("1sts", "1"), ("1stly", "1"),
+        ("2nds", "2"), ("2ndly", "2"),
+        ("3rds", "3"), ("3rdly", "3"),
+        ("4ths", "4"), ("4thly", "4"),
+        ("21sts", "21"), ("21stly", "21"),
+        ("100ths", "100"), ("100thly", "100"),
+        ("0ths", "0"), ("0thly", "0"),
+        ("1,000ths", "1000"), ("1,000thly", "1000"),
+        ("1.5ths", "1.5"), ("01sts", "1"),
+        ("1ths", "1"), ("2sts", "2"),
+        ("minus 1sts", "minus 1"),
+        ("1sts percent", "0.01"),
+        ("1stly percent", "0.01"),
+        ("%1sts", "0.01"), ("1sts%", "0.01"),
+        ("480 per 1sts", "480"),
+        ("480 per 1stly", "480"),
+        ("480 per 2nds", "240"),
+        ("480 per 1,000ths", "0.48"),
+        ("1sts hundred", "100"),
+        ("1stly hundred", "100"),
+        ("480 per 1sts hundred", "4.8"),
+        ("480 per 2nds hundred", "2.4"),
+        ("480 per 2nds dozen", "20"),
+        ("480 per 2nds hundredth", "24000"),
+        ("1sts per pair", "0.5"),
+    )
+
+    def test_digit_ordinal_plural_adverb_forms_fold(self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    "struct")
+            with self.assertRaises(ValueError,
+                                   msg=spelling):
+                b.claim("lane-z", f"seed-{spelling}",
+                        "struct")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b.claim("lane-z", "seed-1sts",
+                    "struct-1sts")
+        b2 = BasinRegistry()
+        b2.claim("lane-21", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-21sts", "seed-2",
+                     "struct-2")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-1", "prism-1sts"),
+                ("prism-1", "prism-1stly"),
+                ("prism-21", "prism-21sts"),
+                ("prism-100", "prism-100ths"),
+                ("prism-2", "prism-2ndly")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 1", "margin > 1sts"),
+                ("margin > 1", "margin > 1stly"),
+                ("margin > 21", "margin > 21sts"),
+                ("margin > minus 1",
+                 "margin > minus 1sts")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-1", "falsifier one")
+        h.record("box-1", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-1sts",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-1stly", "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-1"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-1",
+                        "phoenix-1sts"])
+
+    def test_distinct_values_and_lookalikes(self):
+        # Distinct values, joined letters, a bare
+        # s/ly tail with no ordinal suffix, and a
+        # spaced suffix stay distinct.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-1", "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-2nds",
+                 "seed-2"),
+                ("lane-c", "seed-1stses",
+                 "seed-1stses"),
+                ("lane-d", "seed-1stlyx",
+                 "seed-1stlyx"),
+                ("lane-e", "seed-1stone",
+                 "seed-1stone"),
+                ("lane-f", "seed-1s",
+                 "seed-1s"),
+                ("lane-g", "seed-1ly",
+                 "seed-1ly"),
+                ("lane-h", "seed-21stses",
+                 "seed-21stses"),
+                ("lane-i", "seed-100s",
+                 "seed-100s"),
+                ("lane-j", "seed-1 sts",
+                 "seed-1-sts"),
+                ("lane-k", "seed-480 per 1 sts",
+                 "seed-480-per-1-sts"),
+                ("lane-l", "seed-480 per 0ths",
+                 "seed-480-per-0")):
             out = b.claim(lane, seed, f"struct-{lane}")
             self.assertEqual(out["seed_family"], norm,
                              msg=seed)

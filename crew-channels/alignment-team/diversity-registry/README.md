@@ -1581,6 +1581,26 @@ were prose there are now enforced in code.
   letters, `hundreds`, and the digit forms
   `1sts`/`1stly` stay distinct. A fraction
   remainder stays distinct — residual.
+  (01:14 Dec 20 hardening) Digit ordinal
+  plurals/adverbs fold to the singular value:
+  `1st` / `21st` / `100th` folded since 03:44
+  and the spelled `firsts`/`firstly` since
+  00:44, but `1sts` / `1stly` / `21sts` /
+  `100ths` survived as words — a blocked
+  member submitted under a `prism-1sts`
+  status key, and a falsified `margin > 1`
+  retuned as `> 1sts` — now an optional
+  plural/adverb tail (`s`/`ly`) rides the
+  digit ordinal suffix everywhere the
+  singular reached (`1sts percent` = `%1sts`
+  = 0.01, `480 per 1sts` = 480, `480 per 2nds
+  hundred` = 2.4, `480 per 1,000ths` = 0.48,
+  `1sts hundred` = 100, `1sts per pair` =
+  0.5); joined letters (`1stses`, `1stlyx`,
+  `1stone`), a bare `s`/`ly` with no ordinal
+  suffix (`1s`, `1ly`), and a spaced suffix
+  (`1 sts`) stay distinct. A fraction
+  remainder stays distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -1637,6 +1657,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 443 tests.
+`python3 -m unittest discover -s tests -v` — 449 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

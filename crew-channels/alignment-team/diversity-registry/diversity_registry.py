@@ -3733,6 +3733,48 @@ def _canonical(value):
     oh-for-zero, digit ordinal plurals/adverbs
     (1sts, 1stly), and Vai/runic homoglyphs
     still differ -- noted, not claimed fixed.
+
+    01:14 (Dec 20): digit ordinal plurals and
+    adverbs fold to the singular value. 1st /
+    21st / 100th folded since 03:44 and the
+    spelled firsts/firstly since 00:44, but
+    1sts / 1stly / 21sts / 100ths survived as
+    words (probe: all 30 gate trials accepted):
+    a status key "prism-1sts" never matched
+    member "prism-1" and the blocked member
+    submitted; seed/struct spelled 1sts
+    duplicated seed-1/struct-1; a lane claimed
+    twice as lane-1stly; a falsified "margin > 1"
+    retuned as "> 1sts" (fingerprint
+    "margin>1sts") and "> 21" as "> 21sts"; a
+    1sts twin split the tie streak; "phoenix-1"
+    plus its 1sts twin took two blind seats
+    (same for 1stly, 21sts, 100ths, 2ndly). Now
+    an optional plural/adverb tail (s/ly) rides
+    the digit ordinal suffix everywhere the
+    singular reached: standalone (1sts = 1,
+    2ndly = 2, 0ths = 0, 1.5ths = 1.5, a wrong
+    suffix still fail-closed, 1ths = 1), percent
+    (1sts percent = %1sts = 0.01), per divisor
+    and coefficient (480 per 1sts = 480, 480 per
+    2nds hundred = 2.4, 480 per 2nds dozen = 20,
+    480 per 2nds hundredth = 24000, grouped
+    480 per 1,000ths = 0.48), digit scale
+    (1sts hundred = 100), and a per numerator
+    (1sts per pair = 0.5). Distinct values stay
+    distinct, and lookalikes stay piecewise:
+    joined letters (1stses, 1stlyx, 1stone),
+    a bare plural/adverb tail with no ordinal
+    suffix (1s, 1ly), and a spaced suffix
+    (1 sts). Residual: a fraction remainder
+    (a dozen and a half -- 12.5 or 18, no one
+    exact reading), crossed P, squared second
+    screen, squared CJK/katakana, exponents
+    past 999, dotted version chains, the
+    numeral reading of "mix" (1009),
+    standalone/scale-adjacent oh-for-zero, and
+    Vai/runic homoglyphs still differ -- noted,
+    not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -3879,8 +3921,8 @@ _PREFIX_ARABIC_PERCENT = re.compile(
     r"|([0-9]+(?:\.[0-9]+)?|\.[0-9]+)e([+\-\u2212]?[0-9]+)"
     r"|0(?:x([0-9a-f]+)|b([01]+)|o([0-7]+))"
     r"|([0-9]{1,3}(?:[ ,_'][0-9]{3})+(?:\.[0-9]+)?)"
-    r"(?:st|nd|rd|th)?"
-    r"|([0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:st|nd|rd|th)?)"
+    r"(?:(?:st|nd|rd|th)(?:s|ly)?)?"
+    r"|([0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:(?:st|nd|rd|th)(?:s|ly)?)?)"
     r"(?![0-9a-z])(?!\.[0-9])(?![,_'][0-9])"
     r"(?!\s*[/\u2044\u2215\u00f7]\s*[0-9])")
 _PREFIX_ARABIC_DIVISORS = {"%": 100, "\u066a": 100,
@@ -4314,7 +4356,8 @@ _ORDINAL_SCALES = {
 # = 20/3, hundred thirds = 100/3, two thirds = 2/3);
 # firsts/seconds are not denominators and compose
 # freely (twenty-firsts = 21). Digit ordinal
-# plurals/adverbs (1sts, 1stly) stay words -- residual.
+# plurals/adverbs (1sts, 1stly) fold too since
+# 01:14 (Dec 20) -- see _ORDINAL_SUFFIX.
 _ORDINAL_PLURAL_DENOMINATORS = {
     _w + "s" for _table in (_ORDINAL_UNITS, _ORDINAL_TENS)
     for _w, _v in _table.items() if _v >= 3}
@@ -5123,7 +5166,10 @@ def _fold_number_words(text):
                     or word(j) in _ORDINAL_UNITS
                     or word(j) in _ORDINAL_TENS
                     or word(j) in _ORDINAL_SCALES
-                    or (word(j) in ("st", "nd", "rd", "th")
+                    or (word(j) in ("st", "nd", "rd", "th",
+                                    "sts", "stly", "nds",
+                                    "ndly", "rds", "rdly",
+                                    "ths", "thly")
                         and tokens[j][1]
                         and text[tokens[j][1] - 1].isdigit())
                     or word(j) in (
@@ -5735,7 +5781,10 @@ def _fold_number_words(text):
                                  or word(s) in (
                                      "hundred", "point",
                                      "st", "nd", "rd",
-                                     "th"))
+                                     "th", "sts", "stly",
+                                     "nds", "ndly", "rds",
+                                     "rdly", "ths",
+                                     "thly"))
                         # A mixed-number tail (per minus
                         # 1 1/2) is a signed fraction
                         # divisor (11:14), not a plain
@@ -5762,7 +5811,7 @@ def _fold_number_words(text):
                             r" [0-9]{3}"
                             r"(?:[ ,_'][0-9]{3})*"
                             r"(?:\.[0-9]+)?"
-                            r"(?:st|nd|rd|th)"
+                            r"(?:st|nd|rd|th)(?:s|ly)?"
                             r"(?![0-9a-z])",
                             text[end:])
                         # A space-grouped coefficient
@@ -5942,7 +5991,10 @@ def _fold_number_words(text):
                                  or word(s) in (
                                      "hundred", "point",
                                      "st", "nd", "rd",
-                                     "th"))
+                                     "th", "sts", "stly",
+                                     "nds", "ndly", "rds",
+                                     "rdly", "ths",
+                                     "thly"))
                         if digit_frac.group(3) is not None:
                             value = None
                             if int(re.sub(
@@ -6047,8 +6099,10 @@ def _fold_number_words(text):
                     # (per 24st, per 2th), fail-closed
                     # like the digit-ordinal pass. Not
                     # claimed: zeroth (per 0th, no exact
-                    # quotient), a plural/lookalike
-                    # tail (per 24ths, per 24thx), a
+                    # quotient), a joined lookalike
+                    # tail (per 24thses, per 24thx; the
+                    # plural/adverb per 24ths / per
+                    # 24thly divides since 01:14), a
                     # hyphen/count/scale/denominator
                     # tail (per 24th-rate, per 24th
                     # dozen), a fraction/percent tail
@@ -6074,7 +6128,7 @@ def _fold_number_words(text):
                         r"(?:\.[0-9]+)?"
                         r"|[0-9]+(?:\.[0-9]+)?"
                         r"|\.[0-9]+)"
-                        r"(?:st|nd|rd|th)",
+                        r"(?:st|nd|rd|th)(?:s|ly)?",
                         text[digit_at:])
                     if digit_ord is not None:
                         end = digit_at + digit_ord.end()
@@ -6096,7 +6150,10 @@ def _fold_number_words(text):
                                  or word(k) in (
                                      "hundred", "point",
                                      "st", "nd", "rd",
-                                     "th")
+                                     "th", "sts", "stly",
+                                     "nds", "ndly", "rds",
+                                     "rdly", "ths",
+                                     "thly")
                                  or (word(k) is not None
                                      and word(k).startswith((
                                          "dozen", "gross",
@@ -6542,7 +6599,10 @@ def _fold_number_words(text):
                          "score", "pair", "century",
                          "myriad", "percent",
                          "permille", "permyriad",
-                         "st", "nd", "rd", "th")):
+                         "st", "nd", "rd", "th",
+                         "sts", "stly", "nds", "ndly",
+                         "rds", "rdly", "ths",
+                         "thly")):
             i += 1
             continue
         sign, j = 1, i
@@ -6601,7 +6661,10 @@ def _fold_number_words(text):
 
 
 # One digit ordinal token (03:44): integer or decimal plus
-# st/nd/rd/th (1st, 2nd, 3rd, 4th, 1.5th). Any of the four
+# st/nd/rd/th (1st, 2nd, 3rd, 4th, 1.5th), with an optional
+# plural/adverb tail since 01:14 Dec 20 (1sts, 1stly,
+# 2ndly, 100ths -- the digit spelling of the spelled
+# firsts/firstly folded at 00:44). Any of the four
 # suffixes folds after any number -- a wrong suffix (1th,
 # 2st) is still an ordinal respelling, fail-closed. Casefold
 # and confusables already ran, so 1ST and a Cyrillic-s
@@ -6609,12 +6672,15 @@ def _fold_number_words(text):
 # keeps fractions and dotted chains (1/2nd, 1.5.2th)
 # untouched, a digit-letter pair before them keeps radix/
 # scientific tails (0x10th, 1e3rd) untouched, and the
-# trailing guard keeps lookalikes (1stly, 1stone) words.
+# trailing guard keeps lookalikes (1stses, 1stlyx, 1stone)
+# words; a bare s/ly with no ordinal suffix (1s, 1ly)
+# never matches.
 # A thousands group folds through the thousands pass after
 # this (1,000th -> 1,000 -> 1000).
 _ORDINAL_SUFFIX = re.compile(
     r"(?<![0-9./\u2044\u2215\u00f7])(?<![0-9][a-z])"
-    r"([0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:st|nd|rd|th)"
+    r"([0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
+    r"(?:st|nd|rd|th)(?:s|ly)?"
     r"(?![0-9a-z])(?!\.[0-9])")
 
 # A digit coefficient plus a scale word (02:44): 500 thousand
