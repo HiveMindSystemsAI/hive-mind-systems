@@ -1020,6 +1020,63 @@ were prose there are now enforced in code.
   second count phrase as remainder, and a
   digit fraction remainder stay distinct —
   residual.
+  (16:44 Dec 19 hardening) Per plus a decimal
+  fraction coefficient folds to its exact
+  quotient: the plain decimal fraction divisor
+  divided (`480 per 1000.0/2` = 0.96) and the
+  grouped integer coefficient divided (`480
+  per 1,000/2 hundred` = 0.0096), but `480 per
+  1000.0/2 hundred` and `480 per 1,000.0/2
+  hundred` folded piecewise to `480-per-5`,
+  the grouped-decimal plain divisor `480 per
+  1,000.0/2` to `480-per-500`, and a sign
+  symbol minted a wrong identity (`480 per
+  -1000.0/2 hundred` and `480 per +1000.0/2
+  hundred` both folded to `4-8`) —
+  `prism-480 per 1000.0/2 hundred` was a
+  different identity from `prism-0.0096` and
+  a blocked member submitted under that
+  status key, and a falsified `margin >
+  0.0096` retuned as `> 480 per 1000.0/2
+  hundred` — now a number plus (parts) per
+  plus a fraction whose numerator and/or
+  denominator is decimal, grouped-decimal
+  (comma, underscore, or apostrophe), or
+  leading-dot (`per 1000.0/2 hundred`, `per
+  1000/2.0 hundred`, `per 1,000.0/2 hundred`,
+  `per 1.5/2 hundred`, `per .5/0.001
+  hundred`) divides exactly, as a coefficient
+  before a scale, count, or denominator word
+  and as the plain fraction divisor (`480 per
+  1000.0/2 hundred` = 0.0096, `480 per
+  1,000.0/2` = 0.96, `480 per minus 1000.0/2
+  hundred` = -0.0096), signed or unsigned,
+  carried to the division pass as the same
+  sentinel exact value, stripped from caller
+  text first (so a literal `per 50000` stays
+  piecewise and a forged sentinel cannot mint
+  a divisor), and the quotient flows through
+  the numeric passes (`480 per 1000.0/2
+  hundred percent` = 0.000096, `60% per
+  1000.0/2 hundred` = 0.000012), while
+  distinct values and lookalikes (`480 per
+  1000.0/3 hundred`, a bare `per 1000.0/2
+  hundred`, `per 0.0/2 hundred`, `per
+  1000.0/0.0 hundred`, a malformed group
+  `per 1,00.0/2 hundred`, a trailing dot
+  `per 1000./2 hundred`, a literal `per
+  50000`, `per 1000.0/2 hundred-rate`, `per
+  1000.0/2 hundred dozen`, a remainder after
+  the divisor) stay distinct. A space-grouped
+  fraction coefficient (`480 per 1 000/2
+  hundred`), a grouped mixed coefficient
+  (`480 per 1,000 1/2 hundred`), a signed
+  space-grouped or grouped plain divisor
+  (`480 per minus 1 000`, `480 per minus
+  1,000`), a fraction remainder, a second
+  count phrase as remainder, and a digit
+  fraction remainder stay distinct —
+  residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -1076,6 +1133,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 341 tests.
+`python3 -m unittest discover -s tests -v` — 347 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
