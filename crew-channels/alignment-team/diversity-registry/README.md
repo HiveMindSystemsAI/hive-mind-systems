@@ -2044,10 +2044,36 @@ were prose there are now enforced in code.
   (`1e1000 per two` = `5e999` too), while a literal
   `per 2`, a zero divisor, plural/joined
   lookalikes, a remainder after the divisor, and
-  a percent-sign or hyphen tail stay distinct. A
-  word-minus before a digit quotient and a
-  per-fraction divisor with a scale-word
-  numerator stay distinct — residual. A second
+  a percent-sign or hyphen tail stay distinct.
+  (09:44 Dec 20 hardening) a word-minus before a
+  digit quotient canonicalizes: earlier residuals
+  checked first and skipped honestly (as at
+  09:14), both remaining exact residuals probed,
+  and the plain quotient spelling already claimed
+  exactly (`1000/3%` = `10/3`) while the sign word
+  in the numberish-before guard kept the quotient
+  from claiming the rational token, so a
+  composition after it rescaled the float
+  skeleton — before, `minus 1000/3%` never matched
+  `minus 10/3`, `minus 1000/3 per two` was not
+  `minus 500/3`, `minus 1/3 percent` was not
+  `minus 1/300`, `minus 1 thousand/3%` was not
+  `minus 10/3`, and `minus 1000/3% dozen` stayed
+  `minus-39.999999999999996` — a blocked member
+  submitted under those status keys, and a
+  falsified falsifier retuned as the respelling —
+  now a sign word alone no longer blocks the
+  claim (the word stays literal, as the plain
+  spelling keeps it; plus/negative and the
+  scale-numerator and mixed-sum spellings ride
+  the same guard), while a sign word right after
+  `per` keeps the plain per-signed-fraction
+  divisor flow (`480 per minus 1/3` = 1440) and
+  distinct values, the sign word itself, joined
+  lookalikes, a remainder, a zero denominator,
+  and a slash chain stay distinct. A per-fraction
+  divisor with a scale-word numerator stays
+  distinct — residual. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -2103,6 +2129,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 545 tests.
+`python3 -m unittest discover -s tests -v` — 551 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

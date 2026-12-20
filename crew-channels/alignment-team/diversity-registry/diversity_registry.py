@@ -5473,6 +5473,27 @@ def _preceded_by_numberish(match):
     # minus 1/24) keeps the same plain precedence.
     before = re.sub(r"\s*[+\-\u2212]\s*$", "", before)
     word = re.search(r"([a-z]+)-?$", before)
+    if word and word.group(1) in (
+            "minus", "plus", "negative"):
+        # 09:44 Dec 20: a sign word alone is no whole
+        # or divisor consumer -- it only kept the
+        # quotient from claiming the rational token,
+        # so a composition after it rescaled the float
+        # skeleton (minus 1000/3% was
+        # minus-3.333333333333333, never minus 10/3;
+        # minus 1 thousand/3% and minus 1 1/3% likewise
+        # through the scale-numerator and mixed-sum
+        # passes). Claim the token and let the sign
+        # word stay literal, exactly as the plain
+        # quotient spelling keeps it. Only a sign word
+        # right after "per" keeps the plain flow, so
+        # the per-signed-fraction divisor consumer
+        # still sees its fraction (480 per minus 1/3
+        # is 1440, 480 per minus 1000/3 is 1.44).
+        head = before[:word.start()].rstrip(" \t\r\n-_")
+        head_word = re.search(r"([a-z]+)$", head)
+        return bool(head_word
+                    and head_word.group(1) == "per")
     return bool(word
                 and word.group(1) in _NUMBERISH_BEFORE)
 
