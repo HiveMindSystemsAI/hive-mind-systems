@@ -10827,8 +10827,9 @@ class TestSuffixPast9990314(unittest.TestCase):
     def test_distinct_values_and_lookalikes(self):
         # The un-composed value, a distinct mantissa,
         # modulo/chain lookalikes, joined letters, a
-        # modulo-position prefix sign, and a count-unit
-        # composition stay distinct.
+        # modulo-position prefix sign stays distinct;
+        # a count-unit composition folds to its exact
+        # value since 03:44 (seed-12e1000).
         b = BasinRegistry()
         b.claim("lane-a", "seed-1e998", "struct-a")
         for lane, seed, norm in (
@@ -10844,7 +10845,7 @@ class TestSuffixPast9990314(unittest.TestCase):
                 ("lane-h", "seed-count %1e1000",
                  "seed-count-1e1000"),
                 ("lane-i", "seed-1e1000 dozen",
-                 "seed-1e1000-12")):
+                 "seed-12e1000")):
             out = b.claim(lane, seed, f"struct-{lane}")
             self.assertEqual(out["seed_family"], norm,
                              msg=seed)
@@ -10852,6 +10853,136 @@ class TestSuffixPast9990314(unittest.TestCase):
         # 1e1000 is not 1e1000%.
         h = HypothesisRegistry()
         h.register("chaos", "margin > 1e1000%")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > 1e1000")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"], "margin > 1e1000")
+
+
+
+class TestCountFractionPast9990344(unittest.TestCase):
+    """03:44 Dec 20: count-unit/fraction compositions
+    on past-999 forms rescale the mantissa exactly.
+
+    Earlier residuals checked first, skipped honestly
+    (fraction remainder / squared romanization have no
+    one exact reading; MIX already folds, mix/oh are
+    honest words; plain expanded spelling and
+    hex-float past 999 are separate exact residuals).
+    The sentinel left mantissa compositions piecewise:
+    1e1000 dozen stayed 1e1000-12, never 12e1000, and
+    1e1000/10 stayed 1e1000-10, never 1e999 (probe:
+    all 30 gate trials accepted on the 03:14 base,
+    blocked member submitted).
+    """
+
+    FORMS = (
+        ("1e1000 dozen", "12e1000"),
+        ("1e1000 gross", "144e1000"),
+        ("1e1000 score", "2e1001"),
+        ("1e1000 pair", "2e1000"),
+        ("1e1000 century", "1e1002"),
+        ("1e1000 baker's dozen", "13e1000"),
+        ("1e1000 great gross", "1728e1000"),
+        ("2e1000 dozen", "24e1000"),
+        ("1e1000 dozen dozen", "144e1000"),
+        ("1e1000 dozen thousand", "12e1003"),
+        ("1e1000 myriad", "1e1004"),
+        ("1e1000/10", "1e999"),
+        ("1e1000/2", "5e999"),
+        ("1e1000/4", "25e998"),
+        ("1e1000/5", "2e999"),
+        ("1e1000/100", "1e998"),
+        ("1e1000 per pair", "5e999"),
+        ("1e1000 per century", "1e998"),
+        ("3e1000/12", "25e998"),
+        ("1e1000/10/2", "5e998"),
+        ("1e-1000/10", "1e-1001"),
+        ("1e-1000 dozen", "12e-1000"),
+    )
+
+    def test_composed_spellings_fold_to_canonical(self):
+        for spelling, canonical in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{canonical}", "struct")
+            with self.assertRaises(ValueError, msg=spelling):
+                b.claim("lane-c", f"seed-{spelling}", "struct")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-12e1000", "seed-12e1000",
+                "struct-12e-1000")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-1e1000 dozen",
+                    "struct-1e-1000 dozen")
+        with self.assertRaises(ValueError):
+            b.claim("lane-1e1000 dozen", "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-12e1000", "prism-1e1000 dozen"),
+                ("prism-144e1000", "prism-1e1000 gross"),
+                ("prism-1e999", "prism-1e1000/10"),
+                ("prism-5e999", "prism-1e1000/2")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 12e1000", "margin > 1e1000 dozen"),
+                ("margin > 144e1000", "margin > 1e1000 gross"),
+                ("margin > 1e999", "margin > 1e1000/10"),
+                ("margin > 5e999", "margin > 1e1000/2")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError, msg=spelling):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-12e1000", "falsifier one")
+        h.record("box-12e1000", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-1e1000 dozen", "falsifier one")
+        self.assertEqual(
+            h.record("box-1e1000 dozen", "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-12e1000"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-12e1000",
+                        "phoenix-1e1000 dozen"])
+
+    def test_distinct_values_and_lookalikes(self):
+        # The un-composed value, plurals/lookalikes,
+        # joined letters, a non-terminating quotient, a
+        # zero denominator, and a trailing remainder
+        # stay distinct.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-12e1000", "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-1e1000", "seed-1e1000"),
+                ("lane-c", "seed-1e1000 dozens",
+                 "seed-1e1000-dozens"),
+                ("lane-d", "seed-1e1000 dozenx",
+                 "seed-1e1000-dozenx"),
+                ("lane-e", "seed-1e1000dozen",
+                 "seed-1e100012"),
+                ("lane-f", "seed-1e1000/3", "seed-1e1000-3"),
+                ("lane-g", "seed-1e1000/0", "seed-1e1000-0"),
+                ("lane-h", "seed-1e1000 per dozen",
+                 "seed-1e1000-per-12"),
+                ("lane-i", "seed-1e1000 dozen and one",
+                 "seed-12e1000-and-1")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm,
+                             msg=seed)
+        # Distinct falsifier still allowed, stored
+        # verbatim: 1e1000 is not 1e1000 dozen.
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 1e1000 dozen")
         h.record("chaos", "falsified")
         out = h.register("chaos", "margin > 1e1000")
         self.assertEqual(out["version"], 2)

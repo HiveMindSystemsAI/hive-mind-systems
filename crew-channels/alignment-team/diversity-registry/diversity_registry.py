@@ -3909,6 +3909,50 @@ def _canonical(value):
     expanded spelling (1 followed by 1000
     zeros), and hex-float exponents past 999
     still differ -- noted, not claimed fixed.
+
+    03:44 (Dec 20): count-unit/fraction
+    compositions on past-999 forms rescale the
+    mantissa exactly. Earlier residuals were
+    checked first and skipped honestly: a
+    fraction remainder and squared CJK/katakana
+    romanization have no one exact reading,
+    dotted 1.02.3 is a distinct version
+    component, uppercase MIX already folds to
+    1009 while lowercase mix is the honest word
+    deliberately excepted, and standalone oh
+    keeps its interjection reading; the plain
+    expanded spelling and hex-float past 999
+    are exact but separate residuals, one
+    improvement per cycle. The sentinel claim
+    left mantissa compositions piecewise:
+    1e1000 dozen stayed 1e1000-12, never
+    12e1000, and 1e1000/10 stayed 1e1000-10,
+    never 1e999 (probe: all 30 gate trials
+    accepted, blocked member submitted). Now a
+    count unit (pair/dozen/baker's dozen/gross/
+    small/great gross/score/century/myriad)
+    multiplies the canonical mantissa, a
+    fraction slash or per-count-unit phrase
+    divides it when the quotient is an exact
+    terminating decimal (1e1000/2 = 5e999
+    expanded, 3e1000/12 = 25e998, 1e1000 per
+    pair = 5e999), chaining with the 03:14
+    shifts (1e1000 dozen thousand = 12e1003).
+    A non-terminating quotient (1e1000/3,
+    1e1000 per dozen), a zero denominator,
+    plurals/lookalikes (dozens, dozenx), joined
+    letters (1e1000dozen), and a trailing
+    remainder (1e1000 dozen and one) stay
+    distinct. Residual: a fraction remainder,
+    squared CJK/katakana romanization, dotted
+    version chains, the numeral reading of
+    "mix" (1009), standalone/scale-adjacent
+    oh-for-zero, Vai/runic homoglyphs,
+    non-terminating past-999 quotients, the
+    plain expanded spelling (1 followed by
+    1000 zeros), and hex-float exponents past
+    999 still differ -- noted, not claimed
+    fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -4285,10 +4329,13 @@ def _scientific_skeleton(match):
 # decode in _normalize_numbers expands it, so 1e1000%
 # is one identity with the expanded 1e998. Guards keep
 # modulo/chain lookalikes piecewise (1e1000%5, 1e1000%%,
-# count %1e1000, %%1e1000), joined letters words
-# (1e1000thousand, 1e1000 thousandx), and count-unit
-# compositions (1e1000 dozen, a mantissa multiplier,
-# not an exponent shift) residual.
+# count %1e1000, %%1e1000) and joined letters words
+# (1e1000thousand, 1e1000 thousandx) residual.
+# Count-unit/fraction compositions (1e1000 dozen,
+# 1e1000/10 -- mantissa rescalings, not exponent
+# shifts) stayed piecewise until 03:44 Dec 20, when
+# they began rescaling the mantissa exactly (see
+# _SCI_COUNT below).
 _SCI_SENTINEL = r"([\ue010-\ue019]+)\ue01a(\ue01b?[\ue010-\ue019]+)"
 _SCI_SUFFIX = re.compile(
     _SCI_SENTINEL
@@ -4348,6 +4395,129 @@ def _sci_prefix_skeleton(match):
             return match.group(0)
     return _sci_shifted(match.group(2), match.group(3),
                         _SCI_SIGN_SHIFTS[match.group(1)])
+
+
+# Count-unit/fraction-composed past-999 forms (03:44
+# Dec 20). The sentinel claim left mantissa compositions
+# piecewise: 1e1000 dozen stayed 1e1000-12, never
+# 12e1000, 1e1000 gross stayed 1e1000-144, and
+# 1e1000/10 stayed 1e1000-10, never 1e999 (probe: all
+# 30 gate trials accepted, blocked member submitted).
+# A count unit multiplies the canonical mantissa by its
+# exact value; a fraction slash or per-count-unit
+# phrase divides it, claimed only when the quotient is
+# an exact terminating decimal -- the denominator's
+# non-2/5 part must divide the mantissa exactly
+# (3e1000/12 = 25e998), else the form stays piecewise
+# (1e1000/3, 1e1000 per dozen have no finite decimal
+# mantissa, so no canonical spelling to merge into).
+# String arithmetic throughout, so a mantissa with
+# thousands of digits rescales instead of hitting the
+# int-conversion limit; the denominator is capped at
+# 15 digits, past which the form stays piecewise.
+# Guards keep plurals/lookalikes (dozens, dozenx),
+# joined letters (1e1000dozen), a zero denominator,
+# and a trailing remainder (1e1000 dozen and one --
+# the dozen folds, the remainder stays distinct)
+# piecewise. The _normalize_numbers loop composes
+# chains with the 03:14 shifts (1e1000 dozen thousand
+# = 12e1003, 1e1000/10/2 = 5e998).
+_SCI_COUNT_UNIT = (
+    r"(?:baker['\u2019]?s?[ \-]*dozen"
+    r"|(?:small|great)[ \-]*gross"
+    r"|dozen|gross|score|pair|century|myriad)")
+_SCI_COUNT = re.compile(
+    _SCI_SENTINEL + r"[ \-](" + _SCI_COUNT_UNIT
+    + r")(?![0-9a-z])")
+_SCI_PER_COUNT = re.compile(
+    _SCI_SENTINEL
+    + r"[ \-]*(?:parts?[ \-]*)?per[ \-]+("
+    + _SCI_COUNT_UNIT + r")(?![0-9a-z%\u066a\u2030\u2031])")
+_SCI_FRACTION = re.compile(
+    _SCI_SENTINEL
+    + r"\s*[/\u2044\u2215\u00f7]\s*([0-9]+)"
+    + r"(?![0-9a-z])(?!\.[0-9])")
+_SCI_COUNT_VALUES = {"dozen": 12, "gross": 144,
+                     "score": 20, "pair": 2,
+                     "century": 100, "myriad": 10000}
+
+
+def _sci_count_value(unit):
+    words = re.findall(r"[a-z]+", unit)
+    if "baker" in words:
+        return 13
+    if "great" in words:
+        return 1728
+    return _SCI_COUNT_VALUES[words[-1]]
+
+
+def _mul_small(digits, factor):
+    carry = 0
+    out = []
+    for ch in reversed(digits):
+        carry, rem = divmod(int(ch) * factor + carry, 10)
+        out.append(str(rem))
+    while carry:
+        carry, rem = divmod(carry, 10)
+        out.append(str(rem))
+    return "".join(reversed(out)).lstrip("0") or "0"
+
+
+def _sci_rescaled(mantissa_text, exponent_text,
+                  numerator, denominator):
+    """Sentinel token for mantissa * numerator /
+    denominator at the same exponent, canonicalized,
+    or None when the quotient does not terminate."""
+    mantissa = "".join(
+        _SCI_DECODE[ch] for ch in mantissa_text)
+    exponent = "".join(
+        _SCI_DECODE[ch] for ch in exponent_text)
+    rest, twos, fives = denominator, 0, 0
+    while rest % 2 == 0:
+        rest //= 2
+        twos += 1
+    while rest % 5 == 0:
+        rest //= 5
+        fives += 1
+    if rest > 1:
+        quotient, carry = [], 0
+        for ch in mantissa:
+            carry, rem = divmod(carry * 10 + int(ch), rest)
+            quotient.append(str(carry))
+            carry = rem
+        if carry:
+            return None
+        mantissa = "".join(quotient).lstrip("0") or "0"
+    places = max(twos, fives)
+    factor = (numerator * 2 ** (places - twos)
+              * 5 ** (places - fives))
+    mantissa = _mul_small(mantissa, factor)
+    stripped = mantissa.rstrip("0")
+    delta = (len(mantissa) - len(stripped)) - places
+    shifted = _shift_exponent(exponent, delta)
+    return f"{stripped}e{shifted}".translate(_SCI_ENCODE)
+
+
+def _sci_count_skeleton(match):
+    return _sci_rescaled(
+        match.group(1), match.group(2),
+        _sci_count_value(match.group(3)), 1)
+
+
+def _sci_per_count_skeleton(match):
+    rescaled = _sci_rescaled(
+        match.group(1), match.group(2), 1,
+        _sci_count_value(match.group(3)))
+    return match.group(0) if rescaled is None else rescaled
+
+
+def _sci_fraction_skeleton(match):
+    digits = match.group(3)
+    if len(digits) > 15 or not int(digits):
+        return match.group(0)
+    rescaled = _sci_rescaled(
+        match.group(1), match.group(2), 1, int(digits))
+    return match.group(0) if rescaled is None else rescaled
 
 
 # One radix literal (01:14): 0x hex, 0b binary, 0o octal (prefix
@@ -7078,11 +7248,22 @@ def _normalize_numbers(text):
     # sentinel token shift its exponent exactly (see
     # _SCI_SUFFIX/_SCI_PREFIX), before prefix percent /
     # number words can claim the composition piecewise.
-    # The loop composes chains; eight shifts bound it.
+    # 03:44: count-unit/fraction compositions rescale
+    # its mantissa exactly (see _SCI_COUNT/_SCI_FRACTION)
+    # in the same loop, so chains compose either way
+    # (1e1000 dozen thousand, 1e1000/2 dozen). The loop
+    # composes chains; eight rounds bound it.
     for _ in range(8):
-        folded = _SCI_SUFFIX.sub(
-            _sci_suffix_skeleton,
-            _SCI_PREFIX.sub(_sci_prefix_skeleton, text))
+        folded = _SCI_FRACTION.sub(
+            _sci_fraction_skeleton,
+            _SCI_COUNT.sub(
+                _sci_count_skeleton,
+                _SCI_PER_COUNT.sub(
+                    _sci_per_count_skeleton,
+                    _SCI_SUFFIX.sub(
+                        _sci_suffix_skeleton,
+                        _SCI_PREFIX.sub(
+                            _sci_prefix_skeleton, text)))))
         if folded == text:
             break
         text = folded

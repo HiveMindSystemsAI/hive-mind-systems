@@ -1696,6 +1696,36 @@ were prose there are now enforced in code.
   values, and count-unit compositions
   (`1e1000 dozen`) stay distinct. A fraction
   remainder stays distinct — residual.
+  (03:44 Dec 20 hardening) Count-unit/fraction-
+  composed past-999 forms rescale the mantissa
+  exactly: earlier residuals checked first and
+  skipped honestly (fraction remainder and
+  squared CJK/katakana romanization have no
+  one exact reading; `MIX` already folds to
+  1009 while `mix`/`oh` are honest words; the
+  plain expanded spelling and hex-float past
+  999 are separate exact residuals), and the
+  sentinel left mantissa compositions
+  piecewise — `1e1000 dozen` stayed
+  `1e1000-12`, never `12e1000`, and
+  `1e1000/10` stayed `1e1000-10`, never
+  `1e999` — a blocked member submitted under
+  those status keys, and a falsified
+  `margin > 12e1000` retuned as
+  `> 1e1000 dozen` — now a count unit
+  (pair/dozen/baker's dozen/gross/small/great
+  gross/score/century/myriad) multiplies the
+  canonical mantissa and a fraction slash or
+  per-count-unit phrase divides it when the
+  quotient terminates exactly (`1e1000/2` =
+  `5e999` expanded, `3e1000/12` = `25e998`),
+  chaining with the 03:14 shifts
+  (`1e1000 dozen thousand` = `12e1003`); a
+  non-terminating quotient (`1e1000/3`,
+  `1e1000 per dozen`), a zero denominator,
+  plurals/lookalikes, joined letters, and a
+  trailing remainder stay distinct. A fraction
+  remainder stays distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -1752,6 +1782,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 473 tests.
+`python3 -m unittest discover -s tests -v` — 479 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
