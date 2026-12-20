@@ -2073,7 +2073,36 @@ were prose there are now enforced in code.
   lookalikes, a remainder, a zero denominator,
   and a slash chain stay distinct. A per-fraction
   divisor with a scale-word numerator stays
-  distinct — residual. A second
+  distinct — residual. (10:14 Dec 20 hardening)
+  a sign word right after `per` with an attached
+  percent-sign tail canonicalizes: earlier
+  residuals checked first and skipped honestly
+  (as at 09:44), and the percent-word tail
+  already divided exactly (`480 per minus
+  1000/3 percent` = 0.0144) while the signed
+  fraction divisor claim refused the percent
+  sign, so the fraction folded to its float
+  skeleton and the sign word stayed literal —
+  before, `480 per minus 1000/3%` never matched
+  144, `480 per minus 1/3%` was not 144000,
+  `480 per minus 1 1/3%` was not 36000, and
+  `480 per minus one third%` was not 144000 —
+  a blocked member submitted under those status
+  keys, and a falsified falsifier retuned as the
+  respelling — now the signed digit/mixed/
+  spelled fraction divisor claims the attached
+  percent sign into its exact divisor value
+  (plus/negative and the sign-symbol spelling
+  ride the same claim; a chained `per`, a
+  percent word, and a plain remainder still
+  follow the quotient), while an unsigned per
+  quotient with a percent tail, a composing
+  count/scale/denominator word after the sign,
+  distinct values, joined lookalikes, a second
+  percent sign, a zero numerator/denominator,
+  and a slash chain stay distinct. A
+  per-fraction divisor with a scale-word
+  numerator stays distinct — residual. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -2129,6 +2158,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 551 tests.
+`python3 -m unittest discover -s tests -v` — 557 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

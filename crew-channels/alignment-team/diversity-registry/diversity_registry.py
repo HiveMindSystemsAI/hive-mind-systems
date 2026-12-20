@@ -7217,6 +7217,78 @@ def _fold_number_words(text):
                     if symbol_end is not None \
                     else joined(i, k)
 
+            def percent_sign_tail(end, k):
+                # 10:14 Dec 20: an attached percent
+                # sign after a signed fraction
+                # divisor binds the divisor, as it
+                # binds a standalone quotient
+                # (1000/3% is 10/3) and as the
+                # percent-word tail already divides
+                # exactly (480 per minus 1000/3
+                # percent is 0.0144). The signed
+                # fraction claim refused the sign,
+                # so the fraction folded to its
+                # float skeleton and the sign word
+                # stayed literal (480 per minus
+                # 1000/3% never matched 144, 480
+                # per minus 1/3% was not 144000,
+                # 480 per minus one third% was not
+                # 144000; probe: all 30 gate trials
+                # accepted, blocked member
+                # submitted). Claim the sign into
+                # the divisor value, signed only:
+                # an unsigned per quotient with a
+                # percent tail (480 per 1000/3%)
+                # keeps its piecewise fold, as a
+                # plain unsigned divisor does. Not
+                # claimed: a joined lookalike or a
+                # second sign (1000/3%x, 1000/3%%),
+                # a slash/dot tail, or a composing
+                # count/scale/denominator word
+                # after the sign (1000/3% dozen,
+                # 1000/3% thousand), which binds
+                # the divisor in the plain flow
+                # and would rescale the quotient
+                # instead -- those keep their
+                # existing piecewise fold. A
+                # percent/permille word or a
+                # chained per after the sign still
+                # joins the quotient, and a plain
+                # remainder follows it.
+                if not signed or end >= len(text) \
+                        or text[end] not in \
+                        _PERCENT_DIVISORS:
+                    return None
+                after = text[end + 1:end + 2]
+                if after.isalnum() or after in (
+                        "/", "\u2044", "\u2215",
+                        "\u00f7", "%", "\u066a",
+                        "\u2030", "\u2031", ":"):
+                    return None
+                if after in ".,_'" and text[
+                        end + 2:end + 3].isdigit():
+                    return None
+                if k < len(tokens):
+                    gap = text[end + 1:tokens[k][1]]
+                    if gap and not gap.strip(
+                            " \t\r\n-_"):
+                        stem = word(k) is not None \
+                            and word(k).startswith((
+                                "dozen", "gross",
+                                "score", "pair",
+                                "century", "myriad",
+                                "baker", "hundred",
+                                "thousand", "million",
+                                "billion", "trillion",
+                                "quadrillion"))
+                        if stem \
+                                or denominator(k) \
+                                is not None \
+                                or count_unit(k) \
+                                is not None:
+                            return None
+                return _PERCENT_DIVISORS[text[end]]
+
             def ordinal_coeff_divisor(coeff, k,
                                       coeff_end):
                 # Ordinal coefficient plus a scale/
@@ -8030,7 +8102,24 @@ def _fold_number_words(text):
                                     / Fraction(re.sub(
                                         r"[ ,_']", "",
                                         digit_frac.group(2)))
-                        if value and not composing \
+                        # 10:14 Dec 20: a signed
+                        # fraction divisor with an
+                        # attached percent sign
+                        # claims the sign into the
+                        # divisor value (see
+                        # percent_sign_tail); the
+                        # mixed-sum divisor rides
+                        # the same claim.
+                        percent_factor = \
+                            percent_sign_tail(end, s) \
+                            if value and not composing \
+                            else None
+                        if percent_factor is not None:
+                            divisor = (
+                                sign * value
+                                / percent_factor,
+                                s, end + 1)
+                        elif value and not composing \
                                 and not tail[:1].isalnum() \
                                 and tail[:1] not in (
                                     "/", "\u2044",
@@ -8091,9 +8180,30 @@ def _fold_number_words(text):
                                     is not None
                                     or count_unit(k)
                                     is not None):
-                                divisor = (
-                                    sign * value, k,
-                                    tokens[k - 1][2])
+                                # 10:14 Dec 20: the
+                                # spelled fraction
+                                # divisor claims an
+                                # attached percent
+                                # sign the same way
+                                # (480 per minus one
+                                # third% is 144000);
+                                # a refused sign
+                                # keeps the existing
+                                # piecewise fold.
+                                end = tokens[k - 1][2]
+                                percent_factor = \
+                                    percent_sign_tail(
+                                        end, k)
+                                if percent_factor \
+                                        is not None:
+                                    divisor = (
+                                        sign * value
+                                        / percent_factor,
+                                        k, end + 1)
+                                else:
+                                    divisor = (
+                                        sign * value, k,
+                                        end)
                 if divisor is None and unit is None:
                     # Digit-ordinal divisor (12:44):
                     # per 24th, per minus 24th, per
