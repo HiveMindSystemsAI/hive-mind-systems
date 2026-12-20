@@ -1210,7 +1210,41 @@ were prose there are now enforced in code.
   hundred`) or a grouped denominator (`2001 per 1,000
   1/2,000`), a fraction remainder, a second count phrase
   as remainder, and a digit fraction remainder stay
-  distinct — residual.
+  distinct — residual. (18:44 Dec 19 hardening) Per plus a
+  mixed coefficient with a thousands-grouped fraction
+  numerator and/or denominator folds to its exact
+  quotient: the standalone spelling folded (`1 1/2 000` =
+  1.0005) and a decimal coefficient divided (`480 per
+  1.0005 hundred` = 4.7976011994003), but `480 per 1 1/2
+  000 hundred` claimed the plain mixed part alone and
+  folded to `320-0`, `480 per 1 1/2,000 hundred` folded
+  piecewise to `480-per-1-0005-hundred`, and signed,
+  plus-signed, and unsigned space-grouped forms all merged
+  at `seed-320-0` while `480 per -1 1/2,000 hundred`
+  dropped its sign to `seed-4-8` —
+  `prism-480 per 1 1/2 000 hundred` was a different
+  identity from `prism-4.7976011994003` and a blocked
+  member submitted under that status key, and a falsified
+  `margin > 4.7976011994003` retuned as `> 480 per 1 1/2
+  000 hundred` — now a number plus (parts) per plus a
+  mixed coefficient whose fraction numerator and/or
+  denominator is thousands-grouped (comma, space,
+  underscore, or apostrophe: `per 1 1/2 000 hundred`, `per
+  1 1/2,000 hundred`, `per 1 1,000/2,000 hundred`) divides
+  exactly (`480 per 1 1/2 000 hundred` = 4.7976011994003,
+  `2001 per 1,000 1/2,000` = 2.0009989995005, `480 per
+  minus 1 1,000/2,000` = -320), carried to the division
+  pass as the same sentinel exact value, stripped from
+  caller text first (so a forged sentinel cannot mint a
+  divisor), and the quotient flows through the numeric
+  passes (`480 per 1 1/2 000 hundred percent` =
+  0.047976011994003), while distinct values and lookalikes
+  (`480 per 1 1/3 000 hundred`, a bare `per 1 1/2 000
+  hundred`, `per 1 1/0,000 hundred`, a malformed group,
+  `per 1 1/2 000 hundred-rate`, `per 1 1/2 000 hundred%`,
+  a remainder after the divisor) stay distinct. A
+  fraction remainder, a second count phrase as remainder,
+  and a digit fraction remainder stay distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -1267,6 +1301,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 365 tests.
+`python3 -m unittest discover -s tests -v` — 371 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

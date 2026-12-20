@@ -2928,6 +2928,101 @@ def _canonical(value):
     word, oh-for-zero, ordinal
     plurals/adverbs, and Vai/runic homoglyphs
     still differ -- noted, not claimed fixed.
+
+    18:44 (Dec 19): per plus a mixed
+    coefficient with a thousands-grouped
+    fraction numerator and/or denominator
+    folds to its exact quotient. The residual
+    named at 18:14: the standalone spelling
+    folded ("1 1/2 000" = 1.0005, "1,000
+    1/2,000" = 1000.0005) and a decimal
+    coefficient divided ("480 per 1.0005
+    hundred" = 4.7976011994003), but "480 per
+    1 1/2 000 hundred" claimed the plain mixed
+    part alone and folded to 320-0, "480 per
+    1 1/2,000 hundred" folded piecewise to
+    480-per-1-0005-hundred, "480 per
+    1 1,000/2,000 hundred" to
+    480-per-1-5-hundred, and a sign minted a
+    wrong identity -- "480 per minus 1 1/2 000
+    hundred", "480 per plus 1 1/2 000 hundred",
+    and the unsigned form all folded to
+    seed-320-0, merging signed and unsigned
+    spellings, and "480 per -1 1/2,000 hundred"
+    dropped its sign to seed-4-8 (probe: all
+    30 gate trials accepted): a status key
+    "prism-480 per 1 1/2 000 hundred" never
+    matched member "prism-4.7976011994003" and
+    the blocked member submitted; seed/struct
+    spelled that way duplicated
+    seed-4.7976011994003/struct-4.7976011994003;
+    a lane claimed twice; a falsified "margin
+    > 4.7976011994003" retuned as "> 480 per
+    1 1/2 000 hundred" (fingerprint
+    "margin>3200"); a grouped-denominator twin
+    split the tie streak; "phoenix-4.7976..."
+    plus its twin took two blind seats (same
+    for 480 per 1 1/2,000 hundred =
+    4.7976011994003, 480 per minus 1 1/2 000
+    hundred = -4.7976011994003, 480 per
+    1 1,000/2,000 hundred = 3.2, and 480 per
+    minus 1 1,000/2,000 = -320). Now a number
+    plus (parts) per plus a mixed coefficient
+    whose fraction numerator and/or
+    denominator is thousands-grouped (comma,
+    space, underscore, or apostrophe: per
+    1 1/2 000 hundred, per 1 1/2,000 hundred,
+    per 1 1,000/2,000 hundred, per 1 1 000/2 000
+    hundred) divides exactly, as a coefficient
+    before a scale, count, or denominator word
+    (480 per 1 1/2 000 hundred =
+    4.7976011994003, 480 per 1 1/2 000 dozen,
+    480 per 1 1/2 000 hundredth) and as the
+    plain mixed divisor (2001 per 1,000
+    1/2,000 = 2.0009989995005, 480 per
+    1 1,000/2,000 = 320), signed or unsigned
+    (480 per minus 1 1/2 000 hundred =
+    -4.7976011994003, 480 per -1 1 000/2 000 =
+    -320), a spelled numerator too, and the
+    quotient flows through the numeric passes
+    (480 per 1 1/2 000 hundred percent =
+    0.047976011994003), carried to the
+    per-count pass as the same sentinel exact
+    value (stripped from caller text first, so
+    a forged sentinel spells back piecewise);
+    the signed plain branch no longer claims
+    the head of a grouped-numerator mixed
+    form. Distinct values (480 per 1 1/3 000
+    hundred, > 4.7976011994003 vs >
+    -4.7976011994003 in the fingerprint) stay
+    distinct, and lookalikes stay piecewise or
+    remainder-only exactly as the plain mixed
+    form: a bare per 1 1/2 000 hundred with no
+    numerator, a zero denominator (per
+    1 1/0,000 hundred), a malformed group (per
+    1 1/2,00 hundred, per 1 1/2 00 hundred, per
+    1 1/2,0000 hundred), a hyphen/plural/count/
+    fraction/percent-sign tail (per 1 1/2 000
+    hundred-rate, per 1 1/2 000 hundreds, per
+    1 1/2 000 hundred dozen, per 1 1/2 000
+    hundred/2, per 1 1/2 000 hundred%), a
+    double sign, and a remainder after the
+    divisor (per 1 1/2 000 hundred and one =
+    4-7976011994003-and-1 in canonical form).
+    Residual: a fraction remainder (a dozen
+    and a half -- 12.5 or 18, no one exact
+    reading), a second count phrase as
+    remainder (four score and seven dozen), a
+    digit fraction remainder, a
+    thousands-grouped digit remainder, crossed
+    P, squared second screen, squared
+    CJK/katakana, prefix Arabic percent, hex
+    floats (0x1.8p1), exponents past 999,
+    dotted version chains, the numeral reading
+    of "mix" (1009), a bare scale word, oh-
+    for-zero, ordinal plurals/adverbs, and
+    Vai/runic homoglyphs still differ -- noted,
+    not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -4123,6 +4218,15 @@ def _fold_number_words(text):
                 # (per 1,00 1/2 thousand) or a
                 # decimal whole part (per 1,000.0
                 # 1/2 thousand) matches neither.
+                # 18:44: the mixed fraction's
+                # numerator and/or denominator may
+                # be thousands-grouped too (per
+                # 1 1/2 000 hundred, per 1 1/2,000
+                # hundred, per 1 1,000/2,000
+                # hundred) -- a malformed group
+                # (per 1 1/2,00 hundred, per
+                # 1 1/2 00 hundred) matches neither
+                # whole and stays piecewise.
                 digit = re.match(
                     digit_prefix
                     + r"(?:([0-9]{1,3}(?:[ ,_'][0-9]{3})+"
@@ -4133,8 +4237,12 @@ def _fold_number_words(text):
                     r"(?:\.[0-9]+)?"
                     r"|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
                     r"|([0-9]{1,3}(?:[ ,_'][0-9]{3})+"
-                    r"|[0-9]+)[ ]+([0-9]+)"
-                    r"\s*[/\u2044\u2215\u00f7]\s*([0-9]+)"
+                    r"|[0-9]+)[ ]+"
+                    r"([0-9]{1,3}(?:[ ,_'][0-9]{3})+"
+                    r"|[0-9]+)"
+                    r"\s*[/\u2044\u2215\u00f7]\s*"
+                    r"([0-9]{1,3}(?:[ ,_'][0-9]{3})+"
+                    r"|[0-9]+)"
                     r"|([0-9]{1,3}(?:[ ,_'][0-9]{3})+"
                     r"(?:\.[0-9]+)?"
                     r"|[0-9]+(?:\.[0-9]+)?|\.[0-9]+))"
@@ -4148,13 +4256,19 @@ def _fold_number_words(text):
                             not text[coeff_end:
                                      tokens[s][1]].strip():
                         if digit.group(3) is not None:
-                            if int(digit.group(5)):
+                            if int(re.sub(
+                                    r"[ ,_']", "",
+                                    digit.group(5))):
                                 coeff = int(re.sub(
                                     r"[ ,_']", "",
                                     digit.group(3))) \
                                     + Fraction(
-                                        int(digit.group(4)),
-                                        int(digit.group(5)))
+                                        int(re.sub(
+                                            r"[ ,_']", "",
+                                            digit.group(4))),
+                                        int(re.sub(
+                                            r"[ ,_']", "",
+                                            digit.group(5))))
                         elif digit.group(1) is not None:
                             if Fraction(re.sub(
                                     r"[ ,_']", "",
@@ -4412,7 +4526,9 @@ def _fold_number_words(text):
                         # divisor (11:14), not a plain
                         # digit divisor plus remainder.
                         mixed_tail = re.match(
-                            r"[ ]+[0-9]+\s*"
+                            r"[ ]+(?:[0-9]{1,3}"
+                            r"(?:[ ,_'][0-9]{3})+"
+                            r"|[0-9]+)\s*"
                             r"[/\u2044\u2215\u00f7]\s*[0-9]",
                             text[end:])
                         # A space-grouped ordinal tail
@@ -4470,7 +4586,9 @@ def _fold_number_words(text):
                         grouped_mixed_tail = re.match(
                             r" [0-9]{3}"
                             r"(?:[ ,_'][0-9]{3})*"
-                            r"[ ]+[0-9]+\s*"
+                            r"[ ]+(?:[0-9]{1,3}"
+                            r"(?:[ ,_'][0-9]{3})+"
+                            r"|[0-9]+)\s*"
                             r"[/\u2044\u2215\u00f7]\s*[0-9]",
                             text[end:])
                         if Fraction(re.sub(
@@ -4570,6 +4688,12 @@ def _fold_number_words(text):
                     # may be thousands-grouped too
                     # (per 1,000 1/2, per minus
                     # 1 000 1/2), signed or unsigned.
+                    # 18:44: its fraction numerator
+                    # and/or denominator may be
+                    # thousands-grouped too (per
+                    # 1,000 1/2,000, per minus
+                    # 1 1,000/2,000), signed or
+                    # unsigned.
                     digit_frac = re.match(
                         digit_prefix
                         + r"(?:([0-9]{1,3}(?:[ ,_'][0-9]{3})+"
@@ -4580,9 +4704,12 @@ def _fold_number_words(text):
                         r"(?:\.[0-9]+)?"
                         r"|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
                         r"|([0-9]{1,3}(?:[ ,_'][0-9]{3})+"
-                        r"|[0-9]+)[ ]+([0-9]+)"
+                        r"|[0-9]+)[ ]+"
+                        r"([0-9]{1,3}(?:[ ,_'][0-9]{3})+"
+                        r"|[0-9]+)"
                         r"\s*[/\u2044\u2215\u00f7]\s*"
-                        r"([0-9]+))",
+                        r"([0-9]{1,3}(?:[ ,_'][0-9]{3})+"
+                        r"|[0-9]+))",
                         text[digit_at:])
                     if digit_frac is not None:
                         end = digit_at + digit_frac.end()
@@ -4603,15 +4730,21 @@ def _fold_number_words(text):
                                      "th"))
                         if digit_frac.group(3) is not None:
                             value = None
-                            if int(digit_frac.group(5)):
+                            if int(re.sub(
+                                    r"[ ,_']", "",
+                                    digit_frac.group(5))):
                                 value = int(re.sub(
                                     r"[ ,_']", "",
                                     digit_frac.group(3))) \
                                     + Fraction(
-                                        int(digit_frac
-                                            .group(4)),
-                                        int(digit_frac
-                                            .group(5)))
+                                        int(re.sub(
+                                            r"[ ,_']", "",
+                                            digit_frac
+                                            .group(4))),
+                                        int(re.sub(
+                                            r"[ ,_']", "",
+                                            digit_frac
+                                            .group(5))))
                         else:
                             value = None
                             if Fraction(re.sub(

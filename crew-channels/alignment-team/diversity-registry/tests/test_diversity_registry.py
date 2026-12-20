@@ -7667,10 +7667,10 @@ class TestPerGroupedMixedCoefficient1744(
                 ("lane-u",
                  "seed-480 per 1 1/2 000 "
                  "hundred",
-                 "seed-320-0"),
+                 "seed-4-7976011994003"),
                 ("lane-v",
                  "seed-2001 per 1,000 1/2,000",
-                 "seed-2001-per-1000-0005"),
+                 "seed-2-0009989995005"),
                 ("lane-w",
                  "seed-480 per minus 1 000",
                  "seed-0-48"),
@@ -7891,10 +7891,10 @@ class TestPerSignedGroupedPlainDivisor1814(
                 ("lane-s",
                  "seed-480 per 1 1/2 000 "
                  "hundred",
-                 "seed-320-0"),
+                 "seed-4-7976011994003"),
                 ("lane-t",
                  "seed-2001 per 1,000 1/2,000",
-                 "seed-2001-per-1000-0005"),
+                 "seed-2-0009989995005"),
                 ("lane-u",
                  "seed-480 per minus "
                  "\ue0011000:1\ue001",
@@ -7912,6 +7912,230 @@ class TestPerSignedGroupedPlainDivisor1814(
         self.assertEqual(
             out["falsifier"],
             "margin > 480 per minus 2,000")
+
+
+class TestPerMixedGroupedDenominator1844(
+        unittest.TestCase):
+    # 18:44: per plus a mixed coefficient whose
+    # fraction numerator and/or denominator is
+    # thousands-grouped (480 per 1 1/2 000
+    # hundred = 4.7976011994003, 480 per
+    # 1 1,000/2,000 hundred = 3.2, 2001 per
+    # 1,000 1/2,000 = 2.0009989995005) folds to
+    # its exact quotient, like the standalone
+    # spelling (1 1/2 000 = 1.0005) and the
+    # decimal coefficient (480 per 1.0005
+    # hundred).
+    FORMS = (
+        ("480 per 1 1/2 000 hundred",
+         "4.7976011994003"),
+        ("480 per 1 1/2,000 hundred",
+         "4.7976011994003"),
+        ("480 per 1 1/2_000 hundred",
+         "4.7976011994003"),
+        ("480 per 1 1/2'000 hundred",
+         "4.7976011994003"),
+        ("480 per minus 1 1/2 000 hundred",
+         "-4.7976011994003"),
+        ("480 per -1 1/2,000 hundred",
+         "-4.7976011994003"),
+        ("480 per plus 1 1/2 000 hundred",
+         "4.7976011994003"),
+        ("480 per 1 1,000/2,000 hundred", "3.2"),
+        ("480 per 1 1 000/2 000 hundred", "3.2"),
+        ("480 per 1 1,000/2,000", "320"),
+        ("480 per minus 1 1,000/2,000", "-320"),
+        ("480 per -1 1 000/2 000", "-320"),
+        ("2001 per 1,000 1/2,000",
+         "2.0009989995005"),
+        ("2001 per 1 000 1/2 000",
+         "2.0009989995005"),
+        ("480 per 1 1/2 000", "479.76011994003"),
+        ("480 per 1 1/2 000 hundred percent",
+         "0.047976011994003"),
+        ("480 parts per 1 1/2 000 hundred",
+         "4.7976011994003"),
+        ("four hundred eighty per 1 1,000/2,000 "
+         "hundred", "3.2"),
+    )
+
+    def test_mixed_grouped_denominator_folds(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}",
+                    "struct")
+            with self.assertRaises(ValueError,
+                                   msg=spelling):
+                b.claim("lane-z", f"seed-{spelling}",
+                        "struct")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-4.7976011994003",
+                "seed-4.7976011994003",
+                "struct-4.7976011994003")
+        with self.assertRaises(ValueError):
+            b.claim("lane-z",
+                    "seed-480 per 1 1/2 000 hundred",
+                    "struct-480 per 1 1/2 000 "
+                    "hundred")
+        with self.assertRaises(ValueError):
+            b.claim("lane-480 per 1 1/2,000 hundred",
+                    "seed-3", "struct-3")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-4.7976011994003",
+                 "prism-480 per 1 1/2 000 hundred"),
+                ("prism-4.7976011994003",
+                 "prism-480 per 1 1/2,000 hundred"),
+                ("prism--4.7976011994003",
+                 "prism-480 per minus 1 1/2 000 "
+                 "hundred"),
+                ("prism-3.2",
+                 "prism-480 per 1 1,000/2,000 "
+                 "hundred"),
+                ("prism--320",
+                 "prism-480 per minus 1 1,000/2,000")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 4.7976011994003",
+                 "margin > 480 per 1 1/2 000 "
+                 "hundred"),
+                ("margin > -4.7976011994003",
+                 "margin > 480 per minus 1 1/2 000 "
+                 "hundred"),
+                ("margin > 3.2",
+                 "margin > 480 per 1 1,000/2,000 "
+                 "hundred")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling):
+                h.register("chaos", spelling)
+        # The fingerprint keeps the unary minus:
+        # > -4.7976... and > 4.7976... differ.
+        h = HypothesisRegistry()
+        h.register("chaos",
+                   "margin > -4.7976011994003")
+        h.record("chaos", "falsified")
+        out = h.register(
+            "chaos",
+            "margin > 480 per 1 1/2 000 hundred")
+        self.assertEqual(out["version"], 2)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-4.7976011994003",
+                   "falsifier one")
+        h.record("box-4.7976011994003", "tie")
+        with self.assertRaises(ValueError):
+            h.register(
+                "box-480 per 1 1/2 000 hundred",
+                "falsifier one")
+        self.assertEqual(
+            h.record("box-480 per 1 1/2,000 hundred",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(
+            h.is_active("box-4.7976011994003"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-4.7976011994003",
+                 "phoenix-480 per 1 1/2 000 hundred"])
+
+    def test_distinct_values_and_words_stay_distinct(
+            self):
+        # Distinct values, a bare per 1 1/2 000
+        # hundred with no numerator, a zero
+        # denominator, a malformed group, a
+        # hyphen/plural/count/fraction/percent
+        # tail, a double sign, a remainder after
+        # the divisor, the next residuals (a
+        # fraction remainder, a second count
+        # phrase as remainder), and a forged
+        # sentinel stay distinct.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-4.7976011994003",
+                "struct")
+        for lane, seed, norm in (
+                ("lane-b",
+                 "seed-480 per 1 1/3 000 hundred",
+                 "seed-4-798400533155615"),
+                ("lane-c",
+                 "seed-per 1 1/2 000 hundred",
+                 "seed-per-1-5-0"),
+                ("lane-d",
+                 "seed-480 per 1 1/0,000 hundred",
+                 "seed-480-per-1-1-0-hundred"),
+                ("lane-e",
+                 "seed-480 per 1 1/2,00 hundred",
+                 "seed-480-per-1-5-00-hundred"),
+                ("lane-f",
+                 "seed-480 per 1 1/2 00 hundred",
+                 "seed-320-0"),
+                ("lane-g",
+                 "seed-480 per 1 1/2,0000 hundred",
+                 "seed-480-per-1-5-0000-hundred"),
+                ("lane-h",
+                 "seed-480 per 1 1/2 0000 hundred",
+                 "seed-480-per-1-5-0"),
+                ("lane-i",
+                 "seed-480 per 1 1/2 000 "
+                 "hundred-rate",
+                 "seed-480-per-1-5-0-rate"),
+                ("lane-j",
+                 "seed-480 per 1 1/2 000 hundreds",
+                 "seed-479-76011994003-hundreds"),
+                ("lane-k",
+                 "seed-480 per 1 1/2 000 "
+                 "hundred dozen",
+                 "seed-480-per-1-5-0-12"),
+                ("lane-l",
+                 "seed-480 per 1 1/2 000 hundred/2",
+                 "seed-480-per-1-5-0"),
+                ("lane-m",
+                 "seed-480 per 1 1/2 000 hundred%",
+                 "seed-480-per-1-5-0"),
+                ("lane-n",
+                 "seed-480 per minus -1 1/2 000 "
+                 "hundred",
+                 "seed-480-per-minus-1-5-0"),
+                ("lane-o",
+                 "seed-480 per 1 1/2 000 hundred "
+                 "and one",
+                 "seed-4-7976011994003-and-1"),
+                ("lane-p",
+                 "seed-a dozen and a half",
+                 "seed-12-and-0-5"),
+                ("lane-q",
+                 "seed-four score and seven dozen",
+                 "seed-80-and-84"),
+                ("lane-r",
+                 "seed-480 per "
+                 "\ue0011000:1\ue001",
+                 "seed-480-per-1000-1")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm,
+                             msg=seed)
+        h = HypothesisRegistry()
+        h.register("chaos",
+                   "margin > 4.7976011994003")
+        h.record("chaos", "falsified")
+        out = h.register(
+            "chaos",
+            "margin > 480 per 1 1/3 000 hundred")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(
+            out["falsifier"],
+            "margin > 480 per 1 1/3 000 hundred")
+
 
 
 if __name__ == "__main__":
