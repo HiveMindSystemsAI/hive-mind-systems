@@ -2227,10 +2227,44 @@ were prose there are now enforced in code.
   distinct values, joined lookalikes, an attached
   sign after the word, and a zero divisor stay
   distinct. A per-fraction divisor with a
-  scale-word numerator, a composing count-unit
-  divisor percent tail, and a permille/permyriad
-  word after an unsigned plain digit divisor stay
-  distinct — residual. A second
+  scale-word numerator and a composing count-unit
+  divisor percent tail stay distinct — residual.
+  (12:44 Dec 20 hardening) a permille/permyriad
+  word after an unsigned plain digit per divisor
+  canonicalizes: the words bind a standalone plain
+  value (`2 permille` = 0.002, `2 permyriad` =
+  0.0002) and signs claimed this divisor, but the
+  unsigned plain digit divisor does not divide
+  with no tail, so the word folded piecewise
+  after a literal `per` — before,
+  `480 per 2 permille` never matched 240000,
+  `480 per 24 permille` was not 20000,
+  `480 per 1,000 permille` was not 480,
+  `480 per 2 per mille` was not 240000, and
+  `480 per 2 permyriad` was not 2400000 — a
+  blocked member submitted under those status
+  keys, and a falsified falsifier retuned as the
+  respelling — now that branch claims a
+  permille/permyriad word (`permille` /
+  `per mille` / `permyriad` / `per myriad`,
+  plural, joined, spaced, or hyphenated) into
+  its exact divisor value (a chained `per`, a
+  second rate word, a spaced sign, and a plain
+  remainder still follow the quotient), while
+  every other divisor form keeps a permille word
+  as permille of its already-divided quotient
+  (`480 per two permille` = 0.24,
+  `480 per minus 2 permille` = -0.24,
+  `480 per 1000/3 permille` = 0.00144), an
+  unsigned plain digit divisor with no tail
+  stays piecewise by design, and a composing
+  count/scale/denominator word after the word,
+  distinct values, joined lookalikes, an
+  attached sign after the word, and a zero
+  divisor stay distinct. A per-fraction divisor
+  with a scale-word numerator and a composing
+  count-unit divisor percent tail stay distinct
+  — residual. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -2286,6 +2320,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 581 tests.
+`python3 -m unittest discover -s tests -v` — 587 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

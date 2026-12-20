@@ -7452,16 +7452,63 @@ def _fold_number_words(text):
                 # percent word, a spaced sign, a
                 # chained per, and a plain
                 # remainder still follow the
-                # quotient. The permille/
+                # quotient.
+                # 12:44 Dec 20: the permille /
                 # permyriad word after this
-                # divisor stays residual.
-                # Returns (100, end past word,
-                # next token), False when a word
-                # is present but refused, or
-                # None when no word follows.
+                # divisor binds the same way, as
+                # it binds a standalone plain
+                # value (2 permille is 0.002, 2
+                # permyriad is 0.0002) and as
+                # attached / spaced signs claim
+                # this divisor (480 per 2 with a
+                # permille sign is 240000, with
+                # a permyriad sign 2400000), but
+                # the word folded piecewise
+                # after a literal per: 480 per 2
+                # permille never matched 240000,
+                # 480 per 24 permille was not
+                # 20000, 480 per 1,000 permille
+                # was not 480, 480 per 2 per
+                # mille was not 240000, and 480
+                # per 2 permyriad was not
+                # 2400000 (probe: all 36 gate
+                # trials accepted, blocked
+                # member submitted). Every other
+                # divisor form already divides,
+                # so a permille word there stays
+                # permille of the quotient (480
+                # per two permille is 0.24, 480
+                # per minus 2 permille is -0.24,
+                # 480 per 1000/3 permille is
+                # 0.00144) and is not claimed
+                # here. Not claimed: a joined
+                # lookalike (permill,
+                # permilleage, per million, per
+                # mill), an attached sign, a
+                # slash/dot tail, or a composing
+                # count/scale/denominator word
+                # after the word (permille
+                # dozen, per mille dozen,
+                # permyriad thousand) -- those
+                # keep their piecewise fold. A
+                # second rate word, a spaced
+                # sign, a chained per, and a
+                # plain remainder still follow
+                # the quotient; a chained per
+                # after a per-mille / per-myriad
+                # tail stays residual, as after
+                # a per-cent tail.
+                # Returns (divisor 100 / 1000 /
+                # 10000, end past word, next
+                # token), False when a word is
+                # present but refused, or None
+                # when no word follows.
                 word_match = re.match(
-                    r"[ \-]*(?:percent"
-                    r"|per[ \-]+cent)s?",
+                    r"[ \-]*(percent"
+                    r"|per[ \-]+cent"
+                    r"|permille|per[ \-]+mille"
+                    r"|permyriad"
+                    r"|per[ \-]+myriad)s?",
                     text[end:])
                 if word_match is None:
                     return None
@@ -7479,9 +7526,11 @@ def _fold_number_words(text):
                 if re.match(r"[ \-]+\ue030",
                             text[word_end:]):
                     # A count unit after a per-cent
-                    # tail rides the protected-unit
+                    # / per-mille / per-myriad tail
+                    # rides the protected-unit
                     # sentinel through this pass
-                    # (480 per 2 per cent dozen);
+                    # (480 per 2 per cent dozen,
+                    # 480 per 2 per mille dozen);
                     # it is a composing tail, not
                     # a remainder.
                     return False
@@ -7507,6 +7556,11 @@ def _fold_number_words(text):
                                 or count_unit(k) \
                                 is not None:
                             return False
+                rate_word = word_match.group(1)
+                if "mille" in rate_word:
+                    return (1000, word_end, k)
+                if "myriad" in rate_word:
+                    return (10000, word_end, k)
                 return (100, word_end, k)
 
             def ordinal_coeff_divisor(coeff, k,
@@ -8215,6 +8269,12 @@ def _fold_number_words(text):
                         # quotient (480 per minus
                         # 2 percent is -2.4), so word
                         # claiming is unsigned only.
+                        # 12:44: a permille/permyriad
+                        # word claims the same way
+                        # (480 per 2 permille is
+                        # 240000, 480 per 2 permyriad
+                        # is 2400000); a signed one
+                        # stays of the quotient.
                         word_claim = None if signed \
                             else percent_word_tail(
                                 end, s)
@@ -8273,7 +8333,7 @@ def _fold_number_words(text):
                                 is None \
                                 and grouped_mixed_tail \
                                 is None:
-                            # A refused percent word
+                            # A refused rate word
                             # (lookalike, attached
                             # sign, composing tail)
                             # stays piecewise; block

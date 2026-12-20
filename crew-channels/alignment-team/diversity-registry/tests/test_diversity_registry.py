@@ -13644,12 +13644,12 @@ class TestPerPercentWord1214(unittest.TestCase):
         # zero divisor, a malformed group, and an
         # underscore/tab-joined word stay distinct;
         # a composing count/scale/denominator word
-        # after the word, a permille word after
-        # this divisor, a per-fraction divisor with
+        # after the word, a per-fraction divisor with
         # a scale-word numerator, and a composing
         # count-unit divisor percent tail keep
         # their piecewise fold (residual, not
-        # claimed).
+        # claimed). A permille word after this
+        # divisor claims since 12:44.
         b = BasinRegistry()
         b.claim("lane-a", "seed-24000", "struct-a")
         for lane, seed, norm in (
@@ -13689,7 +13689,7 @@ class TestPerPercentWord1214(unittest.TestCase):
                 ("lane-q", "seed-480 per 2",
                  "seed-480-per-2"),
                 ("lane-r", "seed-480 per 2 permille",
-                 "seed-480-per-0-002"),
+                 "seed-240000"),
                 ("lane-s",
                  "seed-480 per 1 thousand/3",
                  "seed-480-per-333-3333333333333"),
@@ -13703,6 +13703,224 @@ class TestPerPercentWord1214(unittest.TestCase):
         h.register("chaos", "margin > 24000")
         h.record("chaos", "falsified")
         out = h.register("chaos", "margin > 24001")
+        self.assertEqual(out["version"], 2)
+
+
+class TestPerPermilleWord1244(unittest.TestCase):
+    # 12:44: a permille/permyriad word after an
+    # unsigned plain digit per divisor claims
+    # exactly. The words bind a standalone plain
+    # value (2 permille is 0.002, 2 permyriad is
+    # 0.0002) and signs claim this divisor (480 per
+    # 2 with a permille sign is 240000, with a
+    # permyriad sign 2400000), but the unsigned
+    # plain digit divisor does not divide with no
+    # tail, so the word folded piecewise after a
+    # literal per: 480 per 2 permille never matched
+    # 240000, 480 per 24 permille was not 20000,
+    # 480 per 1,000 permille was not 480, 480 per
+    # 2 per mille was not 240000, and 480 per 2
+    # permyriad was not 2400000 (probe: all 36 gate
+    # trials accepted on the 12:14 base, blocked
+    # member submitted). Every other divisor form
+    # already divides, so a permille word there
+    # stays permille of the quotient.
+    FORMS = (
+        ("480 per 2 permille", "240000"),
+        ("480 per 24 permille", "20000"),
+        ("480 per 2.5 permille", "192000"),
+        ("480 per 1,000 permille", "480"),
+        ("480 per 1 000 permille", "480"),
+        ("480 per .5 permille", "960000"),
+        ("480 per 2 per mille", "240000"),
+        ("480 per 2 per-mille", "240000"),
+        ("480 per 2 permilles", "240000"),
+        ("480 per 2 per milles", "240000"),
+        ("480 per 2permille", "240000"),
+        ("480 per 2-permille", "240000"),
+        ("480 per 2  permille", "240000"),
+        ("480 per 2 permyriad", "2400000"),
+        ("480 per 24 permyriad", "200000"),
+        ("480 per 2.5 permyriad", "1920000"),
+        ("480 per 1,000 permyriad", "4800"),
+        ("480 per .5 permyriad", "9600000"),
+        ("480 per 2 per myriad", "2400000"),
+        ("480 per 2 per-myriad", "2400000"),
+        ("480 per 2 permyriads", "2400000"),
+        ("480 per 2 per myriads", "2400000"),
+        ("480 per 2permyriad", "2400000"),
+        ("480 per 2-permyriad", "2400000"),
+        ("480 per 2 permille eggs", "240000 eggs"),
+        ("480 per 2 permille per two", "120000"),
+        ("480 per 2 permille permille", "240"),
+        ("480 per 2 permille \u2030", "240"),
+        ("480 per 2 permille percent", "2400"),
+        ("480 per 2 permyriad per two", "1200000"),
+        ("480 per 2 permyriad permyriad", "240"),
+        ("480 per 2 per myriad per two", "1200000"),
+        ("four hundred eighty per 2 permille",
+         "240000"),
+        ("480 per 2 permille and one",
+         "240000 and 1"),
+        # Boundary: already-exact spellings are
+        # unchanged, including a permille word as
+        # permille of an already-divided quotient,
+        # and an unsigned plain digit divisor with
+        # no tail stays piecewise by design.
+        ("480 per 2\u2030", "240000"),
+        ("480 per 2 \u2030", "240000"),
+        ("480 per 2\u2031", "2400000"),
+        ("480 per 2 percent", "24000"),
+        ("480 per two permille", "0.24"),
+        ("480 per minus 2 permille", "0.24"),
+        ("480 per 1000/3 permille", "0.00144"),
+        ("480 per dozen permille", "0.04"),
+        ("480 per second permille", "0.24"),
+        ("480 per two permyriad", "0.024"),
+    )
+
+    def test_per_permille_word_folds(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                b.claim("lane-c", f"seed-{spelling}",
+                        "struct")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-240000", "struct-240000")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-480 per 2 permille",
+                    "struct-480 per 2 permille")
+        b2 = BasinRegistry()
+        b2.claim("lane-240000", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-480 per 2 permille",
+                     "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-240000",
+                 "prism-480 per 2 permille"),
+                ("prism-20000",
+                 "prism-480 per 24 permille"),
+                ("prism-480",
+                 "prism-480 per 1,000 permille"),
+                ("prism-2400000",
+                 "prism-480 per 2 permyriad")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 240000",
+                 "margin > 480 per 2 permille"),
+                ("margin > 20000",
+                 "margin > 480 per 24 permille"),
+                ("margin > 480",
+                 "margin > 480 per 1,000 permille"),
+                ("margin > 2400000",
+                 "margin > 480 per 2 permyriad")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-240000", "falsifier one")
+        h.record("box-240000", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-480 per 2 permille",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-480 per 2 permille",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-240000"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-240000",
+                        "phoenix-480 per 2 permille"])
+
+    def test_distinct_values_and_lookalikes(self):
+        # Distinct values, joined lookalikes, an
+        # attached permille sign after the word, a
+        # zero divisor, a malformed group, and an
+        # underscore/tab-joined word stay distinct;
+        # a composing count/scale/denominator word
+        # after the word, a per-fraction divisor with
+        # a scale-word numerator, and a composing
+        # count-unit divisor percent tail keep
+        # their piecewise fold (residual, not
+        # claimed).
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-240000", "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-24000", "seed-24000"),
+                ("lane-c", "seed-480 per 3 permille",
+                 "seed-160000"),
+                ("lane-d", "seed-480 per 2 permillex",
+                 "seed-480-per-2-permillex"),
+                ("lane-e", "seed-480 per 2 permill",
+                 "seed-480-per-2-permill"),
+                ("lane-f",
+                 "seed-480 per 2 permilleage",
+                 "seed-480-per-2-permilleage"),
+                ("lane-g", "seed-480 per 2 per million",
+                 "seed-480-per-0-000002"),
+                ("lane-h", "seed-480 per 2 per mill",
+                 "seed-480-per-2-per-mill"),
+                ("lane-i",
+                 "seed-480 per 2 permille\u2030",
+                 "seed-480-per-2-permille"),
+                ("lane-j", "seed-480 per 0 permille",
+                 "seed-480-per-0"),
+                ("lane-k",
+                 "seed-480 per 2 permille dozen",
+                 "seed-480-per-0-002-12"),
+                ("lane-l",
+                 "seed-480 per 2 per mille dozen",
+                 "seed-480-per-0-024"),
+                ("lane-m",
+                 "seed-480 per 2 permille thousand",
+                 "seed-480-per-0-002-thousand"),
+                ("lane-n",
+                 "seed-480 per 2 permille hundredth",
+                 "seed-480-per-0-002-100"),
+                ("lane-o", "seed-480 per 1,00 permille",
+                 "seed-480-per-1-00-permille"),
+                ("lane-p", "seed-480 per 2_permille",
+                 "seed-480-per-2-permille"),
+                ("lane-q", "seed-480 per 2\tpermille",
+                 "seed-480-per-2-permille"),
+                ("lane-r", "seed-480 per 2",
+                 "seed-480-per-2"),
+                ("lane-s",
+                 "seed-480 per 2 permyriad dozen",
+                 "seed-480-per-0-0002-12"),
+                ("lane-t",
+                 "seed-480 per 2 per myriad dozen",
+                 "seed-480-per-0-0024"),
+                ("lane-u",
+                 "seed-480 per 1 thousand/3",
+                 "seed-480-per-333-3333333333333"),
+                ("lane-v",
+                 "seed-480 per dozen dozen%",
+                 "seed-4-8")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 240000")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > 240001")
         self.assertEqual(out["version"], 2)
 
 
