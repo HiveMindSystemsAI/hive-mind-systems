@@ -2292,7 +2292,32 @@ were prose there are now enforced in code.
   chained divisor stay distinct. A per-fraction
   divisor with a scale-word numerator and a
   composing count-unit divisor percent tail stay
-  distinct — residual. A second
+  distinct — residual. (13:44 Dec 20 hardening) a composing
+  count/scale word after an attached sign canonicalizes: it
+  binds a standalone signed value (`1000/3% dozen` = 40,
+  `1000/3% thousand` = 3333.33, `2% dozen` = 0.24) and the
+  sign alone already claimed the divisor (`480 per 1000/3%`
+  = 144, `480 per 2%` = 24000), but refusing the composing
+  word left the whole divisor piecewise — before,
+  `480 per 1000/3% dozen` never matched 12,
+  `480 per minus 1000/3% dozen` was not 12,
+  `480 per 1000/3% thousand` was not 0.144, and
+  `480 per 2% dozen` was not 2000, while a symbol sign
+  composed on the quotient instead (`480 per +2% dozen`
+  was 288000) — a blocked member submitted under those
+  status keys, and a falsified falsifier retuned as the
+  respelling — now the composing chain (dozen thousand,
+  thousand dozen, hundred thousand) binds the divisor
+  exactly, joined by spaces/hyphens only, and the spaced
+  unsigned plain sign claims the same tail
+  (`480 per 2 % dozen` = 2000), while a plural/lookalike
+  stem (`dozens`, `thousands`), a denominator word
+  (`hundredth`, `third`, `half`), a tab/underscore/comma
+  join, a joined lookalike, a second sign, and a zero
+  divisor stay distinct. A composing tail after a percent
+  word, a per-fraction divisor with a scale-word
+  numerator, and a composing count-unit divisor percent
+  tail stay distinct — residual. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -2348,6 +2373,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 593 tests.
+`python3 -m unittest discover -s tests -v` — 599 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
