@@ -11900,5 +11900,155 @@ class TestNonterminatingSentinelInrange0644(unittest.TestCase):
                          "margin > 1/7")
 
 
+class TestPlainQuotientComposition0714(unittest.TestCase):
+    # 07:14: a plain/scientific non-terminating
+    # quotient or mixed sum within the float range
+    # claims the rational token, so compositions
+    # rescale it exactly. Before, the plain spelling
+    # folded to the float skeleton first and the
+    # composition rescaled the float: 1/3% never
+    # matched 1/300, 100/3% was not 1/3, 1/3 per
+    # pair was not 1/6, 1 1/3% was not 1/75, and
+    # 999e308/101 crashed normalization (probe: all
+    # 30 gate trials accepted on the 06:44 base,
+    # blocked member submitted).
+    FORMS = (
+        ("1/3%", "1/300"),
+        ("1/3 percent", "1/300"),
+        ("1/3 per cent", "1/300"),
+        ("100/3%", "1/3"),
+        ("33 1/3%", "1/3"),
+        ("2/3%", "1/150"),
+        ("1/7%", "1/700"),
+        ("1/7 permille", "1/7000"),
+        ("1/7 per thousand", "1/7000"),
+        ("1/3 per million", "1/3000000"),
+        ("1/7 ppm", "1/7000000"),
+        ("1/3 per pair", "1/6"),
+        ("1/3 per dozen", "1/36"),
+        ("1 1/3%", "1/75"),
+        ("2 1/3 per pair", "7/6"),
+        ("1e2/3%", "1/3"),
+        ("0.1/0.3%", "1/300"),
+        ("1,000/3%", "10/3"),
+        ("999e308/101", "999e1000/101e692"),
+        ("1/3 thousand", "1/3000"),
+        ("1/3 thousand %", "1/300000"),
+        ("1/3 hundred thousand", "1/300000"),
+        ("1/3 thousand dozen", "0.004"),
+        ("1 1/3 thousand", "3001/3000"),
+        ("one 1/3", "1 1/3"),
+        ("first 1/3", "1 1/3"),
+        ("1st 1/3", "1 1/3"),
+        ("0x1 1/3", "1 1/3"),
+        ("480 per 1/3", "1440"),
+        ("480 per -1/24", "11520"),
+    )
+
+    def test_plain_quotient_composition_folds(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                b.claim("lane-c", f"seed-{spelling}",
+                        "struct")
+        # Boundary: the sentinel spelling already
+        # folded exactly as before (06:44), and an
+        # unconsumed plain quotient keeps its float
+        # skeleton.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-1/300", "struct")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-1e1000/3e1000%",
+                    "struct")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-1/300", "struct-1/300")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-1/3%",
+                    "struct-1/3 percent")
+        b2 = BasinRegistry()
+        b2.claim("lane-1/6", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-1/3 per pair",
+                     "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-1/300", "prism-1/3%"),
+                ("prism-1/3", "prism-100/3%"),
+                ("prism-1/75", "prism-1 1/3%")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 1/300",
+                 "margin > 1/3%"),
+                ("margin > 1/3",
+                 "margin > 100/3%"),
+                ("margin > 1/6",
+                 "margin > 1/3 per pair")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-1/300", "falsifier one")
+        h.record("box-1/300", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-1/3%",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-1/3%", "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-1/300"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-1/300",
+                        "phoenix-1/3%"])
+
+    def test_distinct_values_and_lookalikes(self):
+        # Distinct values, joined letters, a slash
+        # chain, and a trailing remainder stay
+        # distinct; the magnitude-308 value past the
+        # float max spells its exact rational, never
+        # a crash. A spelled fraction composed stays
+        # residual, noted not claimed fixed.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-1/300", "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-1/7%",
+                 "seed-0-0014285714285714286"),
+                ("lane-c", "seed-1/3x",
+                 "seed-0-3333333333333333x"),
+                ("lane-d", "seed-1/3/2",
+                 "seed-1-3-2"),
+                ("lane-e", "seed-999e308/101",
+                 "seed-999e308-101"),
+                ("lane-f", "seed-one third percent",
+                 "seed-0-003333333333333333")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm,
+                             msg=seed[:40])
+        # Distinct falsifier still allowed, stored
+        # verbatim: 1/3% is not 1/700.
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 1/300")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > 1/700")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"],
+                         "margin > 1/700")
+
+
 if __name__ == "__main__":
     unittest.main()

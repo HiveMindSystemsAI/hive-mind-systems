@@ -4212,6 +4212,44 @@ def _canonical(value):
     Vai/runic homoglyphs, and hex-float effective
     exponents past +-3999 still differ -- noted,
     not claimed fixed.
+
+    07:14 (Dec 20): a plain/scientific non-terminating
+    quotient or mixed sum within the float range
+    canonicalizes, composed. Earlier residuals were
+    checked first and skipped honestly, as at 06:44.
+    The sentinel spelling claimed the rational token
+    at 06:44, but the plain spelling kept its plain
+    flow: the fraction folded to the float skeleton
+    first and the composition rescaled the float, so
+    1/3% never matched 1/300, 100/3% was not 1/3,
+    1/3 per pair was not 1/6, 1 1/3% was not 1/75,
+    and a magnitude-308 plain quotient past the
+    float max (999e308/101) crashed normalization
+    (probe: all 30 gate trials accepted, blocked
+    member submitted). Now a plain/scientific
+    quotient/sum claims the same rational token in
+    the composition loop, so percent/permille/
+    per-scale/per-count compositions rescale it
+    exactly and an unconsumed token decodes to the
+    float skeleton the plain spelling claims; a
+    scale word after the denominator still binds
+    the denominator exactly (1/3 thousand is
+    1/3000, and its percent is 1/300000), and a
+    spelled/ordinal/radix whole or a per-fraction
+    divisor keeps its plain precedence (one 1/3 is
+    1 1/3, 480 per 1/3 is 1440). Distinct values,
+    joined letters, a modulo tail, plural per-count
+    lookalikes, a slash chain, and a trailing
+    remainder stay distinct. Bounded as at 06:14.
+    Residual: a fraction remainder, squared
+    CJK/katakana romanization, dotted version
+    chains, the numeral reading of "mix" (1009),
+    standalone/scale-adjacent oh-for-zero,
+    Vai/runic homoglyphs, hex-float effective
+    exponents past +-3999, a spelled/vulgar fraction
+    or scale-word numerator composed, and a chained
+    composition after an in-range rescale still
+    differ -- noted, not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -5233,6 +5271,73 @@ def _operand_pattern(prefix):
           r"|\.[0-9]+))")
 
 
+# 07:14 Dec 20: a scale-word tail after the
+# denominator binds the denominator in the plain flow
+# (1/3 thousand is 1/3000, chained hundred thousand
+# likewise), so the denominator/mixed passes capture
+# it: a plain/scientific non-terminating quotient
+# claims it into the denominator exponent exactly,
+# while a sentinel-spelled quotient re-appends it so
+# the scale composition applies to the quotient, as
+# at 06:44 (1e1000/3e1000 thousand is 1000/3).
+_SCALE_TAIL = (
+    r"(?:[ \-](?:hundred|thousand|million|billion"
+    r"|trillion|quadrillion)(?![0-9a-z]))+")
+
+
+def _scale_tail_shift(tail):
+    return sum(_SCI_SCALE_SHIFTS[word] for word in
+               re.findall(r"[a-z]+", tail or ""))
+
+
+# A spelled/ordinal/radix whole before a plain
+# fraction is a mixed sum in the plain flow (one 1/3
+# is 1 1/3, first 1/3 and 1st 1/3 and 0x1 1/3
+# likewise), and per plus a fraction is a divisor
+# (480 per 1/3 is 1440); claiming the quotient token
+# there would split the sum/divisor, so those keep
+# their plain flow exactly.
+_NUMBERISH_BEFORE = {
+    "zero", "one", "two", "three", "four", "five",
+    "six", "seven", "eight", "nine", "ten", "eleven",
+    "twelve", "thirteen", "fourteen", "fifteen",
+    "sixteen", "seventeen", "eighteen", "nineteen",
+    "twenty", "thirty", "forty", "fifty", "sixty",
+    "seventy", "eighty", "ninety", "hundred",
+    "thousand", "million", "billion", "trillion",
+    "quadrillion", "dozen", "gross", "score", "pair",
+    "century", "myriad", "zeroth", "first", "second",
+    "third", "fourth", "fifth", "sixth", "seventh",
+    "eighth", "ninth", "tenth", "eleventh", "twelfth",
+    "thirteenth", "fourteenth", "fifteenth",
+    "sixteenth", "seventeenth", "eighteenth",
+    "nineteenth", "twentieth", "thirtieth",
+    "fortieth", "fiftieth", "sixtieth", "seventieth",
+    "eightieth", "ninetieth", "hundredth",
+    "thousandth", "millionth", "billionth",
+    "trillionth", "quadrillionth", "half", "halves",
+    "quarter", "quarters", "per", "minus",
+    "plus", "negative",
+}
+
+
+def _preceded_by_numberish(match):
+    before = match.string[:match.start()].rstrip()
+    if not before:
+        return False
+    if re.search(r"(?:[0-9]+(?:st|nd|rd|th)(?:s|ly)?"
+                 r"|0[xbo][0-9a-f]+|[0-9]+)-?$", before):
+        # A digit whole the mixed pass declined (a
+        # spelled whole before it) is still a whole.
+        return True
+    # A signed divisor/whole (480 per -1/24, 480 per
+    # minus 1/24) keeps the same plain precedence.
+    before = re.sub(r"\s*[+\-\u2212]\s*$", "", before)
+    word = re.search(r"([a-z]+)-?$", before)
+    return bool(word
+                and word.group(1) in _NUMBERISH_BEFORE)
+
+
 _SCI_DENOMINATOR = re.compile(
     r"(?<![0-9./\u2044\u2215\u00f7])(?<!\d[,_'])"
     + _operand_pattern("n")
@@ -5241,7 +5346,8 @@ _SCI_DENOMINATOR = re.compile(
     + r"(?![0-9a-z\ue010-\ue01b])(?!\.[0-9])"
       r"(?![,_'][0-9])"
       r"(?!\s*[/\u2044\u2215\u00f7]\s*"
-      r"(?:[0-9]|[\ue010-\ue019]))")
+      r"(?:[0-9]|[\ue010-\ue019]))"
+    + r"(?P<d_scale>" + _SCALE_TAIL + r")?")
 
 
 def _exponent_difference(num_exp, den_exp, delta):
@@ -5272,14 +5378,21 @@ def _sci_denominator_skeleton(match):
     den = _operand_canonical(den_kind, den_text)
     if den is None:
         return match.group(0)  # zero denominator, as plain
+    tail = groups.get("d_scale") or ""
     # Claim only the expanded/sentinel denominator, or
     # a scientific denominator whose quotient lands
-    # past +-999; every other fraction keeps its
-    # existing plain flow untouched.
+    # past +-999; every other terminating fraction
+    # keeps its existing plain flow untouched. 07:14:
+    # a non-terminating quotient claims in every
+    # spelling (see below).
     claim = den_kind == "sent" or (
         den_kind == "plain" and den[2] > 999)
+    sentinel_spelled = (
+        num_kind == "sent" or claim
+        or (num_kind == "plain" and num is not None
+            and num[2] > 999))
     if num is None:
-        return "0" if claim or den_kind == "sci" \
+        return "0" + tail if claim or den_kind == "sci" \
             else match.group(0)
     exponent = _exponent_difference(num[1], den[1], 0)
     piecewise = (
@@ -5290,7 +5403,8 @@ def _sci_denominator_skeleton(match):
         # Bounded: piecewise only where the claim
         # applies; a scientific denominator past the
         # bound keeps its existing plain flow.
-        return piecewise if claim else match.group(0)
+        return piecewise + tail if claim \
+            else match.group(0)
     num_mantissa, den_mantissa = int(num[0]), int(den[0])
     common = _gcd(num_mantissa, den_mantissa)
     num_mantissa //= common
@@ -5312,17 +5426,36 @@ def _sci_denominator_skeleton(match):
         # sentinel-spelled quotient (either operand
         # the past-+-999 sentinel token, expanded
         # spellings included) claims the same token,
-        # so 1e1000/3e1000 is 1/3, not piecewise; a
-        # plain/scientific in-range quotient keeps
-        # its existing plain flow exactly.
-        rational = _rational_claim(
-            num[0], num[1], den[0], den[1],
-            allow_in_range=(
-                num_kind == "sent" or den_kind == "sent"
-                or claim
-                or (num_kind == "plain" and num[2] > 999)))
-        if rational is not None:
-            return rational
+        # so 1e1000/3e1000 is 1/3, not piecewise.
+        # 07:14: a plain/scientific in-range quotient
+        # claims the same token too -- its plain flow
+        # folded to the float skeleton first and a
+        # composition rescaled the float (1/3% never
+        # matched 1/300, 1/3 per pair was not 1/6),
+        # and a magnitude-308 quotient past the float
+        # max (999e308/101) crashed outright. A scale
+        # tail binds the plain denominator exactly
+        # (1/3 thousand is 1/3000); a sentinel tail
+        # re-appends and composes on the quotient, as
+        # at 06:44. A spelled/ordinal/radix whole or
+        # a per-fraction divisor keeps plain flow.
+        shift = 0 if sentinel_spelled \
+            else _scale_tail_shift(tail)
+        den_exponent = _shift_exponent(den[1], shift) \
+            if shift else den[1]
+        canon = _rational_canonical(
+            num[0], num[1], den[0], den_exponent)
+        if canon is not None:
+            magnitude = canon[3]
+            in_range = magnitude is not None \
+                and -308 <= magnitude <= 308
+            if sentinel_spelled or not in_range \
+                    or not _preceded_by_numberish(match):
+                token = f"{canon[0]}e{canon[1]}/{canon[2]}" \
+                    .translate(_RAT_ENCODE)
+                return token + (tail if sentinel_spelled
+                                else "")
+            return match.group(0)
         # Non-terminating: piecewise, never the plain
         # fraction pass's float-underflow 0 -- but only
         # where the claim applies (an expanded/sentinel
@@ -5332,9 +5465,9 @@ def _sci_denominator_skeleton(match):
             if len(exponent.lstrip("-")) <= 15 else None
         if claim or (den_kind == "sci" and magnitude is not None
                      and not -998 <= magnitude <= 999):
-            return piecewise
+            return piecewise + tail
         if den_kind == "sci" and magnitude is None:
-            return piecewise
+            return piecewise + tail
         return match.group(0)
     places = max(twos, fives)
     mantissa = str(num_mantissa
@@ -5345,12 +5478,14 @@ def _sci_denominator_skeleton(match):
         num[1], den[1],
         (len(mantissa) - len(stripped)) - places)
     if exponent is None:
-        return piecewise if claim else match.group(0)
+        return piecewise + tail if claim \
+            else match.group(0)
     if not claim and len(exponent.lstrip("-")) <= 3:
         # A scientific denominator whose quotient lands
         # within +-999 keeps its existing plain flow.
         return match.group(0)
-    return f"{stripped}e{exponent}".translate(_SCI_ENCODE)
+    return f"{stripped}e{exponent}".translate(
+        _SCI_ENCODE) + tail
 
 
 # Mixed sum over an expanded denominator (05:44
@@ -5413,8 +5548,7 @@ _SCI_MIXED = re.compile(
       r"(?![,_'][0-9])"
       r"(?!\s*[/\u2044\u2215\u00f7]\s*"
       r"(?:[0-9]|[\ue010-\ue019]))"
-      r"(?![ \-](?:hundred|thousand|million|billion"
-      r"|trillion|quadrillion)(?![0-9a-z]))")
+    + r"(?P<m_scale>" + _SCALE_TAIL + r")?")
 
 
 def _sci_mixed_skeleton(match):
@@ -5435,6 +5569,12 @@ def _sci_mixed_skeleton(match):
                                    and operand[2] > 999)
                 for (kind, _), operand
                 in zip(sides, operands))
+    tail = groups.get("m_scale") or ""
+    if tail and claim:
+        # A scale word after a sentinel/expanded
+        # denominator keeps its existing flow (05:44:
+        # that form is not claimed here).
+        return match.group(0)
     values = []
     for operand in operands:
         if operand is None:
@@ -5447,9 +5587,14 @@ def _sci_mixed_skeleton(match):
             return match.group(0)  # bounded, piecewise
         values.append(Fraction(int(mantissa))
                       * Fraction(10) ** int(exponent))
+    if tail:
+        # 07:14: a scale tail binds the plain
+        # denominator exactly (1 1/3 thousand is
+        # 3001/3000), as in the plain flow.
+        values[2] *= Fraction(10) ** _scale_tail_shift(tail)
     total = values[0] + values[1] / values[2]
     if not total:
-        return "0" if claim or any(
+        return "0" + tail if claim or any(
             kind == "sci" for kind, _ in sides) \
             else match.group(0)
     rest, twos, fives = total.denominator, 0, 0
@@ -5465,14 +5610,32 @@ def _sci_mixed_skeleton(match):
         # plain spelling crashed the float skeleton).
         # 06:44: a sentinel-spelled sum landing within
         # the float range claims the same token, so
-        # 1 1e1000/3e1000 is 1 1/3; a plain/scientific
-        # in-range sum keeps its plain flow exactly.
-        rational = _rational_claim(
+        # 1 1e1000/3e1000 is 1 1/3. 07:14: a
+        # plain/scientific in-range sum claims the
+        # same token too, so 1 1/3% is 1/75 exactly,
+        # not the float skeleton rescaled; a
+        # spelled/ordinal/radix whole before it keeps
+        # its plain flow.
+        canon = _rational_canonical(
             str(total.numerator), "0",
-            str(total.denominator), "0",
-            allow_in_range=claim)
-        return match.group(0) if rational is None \
-            else rational
+            str(total.denominator), "0")
+        if canon is None:
+            return match.group(0)
+        magnitude = canon[3]
+        in_range = magnitude is not None \
+            and -308 <= magnitude <= 308
+        if claim or not in_range or not (
+                _preceded_by_numberish(match)
+                or re.search(
+                    r"0[xbo]$",
+                    match.string[:match.start()])):
+            # A radix prefix attached to the whole
+            # (0x1 1/3) folds to the whole in the
+            # plain flow; claiming the sum from its
+            # digit would strand the prefix.
+            return f"{canon[0]}e{canon[1]}/{canon[2]}" \
+                .translate(_RAT_ENCODE)
+        return match.group(0)
     places = max(twos, fives)
     mantissa = str(total.numerator
                    * 2 ** (places - twos)
@@ -5485,7 +5648,8 @@ def _sci_mixed_skeleton(match):
         # An in-range scientific spelling keeps its
         # existing plain flow untouched.
         return match.group(0)
-    return f"{stripped}e{exponent}".translate(_SCI_ENCODE)
+    return f"{stripped}e{exponent}".translate(
+        _SCI_ENCODE) + tail
 
 
 # Operand per-count quotient (06:14 Dec 20). A
@@ -8323,6 +8487,10 @@ def _normalize_numbers(text):
     # 06:44 Dec 20: a sentinel-spelled quotient/sum
     # landing within the float range claims the same
     # token, decoding to the plain float skeleton.
+    # 07:14 Dec 20: a plain/scientific quotient/sum
+    # claims the same token, so its compositions
+    # rescale exactly instead of rescaling the float
+    # skeleton (1/3% is 1/300, 1/3 per pair is 1/6).
     for _ in range(8):
         folded = _SCI_FRACTION.sub(
             _sci_fraction_skeleton,

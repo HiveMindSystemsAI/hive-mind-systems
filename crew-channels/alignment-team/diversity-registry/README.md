@@ -1911,7 +1911,34 @@ were prose there are now enforced in code.
   spelling instead of crashing, and a
   plain/scientific in-range quotient keeps its
   plain flow exactly. A fraction remainder stays
-  distinct — residual. A second
+  distinct — residual. (07:14 Dec 20 hardening) a
+  plain/scientific non-terminating quotient or
+  mixed sum within the float range canonicalizes,
+  composed: earlier residuals checked first and
+  skipped honestly (as at 06:44), and the sentinel
+  spelling claimed the rational token at 06:44
+  while the plain spelling kept its plain flow —
+  the fraction folded to the float skeleton first
+  and the composition rescaled the float, so
+  `1/3%` never matched `1/300`, `100/3%` was not
+  `1/3`, `1/3 per pair` was not `1/6`, `1 1/3%`
+  was not `1/75`, and `999e308/101` crashed
+  normalization — a blocked member submitted under
+  those status keys, and a falsified falsifier
+  retuned as the respelling — now a
+  plain/scientific quotient/sum claims the same
+  rational token in the composition loop, so
+  percent/permille/per-scale/per-count
+  compositions rescale it exactly and an
+  unconsumed token decodes to the float skeleton
+  the plain spelling claims; a scale word after
+  the denominator still binds the denominator
+  exactly (`1/3 thousand` = `1/3000`, its percent
+  = `1/300000`), and a spelled/ordinal/radix
+  whole or a per-fraction divisor keeps its plain
+  precedence (`one 1/3` = `1 1/3`, `480 per 1/3`
+  = 1440). A spelled/vulgar fraction composed
+  stays distinct — residual. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -1967,6 +1994,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 515 tests.
+`python3 -m unittest discover -s tests -v` — 521 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
