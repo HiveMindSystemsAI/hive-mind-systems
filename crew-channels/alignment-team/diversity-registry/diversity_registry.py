@@ -7217,7 +7217,8 @@ def _fold_number_words(text):
                     if symbol_end is not None \
                     else joined(i, k)
 
-            def percent_sign_tail(end, k):
+            def percent_sign_tail(end, k,
+                                  spaced=False):
                 # 10:14 Dec 20: an attached percent
                 # sign after a signed fraction
                 # divisor binds the divisor, as it
@@ -7286,6 +7287,39 @@ def _fold_number_words(text):
                 # chained per after the sign still
                 # joins the quotient, and a plain
                 # remainder follows it.
+                # 11:44 Dec 20: spaced=True (the
+                # unsigned plain digit divisor
+                # only) also claims a whitespace-
+                # separated sign -- a spaced sign
+                # binds a standalone plain value
+                # (2 % is 0.02) and the attached
+                # sign claimed this divisor since
+                # 11:14, but the unsigned plain
+                # digit divisor does not divide
+                # with no sign, so 480 per 2 %
+                # folded piecewise after a literal
+                # per, never matching 24000 (480
+                # per 24 % was not 2000, 480 per
+                # 2.5 % was not 19200, 480 per
+                # 1,000 % was not 48, 480 per
+                # 2 permille-sign was not 240000;
+                # probe: all 30 gate trials
+                # accepted, blocked member
+                # submitted). Every other divisor
+                # form already divides, so a
+                # spaced sign there stays percent
+                # of the quotient (480 per two %
+                # is 2.4, 480 per minus 2 % is
+                # -2.4, 480 per 1000/3 % is
+                # 0.0144) and is not claimed here.
+                # Returns (factor, end past sign).
+                if spaced:
+                    gap_sign = re.match(
+                        r"\s*([%\u066a\u2030\u2031])",
+                        text[end:])
+                    if gap_sign is None:
+                        return None
+                    end += gap_sign.end() - 1
                 if end >= len(text) \
                         or text[end] not in \
                         _PERCENT_DIVISORS:
@@ -7318,9 +7352,11 @@ def _fold_number_words(text):
                                 or count_unit(k) \
                                 is not None:
                             return None
-                return _PERCENT_DIVISORS[text[end]]
+                return (_PERCENT_DIVISORS[text[end]],
+                        end + 1)
 
-            def with_percent_tail(value, k, end):
+            def with_percent_tail(value, k, end,
+                                  spaced=False):
                 # 11:14 Dec 20: a plain divisor
                 # branch claims an attached
                 # percent sign into its exact
@@ -7337,13 +7373,38 @@ def _fold_number_words(text):
                 # a sub-phrase of the same
                 # spelling (per minus 2% dozen
                 # must not claim the dozen).
+                # 11:44 Dec 20: spaced=True also
+                # claims a whitespace-separated
+                # sign (unsigned plain digit
+                # divisor only; see
+                # percent_sign_tail), and a
+                # refused spaced sign likewise
+                # returns False.
+                if spaced:
+                    claimed = percent_sign_tail(
+                        end, k, spaced=True)
+                    if claimed is None:
+                        # A spaced/attached sign was
+                        # present but refused, or no
+                        # sign at all: distinguish by
+                        # whether a sign follows.
+                        if re.match(
+                                r"\s*[%\u066a"
+                                r"\u2030\u2031]",
+                                text[end:]):
+                            return False
+                        return (value, k, end)
+                    return (Fraction(value)
+                            / claimed[0], k,
+                            claimed[1])
                 if end < len(text) and text[end] in \
                         _PERCENT_DIVISORS:
-                    factor = percent_sign_tail(end, k)
-                    if factor is None:
+                    claimed = percent_sign_tail(end, k)
+                    if claimed is None:
                         return False
-                    return (Fraction(value) / factor,
-                            k, end + 1)
+                    return (Fraction(value)
+                            / claimed[0], k,
+                            claimed[1])
                 return (value, k, end)
 
             def ordinal_coeff_divisor(coeff, k,
@@ -8031,11 +8092,25 @@ def _fold_number_words(text):
                         # per minus 2% is -24000);
                         # unsigned with no sign
                         # stays piecewise by design.
+                        # 11:44 Dec 20: the unsigned
+                        # form claims a spaced sign
+                        # too (480 per 2 % is
+                        # 24000); a signed spaced
+                        # sign stays percent of the
+                        # quotient (480 per minus
+                        # 2 % is -2.4), so spaced
+                        # claiming is unsigned only.
+                        spaced_sign = not signed \
+                            and re.match(
+                                r"\s+[%\u066a"
+                                r"\u2030\u2031]",
+                                text[end:]) is not None
                         if Fraction(re.sub(
                                 r"[ ,_']", "",
                                 plain.group(1))) \
                                 and (signed or tail[:1]
-                                     in _PERCENT_DIVISORS) \
+                                     in _PERCENT_DIVISORS
+                                     or spaced_sign) \
                                 and not composing \
                                 and mixed_tail is None \
                                 and grouped_ord_tail \
@@ -8058,7 +8133,8 @@ def _fold_number_words(text):
                                 sign * Fraction(re.sub(
                                     r"[ ,_']", "",
                                     plain.group(1))),
-                                s, end)
+                                s, end,
+                                spaced=spaced_sign)
                 if divisor is None and (unit is None
                                         or signed) \
                         and not symbol_coeff:
@@ -8209,15 +8285,15 @@ def _fold_number_words(text):
                         # percent_sign_tail); the
                         # mixed-sum divisor rides
                         # the same claim.
-                        percent_factor = \
+                        percent_claim = \
                             percent_sign_tail(end, s) \
                             if value and not composing \
                             else None
-                        if percent_factor is not None:
+                        if percent_claim is not None:
                             divisor = (
                                 sign * value
-                                / percent_factor,
-                                s, end + 1)
+                                / percent_claim[0],
+                                s, percent_claim[1])
                         elif value and not composing \
                                 and not tail[:1].isalnum() \
                                 and tail[:1] not in (
@@ -8292,15 +8368,16 @@ def _fold_number_words(text):
                                 # keeps the existing
                                 # piecewise fold.
                                 end = tokens[k - 1][2]
-                                percent_factor = \
+                                percent_claim = \
                                     percent_sign_tail(
                                         end, k)
-                                if percent_factor \
+                                if percent_claim \
                                         is not None:
                                     divisor = (
                                         sign * value
-                                        / percent_factor,
-                                        k, end + 1)
+                                        / percent_claim[0],
+                                        k,
+                                        percent_claim[1])
                                 else:
                                     divisor = (
                                         sign * value, k,

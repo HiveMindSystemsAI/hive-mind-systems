@@ -2162,8 +2162,42 @@ were prose there are now enforced in code.
   the sign, distinct values, joined lookalikes,
   a second percent sign, and a zero divisor
   stay distinct. A per-fraction divisor with a
-  scale-word numerator and a spaced percent
-  sign stay distinct — residual. A second
+  scale-word numerator stays distinct — residual.
+  (11:44 Dec 20 hardening) an unsigned plain
+  digit per divisor with a spaced percent sign
+  canonicalizes: a spaced sign binds a standalone
+  plain value (`2 %` = 0.02) and an attached sign
+  claimed this divisor since 11:14, but the
+  unsigned plain digit divisor does not divide
+  with no sign, so the spaced sign folded
+  piecewise after a literal `per` — before,
+  `480 per 2 %` never matched 24000,
+  `480 per 24 %` was not 2000,
+  `480 per 2.5 %` was not 19200,
+  `480 per 1,000 %` was not 48, and
+  `480 per 2 ‰` was not 240000 — a blocked
+  member submitted under those status keys, and
+  a falsified falsifier retuned as the
+  respelling — now that branch claims a
+  whitespace-separated percent sign into its
+  exact divisor value (a chained `per`, a
+  percent word, a second spaced sign, and a
+  plain remainder still follow the quotient),
+  while every other divisor form keeps a spaced
+  sign as percent of its already-divided
+  quotient (`480 per two %` = 2.4,
+  `480 per minus 2 %` = -2.4,
+  `480 per 1000/3 %` = 0.0144), an unsigned
+  plain digit divisor with no sign stays
+  piecewise by design, and a composing
+  count/scale/denominator word after the sign,
+  distinct values, joined lookalikes, a second
+  attached percent sign, and a zero divisor stay
+  distinct. A per-fraction divisor with a
+  scale-word numerator, a composing count-unit
+  divisor percent tail, and a percent word after
+  an unsigned plain digit divisor stay distinct
+  — residual. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -2219,6 +2253,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 557 tests.
+`python3 -m unittest discover -s tests -v` — 575 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
