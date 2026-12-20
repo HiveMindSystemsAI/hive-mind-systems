@@ -3686,6 +3686,53 @@ def _canonical(value):
     ordinal plurals/adverbs, and Vai/runic
     homoglyphs still differ -- noted, not
     claimed fixed.
+
+    00:44 (Dec 20): spelled ordinal plurals and
+    adverbs fold to the singular value. first /
+    twenty-first / hundredth folded since 03:44,
+    but firsts / firstly / twenty-firsts /
+    hundredths survived as words (probe: all 30
+    gate trials accepted): a status key
+    "prism-firsts" never matched member
+    "prism-1" and the blocked member submitted;
+    seed/struct spelled firsts duplicated
+    seed-1/struct-1; a lane claimed twice as
+    lane-firstly; a falsified "margin > 1"
+    retuned as "> firsts" (fingerprint
+    "margin>firsts") and "> 21" as
+    "> twenty-firsts"; a firsts twin split the
+    tie streak; "phoenix-1" plus its firsts
+    twin took two blind seats (same for firstly,
+    twenty-firsts, hundredths, one hundred and
+    firsts). Now the plural/adverb forms expand
+    into the ordinal tables, so the value flows
+    through every context the singular reached:
+    firsts percent = 0.01, 480 per firsts = 480,
+    firsts hundred = 100, 480 per firsts
+    hundred = 4.8, firsts per pair = 0.5, minus
+    firsts, zeroths/zerothly = 0, hundred and
+    firsts = 101. The plural of a denominator
+    ordinal keeps its fraction reading exactly
+    where one already claimed the phrase (two
+    thirds = 2/3, twenty thirds = 20/3, hundred
+    thirds = 100/3, three hundredths = 0.03, a
+    thirds = 1/3); with "and" it is the ordinal
+    tail (one hundred and thirds = 103), and
+    firsts/seconds compose freely
+    (twenty-firsts = 21). Distinct values stay
+    distinct, and lookalikes stay piecewise:
+    joined letters (firstses, firstlyx),
+    hundreds (inexact plural), and the digit
+    forms 1sts/1stly. Residual: a fraction
+    remainder (a dozen and a half -- 12.5 or
+    18, no one exact reading), crossed P,
+    squared second screen, squared
+    CJK/katakana, exponents past 999, dotted
+    version chains, the numeral reading of
+    "mix" (1009), standalone/scale-adjacent
+    oh-for-zero, digit ordinal plurals/adverbs
+    (1sts, 1stly), and Vai/runic homoglyphs
+    still differ -- noted, not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -4224,8 +4271,10 @@ for _ord_word, _ord_value in (
     _FRACTION_UNIT_ORDINALS[_ord_word + "s"] = _ord_value
 # Spelled ordinals (03:44): first = 1, twentieth = 20,
 # twenty-first = 21, hundredth = 100, one hundred and
-# first = 101. Singular only -- plurals/adverbs (firsts,
-# firstly, thirds) stay words, like fifties/fiftyish. A
+# first = 101. 00:44 (Dec 20): the plural/adverb forms
+# (firsts, firstly, thirds, twentiethly, hundredths)
+# fold to the same value -- see the variant expansion
+# below. A
 # numerator plus a denominator word stays a fraction (one
 # third = 1/3, two hundredth = 0.02): a numerator form is
 # not an ordinal phrase, so the fraction phrase claims it
@@ -4249,6 +4298,31 @@ _ORDINAL_SCALES = {
     "millionth": 10 ** 6, "billionth": 10 ** 9,
     "trillionth": 10 ** 12, "quadrillionth": 10 ** 15,
 }
+# 00:44 (Dec 20): ordinal plurals/adverbs fold to the
+# singular value (firsts/firstly = 1, thirds/thirdly
+# = 3, twentieths/twentiethly = 20, hundredths/
+# hundredthly = 100, zeroths/zerothly = 0), expanded
+# into the same tables so every context that already
+# reads an ordinal (per divisor/coefficient, percent,
+# digit scale, a per numerator, a bare-scale
+# predecessor) reads the variant too. The plural of a
+# denominator ordinal (thirds..nineteenths,
+# twentieths..ninetieths) is also a fraction
+# denominator after a numerator, so ordinal_tail /
+# ordinal_at refuse it exactly where that fraction
+# reading already claimed the phrase (twenty thirds
+# = 20/3, hundred thirds = 100/3, two thirds = 2/3);
+# firsts/seconds are not denominators and compose
+# freely (twenty-firsts = 21). Digit ordinal
+# plurals/adverbs (1sts, 1stly) stay words -- residual.
+_ORDINAL_PLURAL_DENOMINATORS = {
+    _w + "s" for _table in (_ORDINAL_UNITS, _ORDINAL_TENS)
+    for _w, _v in _table.items() if _v >= 3}
+for _table in (_ORDINAL_UNITS, _ORDINAL_TENS,
+               _ORDINAL_SCALES):
+    for _w, _v in list(_table.items()):
+        _table[_w + "s"] = _v
+        _table[_w + "ly"] = _v
 _WORD_TOKEN = re.compile(r"[a-z]+")
 
 
@@ -4479,10 +4553,16 @@ def _fold_number_words(text):
 
     def ordinal_tail(i):
         # An ordinal under 100 at i: twenty-first, first,
-        # twentieth. Zeroth is not a tail (one hundred
-        # zeroth is not a phrase).
+        # twentieth (00:44: twenty-firsts/twenty-firstly,
+        # firsts/firstly, twentieths/twentiethly too).
+        # Zeroth is not a tail (one hundred zeroth is
+        # not a phrase). A tens word plus a plural
+        # denominator unit (twenty thirds) is the
+        # fraction numerator form, never a tail.
         if word(i) in _NUMBER_TENS \
                 and word(i + 1) in _ORDINAL_UNITS \
+                and word(i + 1) \
+                not in _ORDINAL_PLURAL_DENOMINATORS \
                 and 1 <= _ORDINAL_UNITS[word(i + 1)] <= 9 \
                 and joined(i, i + 2):
             return (_NUMBER_TENS[word(i)]
@@ -4505,7 +4585,7 @@ def _fold_number_words(text):
         tail = ordinal_tail(i)
         if tail is not None:
             return Fraction(tail[0]), tail[1]
-        if word(i) == "zeroth":
+        if word(i) in ("zeroth", "zeroths", "zerothly"):
             return Fraction(0), i + 1
         if word(i) in _ORDINAL_SCALES:
             return Fraction(_ORDINAL_SCALES[word(i)]), i + 1
@@ -4516,6 +4596,15 @@ def _fold_number_words(text):
         if value.denominator != 1 or value < 100:
             return None
         m = k + 1 if word(k) == "and" and joined(k, k + 1) else k
+        # 00:44: a plural denominator tail with no
+        # "and" is the fraction reading (hundred
+        # thirds = 100/3, one hundred twentieths = 5),
+        # which already claimed the phrase; with
+        # "and" it is the ordinal tail (one hundred
+        # and thirds = 103), like the singular.
+        if m == k and word(m) \
+                in _ORDINAL_PLURAL_DENOMINATORS:
+            return None
         tail = ordinal_tail(m)
         if tail is None or not joined(i, tail[1]):
             return None

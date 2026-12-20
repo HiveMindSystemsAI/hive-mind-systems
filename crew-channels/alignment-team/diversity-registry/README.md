@@ -1559,6 +1559,28 @@ were prose there are now enforced in code.
   letters, and a non-number remainder stay
   distinct. A fraction remainder stays
   distinct — residual.
+  (00:44 Dec 20 hardening) Spelled ordinal
+  plurals/adverbs fold to the singular value:
+  `first` / `twenty-first` / `hundredth`
+  folded since 03:44, but `firsts` / `firstly`
+  / `twenty-firsts` / `hundredths` survived as
+  words — a blocked member submitted under a
+  `prism-firsts` status key, and a falsified
+  `margin > 1` retuned as `> firsts` — now the
+  plural/adverb forms expand into the ordinal
+  tables, so the value flows through percent/
+  per/scale contexts (`firsts percent` = 0.01,
+  `480 per firsts` = 480, `firsts hundred` =
+  100, `firsts per pair` = 0.5, `hundred and
+  firsts` = 101); a plural denominator keeps
+  its fraction reading where one already
+  claimed the phrase (`two thirds` = 2/3,
+  `twenty thirds` = 20/3, `hundred thirds` =
+  100/3), with `and` it is the ordinal tail
+  (`one hundred and thirds` = 103); joined
+  letters, `hundreds`, and the digit forms
+  `1sts`/`1stly` stay distinct. A fraction
+  remainder stays distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -1615,6 +1637,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 437 tests.
+`python3 -m unittest discover -s tests -v` — 443 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

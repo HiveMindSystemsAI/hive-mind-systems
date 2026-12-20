@@ -2709,11 +2709,15 @@ class TestOrdinals0344(unittest.TestCase):
         b.claim("lane-a", "seed-1", "struct")
         out = b.claim("lane-c", "seed-second", "struct")
         self.assertEqual(out["seed_family"], "seed-2")
-        # Lookalike/plural words are not an ordinal token.
-        for lane, seed in (("lane-d", "seed-firstly"),
-                           ("lane-e", "seed-secondly"),
-                           ("lane-f", "seed-thirds"),
-                           ("lane-g", "seed-firsts"),
+        # Lookalike words are not an ordinal token.
+        # (00:44 Dec 20: firstly/secondly/thirds/
+        # firsts now fold to their value -- the
+        # ordinal plural/adverb residual that cycle
+        # fixes; joined/digit lookalikes stay words.)
+        for lane, seed in (("lane-d", "seed-firstses"),
+                           ("lane-e", "seed-firstlyx"),
+                           ("lane-f", "seed-hundreds"),
+                           ("lane-g", "seed-1sts"),
                            ("lane-h", "seed-1stly"),
                            ("lane-i", "seed-1stone")):
             out = b.claim(lane, seed, "struct")
@@ -4985,7 +4989,9 @@ class TestPerOrdinalBareScaleDivisor1214(unittest.TestCase):
         # Lookalikes stay piecewise: a bare per
         # twenty-fourth / per hundred, per zeroth,
         # per twenty-fourthx / hundredx, plurals
-        # (per firsts, per hundreds), a literal
+        # (per hundreds; per firsts divides since
+        # 00:44 Dec 20, the digit per 1sts stays
+        # piecewise), a literal
         # per 24 / per 100, a hyphen/count/scale/
         # denominator tail (per first-rate, per
         # hundred dozen, per twenty-fourth
@@ -5007,8 +5013,8 @@ class TestPerOrdinalBareScaleDivisor1214(unittest.TestCase):
                  "seed-480-per-20-fourthx"),
                 ("lane-i", "seed-480 per hundredx",
                  "seed-480-per-hundredx"),
-                ("lane-j", "seed-480 per firsts",
-                 "seed-480-per-firsts"),
+                ("lane-j", "seed-480 per 1sts",
+                 "seed-480-per-1sts"),
                 ("lane-k", "seed-480 per hundreds",
                  "seed-480-per-hundreds"),
                 ("lane-l", "seed-480 per 24",
@@ -10156,6 +10162,146 @@ class TestBareScaleWord0014(unittest.TestCase):
                  "seed-100-and-eggs"),
                 ("lane-g", "seed-thousands",
                  "seed-thousands")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm,
+                             msg=seed)
+
+
+class TestOrdinalPluralsAdverbs0044(unittest.TestCase):
+    """00:44 (Dec 20): ordinal plurals/adverbs fold.
+
+    first/twenty-first/hundredth folded since 03:44,
+    but firsts/firstly/twenty-firsts/hundredths
+    survived as words (probe: all 30 gate trials
+    accepted), so a status key prism-firsts never
+    matched member prism-1 and the blocked member
+    submitted.
+    """
+
+    FORMS = (
+        ("firsts", "1"), ("firstly", "1"),
+        ("seconds", "2"), ("secondly", "2"),
+        ("thirds", "3"), ("thirdly", "3"),
+        ("twentieths", "20"), ("twentiethly", "20"),
+        ("twenty-firsts", "21"),
+        ("twenty-firstly", "21"),
+        ("twenty-seconds", "22"),
+        ("twenty-thirdly", "23"),
+        ("hundredths", "100"),
+        ("hundredthly", "100"),
+        ("one hundred and firsts", "101"),
+        ("one hundred and firstly", "101"),
+        ("hundred and firsts", "101"),
+        ("one hundred and thirds", "103"),
+        ("zeroths", "0"), ("zerothly", "0"),
+        ("firsts percent", "0.01"),
+        ("firstly percent", "0.01"),
+        ("480 per firsts", "480"),
+        ("480 per firstly", "480"),
+        ("firsts hundred", "100"),
+        ("firstly hundred", "100"),
+        ("480 per firsts hundred", "4.8"),
+        ("firsts per pair", "0.5"),
+    )
+
+    def test_ordinal_plural_adverb_forms_fold(self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    "struct")
+            with self.assertRaises(ValueError,
+                                   msg=spelling):
+                b.claim("lane-z", f"seed-{spelling}",
+                        "struct")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b.claim("lane-z", "seed-firsts",
+                    "struct-firsts")
+        b2 = BasinRegistry()
+        b2.claim("lane-21", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-twenty-firsts", "seed-2",
+                     "struct-2")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-1", "prism-firsts"),
+                ("prism-1", "prism-firstly"),
+                ("prism-21", "prism-twenty-firsts"),
+                ("prism-100", "prism-hundredths"),
+                ("prism-101",
+                 "prism-one hundred and firsts")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 1", "margin > firsts"),
+                ("margin > 1", "margin > firstly"),
+                ("margin > 21",
+                 "margin > twenty-firsts"),
+                ("margin > -1",
+                 "margin > minus firsts")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-1", "falsifier one")
+        h.record("box-1", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-firsts",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-firstly", "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-1"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-1",
+                        "phoenix-firsts"])
+
+    def test_distinct_fraction_and_lookalikes(self):
+        # Distinct values, joined letters, the
+        # inexact hundreds, and the digit forms
+        # 1sts/1stly stay distinct; a plural
+        # denominator keeps its fraction reading
+        # where one already claimed the phrase
+        # (two thirds, twenty thirds, three
+        # hundredths, hundred thirds, a thirds).
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-1", "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-seconds",
+                 "seed-2"),
+                ("lane-c", "seed-firstses",
+                 "seed-firstses"),
+                ("lane-d", "seed-firstlyx",
+                 "seed-firstlyx"),
+                ("lane-e", "seed-hundreds",
+                 "seed-hundreds"),
+                ("lane-f", "seed-1sts",
+                 "seed-1sts"),
+                ("lane-g", "seed-1stly",
+                 "seed-1stly"),
+                ("lane-h", "seed-twenty thirds",
+                 "seed-6-666666666666667"),
+                ("lane-i", "seed-two thirds",
+                 "seed-0-6666666666666666"),
+                ("lane-j", "seed-three hundredths",
+                 "seed-0-03"),
+                ("lane-k", "seed-hundred thirds",
+                 "seed-33-333333333333336"),
+                ("lane-l", "seed-a thirds",
+                 "seed-0-3333333333333333")):
             out = b.claim(lane, seed, f"struct-{lane}")
             self.assertEqual(out["seed_family"], norm,
                              msg=seed)
