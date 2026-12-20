@@ -11416,8 +11416,8 @@ class TestExpandedDenominator0514(unittest.TestCase):
     def test_distinct_values_and_lookalikes(self):
         # Distinct values, a non-terminating quotient
         # (piecewise, never 0), slash chains, a signed
-        # denominator, a mixed sum, and a trailing
-        # remainder stay distinct.
+        # denominator, and a trailing remainder stay
+        # distinct.
         b = BasinRegistry()
         b.claim("lane-a", "seed-1e-1000", "struct-a")
         for lane, seed, norm in (
@@ -11434,8 +11434,11 @@ class TestExpandedDenominator0514(unittest.TestCase):
                  "seed-0-5-1e1000"),
                 ("lane-g", f"seed-1/-{self.H}",
                  "seed-1-1e1000"),
+                # 05:44: the mixed sum now folds to
+                # its expanded-decimal identity, still
+                # distinct from plain 1e-1000.
                 ("lane-h", f"seed-1 1/{self.H}",
-                 "seed-1-1e-1000"),
+                 "seed-" + "1" + "0" * 999 + "1e-1000"),
                 ("lane-i", f"seed-1/{self.H} and one",
                  "seed-1e-1000-and-1")):
             out = b.claim(lane, seed, f"struct-{lane}")
@@ -11450,6 +11453,166 @@ class TestExpandedDenominator0514(unittest.TestCase):
         out = h.register("chaos", spelling)
         self.assertEqual(out["version"], 2)
         self.assertEqual(out["falsifier"], spelling)
+
+
+class TestMixedExpandedDenominator0544(unittest.TestCase):
+    # 05:44 Dec 20: a mixed sum over an expanded
+    # denominator claims its exact sum. Before,
+    # 1 1 over the expanded 1e1000 never matched
+    # the expanded decimal 1.000...001, 1 1 over
+    # the expanded 1e-1000 never matched 1 plus
+    # 1e1000 spelled out, the expanded whole plus
+    # a half was not its expanded decimal, and
+    # dozen/percent composed on the quotient piece
+    # alone (probe: all 30 gate trials accepted on
+    # the 05:14 base, blocked member submitted).
+    # Now the exact terminating sum claims as the
+    # sentinel token the expanded decimal claims,
+    # before the denominator pass, so dozen/
+    # percent/per-pair compose on the sum with
+    # plain precedence; a scale word right after
+    # the denominator still binds the denominator,
+    # as plain (1 1/2 thousand = 1.0005).
+    H = "1" + "0" * 1000
+    SMALL = "0." + "0" * 999 + "1"
+    GROUPED = ",".join(["1"] + ["000"] * 334)
+    SUM = "1." + "0" * 999 + "1"
+    FORMS = (
+        ("1 1/" + H, SUM),
+        ("2 1/" + H, "2." + "0" * 999 + "1"),
+        ("1 3/" + H, "1." + "0" * 999 + "3"),
+        ("0 1/" + H, "1e-1000"),
+        ("1 0/" + H, "1"),
+        ("0 0/" + H, "0"),
+        ("1,000 1/" + H, "1000." + "0" * 999 + "1"),
+        ("1 1,000/" + H, "1." + "0" * 996 + "1"),
+        ("1 1/" + GROUPED, "1." + "0" * 1001 + "1"),
+        ("1 1/" + "2" + "0" * 1000,
+         "1." + "0" * 1000 + "5"),
+        ("1 1/" + SMALL, "1" + "0" * 999 + "1"),
+        ("1 1/1e1000", SUM),
+        ("1 1/2e999", "1." + "0" * 999 + "5"),
+        ("1 1/25e999", "1." + "0" * 1000 + "4"),
+        (H + " 1/2", H + ".5"),
+        ("1e1000 1/2", H + ".5"),
+        ("1 " + H + "/2", "5" + "0" * 998 + "1"),
+        ("1 1/" + H + " dozen",
+         "12." + "0" * 998 + "12"),
+        ("1 1/" + H + "%", "0.01" + "0" * 999 + "1"),
+        ("1 1/" + H + " percent",
+         "0.01" + "0" * 999 + "1"),
+        ("1 1/" + H + " per pair",
+         "0.5" + "0" * 999 + "5"),
+        ("%1 1/" + H, "0.01" + "0" * 999 + "1"),
+    )
+
+    def test_mixed_expanded_denominator_folds(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                b.claim("lane-c", f"seed-{spelling}",
+                        "struct")
+        # Boundary: a denominator exponent of 999
+        # already folded as before.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-" + "1." + "0" * 998
+                + "1", "struct")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-1 1/1e999", "struct")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-a", f"seed-{self.SUM}",
+                f"struct-{self.SUM}")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", f"seed-1 1/{self.H}",
+                    f"struct-1 1/{self.H}")
+        b2 = BasinRegistry()
+        b2.claim(f"lane-{self.SUM}", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim(f"lane-1 1/{self.H}",
+                     "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                (f"prism-{self.SUM}",
+                 f"prism-1 1/{self.H}"),
+                ("prism-" + "1" + "0" * 999 + "1",
+                 f"prism-1 1/{self.SMALL}"),
+                (f"prism-{self.H}.5",
+                 f"prism-{self.H} 1/2")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                (f"margin > {self.SUM}",
+                 f"margin > 1 1/{self.H}"),
+                ("margin > " + "1" + "0" * 999 + "1",
+                 f"margin > 1 1/{self.SMALL}"),
+                (f"margin > {self.H}.5",
+                 f"margin > {self.H} 1/2")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register(f"box-{self.SUM}", "falsifier one")
+        h.record(f"box-{self.SUM}", "tie")
+        with self.assertRaises(ValueError):
+            h.register(f"box-1 1/{self.H}",
+                       "falsifier one")
+        self.assertEqual(
+            h.record(f"box-1 1/{self.H}", "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active(f"box-{self.SUM}"))
+        with self.assertRaises(ValueError):
+            BlindRound([f"phoenix-{self.SUM}",
+                        f"phoenix-1 1/{self.H}"])
+
+    def test_distinct_values_and_lookalikes(self):
+        # Distinct values, a non-terminating sum,
+        # slash chains, a signed denominator, a
+        # decimal whole or numerator, a hyphen form,
+        # a scale word binding the denominator, and
+        # a trailing remainder stay distinct.
+        b = BasinRegistry()
+        b.claim("lane-a", f"seed-{self.SUM}", "struct-a")
+        for lane, seed in (
+                ("lane-b", "seed-1"),
+                ("lane-c", "seed-1 1/" + "3" + "0" * 1000),
+                ("lane-d", f"seed-1 1/{self.H}/2"),
+                ("lane-e", f"seed-1 1/-{self.H}"),
+                ("lane-f", f"seed-1 .5/{self.H}"),
+                ("lane-g", f"seed-1 1.5/{self.H}"),
+                ("lane-h", f"seed-1.5 1/{self.H}"),
+                ("lane-i", f"seed-1-1/{self.H}"),
+                ("lane-j", f"seed-1 1/{self.H} thousand"),
+                ("lane-k", f"seed-1 1/{self.H} and one")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertNotEqual(
+                out["seed_family"],
+                "seed-" + "1" + "0" * 999 + "1e-1000",
+                msg=seed[:40])
+        # Distinct falsifier still allowed, stored
+        # verbatim: the sum is not 1.
+        h = HypothesisRegistry()
+        h.register("chaos", f"margin > {self.SUM}")
+        h.record("chaos", "falsified")
+        spelling = "margin > 1"
+        out = h.register("chaos", spelling)
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"], spelling)
+
 
 if __name__ == "__main__":
     unittest.main()

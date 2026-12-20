@@ -4086,6 +4086,46 @@ def _canonical(value):
     expanded denominator (1 1 over the expanded
     spelling) still differ -- noted, not claimed
     fixed.
+
+    05:44 (Dec 20): a mixed sum over an expanded
+    denominator canonicalizes. Earlier residuals
+    were checked first and skipped honestly, as at
+    05:14. The expanded denominator claimed its
+    quotient since 05:14, but a mixed sum over it
+    stayed piecewise: 1 1 over the expanded 1e1000
+    never matched the expanded decimal 1.000...001,
+    1 1 over the expanded 1e-1000 never matched
+    1 plus 1e1000 spelled out, the expanded whole
+    plus a half was not its expanded decimal, and
+    dozen/percent composed on the quotient piece
+    alone (probe: all 30 gate trials accepted,
+    blocked member submitted). Now a mixed sum
+    whose whole, numerator, or denominator is the
+    expanded/sentinel spelling (or a scientific
+    spelling whose exact sum lands past +-999)
+    claims its exact terminating sum as the same
+    sentinel token the expanded decimal claims, in
+    the composition loop before the denominator
+    pass, so dozen/percent/per-pair compose on the
+    sum with plain precedence (1 1 over expanded
+    dozen is 12.000...012, as 1 1/2 dozen = 18); a
+    scale word right after the denominator still
+    binds the denominator, as plain (1 1/2
+    thousand = 1.0005), so that form keeps its
+    existing flow. A non-terminating sum, slash
+    chains, a signed denominator, a decimal whole
+    or numerator, and a hyphen form stay distinct.
+    Bounded: an operand mantissa past 2000 digits,
+    an operand exponent past +-2100, or a sum
+    mantissa past 2000 digits stays piecewise.
+    Residual: a fraction remainder, squared
+    CJK/katakana romanization, dotted version
+    chains, the numeral reading of "mix" (1009),
+    standalone/scale-adjacent oh-for-zero,
+    Vai/runic homoglyphs, non-terminating
+    past-999 quotients, and hex-float effective
+    exponents past +-3999 still differ -- noted,
+    not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -4896,6 +4936,129 @@ def _sci_denominator_skeleton(match):
     if not claim and len(exponent.lstrip("-")) <= 3:
         # A scientific denominator whose quotient lands
         # within +-999 keeps its existing plain flow.
+        return match.group(0)
+    return f"{stripped}e{exponent}".translate(_SCI_ENCODE)
+
+
+# Mixed sum over an expanded denominator (05:44
+# Dec 20). The expanded denominator claimed its
+# quotient since 05:14, but a mixed sum over it
+# stayed piecewise: 1 1 over the expanded 1e1000
+# normalized as 1-1e-1000, never the expanded
+# decimal 1.000...001; 1 1 over the expanded
+# 1e-1000 never matched 1 plus 1e1000 spelled
+# out; the expanded whole plus a half was not
+# its expanded decimal; and dozen/percent
+# composed on the quotient piece alone, not the
+# sum (probe: all 30 gate trials accepted,
+# blocked member submitted). A mixed sum whose
+# whole, numerator, or denominator is the
+# expanded/sentinel spelling (a plain/grouped
+# token past 999 digits, or the same sentinel
+# value in scientific/hex spelling), or a
+# scientific spelling whose exact sum lands past
+# +-999, claims its exact terminating sum as
+# the same sentinel token the expanded decimal
+# claims, in the composition loop before the
+# denominator pass, so dozen/percent/per-pair
+# compose on the sum with plain precedence
+# (1 1/2 dozen = 18, 1 1/2% = 0.015). A scale
+# word right after the denominator binds the
+# denominator in the plain flow (1 1/2 thousand
+# = 1.0005), so that form is not claimed here
+# and keeps its existing flow. Space only, as
+# plain mixed: a hyphen form is subtraction, a
+# decimal whole or numerator is not a mixed
+# number, and slash chains, a signed
+# denominator, joined letters, and a dotted
+# tail stay piecewise. A non-terminating sum
+# stays piecewise. Bounded: an operand mantissa
+# past 2000 digits, an operand exponent past
+# +-2100, or a sum mantissa past 2000 digits
+# stays piecewise rather than minting a huge
+# identity from a short token.
+def _mixed_operand_pattern(prefix, decimal):
+    plain = (r"[0-9]{1,3}(?:[,_'][0-9]{3})+"
+             + (r"(?:\.[0-9]+)?" if decimal else "")
+             + r"|[0-9]+"
+             + (r"(?:\.[0-9]+)?" if decimal else ""))
+    return (
+        r"(?:(?P<" + prefix + r"_sent>" + _SCI_SENTINEL + r")"
+        r"|(?P<" + prefix
+        + r"_sci>[0-9]+(?:\.[0-9]+)?e[+\-\u2212]?[0-9]+)"
+        r"|(?P<" + prefix + r"_plain>" + plain + r"))")
+
+
+_SCI_MIXED = re.compile(
+    r"(?<![0-9./\u2044\u2215\u00f7])(?<!\d[,_'])"
+    + _mixed_operand_pattern("w", False)
+    + r"[ ]+"
+    + _mixed_operand_pattern("n", False)
+    + r"\s*[/\u2044\u2215\u00f7]\s*"
+    + _mixed_operand_pattern("d", True)
+    + r"(?![0-9a-z\ue010-\ue01b])(?!\.[0-9])"
+      r"(?![,_'][0-9])"
+      r"(?!\s*[/\u2044\u2215\u00f7]\s*"
+      r"(?:[0-9]|[\ue010-\ue019]))"
+      r"(?![ \-](?:hundred|thousand|million|billion"
+      r"|trillion|quadrillion)(?![0-9a-z]))")
+
+
+def _sci_mixed_skeleton(match):
+    groups = match.groupdict()
+    sides = []
+    for prefix in ("w", "n", "d"):
+        for kind in ("sent", "sci", "plain"):
+            text = groups[f"{prefix}_{kind}"]
+            if text is not None:
+                sides.append((kind, text))
+                break
+    operands = [_operand_canonical(kind, text)
+                for kind, text in sides]
+    if operands[2] is None:
+        return match.group(0)  # zero denominator, as plain
+    claim = any(kind == "sent" or (kind == "plain"
+                                   and operand is not None
+                                   and operand[2] > 999)
+                for (kind, _), operand
+                in zip(sides, operands))
+    values = []
+    for operand in operands:
+        if operand is None:
+            values.append(Fraction(0))
+            continue
+        mantissa, exponent, _ = operand
+        if len(mantissa) > 2000 \
+                or len(exponent.lstrip("-")) > 4 \
+                or abs(int(exponent)) > 2100:
+            return match.group(0)  # bounded, piecewise
+        values.append(Fraction(int(mantissa))
+                      * Fraction(10) ** int(exponent))
+    total = values[0] + values[1] / values[2]
+    if not total:
+        return "0" if claim or any(
+            kind == "sci" for kind, _ in sides) \
+            else match.group(0)
+    rest, twos, fives = total.denominator, 0, 0
+    while rest % 2 == 0:
+        rest //= 2
+        twos += 1
+    while rest % 5 == 0:
+        rest //= 5
+        fives += 1
+    if rest != 1:
+        return match.group(0)  # non-terminating
+    places = max(twos, fives)
+    mantissa = str(total.numerator
+                   * 2 ** (places - twos)
+                   * 5 ** (places - fives))
+    stripped = mantissa.rstrip("0")
+    exponent = (len(mantissa) - len(stripped)) - places
+    if len(stripped) > 2000:
+        return match.group(0)  # bounded, piecewise
+    if not claim and -999 <= exponent <= 999:
+        # An in-range scientific spelling keeps its
+        # existing plain flow untouched.
         return match.group(0)
     return f"{stripped}e{exponent}".translate(_SCI_ENCODE)
 
@@ -7685,6 +7848,10 @@ def _normalize_numbers(text):
     # apply to the quotient with plain precedence and
     # a numerator composition (expanded dozen over
     # expanded) claims on the next round.
+    # 05:44 Dec 20: a mixed sum over an expanded
+    # denominator claims its exact sum before the
+    # denominator pass each round (see _SCI_MIXED),
+    # so compositions apply to the sum.
     for _ in range(8):
         folded = _SCI_FRACTION.sub(
             _sci_fraction_skeleton,
@@ -7698,7 +7865,9 @@ def _normalize_numbers(text):
                             _sci_prefix_skeleton,
                             _SCI_DENOMINATOR.sub(
                                 _sci_denominator_skeleton,
-                                text))))))
+                                _SCI_MIXED.sub(
+                                    _sci_mixed_skeleton,
+                                    text)))))))
         if folded == text:
             break
         text = folded

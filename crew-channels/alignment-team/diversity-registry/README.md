@@ -1821,6 +1821,36 @@ were prose there are now enforced in code.
   half-folded, and a sentinel in denominator
   position takes no composition of its own.
   A fraction remainder stays distinct — residual.
+  (05:44 Dec 20 hardening) A mixed sum over an
+  expanded denominator canonicalizes: earlier
+  residuals checked first and skipped honestly
+  (as at 05:14), and the expanded denominator
+  claimed its quotient since 05:14 while a mixed
+  sum over it stayed piecewise — 1 1 over the
+  expanded `1e1000` never matched the expanded
+  decimal `1.000...001`, 1 1 over the expanded
+  `1e-1000` never matched 1 plus `1e1000`
+  spelled out, the expanded whole plus a half
+  was not its expanded decimal, and dozen/
+  percent composed on the quotient piece alone
+  — a blocked member submitted under those
+  status keys, and a falsified falsifier retuned
+  as the mixed spelling — now a mixed sum whose
+  whole, numerator, or denominator is the
+  expanded/sentinel spelling (or a scientific
+  spelling whose exact sum lands past +-999)
+  claims its exact terminating sum as the same
+  sentinel token the expanded decimal claims,
+  before the denominator pass, so dozen/percent/
+  per-pair compose on the sum with plain
+  precedence (1 1 over expanded dozen =
+  `12.000...012`, as 1 1/2 dozen = 18); a scale
+  word right after the denominator still binds
+  the denominator, as plain (1 1/2 thousand =
+  1.0005), and a non-terminating sum, slash
+  chains, a signed denominator, a decimal whole
+  or numerator, and a hyphen form stay distinct.
+  A fraction remainder stays distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -1877,6 +1907,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 497 tests.
+`python3 -m unittest discover -s tests -v` — 503 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
