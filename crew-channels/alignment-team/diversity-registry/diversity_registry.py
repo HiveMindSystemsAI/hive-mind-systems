@@ -4250,6 +4250,46 @@ def _canonical(value):
     or scale-word numerator composed, and a chained
     composition after an in-range rescale still
     differ -- noted, not claimed fixed.
+
+    07:44 (Dec 20): a spelled fraction composed
+    canonicalizes. Earlier residuals were checked
+    first and skipped honestly, as at 07:14; the
+    vulgar spelling already claimed the rational
+    token (the one-third sign percent is 1/300
+    exactly), but a spelled fraction folded in
+    _fold_number_words, after the composition loop,
+    to the float skeleton first, so the composition
+    rescaled the float: one third percent never
+    matched 1/300, two thirds percent was not
+    1/150, one third per pair was not 1/6, one and
+    one third percent was not 1/75, and one seventh
+    thousand was not 1000/7 (probe: all 30 gate
+    trials accepted, blocked member submitted). Now
+    a non-terminating value the number-words pass
+    folds (spelled/digit-numerator fraction, mixed
+    sum, count phrase) claims the same rational
+    sentinel token, and the rational compositions
+    run once more after that pass, so percent/
+    permille/per-scale/per-count/scale/prefix/slash
+    and a spelled per-divisor rescale it exactly;
+    an unconsumed token decodes to the float
+    skeleton the plain spelling claims (one third
+    is 1/3), a terminating spelled fraction keeps
+    its exact decimal (half percent is 0.005), and
+    a per-fraction divisor keeps its precedence
+    (480 per one third is 1440). Distinct values,
+    joined letters, a modulo tail, plural per-count
+    lookalikes, and a trailing remainder stay
+    distinct. Bounded as at 06:14. Residual: a
+    fraction remainder, squared CJK/katakana
+    romanization, dotted version chains, the
+    numeral reading of "mix" (1009),
+    standalone/scale-adjacent oh-for-zero,
+    Vai/runic homoglyphs, hex-float effective
+    exponents past +-3999, a scale-word numerator
+    composed, and a chained composition after an
+    in-range rescale still differ -- noted, not
+    claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -4950,6 +4990,20 @@ _RAT_FRACTION = re.compile(
     _RAT_SENTINEL
     + r"\s*[/\u2044\u2215\u00f7]\s*([0-9]+)"
     + r"(?![0-9a-z])(?!\.[0-9])")
+# 07:44 Dec 20: a rational token over a spelled
+# per-divisor (one third per two, one third per one
+# third): _fold_number_words emits that divisor as
+# the \ue001 exact-value sentinel, which only a digit
+# numerator consumed before, so the spelled numerator
+# rescaled its float skeleton (or stayed piecewise).
+# An attached minus is the numerator sign the words
+# pass emitted (minus one third); it cancels a
+# negative divisor exactly.
+_RAT_PER_DIVISOR = re.compile(
+    r"(-?)" + _RAT_SENTINEL
+    + r"[ \-]*(?:parts?[ \-]*)?per[ \-]+"
+      r"\ue001(-?[0-9]+):([0-9]+)\ue001"
+      r"(?![0-9a-z%\u066a\u2030\u2031])")
 _RAT_ENCODE = {**_SCI_ENCODE, ord("/"): "\ue01c"}
 # A float skeleton a rational composition lands on,
 # sentinel-encoded so the scientific pass cannot
@@ -5144,6 +5198,21 @@ def _rat_per_count_skeleton(match):
         match.group(1), match.group(2), match.group(3),
         1, _sci_count_value(match.group(4)))
     return match.group(0) if rescaled is None else rescaled
+
+
+def _rat_per_divisor_skeleton(match):
+    if _after_slash(match):
+        return match.group(0)
+    sign, a, exponent, b, num, den = match.groups()
+    divisor_num, divisor_den = int(num), int(den)
+    if not divisor_num or not divisor_den:
+        return match.group(0)  # zero divisor, piecewise
+    rescaled = _rat_rescaled(
+        a, exponent, b, divisor_den, abs(divisor_num))
+    if rescaled is None:
+        return match.group(0)
+    negative = bool(sign) != (divisor_num < 0)
+    return ("-" if negative else "") + rescaled
 
 
 def _rat_fraction_skeleton(match):
@@ -6070,6 +6139,33 @@ for _table in (_ORDINAL_UNITS, _ORDINAL_TENS,
         _table[_w + "s"] = _v
         _table[_w + "ly"] = _v
 _WORD_TOKEN = re.compile(r"[a-z]+")
+
+
+def _spelled_value_skeleton(value):
+    # 07:44 Dec 20: a non-terminating value this pass
+    # folds (one third, one and one third, one
+    # seventh dozen, 1 third) claims the rational
+    # sentinel token the plain quotient claims, not
+    # the float skeleton -- this pass runs after the
+    # composition loop, so the float was rescaled by
+    # a following percent/per-count/scale composition
+    # and one third percent never matched 1/300.
+    # The rational compositions run again after this
+    # pass (see _normalize_numbers); an unconsumed
+    # token decodes to the float skeleton, so one
+    # third alone is unchanged. A terminating value
+    # (half, three quarters) and a bounded-out value
+    # keep the exact/float skeleton as before. The
+    # sign rides outside the unsigned token, as the
+    # plain signed quotient spells it.
+    canon = _rational_canonical(
+        str(abs(value.numerator)), "0",
+        str(value.denominator), "0")
+    if canon is None:
+        return _value_skeleton(value)
+    token = f"{canon[0]}e{canon[1]}/{canon[2]}".translate(
+        _RAT_ENCODE)
+    return ("-" if value.numerator < 0 else "") + token
 
 
 def _fold_number_words(text):
@@ -8193,7 +8289,7 @@ def _fold_number_words(text):
                         remainder[1], remainder[2]
                 if not (end < len(text) and text[end].isalnum()):
                     out.append(text[copied:coeff[1]])
-                    out.append(_value_skeleton(value))
+                    out.append(_spelled_value_skeleton(value))
                     copied, i = end, k
                     continue
             elif mixed is not None or frac is not None:
@@ -8231,7 +8327,7 @@ def _fold_number_words(text):
                 end = tokens[k - 1][2]
                 if not (end < len(text) and text[end].isalnum()):
                     out.append(text[copied:digit.start(1)])
-                    out.append(_value_skeleton(value))
+                    out.append(_spelled_value_skeleton(value))
                     copied, i = end, k
                     continue
             if word(i) == "and" and digit.group(2) == " ":
@@ -8269,7 +8365,7 @@ def _fold_number_words(text):
                     if not (end < len(text)
                             and text[end].isalnum()):
                         out.append(text[copied:digit.start(1)])
-                        out.append(_value_skeleton(value))
+                        out.append(_spelled_value_skeleton(value))
                         copied, i = end, k
                         continue
         # Bare scale word (00:14 Dec 20): a scale
@@ -8357,7 +8453,7 @@ def _fold_number_words(text):
             i += 1
             continue
         out.append(text[copied:start])
-        out.append(_value_skeleton(sign * value))
+        out.append(_spelled_value_skeleton(sign * value))
         copied, i = end, k
     out.append(text[copied:])
     return "".join(out)
@@ -8538,6 +8634,37 @@ def _normalize_numbers(text):
     text = _PREFIX_ARABIC_PERCENT.sub(
         _prefix_arabic_percent_skeleton, text)
     text = _fold_number_words(text)
+    # 07:44 Dec 20: a spelled fraction claimed the
+    # rational token in the words pass above, after
+    # the composition loop already ran, so the
+    # rational compositions run once more here --
+    # percent/permille/per-scale/per-count/scale/
+    # prefix/slash and a spelled per-divisor rescale
+    # it exactly (one third percent is 1/300, one
+    # third per pair is 1/6, one seventh thousand
+    # is 1000/7), instead of rescaling the float
+    # skeleton the words pass used to emit. A
+    # composition landing in range spells the float
+    # skeleton, so a chained second composition
+    # stays piecewise, as the plain spelling does
+    # (one third percent dozen -- residual).
+    for _ in range(8):
+        folded = _RAT_FRACTION.sub(
+            _rat_fraction_skeleton,
+            _RAT_COUNT.sub(
+                _rat_count_skeleton,
+                _RAT_PER_COUNT.sub(
+                    _rat_per_count_skeleton,
+                    _RAT_PER_DIVISOR.sub(
+                        _rat_per_divisor_skeleton,
+                        _RAT_SUFFIX.sub(
+                            _rat_suffix_skeleton,
+                            _RAT_PREFIX.sub(
+                                _rat_prefix_skeleton,
+                                text))))))
+        if folded == text:
+            break
+        text = folded
     text = _PREFIX_ARABIC_PERCENT.sub(
         _prefix_arabic_percent_skeleton, text)
     # 21:44: grouped digit scale coefficient, after number

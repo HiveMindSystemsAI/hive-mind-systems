@@ -1938,7 +1938,36 @@ were prose there are now enforced in code.
   whole or a per-fraction divisor keeps its plain
   precedence (`one 1/3` = `1 1/3`, `480 per 1/3`
   = 1440). A spelled/vulgar fraction composed
-  stays distinct — residual. A second
+  stays distinct — residual. (07:44 Dec 20
+  hardening) a spelled fraction composed
+  canonicalizes: earlier residuals checked first
+  and skipped honestly (as at 07:14), and the
+  vulgar spelling already claimed the rational
+  token while a spelled fraction folded in the
+  number-words pass, after the composition loop,
+  to the float skeleton first — before, `one third
+  percent` never matched `1/300`, `two thirds
+  percent` was not `1/150`, `one third per pair`
+  was not `1/6`, `one and one third percent` was
+  not `1/75`, and `one seventh thousand` was not
+  `1000/7` — a blocked member submitted under
+  those status keys, and a falsified falsifier
+  retuned as the respelling — now a
+  non-terminating value the number-words pass
+  folds claims the same rational sentinel token
+  and the rational compositions run once more
+  after that pass, so percent/permille/per-scale/
+  per-count/scale/prefix/slash and a spelled
+  per-divisor rescale it exactly; an unconsumed
+  token decodes to the float skeleton the plain
+  spelling claims (`one third` = `1/3`), a
+  terminating spelled fraction keeps its exact
+  decimal (`half percent` = `0.005`), and a
+  per-fraction divisor keeps its precedence
+  (`480 per one third` = 1440). A scale-word
+  numerator composed and a chained composition
+  after an in-range rescale stay distinct —
+  residual. A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -1994,6 +2023,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 521 tests.
+`python3 -m unittest discover -s tests -v` — 527 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

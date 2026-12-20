@@ -12021,8 +12021,10 @@ class TestPlainQuotientComposition0714(unittest.TestCase):
         # chain, and a trailing remainder stay
         # distinct; the magnitude-308 value past the
         # float max spells its exact rational, never
-        # a crash. A spelled fraction composed stays
-        # residual, noted not claimed fixed.
+        # a crash. A scale-word numerator composed
+        # stays residual, noted not claimed fixed
+        # (a spelled fraction composed folded at
+        # 07:44).
         b = BasinRegistry()
         b.claim("lane-a", "seed-1/300", "struct-a")
         for lane, seed, norm in (
@@ -12034,8 +12036,8 @@ class TestPlainQuotientComposition0714(unittest.TestCase):
                  "seed-1-3-2"),
                 ("lane-e", "seed-999e308/101",
                  "seed-999e308-101"),
-                ("lane-f", "seed-one third percent",
-                 "seed-0-003333333333333333")):
+                ("lane-f", "seed-1 thousand/3%",
+                 "seed-3-333333333333333")):
             out = b.claim(lane, seed, f"struct-{lane}")
             self.assertEqual(out["seed_family"], norm,
                              msg=seed[:40])
@@ -12048,6 +12050,164 @@ class TestPlainQuotientComposition0714(unittest.TestCase):
         self.assertEqual(out["version"], 2)
         self.assertEqual(out["falsifier"],
                          "margin > 1/700")
+
+
+class TestSpelledFractionComposition0744(unittest.TestCase):
+    # 07:44: a spelled fraction composed claims the
+    # rational token, so compositions rescale it
+    # exactly. Before, _fold_number_words ran after
+    # the composition loop and folded one third to
+    # the float skeleton first, so one third percent
+    # never matched 1/300, two thirds percent was
+    # not 1/150, one third per pair was not 1/6, one
+    # and one third percent was not 1/75, and one
+    # seventh thousand was not 1000/7 (probe: all 30
+    # gate trials accepted on the 07:14 base,
+    # blocked member submitted). The vulgar spelling
+    # already folded exactly.
+    FORMS = (
+        ("one third percent", "1/300"),
+        ("one third %", "1/300"),
+        ("one third per cent", "1/300"),
+        ("two thirds percent", "1/150"),
+        ("one seventh percent", "1/700"),
+        ("one third permyriad", "1/30000"),
+        ("one third per million", "1/3000000"),
+        ("one third ppm", "1/3000000"),
+        ("one third parts per million", "1/3000000"),
+        ("one twenty-first percent", "1/2100"),
+        ("a third percent", "1/300"),
+        ("one third per pair", "1/6"),
+        ("one third per dozen", "1/36"),
+        ("one third per two", "1/6"),
+        ("one third per one third", "1"),
+        ("one and one third percent", "1/75"),
+        ("1 and one third percent", "1/75"),
+        ("two and one third per pair", "7/6"),
+        ("1 third percent", "1/300"),
+        ("2 thirds percent", "1/150"),
+        ("1,000 thirds percent", "10/3"),
+        ("one seventh thousand", "1000/7"),
+        ("one third hundred", "100/3"),
+        ("one seventh dozen percent", "12/700"),
+        ("one seventh gross percent", "144/700"),
+        ("%one third", "1/300"),
+        ("one third /2", "1/6"),
+        ("one third", "1/3"),
+        ("half percent", "0.005"),
+        ("three quarters percent", "0.0075"),
+        ("480 per one third", "1440"),
+    )
+
+    def test_spelled_fraction_composition_folds(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                b.claim("lane-c", f"seed-{spelling}",
+                        "struct")
+        # Boundary: the vulgar spelling already
+        # folded exactly as before.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-1/300", "struct")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-⅓%", "struct")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-1/300", "struct-1/300")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-one third percent",
+                    "struct-one third percent")
+        b2 = BasinRegistry()
+        b2.claim("lane-1/6", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-one third per pair",
+                     "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-1/300",
+                 "prism-one third percent"),
+                ("prism-1/150",
+                 "prism-two thirds percent"),
+                ("prism-1/75",
+                 "prism-one and one third percent")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 1/300",
+                 "margin > one third percent"),
+                ("margin > 1/150",
+                 "margin > two thirds percent"),
+                ("margin > 1/6",
+                 "margin > one third per pair")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-1/300", "falsifier one")
+        h.record("box-1/300", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-one third percent",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-one third percent",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-1/300"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-1/300",
+                        "phoenix-one third percent"])
+
+    def test_distinct_values_and_lookalikes(self):
+        # Distinct values, joined letters, a modulo
+        # tail, plural per-count lookalikes, and a
+        # trailing remainder stay distinct. A
+        # scale-word numerator composed and a chained
+        # composition after an in-range rescale stay
+        # residual, noted not claimed fixed.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-1/300", "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-one seventh percent",
+                 "seed-0-0014285714285714286"),
+                ("lane-c", "seed-one thirdx",
+                 "seed-1-thirdx"),
+                ("lane-d", "seed-one third per pairs",
+                 "seed-0-3333333333333333-per-pairs"),
+                ("lane-e", "seed-one third and one",
+                 "seed-0-3333333333333333-and-1"),
+                ("lane-f", "seed-1 thousand/3%",
+                 "seed-3-333333333333333"),
+                ("lane-g",
+                 "seed-one third percent dozen",
+                 "seed-0-0033333333333333335-12")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm,
+                             msg=seed[:40])
+        # Distinct falsifier still allowed, stored
+        # verbatim: one third percent is not 1/700.
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 1/300")
+        h.record("chaos", "falsified")
+        out = h.register(
+            "chaos", "margin > one seventh percent")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(
+            out["falsifier"],
+            "margin > one seventh percent")
 
 
 if __name__ == "__main__":
