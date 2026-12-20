@@ -1754,6 +1754,37 @@ were prose there are now enforced in code.
   letters, dotted chains, malformed groups,
   and a trailing remainder stay distinct. A
   fraction remainder stays distinct — residual.
+  (04:44 Dec 20 hardening) Hex-float exponents
+  past 999 canonicalize: earlier residuals
+  checked first and skipped honestly (fraction
+  remainder and squared CJK/katakana
+  romanization have no one exact reading; `MIX`
+  already folds to 1009 while `mix`/`oh` are
+  honest words; a non-terminating quotient has
+  no finite decimal mantissa; an expanded
+  denominator is a separate exact residual), and
+  hex floats folded since 22:14 while an
+  exponent past +-999 stayed as spelled —
+  `0x1p1000` never matched 2**1000 spelled out,
+  `0x1p-1000` never matched its exact decimal, a
+  zero mantissa at a huge exponent was not `0`,
+  and a hex mantissa of 5**1000 at p1000 never
+  matched `1e1000` — a blocked member submitted
+  under those status keys, and a falsified
+  falsifier retuned as the hex spelling — now
+  hex floats claim before the scientific pass
+  (which claimed an e-run inside a long
+  mantissa) and the exact dyadic value claims
+  like its plain spelling, sentinel-encoded when
+  its canonical decimal exponent is past +-999
+  so the 03:14/03:44 compositions apply (that
+  hex dozen = `12e1000`, hex percent =
+  `1e998`); a zero mantissa is `0` at any
+  exponent, an effective binary exponent past
+  +-3999 stays spelled (bounded expansion), and
+  distinct values, joined letters, a dotted
+  tail, and a trailing remainder stay distinct.
+  A fraction remainder stays distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -1810,6 +1841,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 485 tests.
+`python3 -m unittest discover -s tests -v` — 491 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

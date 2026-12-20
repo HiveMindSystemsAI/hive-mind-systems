@@ -9533,7 +9533,8 @@ class TestHexFloat2214(unittest.TestCase):
         # A distinct value, a bare dotted hex form
         # (no p exponent), no exponent digits, a
         # dotted tail, joined-letter lookalikes, no
-        # mantissa digits, exponents past 999, a
+        # mantissa digits, exponents past 999 (04:44:
+        # exact values now, still distinct), a
         # missing 0x prefix, a wrong exponent
         # letter, a double sign, and a bare per
         # stay distinct.
@@ -9555,10 +9556,13 @@ class TestHexFloat2214(unittest.TestCase):
                  "seed-0x-p1"),
                 ("lane-i", "seed-0x1.8p1th",
                  "seed-0x1-8p1th"),
+                # 04:44: exponents past 999 now claim
+                # their exact value (still distinct
+                # from seed-3 above).
                 ("lane-j", "seed-0x1.8p1000",
-                 "seed-0x1-8p1000"),
+                 "seed-" + str(3 * 2 ** 999)),
                 ("lane-k", "seed-0x1p-1000",
-                 "seed-1p-1000"),
+                 "seed-" + str(5 ** 1000) + "e-1000"),
                 ("lane-l", "seed-0x1.8p1e3",
                  "seed-0x1-8p1000"),
                 ("lane-m", "seed-1.8p1",
@@ -11136,6 +11140,158 @@ class TestPlainExpandedPast9990414(unittest.TestCase):
         out = h.register("chaos", spelling)
         self.assertEqual(out["version"], 2)
         self.assertEqual(out["falsifier"], spelling)
+
+
+
+class TestHexFloatPast9990444(unittest.TestCase):
+    # 04:44: hex-float exponents past +-999 claim
+    # their exact dyadic value. Before, 0x1p1000
+    # never matched 2**1000 spelled out, 0x1p-1000
+    # never matched its exact decimal, a zero
+    # mantissa at a huge exponent was not 0, and a
+    # hex mantissa of 5**1000 at p1000 never matched
+    # 1e1000 (the scientific pass claimed an e-run
+    # inside the long mantissa). Now the value flows
+    # like its plain spelling, sentinel-encoded when
+    # its canonical decimal exponent is past +-999
+    # so dozen/thousand/percent/fraction compose.
+    # The expansion is bounded: an effective binary
+    # exponent past +-3999 stays spelled.
+    P1000 = str(2 ** 1000)
+    SMALL = "0." + "0" * 301 + str(5 ** 1000)
+    HEX_5_1000 = "0x" + format(5 ** 1000, "x") + "p1000"
+    FORMS = (
+        ("0x1p1000", P1000),
+        ("0x2p1000", str(2 ** 1001)),
+        ("0x1.0p1000", P1000),
+        ("0x.8p1001", P1000),
+        ("0x1p+1000", P1000),
+        ("0X1P1000", P1000),
+        ("0x1p-1000", SMALL),
+        ("0x1.8p1000", str(3 * 2 ** 999)),
+        ("0x1.8p-1000",
+         "0." + "0" * 300 + str(3 * 5 ** 1001)),
+        ("0x0p1000", "0"),
+        ("0x0.0p-1000", "0"),
+        ("0x0p100000", "0"),
+        (HEX_5_1000, "1e1000"),
+        (HEX_5_1000 + " dozen", "12e1000"),
+        (HEX_5_1000 + " thousand", "1e1003"),
+        (HEX_5_1000 + "%", "1e998"),
+        ("%" + HEX_5_1000, "1e998"),
+        (HEX_5_1000 + "/10", "1e999"),
+        ("0x1p1000 dozen", str(12 * 2 ** 1000)),
+        ("0x1p1000 thousand", str(1000 * 2 ** 1000)),
+        ("0x1p1000/2", str(2 ** 999)),
+    )
+
+    def test_hex_float_past_999_folds(self):
+        for spelling, value in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{value}", "struct")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                b.claim("lane-c", f"seed-{spelling}",
+                        "struct")
+        # Boundary: p=999 already folded as before.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-" + str(2 ** 999),
+                "struct")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-0x1p999", "struct")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-a", f"seed-{self.P1000}",
+                f"struct-{self.SMALL}")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-0x1p1000",
+                    "struct-0x1p-1000")
+        b2 = BasinRegistry()
+        b2.claim("lane-1e1000", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim(f"lane-{self.HEX_5_1000}",
+                     "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                (f"prism-{self.P1000}", "prism-0x1p1000"),
+                (f"prism-{self.SMALL}",
+                 "prism-0x1p-1000"),
+                ("prism-1e1000",
+                 f"prism-{self.HEX_5_1000}")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                (f"margin > {self.P1000}",
+                 "margin > 0x1p1000"),
+                (f"margin > {self.SMALL}",
+                 "margin > 0x1p-1000"),
+                ("margin > 1e1000",
+                 f"margin > {self.HEX_5_1000}")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register(f"box-{self.P1000}", "falsifier one")
+        h.record(f"box-{self.P1000}", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-0x1p1000", "falsifier one")
+        self.assertEqual(
+            h.record("box-0x1p1000", "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active(f"box-{self.P1000}"))
+        with self.assertRaises(ValueError):
+            BlindRound([f"phoenix-{self.P1000}",
+                        "phoenix-0x1p1000"])
+
+    def test_distinct_values_and_lookalikes(self):
+        # Distinct values, joined letters, a dotted
+        # tail, a trailing remainder, and an exponent
+        # past the expansion bound stay distinct.
+        b = BasinRegistry()
+        b.claim("lane-a", f"seed-{self.P1000}",
+                "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-0x1p1001",
+                 "seed-" + str(2 ** 1001)),
+                ("lane-c", "seed-1e1000", "seed-1e1000"),
+                ("lane-d", "seed-0x1p1000x",
+                 "seed-1p1000x"),
+                ("lane-e", "seed-0x1p1000th",
+                 "seed-1p1000th"),
+                ("lane-f", "seed-0x1p1000.5",
+                 "seed-1p1000-5"),
+                ("lane-g", "seed-0x1p1000 dozenx",
+                 f"seed-{self.P1000}-dozenx"),
+                ("lane-h", "seed-0x1p1000 and one",
+                 f"seed-{self.P1000}-and-1"),
+                ("lane-i", "seed-0x1p100000",
+                 "seed-1p100000"),
+                ("lane-j", "seed-0x1p4000",
+                 "seed-1p4000")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm,
+                             msg=seed[:40])
+        # Distinct falsifier still allowed, stored
+        # verbatim: 2**1000 is not 1e1000.
+        h = HypothesisRegistry()
+        h.register("chaos", f"margin > {self.P1000}")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > 1e1000")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"],
+                         "margin > 1e1000")
 
 
 if __name__ == "__main__":

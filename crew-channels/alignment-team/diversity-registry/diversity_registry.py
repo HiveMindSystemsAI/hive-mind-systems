@@ -3996,6 +3996,48 @@ def _canonical(value):
     (1 over the expanded spelling), and
     hex-float exponents past 999 still differ
     -- noted, not claimed fixed.
+
+    04:44 (Dec 20): hex-float exponents past 999
+    canonicalize. Earlier residuals were checked
+    first and skipped honestly: a fraction remainder
+    and squared CJK/katakana romanization have no
+    one exact reading, dotted 1.02.3 is a distinct
+    version component, uppercase MIX already folds
+    to 1009 while lowercase mix is the honest word
+    deliberately excepted, standalone oh keeps its
+    interjection reading, and a non-terminating
+    quotient has no finite decimal mantissa; an
+    expanded denominator is exact but a separate
+    residual, one improvement per cycle. Hex floats
+    folded since 22:14, but an exponent past +-999
+    stayed as spelled, so 0x1p1000 never matched
+    2**1000 spelled out, 0x1p-1000 never matched its
+    exact decimal, 0x1.8p1000 never matched
+    3*2**999, a zero mantissa at a huge exponent
+    was not 0, and a hex mantissa of 5**1000 at
+    p1000 never matched 1e1000 (probe: all 30 gate
+    trials accepted, blocked member submitted).
+    Now the exact dyadic value claims like its plain
+    spelling, sentinel-encoded when its canonical
+    decimal exponent is past +-999 so the 03:14/
+    03:44 compositions apply to it too (that hex
+    dozen = 12e1000, hex percent = 1e998), and a
+    zero mantissa is 0 at any exponent. The
+    expansion is bounded: an effective binary
+    exponent past +-3999 (or a mantissa past 999
+    hex digits, as before) stays as spelled rather
+    than minting a huge identity from a short
+    token. Distinct values, joined letters, dotted
+    tails, and a trailing remainder stay distinct.
+    Residual: a fraction remainder, squared
+    CJK/katakana romanization, dotted version
+    chains, the numeral reading of "mix" (1009),
+    standalone/scale-adjacent oh-for-zero,
+    Vai/runic homoglyphs, non-terminating past-999
+    quotients, an expanded denominator (1 over the
+    expanded spelling), and hex-float effective
+    exponents past +-3999 still differ -- noted,
+    not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -4663,6 +4705,23 @@ def _radix_skeleton(match):
 # _normalize_numbers) so the exact value flows through every
 # later pass like its plain spelling (0x1.8p1 dozen = 36,
 # 0x1.8p1 thousand = 3000, 0x1.8p1% = 0.03, 0x1.8p1/2 = 1.5).
+# 04:44 Dec 20: exponents past +-999 canonicalize instead of
+# staying as spelled (0x1p1000 never matched 2**1000 spelled
+# out, 0x1p-1000 never matched its exact decimal, and a hex
+# mantissa of 5**1000 at p1000 never matched 1e1000; probe:
+# all 30 gate trials accepted, blocked member submitted).
+# The exact dyadic value claims like its plain spelling,
+# sentinel-encoded when its canonical decimal exponent is
+# past +-999 so the composition loop in _normalize_numbers
+# applies to it too (that hex dozen = 12e1000); a zero
+# mantissa is 0 at any exponent. The expansion stays
+# bounded: a mantissa past 999 hex digits (as before) or an
+# effective binary exponent (p less four per fraction digit)
+# past +-3999 stays as spelled rather than minting a huge
+# identity from a short token (0x1p100000) -- residual. The
+# exponent text is read by length first, so an exponent with
+# thousands of digits stays spelled instead of hitting the
+# int-conversion limit.
 _HEX_FLOAT = re.compile(
     r"(?<![0-9.])(?<!\d[,_'])"
     r"0x([0-9a-f]+(?:\.[0-9a-f]*)?|\.[0-9a-f]+)p"
@@ -4672,20 +4731,31 @@ _HEX_FLOAT = re.compile(
 
 def _hex_float_skeleton(match):
     mantissa = match.group(1)
-    exponent = int(match.group(2).replace("\u2212", "-"))
     digits = mantissa.replace(".", "")
-    if len(digits) > 999 or abs(exponent) > 999:
-        # Left as spelled: expanding 0x1p100000 would mint a
-        # huge identity from a short token (the radix and
-        # scientific caps, same bound).
+    if len(digits) > 999:
+        return match.group(0)
+    if not digits.strip("0"):
+        return "0"
+    exponent_text = match.group(2).replace("\u2212", "-")
+    exponent_digits = exponent_text.lstrip("+-").lstrip("0")
+    if len(exponent_digits) > 4:
+        # Past the expansion bound whatever the fraction
+        # length (at most 999 digits) could offset.
         return match.group(0)
     whole, _, frac = mantissa.partition(".")
+    exponent = int(exponent_text)
+    if abs(exponent - 4 * len(frac)) > 3999:
+        return match.group(0)
     value = Fraction(int(whole + frac, 16), 16 ** len(frac))
     if exponent >= 0:
         value *= 2 ** exponent
     else:
         value /= 2 ** -exponent
-    return _value_skeleton(value)
+    skeleton = _value_skeleton(value)
+    canon = _canonical_scientific(skeleton, "0")
+    if canon is not None and len(canon[1].lstrip("-")) > 3:
+        return f"{canon[0]}e{canon[1]}".translate(_SCI_ENCODE)
+    return skeleton
 
 
 # One mixed number (01:44): whole number, space(s), fraction
@@ -7348,6 +7418,18 @@ def _normalize_numbers(text):
     # own number (1e1000 thousand folded to 1e1000000, a
     # different value's identity). In-range forms are left
     # spelled and keep their existing flow.
+    # 04:44 Dec 20: hex floats claim before the scientific
+    # pass, not after the composition loop as at 22:14: a
+    # long hex mantissa holds e-digit runs the scientific
+    # pass claimed as its own past-999 token inside the hex
+    # spelling (a mantissa of 5**1000 at p1000 mangled
+    # instead of claiming as 1e1000). The exact value then
+    # flows through every later pass like its plain
+    # spelling, sentinel-encoded when its canonical decimal
+    # exponent is past +-999 so the composition loop below
+    # applies to it too; the trailing-letter guard keeps a
+    # joined lookalike (0x1.8p1th) piecewise.
+    text = _HEX_FLOAT.sub(_hex_float_skeleton, text)
     text = _SCIENTIFIC.sub(_scientific_past_999, text)
     # 04:14 Dec 20: the plain expanded spelling past
     # 999 claims as the same sentinel token (see
@@ -7378,13 +7460,11 @@ def _normalize_numbers(text):
         if folded == text:
             break
         text = folded
-    # 22:14: hex floats first of all, before number words,
-    # so the exact value flows through count phrases, digit
-    # scale, fractions, and percent like its plain spelling
-    # (0x1.8p1 dozen = 36, 0x1.8p1 thousand = 3000,
-    # 0x1.8p1% = 0.03); the trailing-letter guard keeps a
-    # joined lookalike (0x1.8p1th) piecewise.
-    text = _HEX_FLOAT.sub(_hex_float_skeleton, text)
+    # 22:14: hex floats claimed above, before number
+    # words, so the exact value flows through count
+    # phrases, digit scale, fractions, and percent like
+    # its plain spelling (0x1.8p1 dozen = 36,
+    # 0x1.8p1 thousand = 3000, 0x1.8p1% = 0.03).
     # 22:44: prefix Arabic percent signs claim their number
     # before number words (digit forms flow through count
     # phrases and digit scale like their plain value) and
