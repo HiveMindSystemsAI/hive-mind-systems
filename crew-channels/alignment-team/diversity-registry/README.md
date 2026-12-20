@@ -1601,6 +1601,27 @@ were prose there are now enforced in code.
   suffix (`1s`, `1ly`), and a spaced suffix
   (`1 sts`) stay distinct. A fraction
   remainder stays distinct — residual.
+  (01:44 Dec 20 hardening) Crossed P folds to
+  the letter it renders: negative circled/
+  squared and regional-indicator letters folded
+  since 21:14 and the multi-letter squared
+  words since 22:44, but crossed P (U+1F18A, a
+  capital P under a slash) is category So and
+  vanished as non-alphanumeric (`prism-` +
+  crossed P normalized to `prism`, never
+  `prism-p`; crossed-P + `rism` to `rism`) — a
+  blocked member submitted under a crossed-P
+  status key, and a falsified `margin > p`
+  retuned as `> crossed-P` — now crossed P
+  folds to `P` before casefold, like the
+  negative squared P, so it is one identity
+  with `p` standalone, joined (crossed-P +
+  `rism` = `prism`), and in falsifiers
+  (crossed-P `> 0` fingerprints `p>0`);
+  distinct letters (`q`/`b`, `qrism`, `pp` vs
+  `p`), the words `no parking`, and squared
+  second screen stay distinct. A fraction
+  remainder stays distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -1657,6 +1678,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 449 tests.
+`python3 -m unittest discover -s tests -v` — 455 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

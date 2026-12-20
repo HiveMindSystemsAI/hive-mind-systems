@@ -155,9 +155,13 @@ _CONFUSABLES = str.maketrans({
 # "pris", an all-enclosed PRISM was refused as empty) and every
 # gate saw a different identity. Fold all three A-Z ranges to
 # their letter, the same skeleton NFKC already gives the circled/
-# squared forms. Crossed P and parenthesized letters (NFKC "(p)")
-# stay distinct -- residual, noted not claimed fixed.
-# (22:44: multi-letter squared words fold in the table below.)
+# squared forms. Parenthesized letters (NFKC "(p)") stay distinct
+# -- residual, noted not claimed fixed.
+# (22:44: multi-letter squared words fold in the table below;
+# 01:44 Dec 20: crossed P, U+1F18A, folds to "p" there too --
+# its glyph is a capital P under a slash, and as a category-So
+# symbol it vanished, so "prism-" + crossed P normalized to
+# "prism", never "prism-p", and crossed-P + "rism" to "rism".)
 _CONFUSABLES.update(
     {base + i: chr(ord("a") + i)
      for base in (0x1F150, 0x1F170, 0x1F1E6) for i in range(26)})
@@ -177,12 +181,16 @@ _CONFUSABLES.update(
 # "free > 0" retuned as squared-FREE "> 0". Fold each to the
 # word it renders, the same skeleton NFKC already gives the
 # HV..WC forms; _normalize_numbers then treats 5.1/22.2 as
-# numbers. Distinct words (FREE vs OK) stay distinct. Crossed
-# P (a no-parking sign, not the letter P), squared second
-# screen (no plain-text spelling), squared CJK/katakana, and
-# parenthesized letters stay distinct -- residual, noted not
-# claimed fixed.
+# numbers. Distinct words (FREE vs OK) stay distinct. Squared
+# second screen (no plain-text spelling), squared
+# CJK/katakana, and parenthesized letters stay distinct --
+# residual, noted not claimed fixed. Crossed P joins this
+# table at 01:44 Dec 20: fail-closed, the letter it renders
+# is P (the slash is the no-parking mark, kept distinct as
+# the words "no parking"), the same skeleton the negative
+# squared P at U+1F17F already folds to.
 _CONFUSABLES.update({
+    0x1F18A: "p",
     0x1F18B: "ic", 0x1F18C: "pa", 0x1F18D: "sa", 0x1F18E: "ab",
     0x1F18F: "wc",
     0x1F191: "cl", 0x1F192: "cool", 0x1F193: "free",
@@ -292,6 +300,9 @@ _CAPITAL_CONFUSABLES.update(
     {base + i: chr(ord("A") + i)
      for base in (0x1F150, 0x1F170, 0x1F1E6)
      for i in range(26)})
+# Crossed P (01:44 Dec 20) is a capital P glyph, so it
+# folds to "P" here like the negative squared P above.
+_CAPITAL_CONFUSABLES[0x1F18A] = "P"
 
 
 # One uppercase roman-numeral token (04:44): a run of
@@ -3775,6 +3786,44 @@ def _canonical(value):
     standalone/scale-adjacent oh-for-zero, and
     Vai/runic homoglyphs still differ -- noted,
     not claimed fixed.
+
+    01:44 (Dec 20): crossed P folds to the
+    letter it renders. Negative circled/squared
+    and regional-indicator letters folded since
+    21:14 and the multi-letter squared words
+    since 22:44, but crossed P (U+1F18A, a
+    capital P under a slash) is category So
+    and vanished as non-alphanumeric (probe:
+    all 30 gate trials accepted): "prism-" +
+    crossed P normalized to "prism", never
+    "prism-p", so a status key spelled that
+    way never matched member "prism-p" and the
+    blocked member submitted; crossed-P +
+    "rism" normalized to "rism" and duplicated
+    the prism basin / claimed its lane twice /
+    took a second blind seat; a falsified
+    "margin > p" retuned as "> crossed-P"
+    (fingerprint "margin>") and "prism > 0" as
+    crossed-P + "rism > 0"; a crossed-P twin
+    split the tie streak (same for pp and
+    park respellings). Now crossed P folds to
+    "P" before casefold, like the negative
+    squared P, so it is one identity with "p"
+    everywhere: standalone, joined (crossed-P
+    + "rism" = prism), and in falsifiers
+    ("crossed-P > 0" fingerprints "p>0").
+    Distinct letters stay distinct (p vs q/b,
+    prism vs qrism, pp vs p), the words "no
+    parking" stay their own identity, and
+    squared second screen still vanishes --
+    residual. Residual: a fraction remainder
+    (a dozen and a half -- 12.5 or 18, no one
+    exact reading), squared second screen,
+    squared CJK/katakana, exponents past 999,
+    dotted version chains, the numeral reading
+    of "mix" (1009), standalone/scale-adjacent
+    oh-for-zero, and Vai/runic homoglyphs
+    still differ -- noted, not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))

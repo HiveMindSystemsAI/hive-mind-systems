@@ -1460,13 +1460,15 @@ class TestEnclosedLetters2114(unittest.TestCase):
             BlindRound(["phoenix", "phoeni" + self.X])
 
     def test_nonletter_enclosed_stays_distinct(self):
-        # Crossed P is a no-parking sign, not the letter P
-        # (residual); multi-letter squared words fold since
-        # 22:44, covered by TestSquaredWords2244 below.
+        # Crossed P folds to p since 01:44 Dec 20 (covered
+        # by TestCrossedP0144 at the end); a distinct
+        # letter stays distinct. Multi-letter squared
+        # words fold since 22:44, covered by
+        # TestSquaredWords2244 below.
         b = BasinRegistry()
         b.claim("lane-a", "seed-\U0001f18a", "struct")  # crossed P
-        out = b.claim("lane-c", "seed-p", "struct")
-        self.assertEqual(out["seed_family"], "seed-p")
+        out = b.claim("lane-c", "seed-q", "struct")
+        self.assertEqual(out["seed_family"], "seed-q")
         # Distinct falsifier still allowed, stored verbatim.
         h = HypothesisRegistry()
         h.register("chaos", "box > 0")
@@ -1753,10 +1755,12 @@ class TestSquaredWords2244(unittest.TestCase):
         b.claim("lane-a", "seed-free", "struct")
         out = b.claim("lane-c", "seed-" + self.OK, "struct")
         self.assertEqual(out["seed_family"], "seed-ok")
-        # Crossed P and squared second screen are not folded
-        # (residual): they stay their own (vanishing) identity,
-        # distinct from seed-p.
+        # Crossed P folds to p since 01:44 Dec 20;
+        # squared second screen is not folded
+        # (residual): it stays a vanishing identity.
         out = b.claim("lane-d", "seed-\U0001f18a", "struct")
+        self.assertEqual(out["seed_family"], "seed-p")
+        out = b.claim("lane-e", "seed-\U0001f19c", "struct")
         self.assertEqual(out["seed_family"], "seed")
         # Distinct falsifier still allowed, stored verbatim.
         h = HypothesisRegistry()
@@ -10444,6 +10448,100 @@ class TestDigitOrdinalPluralsAdverbs0114(unittest.TestCase):
                  "seed-480-per-1-sts"),
                 ("lane-l", "seed-480 per 0ths",
                  "seed-480-per-0")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm,
+                             msg=seed)
+
+
+class TestCrossedP0144(unittest.TestCase):
+    """01:44 Dec 20: crossed P folds to the letter P.
+
+    Negative circled/squared and regional-indicator
+    letters folded since 21:14 and the multi-letter
+    squared words since 22:44, but crossed P
+    (U+1F18A, a capital P under a slash) is category
+    So and vanished as non-alphanumeric: "prism-" +
+    crossed P normalized to "prism", never "prism-p",
+    and crossed-P + "rism" to "rism" (probe: all 30
+    gate trials accepted on the 01:14 base).
+    """
+
+    CP = "\U0001f18a"  # crossed negative squared P
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-prism", "struct-prism")
+        with self.assertRaises(ValueError):
+            b.claim("lane-z", "seed-" + self.CP + "rism",
+                    "struct-" + self.CP + "rism")
+        b2 = BasinRegistry()
+        b2.claim("lane-prism-p", "s1", "st1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-prism-" + self.CP, "s2", "st2")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-p", "prism-" + self.CP),
+                ("prism", self.CP + "rism"),
+                ("prism-pp", "prism-" + self.CP + self.CP),
+                ("prism-park", "prism-" + self.CP + "ark")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("p > 0", self.CP + " > 0"),
+                ("margin > p", "margin > " + self.CP),
+                ("prism > 0", self.CP + "rism > 0")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-p", "falsifier one")
+        h.record("box-p", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-" + self.CP,
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-" + self.CP, "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-p"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-p",
+                        "phoenix-" + self.CP])
+
+    def test_standalone_and_joined_fold(self):
+        b = BasinRegistry()
+        out = b.claim("lane-a", "seed-" + self.CP,
+                      "struct-" + self.CP + self.CP)
+        self.assertEqual(out["seed_family"], "seed-p")
+        self.assertEqual(out["structure"], "struct-pp")
+        out = b.claim("lane-b", "seed-" + self.CP + "ark",
+                      "struct-b")
+        self.assertEqual(out["seed_family"], "seed-park")
+
+    def test_distinct_letters_and_residuals(self):
+        # Distinct letters, the words "no parking",
+        # and squared second screen (residual,
+        # vanishing) stay distinct from p.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-p", "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-q", "seed-q"),
+                ("lane-c", "seed-b", "seed-b"),
+                ("lane-d", "seed-qrism", "seed-qrism"),
+                ("lane-e", "seed-no-parking",
+                 "seed-no-parking"),
+                ("lane-f", "seed-\U0001f19c", "seed"),
+                ("lane-g", "seed-pp", "seed-pp"),
+                ("lane-h", "seed-bark", "seed-bark")):
             out = b.claim(lane, seed, f"struct-{lane}")
             self.assertEqual(out["seed_family"], norm,
                              msg=seed)
