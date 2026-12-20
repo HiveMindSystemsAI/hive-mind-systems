@@ -1639,6 +1639,34 @@ were prose there are now enforced in code.
   (`2-screen`), bare `scr`, and neighboring
   broadcast forms `3d`/`2k` stay distinct. A
   fraction remainder stays distinct — residual.
+  (02:44 Dec 20 hardening) Scientific exponents
+  past 999 canonicalize: squared CJK/katakana
+  already folds through NFKC to the plain
+  kanji/kana, so the next residual was taken —
+  a canonical exponent past +-999 stayed as
+  spelled, so `1e1000`, `10e999` (which
+  expanded), `1e+1000` (whose plus became a
+  dash, normalizing as `1e-1000`), and
+  `0.1e1001` were different identities and
+  `0e1000` was not `0` — a blocked member
+  submitted under those status keys, and a
+  falsified `margin > 1e1000` retuned as
+  `> 10e999` — now every scientific token
+  reduces to an integer mantissa with no
+  trailing zeros and a canonical exponent,
+  expanding within +-999 as before (`1.5e1000`
+  is one identity with `15e999`) and keeping
+  the canonical spelling past that (`1e1000`,
+  `1e-1000`), claimed early and
+  sentinel-encoded so no later pass claims the
+  exponent digits (`1e1000%` folded to `1e10`
+  on the base); the exponent sign marks the
+  falsifier fingerprint, so `1e-1000` and
+  `1e1000` stay distinct claims, as do
+  `2e1000`/`1e1001` and lookalikes `1east`/
+  `1e1000x`. Suffix-composed past-999 forms
+  stay piecewise — residual. A fraction
+  remainder stays distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -1695,6 +1723,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 461 tests.
+`python3 -m unittest discover -s tests -v` — 467 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

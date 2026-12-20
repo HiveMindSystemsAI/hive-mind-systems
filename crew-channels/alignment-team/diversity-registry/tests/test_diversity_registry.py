@@ -10636,5 +10636,110 @@ class TestSquaredSecondScreen0214(unittest.TestCase):
                              msg=seed)
 
 
+class TestExponentPast9990244(unittest.TestCase):
+    """02:44 Dec 20: scientific exponents past 999
+    canonicalize to one identity.
+
+    Squared CJK/katakana, the first pick, already folds
+    through NFKC to the plain kanji/kana, so the next
+    residual was taken: a canonical exponent past +-999
+    stayed as spelled, so 1e1000, 10e999 (which
+    expanded), 1e+1000 (whose plus became a dash,
+    normalizing as 1e-1000), and 0.1e1001 were different
+    identities, 1e-1000 differed from 10e-1001, and
+    0e1000 was not 0 (probe: all 30 gate trials accepted
+    on the 02:14 base, blocked member submitted).
+    """
+
+    FORMS = (
+        ("10e999", "1e1000"), ("100e998", "1e1000"),
+        ("1e+1000", "1e1000"), ("0.1e1001", "1e1000"),
+        ("20e999", "2e1000"), ("10e-1001", "1e-1000"),
+        ("0.1e-999", "1e-1000"), ("1.5e-999", "15e-1000"),
+        ("0e1000", "0"), ("0.0e1000", "0"),
+    )
+
+    def test_past_999_spellings_fold_to_canonical(self):
+        for spelling, canonical in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{canonical}", "struct")
+            with self.assertRaises(ValueError, msg=spelling):
+                b.claim("lane-c", f"seed-{spelling}", "struct")
+        # A canonical exponent within +-999 expands as
+        # before: 1.5e1000 is one identity with 15e999.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-15e999", "struct")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-1.5e1000", "struct")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-1e1000", "seed-1e1000", "struct-1e-1000")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-10e999", "struct-10e-1001")
+        with self.assertRaises(ValueError):
+            b.claim("lane-1e+1000", "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-1e1000", "prism-10e999"),
+                ("prism-1e1000", "prism-1e+1000"),
+                ("prism-1e-1000", "prism-10e-1001"),
+                ("prism-0", "prism-0e1000")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError, msg=key):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 1e1000", "margin > 10e999"),
+                ("margin > 1e1000", "margin > 1e+1000"),
+                ("margin > 1e-1000", "margin > 10e-1001"),
+                ("margin > 0", "margin > 0e1000")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError, msg=spelling):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-1e1000", "falsifier one")
+        h.record("box-1e1000", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-10e999", "falsifier one")
+        self.assertEqual(
+            h.record("box-10e999", "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-1e1000"))
+        with self.assertRaises(ValueError):
+            BlindRound(["phoenix-1e1000", "phoenix-1e+1000"])
+
+    def test_distinct_values_and_lookalikes(self):
+        # Distinct values stay distinct, the exponent sign
+        # included; a bare e and joined letters stay words.
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-1e1000", "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-2e1000", "seed-2e1000"),
+                ("lane-c", "seed-1e1001", "seed-1e1001"),
+                ("lane-d", "seed-1e-1000", "seed-1e-1000"),
+                ("lane-e", "seed-1east", "seed-1east"),
+                ("lane-f", "seed-1e1000x", "seed-1e1000x"),
+                ("lane-g", "seed-1e100000", "seed-1e100000")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm,
+                             msg=seed)
+        # Distinct falsifier still allowed, stored verbatim:
+        # 1e-1000 is not 1e1000.
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 1e1000")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > 1e-1000")
+        self.assertEqual(out["version"], 2)
+        self.assertEqual(out["falsifier"], "margin > 1e-1000")
+
+
 if __name__ == "__main__":
     unittest.main()

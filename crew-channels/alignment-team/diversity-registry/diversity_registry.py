@@ -3828,6 +3828,46 @@ def _canonical(value):
     of "mix" (1009), standalone/scale-adjacent
     oh-for-zero, and Vai/runic homoglyphs
     still differ -- noted, not claimed fixed.
+
+    02:44 (Dec 20): scientific exponents past
+    999 canonicalize. Squared CJK/katakana, the
+    first pick, already folds through NFKC to
+    the plain kanji/kana (probe: squared koko
+    and plain koko are one identity), so the
+    next residual was taken. Scientific forms
+    folded since 00:44, but a canonical
+    exponent past +-999 stayed as spelled, so
+    one value had many identities: 1e1000 vs
+    10e999 (which expanded) vs 1e+1000 (whose
+    plus became a dash, normalizing as
+    1e-1000) vs 0.1e1001, 1e-1000 vs 10e-1001,
+    and 0e1000 was not 0 (probe: all 30 gate
+    trials accepted, blocked member
+    submitted). Now every scientific token
+    reduces to an integer mantissa with no
+    trailing zeros and a canonical exponent;
+    within +-999 it expands to the plain value
+    as before (1.5e1000 is one identity with
+    15e999), past that the canonical spelling
+    is the identity (1e1000, 1e-1000), claimed
+    early and sentinel-encoded so no later
+    pass claims the exponent digits (1e1000%
+    folded to 1e10 and 1e1000 thousand to
+    1e1000000 on the base). Distinct values
+    stay distinct (1e1000 vs 2e1000, 1e1001,
+    1e-1000 -- its exponent sign now marks the
+    falsifier fingerprint too), and lookalikes
+    (1east, 1e1000x, dotted chains) stay
+    piecewise. Residual: a fraction remainder,
+    squared CJK/katakana romanization, dotted
+    version chains, the numeral reading of
+    "mix" (1009), standalone/scale-adjacent
+    oh-for-zero, Vai/runic homoglyphs,
+    suffix-composed past-999 forms (1e1000%,
+    1e1000 thousand, %1e1000), the plain
+    expanded spelling (1 followed by 1000
+    zeros), and hex-float exponents past 999
+    still differ -- noted, not claimed fixed.
     """
     decomposed = unicodedata.normalize(
         "NFKD", unicodedata.normalize("NFKC", value))
@@ -4050,23 +4090,137 @@ def _prefix_arabic_percent_skeleton(match):
 # Unicode minus). Guards keep dotted chains (1.5.2e3) and
 # separator-joined pairs (1,05e3) untouched; a bare e with no
 # exponent digits (1east) never matches.
+# 02:44 Dec 20: exponents past 999 canonicalize instead of
+# staying as spelled. The cap kept 1e100000 from minting a
+# hundred-thousand-digit identity, but the spelled forms of
+# one value were different identities (1e1000 vs 10e999 --
+# the second expanded -- vs 1e+1000, whose plus became a
+# dash, normalizing as 1e-1000; 0e1000 was not 0), so every
+# gate accepted the respelling (probe: 30/30). Now a token
+# reduces to an integer mantissa with no trailing zeros and
+# a canonical exponent (1.5e1000 -> 15e999, 10e999 ->
+# 1e1000, 0.1e-999 -> 1e-1000, any zero mantissa -> 0).
+# A canonical exponent within +-999 expands to the plain
+# value exactly as before, so 1.5e1000 is one identity with
+# 15e999; past that the canonical spelling itself is the
+# identity (1e1000, 1e-1000), sentinel-encoded while the
+# later passes run so no percent/fraction/scale pass can
+# claim the exponent digits as its own number (the base
+# folded 1e1000% to 1e10 and 1e1000 thousand to
+# 1e1000000), then spelled back out at the end of
+# _normalize_numbers. The early pass in _normalize_numbers
+# claims the past-999 forms before number words and digit
+# scale can mangle them the same way; in-range forms keep
+# their existing flow untouched. Suffix-composed past-999
+# forms (1e1000%, 1e1000 thousand, %1e1000) stay piecewise
+# -- residual, like the prefix-percent cap before it; the
+# plain expanded spelling (1 followed by 1000 zeros) and
+# hex-float exponents past 999 stay distinct -- residual.
 _SCIENTIFIC = re.compile(
     r"(?<![0-9.])(?<!\d[,_'])"
     r"([0-9]+(?:\.[0-9]+)?|\.[0-9]+)e"
     r"([+\-\u2212]?[0-9]+)"
     r"(?![0-9])(?!\.[0-9])")
+# Sentinel encoding for a canonical past-999 token while
+# the remaining passes run: digits/e/minus map to private
+# use, so no later pass sees a number inside it. Decoded
+# at the end of _normalize_numbers; a caller typing the
+# private-use spelling gets the same identity, fail-closed.
+_SCI_ENCODE = str.maketrans(
+    {**{str(d): chr(0xE010 + d) for d in range(10)},
+     "e": "\ue01a", "-": "\ue01b"})
+_SCI_DECODE = {chr(0xE010 + d): str(d) for d in range(10)}
+_SCI_DECODE.update({"\ue01a": "e", "\ue01b": "-"})
+
+
+def _shift_exponent(text, delta):
+    """Signed decimal exponent text plus a small delta,
+    as a canonical signed decimal string. String arithmetic
+    past 15 digits, so an exponent with thousands of digits
+    canonicalizes instead of hitting the int-conversion
+    limit (the base raised on 1e followed by 5000 digits)."""
+    sign = -1 if text[:1] in ("-", "\u2212") else 1
+    digits = text.lstrip("+-−").lstrip("0") or "0"
+    if digits == "0":
+        sign = 1
+    if len(digits) <= 15:
+        value = sign * int(digits) + delta
+        return str(value)
+    # Magnitude dwarfs any mantissa-length delta, so the
+    # sign stands; add or subtract |delta| on the magnitude.
+    amount = delta if sign > 0 else -delta
+    chars = list(digits)
+    i = len(chars) - 1
+    if amount >= 0:
+        carry = amount
+        while carry and i >= 0:
+            carry, rem = divmod(carry + int(chars[i]), 10)
+            chars[i] = str(rem)
+            i -= 1
+        if carry:
+            chars.insert(0, str(carry))
+    else:
+        borrow = -amount
+        while borrow and i >= 0:
+            borrow, rem = divmod(int(chars[i]) - borrow, 10)
+            chars[i] = str(rem)
+            borrow = -borrow
+            i -= 1
+    return ("-" if sign < 0 else "") + "".join(chars).lstrip("0")
+
+
+def _canonical_scientific(mantissa, exponent_text):
+    """(integer mantissa, canonical exponent) or None for a
+    zero mantissa. 1.50e3 -> ("15", "2"); 10e999 ->
+    ("1", "1000"); 0.1e-999 -> ("1", "-1000")."""
+    whole, _, frac = mantissa.partition(".")
+    digits = (whole + frac).lstrip("0")
+    if not digits:
+        return None
+    stripped = digits.rstrip("0")
+    delta = (len(digits) - len(stripped)) - len(frac)
+    return stripped, _shift_exponent(exponent_text, delta)
+
+
+def _expand_scientific(mantissa, exponent):
+    """Plain decimal spelling of mantissa * 10**exponent
+    for a canonical pair with |exponent| <= 999, by string
+    placement (no int conversion of a long mantissa)."""
+    e = int(exponent)
+    if e >= 0:
+        return mantissa + "0" * e
+    point = len(mantissa) + e
+    if point > 0:
+        return mantissa[:point] + "." + mantissa[point:]
+    return "0." + "0" * -point + mantissa
+
+
+def _scientific_past_999(match):
+    """Early pass: claim only the forms whose canonical
+    exponent is past +-999 (and zero mantissas past 999),
+    sentinel-encoded; in-range forms keep their existing
+    flow through every later pass untouched."""
+    canon = _canonical_scientific(match.group(1), match.group(2))
+    if canon is None:
+        digits = match.group(2).lstrip("+-−").lstrip("0")
+        return "0" if len(digits) > 3 else match.group(0)
+    mantissa, exponent = canon
+    if len(exponent.lstrip("-")) <= 3:
+        return match.group(0)
+    return f"{mantissa}e{exponent}".translate(_SCI_ENCODE)
 
 
 def _scientific_skeleton(match):
-    exponent = int(match.group(2).replace("\u2212", "-"))
-    if abs(exponent) > 999:
-        # Left as spelled: expanding 1e100000 would mint a
-        # hundred-thousand-digit identity from a short token.
-        return match.group(0)
-    mantissa = Fraction(match.group(1))
-    if exponent >= 0:
-        return _value_skeleton(mantissa * 10 ** exponent)
-    return _value_skeleton(mantissa / 10 ** -exponent)
+    canon = _canonical_scientific(match.group(1), match.group(2))
+    if canon is None:
+        return "0"
+    mantissa, exponent = canon
+    if len(exponent.lstrip("-")) <= 3:
+        return _expand_scientific(mantissa, exponent)
+    # Past 999: the canonical spelling is the identity,
+    # never expanded (1e100000 stays six characters of
+    # exponent, not a hundred-thousand-digit integer).
+    return f"{mantissa}e{exponent}".translate(_SCI_ENCODE)
 
 
 # One radix literal (01:14): 0x hex, 0b binary, 0o octal (prefix
@@ -6785,6 +6939,14 @@ def _normalize_numbers(text):
     # twenty-one/two folds 21/2 -> 10.5. The digit-scale
     # pass repeats so 5 hundred thousand folds 500 thousand
     # -> 500000.
+    # 02:44 Dec 20: scientific forms whose canonical
+    # exponent is past +-999 claim first of all,
+    # sentinel-encoded, before number words / digit scale /
+    # prefix percent can claim the exponent digits as their
+    # own number (1e1000 thousand folded to 1e1000000, a
+    # different value's identity). In-range forms are left
+    # spelled and keep their existing flow.
+    text = _SCIENTIFIC.sub(_scientific_past_999, text)
     # 22:14: hex floats first of all, before number words,
     # so the exact value flows through count phrases, digit
     # scale, fractions, and percent like its plain spelling
@@ -6884,7 +7046,14 @@ def _normalize_numbers(text):
         frac = frac.rstrip("0")
         return f"{whole}.{frac}" if frac else whole
 
-    return _NUMERIC.sub(repl, text)
+    text = _NUMERIC.sub(repl, text)
+    # 02:44 Dec 20: spell sentinel-encoded canonical
+    # past-999 scientific tokens back out, so no sentinel
+    # ever reaches an identity key.
+    return re.sub(
+        r"[\ue010-\ue01b]+",
+        lambda m: "".join(_SCI_DECODE[ch] for ch in m.group(0)),
+        text)
 
 
 def _norm(value, field):
@@ -7005,8 +7174,10 @@ def _falsifier_fingerprint(value):
     # unary plus in the same position drops, and -0 is 0. Hyphens
     # elsewhere ("well-known", "margin - 1") still drop as before,
     # so hyphenation never makes a falsifier new. Residual: a
-    # signed value after a word ("below -1") and exponent signs
-    # (1e-3) still fingerprint unsigned -- fail-closed, noted.
+    # signed value after a word ("below -1") still fingerprints
+    # unsigned -- fail-closed, noted. (02:44 Dec 20: e/p
+    # exponent signs mark with the same sentinel, below, so
+    # canonical 1e-1000 and 1e1000 stay distinct claims.)
     # Fold before _canonical: NFKD decomposes the negated relations
     # ("\u2260" -> "=" + combining long solidus overlay U+0338, an Mn
     # mark _canonical drops), which would erase the negation and
@@ -7025,6 +7196,14 @@ def _falsifier_fingerprint(value):
     folded = re.sub(r"(^|[<>=!+*/%&|^~(,\[:;])\s*-\s*(?=[0-9])",
                     "\\1\ue000", folded)
     folded = re.sub(r"\ue0000(?![0-9.])", "0", folded)
+    # 02:44 Dec 20: an exponent sign is part of the claim
+    # value too. Canonical past-999 forms keep their
+    # exponent spelled (1e-1000), and dropping its minus
+    # fingerprinted it as 1e1000 -- a distinct falsifier
+    # refused as already used. Mark e/p exponent minuses
+    # with the same sentinel; in-range forms expand to a
+    # plain value and never reach here spelled.
+    folded = re.sub(r"(?<=[0-9][ep])-(?=[0-9])", "\ue000", folded)
     folded = re.sub(r"(?<![0-9])\.|\.(?![0-9])", "", folded)
     kept = "".join(ch for ch in folded
                    if ch.isalnum() or ch in "<>=!+*/%&|^~.\ue000")
