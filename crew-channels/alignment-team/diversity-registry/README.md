@@ -2388,10 +2388,44 @@ were prose there are now enforced in code.
   denominator word (`thousandth`, `third`, `half`), a
   tab/underscore/comma join, a joined lookalike, an
   attached sign, an article, and a zero divisor stay
-  distinct; an ordinal divisor, a per-fraction
+  distinct; a per-fraction divisor with a
+  scale-word numerator, a composing count-unit
+  divisor percent tail, and a percent-sign scale
+  tail stay distinct — residual.
+  (15:44 Dec 20 hardening) an ordinal divisor
+  composing tail canonicalizes: the ordinal divisor
+  alone already claimed (`480 per second percent`
+  = 2.4), the spelled-cardinal tail already composed
+  (`480 per two percent dozen` = 28.8), and a
+  denominator-word ordinal already did (`480 per
+  third percent dozen` = 19.2), but an ordinal that
+  is not a denominator word (first, second,
+  eleventh, twenty-first, hundredth) or a digit
+  ordinal (2nd) was not recognized before the
+  percent word, so the composing unit/scale word
+  folded bare — before, `480 per second percent
+  dozen` never matched 28.8, `480 per second per
+  cent dozen` was not 28.8, `480 per second percent
+  thousand` was not 2400, `480 per first percent
+  dozen` was not 57.6, `480 per 2nd percent dozen`
+  was not 28.8, and `480 per second permille dozen`
+  was not 2.88 — a blocked member submitted under
+  those status keys, and a falsified falsifier
+  retuned as the respelling — now the ordinal is
+  recognized and the tail claims the same
+  percent-of-the-quotient composition, while the
+  unsigned plain-digit divisor keeps its divisor
+  claim (`480 per 2 percent dozen` = 2000,
+  `480 per 2 percent thousand` = 24), and a
+  plural/lookalike stem (`dozens`, `dozenx`), a
+  denominator word (`thousandth`, `third`, `half`),
+  a tab/underscore/comma join, a joined lookalike,
+  an attached sign, an article, and a zero ordinal
+  (`zeroth`, `0th`) stay distinct; a per-fraction
   divisor with a scale-word numerator, a composing
-  count-unit divisor percent tail, and a percent-sign
-  scale tail stay distinct — residual. A second
+  count-unit divisor percent tail, and a
+  percent-sign scale tail stay distinct — residual.
+  A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
   the basin-escape move).
@@ -2447,6 +2481,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 617 tests.
+`python3 -m unittest discover -s tests -v` — 623 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

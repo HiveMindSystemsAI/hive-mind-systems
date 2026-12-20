@@ -9796,6 +9796,37 @@ def _normalize_numbers(text):
                 r"[0-9a-z/.,%ª‰‱ \-]*$",
                 before):
             return match.group(0)
+        # 15:44 Dec 20: an ordinal divisor
+        # composing tail claims the same
+        # protection -- percent of the quotient
+        # composed (480 per second percent is
+        # 2.4, 480 per two percent dozen is
+        # 28.8, 480 per third percent dozen is
+        # 19.2) -- but an ordinal that is not a
+        # denominator word (first, second,
+        # eleventh, twenty-first, hundredth) or
+        # a digit ordinal (2nd) was not
+        # recognized before the percent word,
+        # so the composing unit/scale word was
+        # never protected and folded bare: 480
+        # per second percent dozen never
+        # matched 28.8, 480 per second per cent
+        # dozen was not 28.8, 480 per second
+        # percent thousand was not 2400, 480
+        # per first percent dozen was not 57.6,
+        # 480 per 2nd percent dozen was not
+        # 28.8, and 480 per second permille
+        # dozen was not 2.88 (probe: all 36
+        # gate trials accepted, blocked member
+        # submitted). The unsigned plain-digit
+        # divisor keeps its divisor claim (480
+        # per 2 percent dozen is 2000, 480 per
+        # 2 percent thousand is 24); a plural/
+        # lookalike stem (dozens, dozenx), a
+        # denominator word (thousandth, third,
+        # half), a tab/underscore/comma join,
+        # an article, and a zero ordinal
+        # (zeroth, 0th) stay distinct.
         if not re.search(
                 r"(?:[0-9%\u066a\u2030\u2031]"
                 r"|\b(?:zero|one|two|three|four|five"
@@ -9810,7 +9841,18 @@ def _normalize_numbers(text):
                 r"|fifth|fifths|sixth|sixths|seventh"
                 r"|sevenths|eighth|eighths|ninth|ninths"
                 r"|tenth|tenths|percent|permille"
-                r"|permyriad|ppt|ppm|ppb|a|an))"
+                r"|permyriad|ppt|ppm|ppb|a|an)"
+                r"|\b(?:first|second|eleventh|twelfth"
+                r"|thirteenth|fourteenth|fifteenth"
+                r"|sixteenth|seventeenth|eighteenth"
+                r"|nineteenth|twentieth|thirtieth"
+                r"|fortieth|fiftieth|sixtieth"
+                r"|seventieth|eightieth|ninetieth"
+                r"|hundredth|thousandth|millionth"
+                r"|billionth|trillionth"
+                r"|quadrillionth)(?:s|ly)?"
+                r"|\b(?=[0-9,._']*[1-9])[0-9]"
+                r"[0-9,._']*(?:st|nd|rd|th)(?:s|ly)?)"
                 r"[ \-]*$",
                 before):
             return match.group(0)
