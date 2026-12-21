@@ -2924,6 +2924,41 @@ were prose there are now enforced in code.
   percent-sign composing tail, and a
   composing count-unit divisor percent tail
   stay distinct — residual.
+  (22:44 Dec 20 hardening) a spelled/bare
+  unit numerator in a per-fraction divisor
+  canonicalizes: the digit spelling already
+  folds (`480 per 1 thousand/3` = 1.44) and
+  the spelled/bare divisor without the
+  fraction already folds (`480 per one
+  thousand` and `480 per thousand` are both
+  0.48), but the claim required a digit
+  coefficient — before, `480 per one
+  thousand/3` and `480 per thousand/3`
+  folded piecewise to 0.48-3, never 1.44,
+  `480 per two thousand/3` was not 0.72,
+  `480 per an hundred/3` was not 14.4, `480
+  per one million/3` was not 0.00144, `480
+  per one dozen/3` was not 120, and `480 per
+  seven thousand/3` was not
+  0.2057142857142857 — a blocked member
+  submitted under those status keys, and a
+  falsified falsifier retuned as the
+  respelling — now a spelled cardinal, a/an,
+  or no coefficient before the unit chain
+  claims the same exact quotient, composing
+  tail included, while a plural/lookalike
+  stem (`thousands`, `thousandx`, `ones`),
+  an article lookalike (`the`), a zero
+  spelled coefficient or denominator, no
+  unit (`per one/3`), a summed coefficient
+  (`one thousand two hundred`), a slash
+  chain or modulo lookalike after the tail,
+  and a bare per with no numerator stay
+  distinct; a spelled left numerator with a
+  spelled divisor, a spelled numerator with
+  a count-unit or percent-sign composing
+  tail, and a composing count-unit divisor
+  percent tail stay distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -2980,6 +3015,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 701 tests.
+`python3 -m unittest discover -s tests -v` — 707 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

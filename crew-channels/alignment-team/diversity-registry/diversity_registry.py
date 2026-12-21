@@ -5958,18 +5958,51 @@ def _scale_numerator_skeleton(match):
 # claim in the skeleton, so the form stays
 # piecewise exactly as before instead of
 # claiming the bare quotient under a literal
-# tail. Residual: a spelled/bare unit
-# numerator (480 per one thousand/3, 480 per
-# thousand/3), a percent/fraction/scientific
-# numerator, and a composing count-unit
-# divisor percent tail (480 per dozen
-# dozen%). A plural/lookalike stem
+# tail. 22:44 Dec 20: a spelled/bare unit
+# numerator claims too -- the digit spelling
+# already folded (480 per 1 thousand/3 is
+# 1.44) and the spelled/bare divisor without
+# the fraction already folded (480 per one
+# thousand and 480 per thousand are both
+# 0.48), but the claim required a digit
+# coefficient, so 480 per one thousand/3 and
+# 480 per thousand/3 folded piecewise to
+# 0.48-3, never 1.44, 480 per two
+# thousand/3 was not 0.72, 480 per an
+# hundred/3 was not 14.4, 480 per one
+# million/3 was not 0.00144, 480 per one
+# dozen/3 was not 120, and 480 per seven
+# thousand/3 was not 0.2057142857142857
+# (probe: all 42 gate trials accepted,
+# blocked member submitted). Now a spelled
+# cardinal (one..nineteen, a tens word with
+# an optional ones word), a/an, or no
+# coefficient at all before the unit chain
+# claims the same exact quotient, composing
+# tail included. Residual: a spelled left
+# numerator with a spelled divisor (five
+# hundred per one thousand/3), a spelled
+# numerator with a count-unit or percent-sign
+# composing tail, a percent/fraction/
+# scientific numerator, and a composing
+# count-unit divisor percent tail (480 per
+# dozen dozen%). A plural/lookalike stem
 # (thousands, thousandx), a denominator word
 # (thousandth), a tab/underscore/comma join, a
 # slash chain, a zero coefficient or
 # denominator, and distinct values stay
 # distinct. Bounded as at 06:14: a canonical
 # mantissa past 2000 digits stays piecewise.
+_SPELLED_COEF_VALUES = {
+    "a": 1, "an": 1, "one": 1, "two": 2,
+    "three": 3, "four": 4, "five": 5, "six": 6,
+    "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+    "eleven": 11, "twelve": 12, "thirteen": 13,
+    "fourteen": 14, "fifteen": 15, "sixteen": 16,
+    "seventeen": 17, "eighteen": 18,
+    "nineteen": 19, "twenty": 20, "thirty": 30,
+    "forty": 40, "fifty": 50, "sixty": 60,
+    "seventy": 70, "eighty": 80, "ninety": 90}
 _PER_FRACTION_UNIT = re.compile(
     r"(?<![0-9./\u2044\u2215\u00f7])(?<!\d[,_'])"
     r"(?P<u_left>[0-9]{1,3}(?:[ ,_'][0-9]{3})+"
@@ -5979,12 +6012,31 @@ _PER_FRACTION_UNIT = re.compile(
     r"(?:[ ]+(?:(?P<u_word>minus|negative|plus)"
     r"[ \-]+|(?P<u_sym>[+\-\u2212])[ ]*)?"
     r"|-(?:(?P<u_word2>minus|negative|plus)-)?)"
-    r"(?P<u_coef>[0-9]{1,3}(?:[ ,_'][0-9]{3})+"
+    # 22:44 Dec 20: the coefficient may be
+    # digits (as before), a spelled cardinal /
+    # a/an, or absent (bare unit chain).
+    r"(?:(?P<u_coef>[0-9]{1,3}(?:[ ,_'][0-9]{3})+"
     r"(?:\.[0-9]+)?|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
     r"(?:(?:st|nd|rd|th)(?:s|ly)?)?"
     r"(?P<u_units>(?:[ \-](?:hundred|thousand"
     r"|million|billion|trillion|quadrillion|"
     + _SCI_COUNT_UNIT + r"))+)"
+    r"|(?P<u_spelled>(?:twenty|thirty|forty"
+    r"|fifty|sixty|seventy|eighty|ninety)"
+    r"(?:[ \-](?:one|two|three|four|five|six"
+    r"|seven|eight|nine))?|one|two|three|four"
+    r"|five|six|seven|eight|nine|ten|eleven"
+    r"|twelve|thirteen|fourteen|fifteen|sixteen"
+    r"|seventeen|eighteen|nineteen|a|an)"
+    r"(?P<u_units2>(?:[ \-](?:hundred|thousand"
+    r"|million|billion|trillion|quadrillion|"
+    + _SCI_COUNT_UNIT + r"))+)"
+    r"|(?P<u_bare_units>(?:hundred|thousand"
+    r"|million|billion|trillion|quadrillion|"
+    + _SCI_COUNT_UNIT + r")"
+    r"(?:[ \-](?:hundred|thousand|million"
+    r"|billion|trillion|quadrillion|"
+    + _SCI_COUNT_UNIT + r"))*))"
     r"(?![0-9a-z])"
     r"[ ]*[/\u2044\u2215\u00f7][ ]*"
     r"(?P<u_den>[0-9]{1,3}(?:[ ,_'][0-9]{3})+"
@@ -6031,7 +6083,19 @@ def _per_fraction_unit_skeleton(match):
     left = _operand_canonical("plain", groups["u_left"])
     if left is None:
         return "0"  # zero numerator, as plain
-    coef = _operand_canonical("plain", groups["u_coef"])
+    if groups.get("u_coef") is not None:
+        coef = _operand_canonical(
+            "plain", groups["u_coef"])
+    elif groups.get("u_spelled") is not None:
+        # 22:44: spelled cardinal / a/an
+        # coefficient, exact small integer.
+        coef = (str(sum(_SPELLED_COEF_VALUES[word]
+                        for word in re.findall(
+                            r"[a-z]+",
+                            groups["u_spelled"]))),
+                "0")
+    else:
+        coef = ("1", "0")  # bare unit chain
     den = _operand_canonical("plain", groups["u_den"])
     if coef is None or den is None:
         return match.group(0)  # zero divisor, as plain
@@ -6047,8 +6111,11 @@ def _per_fraction_unit_skeleton(match):
     tail = groups.get("u_tail") or ""
     shift += sum(_SCI_SIGN_SHIFTS[ch] for ch in tail
                  if ch in _SCI_SIGN_SHIFTS)
+    units = (groups.get("u_units")
+             or groups.get("u_units2")
+             or groups.get("u_bare_units") or "")
     words = re.findall(
-        r"[a-z]+", groups["u_units"] + " " + tail)
+        r"[a-z]+", units + " " + tail)
     k = 0
     while k < len(words):
         if words[k] in ("baker", "bakers"):
