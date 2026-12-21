@@ -5927,16 +5927,46 @@ def _scale_numerator_skeleton(match):
 # right after the denominator binds the
 # divisor in the plain spelling (480 per
 # 1000/3 thousand is 0.00144, /3 dozen is
-# 0.12, /3% is 144), so that tail refuses here
-# and stays piecewise -- residual, with a
-# spelled/bare unit numerator (480 per one
-# thousand/3, 480 per thousand/3), a
-# percent/fraction/scientific numerator, and a
-# composing count-unit divisor percent tail
-# (480 per dozen dozen%). A plural/lookalike
-# stem (thousands, thousandx), a denominator
-# word (thousandth), a tab/underscore/comma
-# join, a slash chain, a zero coefficient or
+# 0.12, /3% is 144), so that tail refused here
+# and stayed piecewise -- residual until
+# 22:14 Dec 20, when the claim below began
+# consuming that composing tail (a scale/count
+# unit chain and/or an attached percent/
+# permille/permyriad sign, in either order)
+# as a divisor factor in the same exact
+# quotient: before, 480 per 1 thousand/3
+# thousand stayed 480-per-0.333..., never
+# 0.00144, 480 per 2 thousand/3 thousand was
+# not 0.00072, 480 per 1 hundred/3 thousand
+# was not 0.0144, 480 per 1 million/3
+# thousand was not 0.00000144, 480 per 1
+# dozen/3 thousand was not 0.12, and 480 per
+# 7 thousand/3 thousand was not
+# 0.00020571428571428572 (probe: all 36 gate
+# trials accepted, blocked member submitted).
+# A percent/permille/per-scale/per-count word
+# tail after the composing tail still
+# rescales the quotient sentinel, as in the
+# plain spelling (480 per 1 thousand/3
+# thousand percent is 0.0000144); a spaced
+# percent sign likewise rescales the quotient
+# (480 per 1 thousand/3 % is 0.0144), never
+# the divisor. A tail item the claim could
+# not consume whole (a slash chain or a
+# modulo lookalike right after it: /3
+# thousand/2, /3%%, /3%5) refuses the whole
+# claim in the skeleton, so the form stays
+# piecewise exactly as before instead of
+# claiming the bare quotient under a literal
+# tail. Residual: a spelled/bare unit
+# numerator (480 per one thousand/3, 480 per
+# thousand/3), a percent/fraction/scientific
+# numerator, and a composing count-unit
+# divisor percent tail (480 per dozen
+# dozen%). A plural/lookalike stem
+# (thousands, thousandx), a denominator word
+# (thousandth), a tab/underscore/comma join, a
+# slash chain, a zero coefficient or
 # denominator, and distinct values stay
 # distinct. Bounded as at 06:14: a canonical
 # mantissa past 2000 digits stays piecewise.
@@ -5959,19 +5989,43 @@ _PER_FRACTION_UNIT = re.compile(
     r"[ ]*[/\u2044\u2215\u00f7][ ]*"
     r"(?P<u_den>[0-9]{1,3}(?:[ ,_'][0-9]{3})+"
     r"(?:\.[0-9]+)?|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
-    r"(?![0-9a-z%\u066a\u2030\u2031])(?!\.[0-9])"
+    r"(?![0-9a-z])(?!\.[0-9])"
     r"(?![,_'][0-9])"
+    # 22:14 Dec 20: the composing tail after
+    # the denominator -- a scale/count unit
+    # chain and/or an attached percent sign,
+    # in either order -- binds the divisor.
+    # A protected scale word restored after the
+    # words pass is the same tail unit.
+    r"(?P<u_tail>(?:[%\u066a\u2030\u2031]"
+    r"(?![0-9%\u066a\u2030\u2031])"
+    r"|(?:[ ]+|-[ ]*)\ue032?(?:hundred|thousand"
+    r"|million|billion|trillion|quadrillion|"
+    + _SCI_COUNT_UNIT + r")\ue033?(?![0-9a-z]))*)"
+    r"(?![0-9a-z%\u066a\u2030\u2031])(?!\.[0-9])"
     r"(?![ ]*[/\u2044\u2215\u00f7][ ]*[0-9])"
-    r"(?![ \-]+(?:hundred|thousand|million"
-    r"|billion|trillion|quadrillion|"
-    + _SCI_COUNT_UNIT + r")(?![0-9a-z]))"
-    # A protected composing unit restored after
-    # the words pass is the same tail.
-    r"(?![ \-]+[\ue030\ue032])")
+    # A protected composing unit in index form
+    # is not consumed; the skeleton refuses a
+    # claim that leaves a tail item behind.
+    r"(?![ \-]+[\ue030])")
+# One composing-tail item, for the skeleton's
+# leftover check: a match that ends right
+# before such an item backtracked over a tail
+# it could not consume whole (slash chain /
+# modulo lookalike after it), so the whole
+# claim refuses and the form stays piecewise.
+_PER_FRACTION_TAIL_ITEM = re.compile(
+    r"(?:[%\u066a\u2030\u2031]"
+    r"|(?:[ ]+|-[ ]*)\ue032?(?:hundred|thousand"
+    r"|million|billion|trillion|quadrillion|"
+    + _SCI_COUNT_UNIT + r")\ue033?(?![0-9a-z]))")
 
 
 def _per_fraction_unit_skeleton(match):
     if _preceded_by_numberish(match):
+        return match.group(0)
+    if _PER_FRACTION_TAIL_ITEM.match(
+            match.string, match.end()):
         return match.group(0)
     groups = match.groupdict()
     left = _operand_canonical("plain", groups["u_left"])
@@ -5985,7 +6039,16 @@ def _per_fraction_unit_skeleton(match):
            len(den[0])) > 2000:
         return match.group(0)  # bounded, piecewise
     count, shift = 1, 0
-    words = re.findall(r"[a-z]+", groups["u_units"])
+    # The numerator unit chain and the composing
+    # tail chain are both divisor factors; an
+    # attached percent sign in the tail shifts
+    # the divisor exponent down, as in the plain
+    # spelling (/3% binds the divisor).
+    tail = groups.get("u_tail") or ""
+    shift += sum(_SCI_SIGN_SHIFTS[ch] for ch in tail
+                 if ch in _SCI_SIGN_SHIFTS)
+    words = re.findall(
+        r"[a-z]+", groups["u_units"] + " " + tail)
     k = 0
     while k < len(words):
         if words[k] in ("baker", "bakers"):

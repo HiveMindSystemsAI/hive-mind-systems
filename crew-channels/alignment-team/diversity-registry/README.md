@@ -2883,6 +2883,47 @@ were prose there are now enforced in code.
   after the denominator and a composing
   count-unit divisor percent tail stay
   distinct — residual.
+  (22:14 Dec 20 hardening) a composing tail
+  after the per-fraction denominator
+  canonicalizes: the plain spelling already
+  folds (`480 per 1000/3 thousand` =
+  0.00144, `/3 dozen` = 0.12, `/3%` = 144)
+  and the unit numerator without a tail
+  already folds (`480 per 1 thousand/3` =
+  1.44), but the 21:44 claim refused a
+  composing scale/count unit or an attached
+  percent sign right after the denominator
+  and no later pass claimed it — before,
+  `480 per 1 thousand/3 thousand` stayed
+  480-per-0.333..., never 0.00144, `480 per
+  2 thousand/3 thousand` was not 0.00072,
+  `480 per 1 hundred/3 thousand` was not
+  0.0144, `480 per 1 million/3 thousand`
+  was not 0.00000144, `480 per 1 dozen/3
+  thousand` was not 0.12, and `480 per 7
+  thousand/3 thousand` was not
+  0.00020571428571428572 — a blocked member
+  submitted under those status keys, and a
+  falsified falsifier retuned as the
+  respelling — now the claim consumes the
+  composing tail (a scale/count unit chain
+  and/or an attached percent/permille/
+  permyriad sign, in either order) as a
+  divisor factor in the same exact quotient,
+  while a plural/lookalike stem
+  (`thousands`, `thousandx`), a denominator
+  word (`thousandth`), a tab/underscore/
+  comma join, a slash chain or modulo
+  lookalike after the tail (`/3
+  thousand/2`, `/3%%`, `/3%5` — the whole
+  claim refuses, piecewise as before), a
+  zero coefficient or denominator, and a
+  bare per with no numerator stay distinct;
+  a spelled/bare unit numerator, a spelled
+  numerator with a count-unit or
+  percent-sign composing tail, and a
+  composing count-unit divisor percent tail
+  stay distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -2939,6 +2980,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 695 tests.
+`python3 -m unittest discover -s tests -v` — 701 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
