@@ -3921,6 +3921,28 @@ were prose there are now enforced in code.
   count tail, an again tail, a per-pair
   tail, and a per-divisor remainder stay
   distinct.
+  (13:14 Dec 21 hardening) The named 12:44
+  residual folds too, bounded to sextuple/
+  sixfold only (`sextuple as much` = 6,
+  `sixfold as many` = 6, `six-fold as
+  much` = 6), the same ratio `six times
+  as much` already claimed; it folded
+  piecewise or not at all before
+  (sextuple-as-much, sixfold-as-much,
+  6-fold-as-much) — a blocked member
+  submitted under those status keys, and a
+  falsified falsifier retuned as the
+  respelling — now the exact ratio claims,
+  signed through the whole phrase, while a
+  bare sextuple/sixfold, other `-fold`
+  as much, sextuple a dozen, sextuple/
+  sixfold times as much, six time as
+  much, an article before sextuple, a
+  comma list, an underscore/double-space
+  join, a plural/lookalike stem, a scale/
+  count tail, an again tail, a per-pair
+  tail, and a per-divisor remainder stay
+  distinct.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -3977,6 +3999,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 869 tests.
+`python3 -m unittest discover -s tests -v` — 875 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
