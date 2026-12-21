@@ -3812,6 +3812,29 @@ were prose there are now enforced in code.
   stem, a zero/fraction/digit head, a scale/
   count tail after again, a per-pair tail,
   and a per-divisor remainder stay distinct.
+  (10:44 Dec 21 hardening) The multiplier
+  ratio phrase folds too (`twice as much` =
+  2, `thrice as many` = 3, `five times as
+  much` = 5, `a dozen times as much` = 12,
+  `one and a half times as much` = 1.5,
+  `half as much` = 0.5, `three quarters as
+  much` = 0.75), the same standalone-ratio
+  reading `half again as much` (1.5) got at
+  10:14; it folded piecewise or not at all
+  before (twice-as-much, 5-times-as-much,
+  0.5-as-much) — a blocked member submitted
+  under those status keys, and a falsified
+  falsifier retuned as the respelling — now
+  the exact ratio claims, signed through the
+  whole phrase, while a bare twice/thrice,
+  double/twofold as much, twice a dozen,
+  twelve times two, five times alone, one
+  time / five time as much, a zero/digit
+  coefficient, a comma list, an underscore/
+  double-space join, a plural/lookalike
+  stem, a scale/count tail, an again tail,
+  a per-pair tail, and a per-divisor
+  remainder stay distinct.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -3868,6 +3891,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 839 tests.
+`python3 -m unittest discover -s tests -v` — 845 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

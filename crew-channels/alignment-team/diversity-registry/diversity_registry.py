@@ -8663,6 +8663,130 @@ def _fold_number_words(text):
                 return head * (1 + frac[0]), m
         return None
 
+    def multiplier_as_much(j):
+        # 10:44 Dec 21: the multiplier ratio
+        # phrase claims exactly -- twice as much
+        # is 2, thrice as many is 3, five times
+        # as much is 5, a dozen times as much is
+        # 12, one and a half times as much is
+        # 1.5, half as much is 0.5, three
+        # quarters as much is 0.75 -- the same
+        # standalone-ratio reading the 10:14
+        # claim already gave half again as much
+        # (1.5). The named residuals were
+        # checked first and stay distinct: the
+        # bare fraction remainder (a dozen and a
+        # half is 12.5 or 18, no one exact
+        # reading), lowercase mix (the English
+        # word; MIX already folds to 1009),
+        # oh-for-zero (one oh one folds 1-0-1,
+        # exactly as one zero one and 1 0 1 do --
+        # a digit sequence, not 101), dotted
+        # versions, squared CJK/katakana
+        # romanization, Vai/runic, and hex-float
+        # past +-3999. But the ratio phrase
+        # folded piecewise or not at all (twice
+        # as much stayed twice-as-much, five
+        # times as much to 5-times-as-much, half
+        # as much to 0.5-as-much; probe: all 42
+        # gate trials accepted, blocked member
+        # submitted). Now the exact ratio claims,
+        # signed through a sign on the whole
+        # phrase. Single space/hyphen joins
+        # only, as in the again claim: a bare
+        # twice/thrice, double/twofold as much,
+        # twice a dozen, twelve times two, five
+        # times with no as-much tail, one time /
+        # five time as much, a zero or digit
+        # coefficient, a comma list, an
+        # underscore/double-space join, a plural
+        # or lookalike stem (twices, muchs,
+        # muchly), a scale/count tail after
+        # much/many, an again tail, a per-pair
+        # tail, and a per-divisor remainder stay
+        # distinct, as before.
+        def exact_join(a, b):
+            for t in range(a, b - 1):
+                gap = text[tokens[t][2]:
+                           tokens[t + 1][1]]
+                if gap not in (" ", "-") and not (
+                        tokens[t][0] == "baker"
+                        and tokens[t + 1][0] == "s"
+                        and gap in ("'", "\u2019")):
+                    return False
+            return True
+
+        def tail_refuses(m):
+            return m < len(tokens) and text[
+                tokens[m - 1][2]:tokens[m][1]] \
+                in (" ", "-") and (
+                    word(m) == "again"
+                    or word(m) == "hundred"
+                    or word(m) in _NUMBER_SCALES
+                    or count_unit(m) is not None
+                    or denominator(m) is not None)
+
+        def claim(value, m):
+            if value and exact_join(j, m) \
+                    and not tail_refuses(m):
+                return value, m
+            return None
+
+        # twice / thrice as much / as many.
+        if word(j) in ("twice", "thrice") \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(
+                2 if word(j) == "twice" else 3,
+                j + 3)
+        # A fraction, count, cardinal, or mixed
+        # coefficient: fraction as much/many, or
+        # coefficient times as much/many. The
+        # fraction is tried first so its
+        # numerator is never eaten as a cardinal
+        # (three quarters times as much is
+        # 0.75); a count phrase next (a dozen /
+        # four score and seven times as much),
+        # then a cardinal with a mixed fraction
+        # remainder (one and a half times).
+        candidates = []
+        frac = fraction_at(j)
+        if frac is not None:
+            candidates.append(frac)
+        parsed = count_phrase_at(j)
+        if parsed is not None and len(parsed) == 3 \
+                and parsed[2] == \
+                tokens[parsed[1] - 1][2]:
+            candidates.append(
+                (parsed[0], parsed[1]))
+        parsed = cardinal(j)
+        if parsed is not None:
+            value, k = parsed
+            if value.denominator == 1 \
+                    and word(k) == "and":
+                rest = fraction_at(k + 1)
+                if rest is not None:
+                    candidates.append(
+                        (value + rest[0], rest[1]))
+            candidates.append(parsed)
+        for value, k in candidates:
+            if word(k) == "as" and word(k + 1) \
+                    in ("much", "many"):
+                # Only a fraction coefficient
+                # takes the bare as-much tail; a
+                # cardinal/count ratio needs the
+                # times form (five as much and a
+                # dozen as much are no ratio).
+                if frac is not None \
+                        and (value, k) == frac:
+                    return claim(value, k + 2)
+            if word(k) == "times" \
+                    and word(k + 1) == "as" \
+                    and word(k + 2) \
+                    in ("much", "many"):
+                return claim(value, k + 3)
+        return None
+
     out, copied, i = [], 0, 0
     while i < len(tokens):
         start = tokens[i][1]
@@ -12562,7 +12686,9 @@ def _fold_number_words(text):
         # two -> 2 gross).
         # A non-unit phrase is not claimed and falls
         # through unchanged.
-        parsed = fraction_again_remainder(j)
+        parsed = multiplier_as_much(j)
+        if parsed is None:
+            parsed = fraction_again_remainder(j)
         if parsed is None:
             parsed = explicit_unit_fraction_remainder(j)
         if parsed is None:

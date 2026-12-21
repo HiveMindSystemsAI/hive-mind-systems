@@ -26093,8 +26093,8 @@ class TestFractionAgainRemainder1014(
                  "seed-a dozen and half again "
                  "dozen",
                  "seed-12-and-0-5-again-12"),
-                ("lane-o", "seed-twice as much",
-                 "seed-twice-as-much"),
+                ("lane-o", "seed-twice",
+                 "seed-twice"),
                 ):
             out = b.claim(lane, seed,
                           f"struct-{lane}")
@@ -26106,6 +26106,212 @@ class TestFractionAgainRemainder1014(
         h.record("chaos", "falsified")
         out = h.register("chaos",
                          "margin > 19")
+        self.assertEqual(out["version"], 2)
+
+
+class TestMultiplierAsMuch1044(
+        unittest.TestCase):
+    # 10:44 Dec 21: the multiplier ratio phrase
+    # claims exactly (twice as much = 2, thrice
+    # as many = 3, five times as much = 5, a
+    # dozen times as much = 12, one and a half
+    # times as much = 1.5, half as much = 0.5,
+    # three quarters as much = 0.75), the same
+    # standalone-ratio reading half again as
+    # much (1.5) got at 10:14. The named
+    # residuals stay distinct: the bare
+    # fraction remainder (12.5 or 18),
+    # lowercase mix, oh-for-zero (one oh one
+    # folds 1-0-1 like one zero one, a digit
+    # sequence, not 101), dotted versions,
+    # squared CJK/katakana romanization,
+    # Vai/runic, hex-float past +-3999. Before,
+    # the ratio folded piecewise or not at all
+    # (twice-as-much, 5-times-as-much,
+    # 0.5-as-much; probe: all 42 gate trials
+    # accepted on the 10:14 base, blocked
+    # member submitted). Now the exact ratio
+    # claims, signed through the whole phrase;
+    # a bare twice/thrice, double/twofold as
+    # much, twice a dozen, twelve times two,
+    # five times alone, one time / five time
+    # as much, a zero/digit coefficient, a
+    # comma list, an underscore/double-space
+    # join, a plural/lookalike stem, a scale/
+    # count tail, an again tail, a per-pair
+    # tail, and a per-divisor remainder stay
+    # distinct.
+    FORMS = (
+        ('twice as much', '2'),
+        ('twice as many', '2'),
+        ('thrice as much', '3'),
+        ('thrice as many', '3'),
+        ('five times as much', '5'),
+        ('three times as many', '3'),
+        ('twenty-four times as much', '24'),
+        ('a dozen times as much', '12'),
+        ('a hundred times as much', '100'),
+        ('a thousand times as many', '1000'),
+        ('one thousand five hundred times '
+         'as much', '1500'),
+        ('four score and seven times as much',
+         '87'),
+        ("baker's dozen times as much", '13'),
+        ('one and a half times as much', '1.5'),
+        ('two and three quarters times '
+         'as many', '2.75'),
+        ('half as much', '0.5'),
+        ('half as many', '0.5'),
+        ('a quarter as much', '0.25'),
+        ('three quarters as much', '0.75'),
+        ('a third as many', '0.3333333333333333'),
+        ('two thirds as much',
+         '0.6666666666666666'),
+        ('three quarters times as much', '0.75'),
+        ('twice-as-much', '2'),
+        ('five-times-as-many', '5'),
+        ('half-as-much', '0.5'),
+        ('twice as much eggs', '2 eggs'),
+        ('seed-twice as much', 'seed-2'),
+        ('minus twice as much', '-2'),
+        ('plus five times as much', '5'),
+        ('minus half as much', '-0.5'),
+        ('twice as much percent', '0.02'),
+        ('half as much percent', '0.005'),
+    )
+
+    def test_multiplier_as_much_folds(self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    f"struct-{plain}")
+            with self.assertRaises(
+                    ValueError, msg=spelling[:40]):
+                b.claim("lane-z", f"seed-{spelling}",
+                        f"struct-{spelling}")
+
+    def test_duplicate_basin_and_lane_refused(
+            self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-2", "struct-2")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-twice as much",
+                    "struct-twice as much")
+        b2 = BasinRegistry()
+        b2.claim("lane-5", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-five times as much",
+                     "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(
+            self):
+        for member, key in (
+                ("prism-2", "prism-twice as much"),
+                ("prism-3", "prism-thrice as many"),
+                ("prism-12",
+                 "prism-a dozen times as much"),
+                ("prism-0.5", "prism-half as much"),
+                ("prism-1.5",
+                 "prism-one and a half times "
+                 "as much")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 2",
+                 "margin > twice as much"),
+                ("margin > -2",
+                 "margin > minus twice as much"),
+                ("margin > 0.5",
+                 "margin > half as much"),
+                ("margin > 5",
+                 "margin > five times as much")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(
+            self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-2", "falsifier one")
+        h.record("box-2", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-twice as much",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-twice as much",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-2"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-5",
+                 "phoenix-five times as much"])
+
+    def test_distinct_values_and_lookalikes(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-2", "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-3", "seed-3"),
+                ("lane-c", "seed-twice",
+                 "seed-twice"),
+                ("lane-d", "seed-double as much",
+                 "seed-double-as-much"),
+                ("lane-e", "seed-twofold as much",
+                 "seed-twofold-as-much"),
+                ("lane-f", "seed-twice a dozen",
+                 "seed-twice-12"),
+                ("lane-g", "seed-twelve times two",
+                 "seed-12-times-2"),
+                ("lane-h", "seed-five times",
+                 "seed-5-times"),
+                ("lane-i", "seed-one time as much",
+                 "seed-1-time-as-much"),
+                ("lane-j",
+                 "seed-zero times as much",
+                 "seed-0-times-as-much"),
+                ("lane-k", "seed-2 times as much",
+                 "seed-2-times-as-much"),
+                ("lane-l", "seed-twice_as_much",
+                 "seed-twice-as-much"),
+                ("lane-m", "seed-twice  as  much",
+                 "seed-twice-as-much"),
+                ("lane-n", "seed-twices as much",
+                 "seed-twices-as-much"),
+                ("lane-o", "seed-five time as much",
+                 "seed-5-time-as-much"),
+                ("lane-p",
+                 "seed-twice as much dozen",
+                 "seed-twice-as-much-12"),
+                ("lane-q", "seed-half as much again",
+                 "seed-0-5-as-much-again"),
+                ("lane-r",
+                 "seed-480 per twice as much",
+                 "seed-480-per-2"),
+                ("lane-s",
+                 "seed-twice as much per pair",
+                 "seed-2-per-2"),
+                ("lane-t",
+                 "seed-a dozen and a half",
+                 "seed-12-and-0-5"),
+                ):
+            out = b.claim(lane, seed,
+                          f"struct-{lane}")
+            self.assertEqual(out["seed_family"],
+                             norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 2")
+        h.record("chaos", "falsified")
+        out = h.register("chaos",
+                         "margin > 3")
         self.assertEqual(out["version"], 2)
 
 
