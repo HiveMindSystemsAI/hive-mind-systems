@@ -16275,8 +16275,7 @@ class TestSpelledPartsPerCountUnitScaleTail1744(
                 ("lane-v",
                  "seed-500 parts per myriad "
                  "thousand",
-                 "seed-500-parts-per-myriad-"
-                 "thousand"),
+                 "seed-50"),
                 ("lane-w",
                  "seed-500 parts per hundred "
                  "dozen",
@@ -16574,8 +16573,7 @@ class TestPerDivisorPptComposingTail1814(
                 ("lane-v",
                  "seed-500 parts per myriad "
                  "thousand",
-                 "seed-500-parts-per-myriad-"
-                 "thousand"),
+                 "seed-50"),
                 ("lane-w",
                  "seed-480 per 1 thousand/3",
                  "seed-480-per-"
@@ -16868,8 +16866,7 @@ class TestCountUnitPercentWordTail1844(
                 ("lane-t",
                  "seed-500 parts per myriad "
                  "thousand",
-                 "seed-500-parts-per-myriad-"
-                 "thousand"),
+                 "seed-50"),
                 ("lane-u",
                  "seed-480 per 1 thousand/3",
                  "seed-480-per-"
@@ -17132,8 +17129,7 @@ class TestUnsignedPlainPptTail1914(
                 ("lane-t",
                  "seed-500 parts per myriad "
                  "thousand",
-                 "seed-500-parts-per-myriad-"
-                 "thousand"),
+                 "seed-50"),
                 ("lane-u",
                  "seed-480 per 1 thousand/3",
                  "seed-480-per-"
@@ -17367,8 +17363,7 @@ class TestChainedPerPpt1944(unittest.TestCase):
                 ("lane-s",
                  "seed-500 parts per myriad "
                  "thousand",
-                 "seed-500-parts-per-myriad-"
-                 "thousand"),
+                 "seed-50"),
                 ("lane-t",
                  "seed-480 per 1 thousand/3",
                  "seed-480-per-"
@@ -17389,6 +17384,267 @@ class TestChainedPerPpt1944(unittest.TestCase):
         h.record("chaos", "falsified")
         out = h.register("chaos",
                          "margin > 0.26")
+        self.assertEqual(out["version"], 2)
+
+
+class TestPartsPerMyriadScaleTail2014(
+        unittest.TestCase):
+    # 20:14: a scale word after a spelled
+    # parts-per myriad denominator composes,
+    # as the bare per spelling already folds
+    # and composes (500 per myriad is 0.05,
+    # 500 per myriad thousand is 50), as the
+    # spelled parts-per form already does
+    # with the other denominators (500 parts
+    # per thousand thousand is 500, 500
+    # parts per century thousand is 5000),
+    # and as the plain value composes (0.05
+    # thousand is 50), but myriad was in
+    # neither the per-scale denominator list
+    # nor the scale-tail protection list, so
+    # the spelled form never folded at all:
+    # 500 parts per myriad stayed spelled,
+    # never 0.05, 500 parts per myriad
+    # thousand was not 50, 1000 parts per
+    # myriad thousand was not 100, 250 parts
+    # per myriad thousand was not 25, 500
+    # parts per myriad million was not
+    # 50000, 500 parts per myriad hundred
+    # was not 5, and 12.5 parts per myriad
+    # thousand was not 1.25 (probe: all 36
+    # gate trials accepted on the 19:44
+    # base, blocked member submitted).
+    FORMS = (
+        ("500 parts per myriad thousand", "50"),
+        ("1000 parts per myriad thousand",
+         "100"),
+        ("250 parts per myriad thousand", "25"),
+        ("500 parts per myriad million",
+         "50000"),
+        ("500 parts per myriad hundred", "5"),
+        ("12.5 parts per myriad thousand",
+         "1.25"),
+        ("500 parts per myriad", "0.05"),
+        ("1000 parts per myriad", "0.1"),
+        ("500 part per myriad", "0.05"),
+        ("500 parts per myriads", "0.05"),
+        ("500 parts per myriads thousand",
+         "50"),
+        ("500 parts per myriad dozen", "0.6"),
+        ("500 parts per myriad percent",
+         "0.0005"),
+        ("500 parts per myriad per two",
+         "0.025"),
+        ("five hundred parts per myriad "
+         "thousand", "50"),
+        ("1/2 parts per myriad thousand",
+         "0.05"),
+        ("2.5 parts per myriad thousand",
+         "0.25"),
+        ("1,000 parts per myriad thousand",
+         "100"),
+        ("500 PARTS PER MYRIAD THOUSAND",
+         "50"),
+        ("500 parts-per-myriad thousand",
+         "50"),
+        ("500 parts per myriad-thousand",
+         "50"),
+        ("500parts per myriad thousand",
+         "50"),
+        ("500 partspermyriad thousand",
+         "50"),
+        ("500 parts per myriad thousand eggs",
+         "50 eggs"),
+        ("500 parts per myriad billion",
+         "50000000"),
+        ("500 parts per myriad pair", "0.1"),
+        ("500 parts per myriad myriad", "500"),
+    )
+
+    def test_parts_per_myriad_folds(self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    f"struct-{plain}")
+            with self.assertRaises(
+                    ValueError, msg=spelling[:40]):
+                b.claim("lane-z", f"seed-{spelling}",
+                        f"struct-{spelling}")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-50", "struct-50")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c",
+                    "seed-500 parts per myriad "
+                    "thousand",
+                    "struct-500 parts per myriad "
+                    "thousand")
+        b2 = BasinRegistry()
+        b2.claim("lane-100", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-1000 parts per myriad "
+                     "thousand",
+                     "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-50",
+                 "prism-500 parts per myriad "
+                 "thousand"),
+                ("prism-100",
+                 "prism-1000 parts per myriad "
+                 "thousand"),
+                ("prism-25",
+                 "prism-250 parts per myriad "
+                 "thousand"),
+                ("prism-0.05",
+                 "prism-500 parts per myriad")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 50",
+                 "margin > 500 parts per myriad "
+                 "thousand"),
+                ("margin > 100",
+                 "margin > 1000 parts per myriad "
+                 "thousand"),
+                ("margin > 25",
+                 "margin > 250 parts per myriad "
+                 "thousand"),
+                ("margin > 0.05",
+                 "margin > 500 parts per myriad")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-50", "falsifier one")
+        h.record("box-50", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-500 parts per myriad "
+                       "thousand",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-500 parts per myriad "
+                     "thousand",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-50"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-100",
+                 "phoenix-1000 parts per myriad "
+                 "thousand"])
+
+    def test_distinct_values_and_lookalikes(self):
+        # Distinct values, a plural/lookalike
+        # stem (myriadx, partsx, thousands,
+        # thousandx), a tab/underscore/comma
+        # join, an article, and a bare spelled
+        # form with no number stay distinct;
+        # parts per cent/mille, a per-fraction
+        # divisor with a scale-word numerator,
+        # a composing count-unit divisor
+        # percent tail, and a second composing
+        # tail keep their existing fold
+        # (residual, not claimed).
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-50",
+                "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-51",
+                 "seed-51"),
+                ("lane-c",
+                 "seed-501 parts per myriad "
+                 "thousand",
+                 "seed-50-1"),
+                ("lane-d",
+                 "seed-500 parts per myriadx "
+                 "thousand",
+                 "seed-500-parts-per-myriadx-"
+                 "1000"),
+                ("lane-e",
+                 "seed-500 partsx per myriad "
+                 "thousand",
+                 "seed-500-partsx-per-myriad-"
+                 "thousand"),
+                ("lane-f",
+                 "seed-500 parts per myriad "
+                 "thousandx",
+                 "seed-0-05-thousandx"),
+                ("lane-g",
+                 "seed-500 parts per myriad "
+                 "thousands",
+                 "seed-0-05-thousands"),
+                ("lane-h",
+                 "seed-500 parts per myriad"
+                 "\tthousand",
+                 "seed-0-05-1000"),
+                ("lane-i",
+                 "seed-500 parts_per_myriad_"
+                 "thousand",
+                 "seed-500-parts-per-myriad-"
+                 "1000"),
+                ("lane-j",
+                 "seed-500 parts per myriad, "
+                 "thousand",
+                 "seed-0-05-1000"),
+                ("lane-k",
+                 "seed-500 parts per the "
+                 "myriad thousand",
+                 "seed-500-parts-per-the-"
+                 "10000000"),
+                ("lane-l",
+                 "seed-parts per myriad "
+                 "thousand",
+                 "seed-parts-per-myriad-"
+                 "thousand"),
+                ("lane-m",
+                 "seed-eggs parts per myriad "
+                 "thousand",
+                 "seed-eggs-parts-per-myriad-"
+                 "thousand"),
+                ("lane-n",
+                 "seed-500 parts per myriad "
+                 "zero",
+                 "seed-0-05-0"),
+                ("lane-o",
+                 "seed-500 parts per cent",
+                 "seed-500-parts-per-cent"),
+                ("lane-p",
+                 "seed-500 parts per mille",
+                 "seed-500-parts-per-mille"),
+                ("lane-q",
+                 "seed-480 per 1 thousand/3",
+                 "seed-480-per-"
+                 "333-3333333333333"),
+                ("lane-r",
+                 "seed-480 per dozen dozen%",
+                 "seed-4-8"),
+                ("lane-s",
+                 "seed-500 parts per myriad "
+                 "thousand thousand",
+                 "seed-50-1000")):
+            out = b.claim(lane, seed,
+                          f"struct-{lane}")
+            self.assertEqual(out["seed_family"],
+                             norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 50")
+        h.record("chaos", "falsified")
+        out = h.register("chaos",
+                         "margin > 51")
         self.assertEqual(out["version"], 2)
 
 

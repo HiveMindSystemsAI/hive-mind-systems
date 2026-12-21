@@ -2737,10 +2737,48 @@ were prose there are now enforced in code.
   divisor stay distinct; a per-fraction
   divisor with a scale-word numerator, a
   composing count-unit divisor percent
-  tail, a spelled parts-per myriad scale
-  tail (`500 parts per myriad` does not
-  fold alone), and a second composing
-  tail stay distinct — residual.
+  tail, and a second composing tail stay
+  distinct — residual.
+  (20:14 Dec 20 hardening) a scale word
+  after a spelled parts-per myriad
+  denominator canonicalizes: the bare per
+  spelling already folds and composes
+  (`500 per myriad` = 0.05, `500 per
+  myriad thousand` = 50), the spelled
+  parts-per form already does with the
+  other denominators (`500 parts per
+  thousand thousand` = 500, `500 parts
+  per century thousand` = 5000), and the
+  plain value already composes (`0.05
+  thousand` = 50), but myriad was in
+  neither the per-scale denominator list
+  nor the scale-tail protection list, so
+  the spelled form never folded at all —
+  before, `500 parts per myriad` stayed
+  spelled, never 0.05, `500 parts per
+  myriad thousand` was not 50, `1000
+  parts per myriad thousand` was not
+  100, `250 parts per myriad thousand`
+  was not 25, `500 parts per myriad
+  million` was not 50000, `500 parts per
+  myriad hundred` was not 5, and `12.5
+  parts per myriad thousand` was not
+  1.25 — a blocked member submitted under
+  those status keys, and a falsified
+  falsifier retuned as the respelling —
+  now myriad is a per-scale denominator
+  and its scale tail is protected, while
+  a plural/lookalike stem (`myriadx`,
+  `partsx`, `thousands`, `thousandx`), a
+  tab/underscore/comma join, an article,
+  and a bare spelled form with no number
+  stay distinct; parts per cent/mille
+  (`500 parts per cent`, `500 parts per
+  mille`), a per-fraction divisor with a
+  scale-word numerator, a composing
+  count-unit divisor percent tail, and a
+  second composing tail stay distinct —
+  residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -2797,6 +2835,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 671 tests.
+`python3 -m unittest discover -s tests -v` — 677 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

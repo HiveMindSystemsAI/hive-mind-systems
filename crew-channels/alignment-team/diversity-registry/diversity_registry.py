@@ -6079,9 +6079,10 @@ def _permille_word_skeleton(match):
     return _value_skeleton(Fraction(match.group(1)) / divisor)
 
 
-# One per-scale-word token (04:14; thousand/ppt 06:14):
-# number, optional space or hyphen, (parts) per
-# thousand/million/billion/trillion/quadrillion (joined,
+# One per-scale-word token (04:14; thousand/ppt 06:14;
+# myriad 20:14 Dec 20): number, optional space or
+# hyphen, (parts) per
+# thousand/million/billion/trillion/quadrillion/myriad (joined,
 # spaced, or hyphenated, plural allowed) or the
 # abbreviations ppt (parts per thousand) / ppm (per
 # million) / ppb (per billion) -- casefolded and
@@ -6096,9 +6097,10 @@ _PER_SCALE_WORD = re.compile(
     r"(?<![0-9.])(?<!\d[,_'])"
     r"([0-9]+(?:\.[0-9]+)?|\.[0-9]+)[ \-]*"
     r"(?:(?:parts?[ \-]*)?per[ \-]*"
-    r"(thousand|million|billion|trillion|quadrillion)s?|(ppt|ppm|ppb))"
+    r"(thousand|million|billion|trillion|quadrillion|myriad)s?"
+    r"|(ppt|ppm|ppb))"
     r"(?![0-9a-z%\u066a\u2030\u2031])")
-_PER_SCALE_DIVISORS = {"thousand": 10 ** 3,
+_PER_SCALE_DIVISORS = {"thousand": 10 ** 3, "myriad": 10 ** 4,
                        "million": 10 ** 6, "billion": 10 ** 9,
                        "trillion": 10 ** 12,
                        "quadrillion": 10 ** 15,
@@ -9889,6 +9891,40 @@ def _normalize_numbers(text):
         # 0.005, never the composition), and
         # the bare per spelling (500 per pair
         # thousand) keep their existing fold.
+        # 20:14 Dec 20: a scale word after a
+        # spelled parts-per myriad denominator
+        # claims the same protection -- the bare
+        # per spelling already folds and composes
+        # (500 per myriad is 0.05, 500 per myriad
+        # thousand is 50, 500 permyriad thousand
+        # is 50), the spelled parts-per form
+        # already folds and composes with the
+        # other denominators (500 parts per
+        # thousand thousand is 500, 500 parts
+        # per century thousand is 5000), and the
+        # plain composition composes (0.05
+        # thousand is 50) -- but myriad was in
+        # neither the per-scale denominator list
+        # nor the protection list below, so the
+        # spelled form never folded at all: 500
+        # parts per myriad stayed spelled, never
+        # 0.05, 500 parts per myriad thousand
+        # was not 50, 1000 parts per myriad
+        # thousand was not 100, 250 parts per
+        # myriad thousand was not 25, 500 parts
+        # per myriad million was not 50000, 500
+        # parts per myriad hundred was not 5,
+        # and 12.5 parts per myriad thousand was
+        # not 1.25 (probe: all 36 gate trials
+        # accepted, blocked member submitted).
+        # A plural/lookalike stem (myriadx,
+        # partsx, thousands, thousandx), a
+        # tab/underscore/comma join, an article,
+        # and a bare spelled form with no number
+        # stay distinct; parts per cent/mille
+        # (500 parts per cent, 500 parts per
+        # mille) and a second composing tail
+        # stay residual.
         if match.group("unit") in (
                 "hundred", "thousand", "million",
                 "billion", "trillion",
@@ -9900,7 +9936,7 @@ def _normalize_numbers(text):
                 r"|ppt|ppm|ppb"
                 r"|parts?[ \-]*per[ \-]*"
                 r"(?:(?:thousand|million|billion"
-                r"|trillion|quadrillion)s?"
+                r"|trillion|quadrillion|myriad)s?"
                 r"|pair|dozen|gross|score"
                 r"|century"
                 r"|baker['\u2019]?s?[ \-]*dozen"
