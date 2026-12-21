@@ -2772,13 +2772,50 @@ were prose there are now enforced in code.
   `partsx`, `thousands`, `thousandx`), a
   tab/underscore/comma join, an article,
   and a bare spelled form with no number
-  stay distinct; parts per cent/mille
-  (`500 parts per cent`, `500 parts per
-  mille`), a per-fraction divisor with a
-  scale-word numerator, a composing
-  count-unit divisor percent tail, and a
-  second composing tail stay distinct —
-  residual.
+  stay distinct; a per-fraction divisor
+  with a scale-word numerator, a
+  composing count-unit divisor percent
+  tail, and a second composing tail stay
+  distinct — residual.
+  (20:44 Dec 20 hardening) parts per
+  cent/mille canonicalize: the bare
+  spellings already fold and compose
+  (`500 per cent` = 5, `500 percent` = 5,
+  `500 per mille` = 0.5, `500 permille` =
+  0.5, `500 per cent thousand` = 5000,
+  `500 per mille thousand` = 500), the
+  spelled parts-per form already does
+  with the other denominators (`500 parts
+  per hundred` = 5, `500 parts per
+  thousand` = 0.5, `500 parts per myriad
+  thousand` = 50), and the plain values
+  already compose, but cent/mille were in
+  neither the per-scale denominator list
+  nor the scale-tail protection lists, so
+  the spelled form never folded at all —
+  before, `500 parts per cent` stayed
+  spelled, never 5, `500 parts per mille`
+  was not 0.5, `1000 parts per cent` was
+  not 10, `250 parts per mille` was not
+  0.25, `500 parts per cent thousand` was
+  not 5000, and `500 parts per mille
+  thousand` was not 500 — a blocked
+  member submitted under those status
+  keys, and a falsified falsifier retuned
+  as the respelling — now cent and mille
+  are per-scale denominators and their
+  tails are protected, while a
+  plural/lookalike stem (`centx`,
+  `center`, `centum`, `percentile`,
+  `millex`, `milleage`, `partsx`,
+  `thousands`, `thousandx`), a
+  tab/underscore/comma join, an article,
+  and a bare spelled form with no number
+  stay distinct; a per-fraction divisor
+  with a scale-word numerator, a
+  composing count-unit divisor percent
+  tail, and a second composing tail stay
+  distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -2835,6 +2872,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 677 tests.
+`python3 -m unittest discover -s tests -v` — 683 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

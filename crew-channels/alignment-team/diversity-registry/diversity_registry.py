@@ -6080,9 +6080,10 @@ def _permille_word_skeleton(match):
 
 
 # One per-scale-word token (04:14; thousand/ppt 06:14;
-# myriad 20:14 Dec 20): number, optional space or
-# hyphen, (parts) per
-# thousand/million/billion/trillion/quadrillion/myriad (joined,
+# myriad 20:14, cent/mille 20:44 Dec 20): number,
+# optional space or hyphen, (parts) per
+# thousand/million/billion/trillion/quadrillion/myriad/
+# cent/mille (joined,
 # spaced, or hyphenated, plural allowed) or the
 # abbreviations ppt (parts per thousand) / ppm (per
 # million) / ppb (per billion) -- casefolded and
@@ -6090,17 +6091,20 @@ def _permille_word_skeleton(match):
 # spelling folds too. ppt is fixed as parts per thousand;
 # per-trillion must spell out "parts per trillion" (/10^12,
 # distinct). The trailing guard keeps lookalike words (per
-# mill, per millionth, per thousandth, ppmx, pptx) from
+# mill, per millionth, per thousandth, per center, per
+# centum, per milleage, ppmx, pptx) from
 # half-folding; guards also keep dotted chains and
 # separator-joined pairs untouched.
 _PER_SCALE_WORD = re.compile(
     r"(?<![0-9.])(?<!\d[,_'])"
     r"([0-9]+(?:\.[0-9]+)?|\.[0-9]+)[ \-]*"
     r"(?:(?:parts?[ \-]*)?per[ \-]*"
-    r"(thousand|million|billion|trillion|quadrillion|myriad)s?"
+    r"(thousand|million|billion|trillion|quadrillion|myriad"
+    r"|cent|mille)s?"
     r"|(ppt|ppm|ppb))"
     r"(?![0-9a-z%\u066a\u2030\u2031])")
-_PER_SCALE_DIVISORS = {"thousand": 10 ** 3, "myriad": 10 ** 4,
+_PER_SCALE_DIVISORS = {"cent": 10 ** 2, "thousand": 10 ** 3,
+                       "mille": 10 ** 3, "myriad": 10 ** 4,
                        "million": 10 ** 6, "billion": 10 ** 9,
                        "trillion": 10 ** 12,
                        "quadrillion": 10 ** 15,
@@ -9925,6 +9929,42 @@ def _normalize_numbers(text):
         # (500 parts per cent, 500 parts per
         # mille) and a second composing tail
         # stay residual.
+        # 20:44 Dec 20: parts per cent/mille
+        # claim the same protection -- the bare
+        # spellings already fold and compose
+        # (500 per cent is 5, 500 percent is 5,
+        # 500 per mille is 0.5, 500 permille is
+        # 0.5, 500 per cent thousand is 5000,
+        # 500 per mille thousand is 500), the
+        # spelled parts-per form already folds
+        # and composes with the other
+        # denominators (500 parts per hundred
+        # is 5, 500 parts per thousand is 0.5,
+        # 500 parts per myriad thousand is 50),
+        # and the plain values compose -- but
+        # cent/mille were in neither the
+        # per-scale denominator list nor the
+        # protection lists, so the spelled form
+        # never folded at all: 500 parts per
+        # cent stayed spelled, never 5, 500
+        # parts per mille was not 0.5, 1000
+        # parts per cent was not 10, 250 parts
+        # per mille was not 0.25, 500 parts per
+        # cent thousand was not 5000, and 500
+        # parts per mille thousand was not 500
+        # (probe: all 36 gate trials accepted,
+        # blocked member submitted). A
+        # plural/lookalike stem (centx, center,
+        # centum, percentile, millex,
+        # milleage, partsx, thousands,
+        # thousandx), a tab/underscore/comma
+        # join, an article, and a bare spelled
+        # form with no number stay distinct; a
+        # per-fraction divisor with a
+        # scale-word numerator, a composing
+        # count-unit divisor percent tail, and
+        # a second composing tail stay
+        # residual.
         if match.group("unit") in (
                 "hundred", "thousand", "million",
                 "billion", "trillion",
@@ -9936,7 +9976,8 @@ def _normalize_numbers(text):
                 r"|ppt|ppm|ppb"
                 r"|parts?[ \-]*per[ \-]*"
                 r"(?:(?:thousand|million|billion"
-                r"|trillion|quadrillion|myriad)s?"
+                r"|trillion|quadrillion|myriad"
+                r"|cent|mille)s?"
                 r"|pair|dozen|gross|score"
                 r"|century"
                 r"|baker['\u2019]?s?[ \-]*dozen"
@@ -10241,7 +10282,8 @@ def _normalize_numbers(text):
         r"|(?:parts?[ \-]*)?per[ \-]*"
         r"(?:thousand|million|billion|trillion"
         r"|quadrillion|pair|dozen|gross|score"
-        r"|century|myriad|baker['\u2019]?s?[ \-]*dozen"
+        r"|century|myriad|cent|mille"
+        r"|baker['\u2019]?s?[ \-]*dozen"
         r"|(?:small|great)[ \-]*gross)s?)"
         r"(?P<gap>[ \-]+)"
         r"(?P<unit>" + _SCI_COUNT_UNIT

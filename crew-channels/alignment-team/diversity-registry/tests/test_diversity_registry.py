@@ -17620,10 +17620,10 @@ class TestPartsPerMyriadScaleTail2014(
                  "seed-0-05-0"),
                 ("lane-o",
                  "seed-500 parts per cent",
-                 "seed-500-parts-per-cent"),
+                 "seed-5"),
                 ("lane-p",
                  "seed-500 parts per mille",
-                 "seed-500-parts-per-mille"),
+                 "seed-0-5"),
                 ("lane-q",
                  "seed-480 per 1 thousand/3",
                  "seed-480-per-"
@@ -17645,6 +17645,262 @@ class TestPartsPerMyriadScaleTail2014(
         h.record("chaos", "falsified")
         out = h.register("chaos",
                          "margin > 51")
+        self.assertEqual(out["version"], 2)
+
+
+class TestPartsPerCentMille2044(
+        unittest.TestCase):
+    # 20:44: parts per cent/mille fold, as
+    # the bare spellings already fold and
+    # compose (500 per cent is 5, 500 percent
+    # is 5, 500 per mille is 0.5, 500
+    # permille is 0.5, 500 per cent thousand
+    # is 5000, 500 per mille thousand is
+    # 500), as the spelled parts-per form
+    # already does with the other
+    # denominators (500 parts per hundred is
+    # 5, 500 parts per thousand is 0.5, 500
+    # parts per myriad thousand is 50), and
+    # as the plain values compose, but
+    # cent/mille were in neither the
+    # per-scale denominator list nor the
+    # scale-tail protection lists, so the
+    # spelled form never folded at all: 500
+    # parts per cent stayed spelled, never
+    # 5, 500 parts per mille was not 0.5,
+    # 1000 parts per cent was not 10, 250
+    # parts per mille was not 0.25, 500 parts
+    # per cent thousand was not 5000, and
+    # 500 parts per mille thousand was not
+    # 500 (probe: all 36 gate trials accepted
+    # on the 20:14 base, blocked member
+    # submitted).
+    FORMS = (
+        ("500 parts per cent", "5"),
+        ("500 parts per mille", "0.5"),
+        ("1000 parts per cent", "10"),
+        ("250 parts per mille", "0.25"),
+        ("500 parts per cent thousand",
+         "5000"),
+        ("500 parts per mille thousand",
+         "500"),
+        ("500 part per cent", "5"),
+        ("500 parts per cents", "5"),
+        ("500 part per mille", "0.5"),
+        ("500 parts per milles", "0.5"),
+        ("500 parts per cent hundred", "500"),
+        ("500 parts per mille hundred", "50"),
+        ("12.5 parts per cent", "0.125"),
+        ("12.5 parts per mille", "0.0125"),
+        ("five hundred parts per cent", "5"),
+        ("five hundred parts per mille",
+         "0.5"),
+        ("1/2 parts per cent", "0.005"),
+        ("1,000 parts per mille", "1"),
+        ("500 PARTS PER CENT", "5"),
+        ("500 parts-per-cent", "5"),
+        ("500 parts per-cent", "5"),
+        ("500parts per cent", "5"),
+        ("500 partsper cent", "5"),
+        ("500 partspercent", "5"),
+        ("500 parts percent", "5"),
+        ("500 parts permille", "0.5"),
+        ("500 parts per mille eggs",
+         "0.5 eggs"),
+        ("500 parts per cent dozen", "60"),
+        ("500 parts per mille dozen", "6"),
+        ("500 parts per cent percent",
+         "0.05"),
+        ("500 parts per mille percent",
+         "0.005"),
+        ("500 parts per cent per two", "2.5"),
+        ("500 parts per mille per pair",
+         "0.25"),
+        ("500 parts per cent pair", "10"),
+        ("500 parts per mille myriad",
+         "5000"),
+        ("500 parts per cent million",
+         "5000000"),
+    )
+
+    def test_parts_per_cent_mille_folds(self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    f"struct-{plain}")
+            with self.assertRaises(
+                    ValueError, msg=spelling[:40]):
+                b.claim("lane-z", f"seed-{spelling}",
+                        f"struct-{spelling}")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-5", "struct-5")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c",
+                    "seed-500 parts per cent",
+                    "struct-500 parts per cent")
+        b2 = BasinRegistry()
+        b2.claim("lane-5000", "seed-1",
+                 "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-500 parts per cent "
+                     "thousand",
+                     "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-5",
+                 "prism-500 parts per cent"),
+                ("prism-0.5",
+                 "prism-500 parts per mille"),
+                ("prism-5000",
+                 "prism-500 parts per cent "
+                 "thousand"),
+                ("prism-500",
+                 "prism-500 parts per mille "
+                 "thousand")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 5",
+                 "margin > 500 parts per cent"),
+                ("margin > 0.5",
+                 "margin > 500 parts per mille"),
+                ("margin > 5000",
+                 "margin > 500 parts per cent "
+                 "thousand"),
+                ("margin > 500",
+                 "margin > 500 parts per mille "
+                 "thousand")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-5", "falsifier one")
+        h.record("box-5", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-500 parts per cent",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-500 parts per cent",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-5"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-5000",
+                 "phoenix-500 parts per cent "
+                 "thousand"])
+
+    def test_distinct_values_and_lookalikes(self):
+        # Distinct values, a plural/lookalike
+        # stem (centx, center, centum,
+        # percentile, millex, milleage, partsx,
+        # thousands, thousandx), a
+        # tab/underscore/comma join, an
+        # article, and a bare spelled form with
+        # no number stay distinct; a
+        # per-fraction divisor with a
+        # scale-word numerator, a composing
+        # count-unit divisor percent tail, and
+        # a second composing tail keep their
+        # existing fold (residual, not
+        # claimed).
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-5",
+                "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-6",
+                 "seed-6"),
+                ("lane-c",
+                 "seed-501 parts per cent",
+                 "seed-5-01"),
+                ("lane-d",
+                 "seed-500 parts per centx",
+                 "seed-500-parts-per-centx"),
+                ("lane-e",
+                 "seed-500 partsx per cent",
+                 "seed-500-partsx-per-cent"),
+                ("lane-f",
+                 "seed-500 parts per center",
+                 "seed-500-parts-per-center"),
+                ("lane-g",
+                 "seed-500 parts per centum",
+                 "seed-500-parts-per-centum"),
+                ("lane-h",
+                 "seed-500 parts percentile",
+                 "seed-500-parts-percentile"),
+                ("lane-i",
+                 "seed-500 parts per millex",
+                 "seed-500-parts-per-millex"),
+                ("lane-j",
+                 "seed-500 parts per milleage",
+                 "seed-500-parts-per-"
+                 "milleage"),
+                ("lane-k",
+                 "seed-500 parts per cent "
+                 "thousandx",
+                 "seed-5-thousandx"),
+                ("lane-l",
+                 "seed-500 parts per cent "
+                 "thousands",
+                 "seed-5-thousands"),
+                ("lane-m",
+                 "seed-500 parts per cent"
+                 "\tthousand",
+                 "seed-5-1000"),
+                ("lane-n",
+                 "seed-500 parts_per_cent",
+                 "seed-500-parts-per-cent"),
+                ("lane-o",
+                 "seed-500 parts per cent, "
+                 "thousand",
+                 "seed-5-1000"),
+                ("lane-p",
+                 "seed-500 parts per the cent",
+                 "seed-500-parts-per-the-"
+                 "cent"),
+                ("lane-q",
+                 "seed-parts per cent",
+                 "seed-parts-per-cent"),
+                ("lane-r",
+                 "seed-eggs parts per mille",
+                 "seed-eggs-parts-per-mille"),
+                ("lane-s",
+                 "seed-500 parts per cent zero",
+                 "seed-5-0"),
+                ("lane-t",
+                 "seed-480 per 1 thousand/3",
+                 "seed-480-per-"
+                 "333-3333333333333"),
+                ("lane-u",
+                 "seed-480 per dozen dozen%",
+                 "seed-4-8"),
+                ("lane-v",
+                 "seed-500 parts per cent "
+                 "thousand thousand",
+                 "seed-5000-1000")):
+            out = b.claim(lane, seed,
+                          f"struct-{lane}")
+            self.assertEqual(out["seed_family"],
+                             norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 5")
+        h.record("chaos", "falsified")
+        out = h.register("chaos",
+                         "margin > 6")
         self.assertEqual(out["version"], 2)
 
 
