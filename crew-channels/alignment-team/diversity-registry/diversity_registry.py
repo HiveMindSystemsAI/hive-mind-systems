@@ -4333,9 +4333,23 @@ _NUMERIC = re.compile(
 # fractions with the fraction slash), number. Guards keep slash
 # chains (1/2/3, dates) untouched rather than half-folded, and a
 # zero denominator is left as spelled (no value to fold to).
+# 01:14 Dec 21: a signed digit denominator claims too (500/-3
+# is -166.66666666666666, 500/+3 its positive, a minus word
+# reaching here as the sign the words pass emitted), as the
+# unsigned denominator already folded and a signed spelled
+# divisor already divided; before, it stayed piecewise
+# (500-3, never the quotient; probe: all 42 gate trials
+# accepted, blocked member submitted). The composition-loop
+# claim in _sci_denominator_skeleton takes it first wherever
+# a composition must rescale exactly; this late claim takes
+# the forms that loop leaves (an ordinal-suffixed numerator,
+# a denominator-word tail the words pass bound). A signed
+# zero, a double sign or en-dash lookalike, a slash chain,
+# and a mixed whole before it (1 1/-2) stay distinct.
 _FRACTION = re.compile(
     r"(?<![0-9./\u2044\u2215\u00f7])"
     r"([0-9]+(?:\.[0-9]+)?)\s*[/\u2044\u2215\u00f7]\s*"
+    r"([+\-\u2212])?\s*"
     r"([0-9]+(?:\.[0-9]+)?)"
     r"(?![0-9])(?!\s*[/\u2044\u2215\u00f7]\s*[0-9])")
 
@@ -4385,9 +4399,24 @@ def _value_skeleton(value):
 
 
 def _fraction_skeleton(match):
-    denominator = Fraction(match.group(2))
+    denominator = Fraction(match.group(3))
     if not denominator:
         return match.group(0)
+    if match.group(2) is not None:
+        # 01:14 Dec 21: a mixed whole before a
+        # signed denominator (1 1/-2) and a slash
+        # chain after it (500/-3/2) keep their
+        # piecewise fold, as the unsigned mixed
+        # and chain forms keep theirs.
+        if re.search(r"[0-9][ ]+$",
+                     match.string[:match.start()]) \
+                or re.match(
+                    r"\s*[/\u2044\u2215\u00f7]"
+                    r"\s*[+\-\u2212]?[0-9]",
+                    match.string[match.end():]):
+            return match.group(0)
+        if match.group(2) in "-\u2212":
+            denominator = -denominator
     return _value_skeleton(Fraction(match.group(1)) / denominator)
 
 
@@ -5498,10 +5527,28 @@ def _preceded_by_numberish(match):
                 and word.group(1) in _NUMBERISH_BEFORE)
 
 
+# 01:14 Dec 21: a signed plain digit denominator
+# claims the same token (500/-3, 500/+3, a minus
+# word reaching the second loop as 500/-3), so a
+# composition rescales it exactly (1/-3% is
+# -1/300, 500/-3 dozen is -2000) and a terminating
+# quotient claims the decimal sentinel, as its
+# unsigned spelling's plain flow claims the exact
+# value; before, the signed denominator stayed
+# piecewise (500-3, 1/-0.03, 500/-36). Only a plain
+# digit denominator claims the sign: a signed
+# scientific/sentinel denominator (1/-3e1000), a
+# bare-decimal denominator (500/-.5), a signed
+# zero, a double sign or en-dash lookalike, and a
+# slash chain stay distinct, and a per-divisor or
+# mixed whole before it keeps its plain flow (the
+# words pass claims per 1000/-3 exactly; 1 1/-2
+# stays piecewise).
 _SCI_DENOMINATOR = re.compile(
     r"(?<![0-9./\u2044\u2215\u00f7])(?<!\d[,_'])"
     + _operand_pattern("n")
     + r"\s*[/\u2044\u2215\u00f7]\s*"
+    r"(?P<d_sign>[+\-\u2212])?\s*"
     + _operand_pattern("d")
     + r"(?![0-9a-z\ue010-\ue01b])(?!\.[0-9])"
       r"(?![,_'][0-9])"
@@ -5538,6 +5585,23 @@ def _sci_denominator_skeleton(match):
     den = _operand_canonical(den_kind, den_text)
     if den is None:
         return match.group(0)  # zero denominator, as plain
+    # 01:14 Dec 21: the denominator sign, claimed
+    # only for a plain digit denominator (see
+    # _SCI_DENOMINATOR above); every other signed
+    # form keeps its piecewise fold.
+    d_sign = groups.get("d_sign")
+    if d_sign is not None and (
+            den_kind != "plain"
+            or not den_text[:1].isdigit()
+            or re.match(
+                r"\s*[/\u2044\u2215\u00f7]"
+                r"\s*[+\-\u2212]?[0-9]",
+                match.string[match.end():])):
+        return match.group(0)
+    if d_sign is not None \
+            and _preceded_by_numberish(match):
+        return match.group(0)
+    sign = "-" if d_sign in ("-", "\u2212") else ""
     tail = groups.get("d_scale") or ""
     # Claim only the expanded/sentinel denominator, or
     # a scientific denominator whose quotient lands
@@ -5553,9 +5617,10 @@ def _sci_denominator_skeleton(match):
             and num[2] > 999))
     if num is None:
         return "0" + tail if claim or den_kind == "sci" \
+            or d_sign is not None \
             else match.group(0)
     exponent = _exponent_difference(num[1], den[1], 0)
-    piecewise = (
+    piecewise = sign + (
         f"{num[0]}e{num[1]}/{den[0]}e{den[1]}"
         .translate(_SCI_ENCODE))
     if exponent is None or len(num[0]) > 2000 \
@@ -5613,8 +5678,9 @@ def _sci_denominator_skeleton(match):
                     or not _preceded_by_numberish(match):
                 token = f"{canon[0]}e{canon[1]}/{canon[2]}" \
                     .translate(_RAT_ENCODE)
-                return token + (tail if sentinel_spelled
-                                else "")
+                return sign + token + (tail
+                                       if sentinel_spelled
+                                       else "")
             return match.group(0)
         # Non-terminating: piecewise, never the plain
         # fraction pass's float-underflow 0 -- but only
@@ -5640,11 +5706,42 @@ def _sci_denominator_skeleton(match):
     if exponent is None:
         return piecewise + tail if claim \
             else match.group(0)
-    if not claim and len(exponent.lstrip("-")) <= 3:
+    if not claim and d_sign is None \
+            and len(exponent.lstrip("-")) <= 3:
         # A scientific denominator whose quotient lands
         # within +-999 keeps its existing plain flow.
         return match.group(0)
-    return f"{stripped}e{exponent}".translate(
+    if d_sign is not None and re.match(
+            r"[ \-](?:half|halves|third|thirds|quarter"
+            r"|quarters|fourth|fourths|fifth|fifths"
+            r"|sixth|sixths|seventh|sevenths|eighth"
+            r"|eighths|ninth|ninths|tenth|tenths"
+            r"|eleventh|elevenths|twelfth|twelfths"
+            r"|thirteenth|thirteenths|fourteenth"
+            r"|fourteenths|fifteenth|fifteenths"
+            r"|sixteenth|sixteenths|seventeenth"
+            r"|seventeenths|eighteenth|eighteenths"
+            r"|nineteenth|nineteenths|twentieth"
+            r"|twentieths|thirtieth|thirtieths"
+            r"|fortieth|fortieths|fiftieth|fiftieths"
+            r"|sixtieth|sixtieths|seventieth"
+            r"|seventieths|eightieth|eightieths"
+            r"|ninetieth|ninetieths|hundredth"
+            r"|hundredths|thousandth|thousandths"
+            r"|millionth|millionths|billionth"
+            r"|billionths|trillionth|trillionths"
+            r"|quadrillionth|quadrillionths)"
+            r"(?![0-9a-z])",
+            match.string[match.end():]):
+        # 01:14 Dec 21: a denominator word after a
+        # terminating signed fraction binds the
+        # denominator in the words pass (3/-4
+        # quarters is -3, as 3/4 quarters is 3);
+        # claiming the sentinel here would strand
+        # the word, so keep the plain flow and let
+        # the late fraction claim the bound form.
+        return match.group(0)
+    return sign + f"{stripped}e{exponent}".translate(
         _SCI_ENCODE) + tail
 
 
@@ -6005,10 +6102,15 @@ def _scale_numerator_skeleton(match):
 # spelled cardinal (sign symbol or word
 # included), refusing a scale-group / count /
 # fraction denominator phrase.
+# 01:14 Dec 21: a signed digit denominator
+# after a digit divisor or plain fraction
+# claims too (per 1000/-3, 500/-3; see
+# _SCI_DENOMINATOR and the digit fraction
+# divisor in _fold_number_words).
 # Residual: a scale-group, count, or fraction
-# spelled denominator, a signed denominator
-# after a digit divisor or plain fraction, a
-# percent/fraction/scientific numerator, and a
+# spelled denominator, a spelled denominator
+# after a digit divisor (per 1000/minus three),
+# a percent/fraction numerator, and a
 # composing count-unit divisor percent tail
 # (480 per dozen dozen%). A plural/lookalike
 # stem
@@ -8967,22 +9069,37 @@ def _fold_number_words(text):
                 # (per 1 1/2,00 hundred, per
                 # 1 1/2 00 hundred) matches neither
                 # whole and stays piecewise.
+                # 01:14 Dec 21: the fraction
+                # coefficient's denominator may be
+                # signed (per 1/-2 dozen is the
+                # divisor -6, per 1000/-3 thousand
+                # the divisor -1000000/3), as the
+                # unsigned coefficient already
+                # claimed and a signed spelled
+                # divisor already divided; the sign
+                # rides inside the denominator
+                # group, so the value below is
+                # exact. A signed zero, a double
+                # sign or en-dash lookalike, and a
+                # slash chain stay distinct.
                 digit = re.match(
                     digit_prefix
                     + r"(?:([0-9]{1,3}(?:[ ,_'][0-9]{3})+"
                     r"(?:\.[0-9]+)?"
                     r"|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
                     r"\s*[/\u2044\u2215\u00f7]\s*"
-                    r"([0-9]{1,3}(?:[ ,_'][0-9]{3})+"
+                    r"([+\-\u2212]?\s*"
+                    r"(?:[0-9]{1,3}(?:[ ,_'][0-9]{3})+"
                     r"(?:\.[0-9]+)?"
-                    r"|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
+                    r"|[0-9]+(?:\.[0-9]+)?|\.[0-9]+))"
                     r"|([0-9]{1,3}(?:[ ,_'][0-9]{3})+"
                     r"|[0-9]+)[ ]+"
                     r"([0-9]{1,3}(?:[ ,_'][0-9]{3})+"
                     r"|[0-9]+)"
                     r"\s*[/\u2044\u2215\u00f7]\s*"
-                    r"([0-9]{1,3}(?:[ ,_'][0-9]{3})+"
-                    r"|[0-9]+)"
+                    r"([+\-\u2212]?\s*"
+                    r"(?:[0-9]{1,3}(?:[ ,_'][0-9]{3})+"
+                    r"|[0-9]+))"
                     r"|([0-9]{1,3}(?:[ ,_'][0-9]{3})+"
                     r"(?:\.[0-9]+)?"
                     r"|[0-9]+(?:\.[0-9]+)?|\.[0-9]+))"
@@ -8998,7 +9115,9 @@ def _fold_number_words(text):
                         if digit.group(3) is not None:
                             if int(re.sub(
                                     r"[ ,_']", "",
-                                    digit.group(5))):
+                                    digit.group(5))
+                                    .replace(
+                                        "\u2212", "-")):
                                 coeff = int(re.sub(
                                     r"[ ,_']", "",
                                     digit.group(3))) \
@@ -9008,17 +9127,25 @@ def _fold_number_words(text):
                                             digit.group(4))),
                                         int(re.sub(
                                             r"[ ,_']", "",
-                                            digit.group(5))))
+                                            digit.group(5))
+                                            .replace(
+                                                "\u2212",
+                                                "-")))
                         elif digit.group(1) is not None:
                             if Fraction(re.sub(
                                     r"[ ,_']", "",
-                                    digit.group(2))):
+                                    digit.group(2))
+                                    .replace(
+                                        "\u2212", "-")):
                                 coeff = Fraction(re.sub(
                                         r"[ ,_']", "",
                                         digit.group(1))) \
                                     / Fraction(re.sub(
                                         r"[ ,_']", "",
-                                        digit.group(2)))
+                                        digit.group(2))
+                                        .replace(
+                                            "\u2212",
+                                            "-"))
                         else:
                             coeff = Fraction(re.sub(
                                 r"[ ,_']", "",
@@ -9284,7 +9411,8 @@ def _fold_number_words(text):
                             r"[ ]+(?:[0-9]{1,3}"
                             r"(?:[ ,_'][0-9]{3})+"
                             r"|[0-9]+)\s*"
-                            r"[/\u2044\u2215\u00f7]\s*[0-9]",
+                            r"[/\u2044\u2215\u00f7]\s*"
+                            r"[+\-\u2212]?[0-9]",
                             text[end:])
                         # A space-grouped ordinal tail
                         # (per minus 1 000th) is one
@@ -9344,7 +9472,8 @@ def _fold_number_words(text):
                             r"[ ]+(?:[0-9]{1,3}"
                             r"(?:[ ,_'][0-9]{3})+"
                             r"|[0-9]+)\s*"
-                            r"[/\u2044\u2215\u00f7]\s*[0-9]",
+                            r"[/\u2044\u2215\u00f7]\s*"
+                            r"[+\-\u2212]?[0-9]",
                             text[end:])
                         # 11:14 Dec 20: an unsigned
                         # plain digit divisor claims
@@ -9529,22 +9658,47 @@ def _fold_number_words(text):
                     # 1,000 1/2,000, per minus
                     # 1 1,000/2,000), signed or
                     # unsigned.
+                    # 01:14 Dec 21: the digit
+                    # fraction divisor's denominator
+                    # may be signed (per 1000/-3 is
+                    # the divisor -1000/3, per
+                    # 1000/+3 its positive, a minus
+                    # word reaching here as per
+                    # 1000/-3; per 1 1/-2 is the
+                    # divisor 1/2), as the unsigned
+                    # divisor already claimed and a
+                    # signed spelled divisor already
+                    # divided; before, it stayed
+                    # piecewise (500-per-1000-3,
+                    # never 1.5). The sign rides
+                    # inside the denominator group,
+                    # so the value below is exact
+                    # and a signed divisor times a
+                    # signed denominator is
+                    # positive. A signed zero, a
+                    # double sign or en-dash
+                    # lookalike, a slash chain or
+                    # modulo lookalike after the
+                    # tail, and a bare per with no
+                    # numerator stay distinct.
                     digit_frac = re.match(
                         digit_prefix
                         + r"(?:([0-9]{1,3}(?:[ ,_'][0-9]{3})+"
                         r"(?:\.[0-9]+)?"
                         r"|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
                         r"\s*[/\u2044\u2215\u00f7]\s*"
-                        r"([0-9]{1,3}(?:[ ,_'][0-9]{3})+"
+                        r"([+\-\u2212]?\s*"
+                        r"(?:[0-9]{1,3}(?:[ ,_'][0-9]{3})+"
                         r"(?:\.[0-9]+)?"
-                        r"|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
+                        r"|[0-9]+(?:\.[0-9]+)?|\.[0-9]+))"
                         r"|([0-9]{1,3}(?:[ ,_'][0-9]{3})+"
                         r"|[0-9]+)[ ]+"
                         r"([0-9]{1,3}(?:[ ,_'][0-9]{3})+"
                         r"|[0-9]+)"
                         r"\s*[/\u2044\u2215\u00f7]\s*"
-                        r"([0-9]{1,3}(?:[ ,_'][0-9]{3})+"
-                        r"|[0-9]+))",
+                        r"([+\-\u2212]?\s*"
+                        r"(?:[0-9]{1,3}(?:[ ,_'][0-9]{3})+"
+                        r"|[0-9]+)))",
                         text[digit_at:])
                     if digit_frac is not None:
                         end = digit_at + digit_frac.end()
@@ -9570,7 +9724,9 @@ def _fold_number_words(text):
                             value = None
                             if int(re.sub(
                                     r"[ ,_']", "",
-                                    digit_frac.group(5))):
+                                    digit_frac.group(5))
+                                    .replace(
+                                        "\u2212", "-")):
                                 value = int(re.sub(
                                     r"[ ,_']", "",
                                     digit_frac.group(3))) \
@@ -9582,18 +9738,26 @@ def _fold_number_words(text):
                                         int(re.sub(
                                             r"[ ,_']", "",
                                             digit_frac
-                                            .group(5))))
+                                            .group(5))
+                                            .replace(
+                                                "\u2212",
+                                                "-")))
                         else:
                             value = None
                             if Fraction(re.sub(
                                     r"[ ,_']", "",
-                                    digit_frac.group(2))):
+                                    digit_frac.group(2))
+                                    .replace(
+                                        "\u2212", "-")):
                                 value = Fraction(re.sub(
                                     r"[ ,_']", "",
                                     digit_frac.group(1))) \
                                     / Fraction(re.sub(
                                         r"[ ,_']", "",
-                                        digit_frac.group(2)))
+                                        digit_frac.group(2))
+                                        .replace(
+                                            "\u2212",
+                                            "-"))
                         # 10:14 Dec 20: a signed
                         # (10:44: or unsigned)
                         # fraction divisor with an

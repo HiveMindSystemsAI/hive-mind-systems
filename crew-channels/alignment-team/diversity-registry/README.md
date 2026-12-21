@@ -3067,11 +3067,49 @@ were prose there are now enforced in code.
   count / fraction spelled denominator
   (`/three thousand`, `/one thousand`,
   `/three dozen`, `/a half`, `/third`), a
-  signed denominator after a digit divisor, a
-  slash chain or modulo lookalike after the
-  tail, and a bare per with no numerator stay
-  distinct; a composing count-unit divisor
-  percent tail stays distinct — residual.
+  spelled denominator after a digit divisor
+  (`per 1000/minus three`), a slash chain or
+  modulo lookalike after the tail, and a bare
+  per with no numerator stay distinct; a
+  composing count-unit divisor percent tail
+  stays distinct — residual.
+  (01:14 Dec 21 hardening) a signed digit
+  denominator after a digit divisor or plain
+  fraction canonicalizes: the unsigned forms
+  already fold (`500 per 1000/3` = 1.5,
+  `500/3` = 166.66666666666666), a signed
+  spelled divisor already folds (`five
+  hundred per one thousand/-3` = -1.5), and a
+  signed plain number folds, but the digit
+  fraction divisor claim and the plain
+  fraction claim both required an unsigned
+  denominator, so the signed denominator
+  stayed piecewise — before, `five hundred
+  per 1000/-3` folded to 500-per-1000-3,
+  never 1.5, `500/-3` to 500-3, `500/+3` and
+  `500/minus three` likewise, and `five
+  hundred per 12/-3` was not 125 — a blocked
+  member submitted under those status keys,
+  and a falsified falsifier retuned as the
+  respelling — now the denominator sign
+  claims into the exact divisor sentinel
+  value (`per 1000/-3`, `per 1/-2 dozen`,
+  `per 1 1/-2`, percent-sign / composing
+  tails included; a signed divisor times a
+  signed denominator is positive) and into
+  the plain quotient token, so compositions
+  rescale exactly (`1/-3%` = -1/300,
+  `500/-3 dozen` = -2000), while a signed
+  zero, a double sign or en-dash lookalike, a
+  slash chain or modulo lookalike, a
+  bare-decimal denominator (`500/-.5`), a
+  mixed whole before it (`1 1/-2`), a spelled
+  denominator after a digit divisor, a signed
+  scientific denominator (`1/-3e1000`), a
+  percent/fraction numerator, and a bare per
+  with no numerator stay distinct; a
+  composing count-unit divisor percent tail
+  stays distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -3128,6 +3166,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 725 tests.
+`python3 -m unittest discover -s tests -v` — 731 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
