@@ -8419,6 +8419,115 @@ def _fold_number_words(text):
                     remainder[2])
         return value, k, tokens[k - 1][2]
 
+
+    def explicit_unit_fraction_remainder(j):
+        # 09:44 Dec 21: an explicit-unit fraction
+        # remainder after a scale/count head claims
+        # exactly -- a hundred and a half hundred
+        # is 150, a thousand and a half thousand is
+        # 1500, a dozen and a half hundred is 62.
+        # The bare fraction remainder stays
+        # ambiguous and piecewise (a dozen and a
+        # half is 12.5 or 18, no one exact
+        # reading), a plain cardinal head keeps
+        # the mixed-coefficient reading (five and
+        # a half hundred is 550, one and a half
+        # dozen is 18), and a fraction coefficient
+        # with the unit already folds (a half
+        # hundred / half hundred is 50, a dozen
+        # and a half dozen is 18, a hundred and
+        # fifty is 150) -- but a head already
+        # ending in a scale word or count unit
+        # plus "and" plus a fraction plus an
+        # explicit scale/count unit folded
+        # piecewise or worse: the mixed claim took
+        # the fraction onto the whole head and the
+        # unit tail rescaled the sum (a hundred
+        # and a half hundred to 10050, a hundred
+        # and a half dozen to 1206, a thousand
+        # and a half thousand to 1000500), or the
+        # count remainder refused a scale tail
+        # (a dozen and a half hundred to
+        # 12-and-50, four score and a half hundred
+        # to 80-and-50; probe: all 42 gate trials
+        # accepted, blocked member submitted).
+        # Now head + fraction x unit adds exactly,
+        # a composing count-unit tail included (a
+        # hundred and a half dozen dozen is 172),
+        # signed through a sign on the whole
+        # head phrase. Single space/hyphen joins
+        # only, as in the chain claims: a comma
+        # list, an underscore/double-space join, a
+        # plural/lookalike unit stem, an article
+        # before the unit (a half a hundred), a
+        # cardinal-numerator fraction after a
+        # scale head the cardinal remainder
+        # already claimed (a hundred and three
+        # quarters hundred, a hundred and one half
+        # hundred), a scale tail on the head with
+        # no count after it (three dozen thousand
+        # and a half hundred), a count tail after
+        # a scale unit (a hundred and a half
+        # hundred dozen), an unconsumed scale/count/
+        # denominator tail, and a per-divisor
+        # remainder (480 per a hundred and a half
+        # hundred) stay distinct, as before.
+        head = None
+        parsed = count_phrase_at(j)
+        if parsed is not None and len(parsed) == 3 \
+                and parsed[2] == tokens[parsed[1] - 1][2]:
+            head = parsed[0], parsed[1]
+        if head is None or word(head[1]) != "and":
+            parsed = cardinal(j)
+            if parsed is not None:
+                head = parsed
+        if head is None:
+            return None
+        value, k = head
+        if word(k) != "and" or word(k - 1) not in (
+                "hundred", "dozen", "gross", "score",
+                "pair", "century", "myriad") \
+                and word(k - 1) not in _NUMBER_SCALES:
+            return None
+        frac = fraction_at(k + 1)
+        if frac is None:
+            return None
+        multiplier, m = None, frac[1]
+        if word(m) == "hundred" or word(m) \
+                in _NUMBER_SCALES:
+            chain = scale_count_chain(m)
+            if chain is not None:
+                multiplier, m = chain
+            else:
+                multiplier = 100 if word(m) == "hundred" \
+                    else _NUMBER_SCALES[word(m)]
+                m += 1
+        elif count_unit(m) is not None:
+            multiplier = 1
+            while count_unit(m) is not None:
+                unit = count_unit(m)
+                multiplier, m = multiplier * unit[0], unit[1]
+            chain = scale_count_chain(m)
+            if chain is not None:
+                multiplier, m = multiplier * chain[0], chain[1]
+        if multiplier is None:
+            return None
+        if m < len(tokens) and text[tokens[m - 1][2]:
+                tokens[m][1]] in (" ", "-") and (
+                word(m) == "hundred"
+                or word(m) in _NUMBER_SCALES
+                or count_unit(m) is not None
+                or denominator(m) is not None):
+            return None
+        for t in range(j, m - 1):
+            gap = text[tokens[t][2]:tokens[t + 1][1]]
+            if gap not in (" ", "-") and not (
+                    tokens[t][0] == "baker"
+                    and tokens[t + 1][0] == "s"
+                    and gap in ("'", "\u2019")):
+                return None
+        return value + frac[0] * multiplier, m
+
     out, copied, i = [], 0, 0
     while i < len(tokens):
         start = tokens[i][1]
@@ -12318,7 +12427,9 @@ def _fold_number_words(text):
         # two -> 2 gross).
         # A non-unit phrase is not claimed and falls
         # through unchanged.
-        parsed = count_phrase_at(j)
+        parsed = explicit_unit_fraction_remainder(j)
+        if parsed is None:
+            parsed = count_phrase_at(j)
         # Ordinal phrase next (03:44: first, twenty-first,
         # ninety-ninth), so twenty/ninety never folds alone
         # or as a fraction numerator (ninety-ninth is 99,

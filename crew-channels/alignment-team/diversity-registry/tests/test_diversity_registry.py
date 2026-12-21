@@ -21582,8 +21582,11 @@ class TestScaleTailCountFractionDenominator0314(
                 ("lane-r",
                  "seed-500 per 1000/a dozen and "
                  "a half thousand",
-                 "seed-500-per-83-"
-                 "33333333333333-and-500"),
+                 # 09:44: denominator now folds
+                 # exact (a dozen and a half
+                 # thousand is 512, 1000/512 is
+                 # 1.953125).
+                 "seed-500-per-1-953125"),
                 ("lane-s",
                  "seed-500 per 1000/three dozen "
                  "and 1 thousand",
@@ -25649,6 +25652,257 @@ class TestSlashDenominatorTail0914(
         h.record("chaos", "falsified")
         out = h.register("chaos",
                          "margin > 56")
+        self.assertEqual(out["version"], 2)
+
+
+
+class TestFractionRemainderUnit0944(
+        unittest.TestCase):
+    # 09:44 Dec 21: an explicit-unit fraction
+    # remainder after a scale/count head claims
+    # exactly, the fraction-remainder residual
+    # from the 09:14 cycle in its disambiguated
+    # form. The bare remainder stays ambiguous
+    # (a dozen and a half is 12.5 or 18, no one
+    # exact reading), a plain cardinal head
+    # keeps the mixed-coefficient reading (five
+    # and a half hundred is 550, one and a half
+    # dozen is 18), and the unit forms already
+    # fold alone (a half hundred is 50, a dozen
+    # and a half dozen is 18, a hundred and
+    # fifty is 150), but a head ending in a
+    # scale word or count unit plus "and" plus
+    # a fraction plus an explicit unit folded
+    # piecewise or worse: a hundred and a half
+    # hundred folded to 10050, a hundred and a
+    # half dozen to 1206, a thousand and a half
+    # thousand to 1000500, a dozen and a half
+    # hundred to 12-and-50 (probe: all 42 gate
+    # trials accepted on the 09:14 base,
+    # blocked member submitted). Now head +
+    # fraction x unit adds exactly, signed
+    # through a sign on the whole head phrase.
+    # A comma list, an underscore/double-space
+    # join, a plural/lookalike unit stem, an
+    # article before the unit, a cardinal-
+    # numerator fraction after a scale head, a
+    # scale tail on the head, a count tail
+    # after a scale unit, and a per-divisor
+    # remainder stay distinct.
+    FORMS = (
+        ('a hundred and a half hundred', '150'),
+        ('a hundred and half hundred', '150'),
+        ('a hundred and a quarter hundred', '125'),
+        ('a hundred and a third hundred', '133.33333333333334'),
+        ('a hundred and a halves hundred', '150'),
+        ('a hundred and a twenty-first hundred', '104.76190476190476'),
+        ('two hundred and a half hundred', '250'),
+        ('three hundred and a half hundred', '350'),
+        ('one hundred and a half hundred', '150'),
+        ('an hundred and a half hundred', '150'),
+        ('hundred and a half hundred', '150'),
+        ('a thousand and a half thousand', '1500'),
+        ('a thousand and a quarter thousand', '1250'),
+        ('thousand and a half thousand', '1500'),
+        ('a million and a half million', '1500000'),
+        ('a billion and a half billion', '1500000000'),
+        ('one thousand five hundred and a half thousand', '2000'),
+        ('a hundred and a half dozen', '106'),
+        ('a hundred and a half thousand', '600'),
+        ('a hundred and a quarter thousand', '350'),
+        ('a hundred and a half pair', '101'),
+        ('a hundred and a half score', '110'),
+        ('a hundred and a half gross', '172'),
+        ('a hundred and a half century', '150'),
+        ('a hundred and a half myriad', '5100'),
+        ("a hundred and a half baker's dozen", '106.5'),
+        ('a hundred and a half small gross', '172'),
+        ('a hundred and a half great gross', '964'),
+        ('a dozen and a half hundred', '62'),
+        ('a dozen and a half thousand', '512'),
+        ('a dozen and one half hundred', '62'),
+        ('a dozen and three quarters hundred', '87'),
+        ('four score and a half hundred', '130'),
+        ('a gross and a half thousand', '644'),
+        ('a pair and a half thousand', '502'),
+        ('a century and a half thousand', '600'),
+        ('a myriad and a half thousand', '10500'),
+        ("baker's dozen and a half hundred", '63'),
+        ('great gross and a half hundred', '1778'),
+        ('dozen dozen and a half hundred', '194'),
+        ('a hundred and a half dozen dozen', '172'),
+        ('a-hundred-and-a-half-hundred', '150'),
+        ('a hundred and a half hundred eggs', '150 eggs'),
+        ('seed-a hundred and a half hundred', 'seed-150'),
+        ('minus a hundred and a half hundred', '-150'),
+        ('plus a hundred and a half hundred', '150'),
+        ('a hundred and a half hundred percent', '1.5'),
+        ('a hundred and a half hundred per pair', '75'),
+    )
+
+    def test_fraction_remainder_unit_folds(
+            self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    f"struct-{plain}")
+            with self.assertRaises(
+                    ValueError, msg=spelling[:40]):
+                b.claim("lane-z", f"seed-{spelling}",
+                        f"struct-{spelling}")
+
+    def test_duplicate_basin_and_lane_refused(
+            self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-150",
+                "struct-150")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c",
+                    "seed-a hundred and a half "
+                    "hundred",
+                    "struct-a hundred and a half "
+                    "hundred")
+        b2 = BasinRegistry()
+        b2.claim("lane-62", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim(
+                "lane-a dozen and a half hundred",
+                "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(
+            self):
+        for member, key in (
+                ("prism-150",
+                 "prism-a hundred and a half "
+                 "hundred"),
+                ("prism-1500",
+                 "prism-a thousand and a half "
+                 "thousand"),
+                ("prism-62",
+                 "prism-a dozen and a half "
+                 "hundred"),
+                ("prism-600",
+                 "prism-a hundred and a half "
+                 "thousand"),
+                ("prism-106",
+                 "prism-a hundred and a half "
+                 "dozen")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 150",
+                 "margin > a hundred and a half "
+                 "hundred"),
+                ("margin > 62",
+                 "margin > a dozen and a half "
+                 "hundred"),
+                ("margin > -150",
+                 "margin > minus a hundred and "
+                 "a half hundred"),
+                ("margin > 1500",
+                 "margin > a thousand and a "
+                 "half thousand")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(
+            self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-150", "falsifier one")
+        h.record("box-150", "tie")
+        with self.assertRaises(ValueError):
+            h.register(
+                "box-a hundred and a half hundred",
+                "falsifier one")
+        self.assertEqual(
+            h.record(
+                "box-a hundred and a half hundred",
+                "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-150"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-62",
+                 "phoenix-a dozen and a half "
+                 "hundred"])
+
+    def test_distinct_values_and_lookalikes(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-150",
+                "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-10050",
+                 "seed-10050"),
+                ("lane-c", "seed-a dozen and a half",
+                 "seed-12-and-0-5"),
+                ("lane-d",
+                 "seed-a hundred and a half "
+                 "hundreds",
+                 "seed-100-5-hundreds"),
+                ("lane-e",
+                 "seed-a hundred and a half "
+                 "hundredx",
+                 "seed-100-5-hundredx"),
+                ("lane-f",
+                 "seed-a hundred, and a half "
+                 "hundred",
+                 "seed-100-and-50"),
+                ("lane-g",
+                 "seed-a_hundred_and_a_half_"
+                 "hundred",
+                 "seed-100-5-100"),
+                ("lane-h",
+                 "seed-a hundred  and  a half  "
+                 "hundred",
+                 "seed-100-5-100"),
+                ("lane-i",
+                 "seed-a hundred and a half a "
+                 "hundred",
+                 "seed-100-5-100"),
+                ("lane-j",
+                 "seed-a hundred and one half "
+                 "hundred",
+                 "seed-101-50"),
+                ("lane-k",
+                 "seed-480 per a hundred and a "
+                 "half hundred",
+                 "seed-480-per-150"),
+                ("lane-l",
+                 "seed-five and a half hundred",
+                 "seed-550"),
+                ("lane-m",
+                 "seed-a hundred and three "
+                 "quarters hundred",
+                 "seed-103-quarters-hundred"),
+                ("lane-n",
+                 "seed-three dozen thousand and "
+                 "a half hundred",
+                 "seed-36000-and-50"),
+                ("lane-o",
+                 "seed-a hundred and a half "
+                 "hundred dozen",
+                 "seed-1800"),
+                ("lane-p", "seed-151", "seed-151"),
+                ):
+            out = b.claim(lane, seed,
+                          f"struct-{lane}")
+            self.assertEqual(out["seed_family"],
+                             norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 150")
+        h.record("chaos", "falsified")
+        out = h.register("chaos",
+                         "margin > 151")
         self.assertEqual(out["version"], 2)
 
 

@@ -3765,6 +3765,32 @@ were prose there are now enforced in code.
   the tail, an attached sign after the
   tail, and an underscore/tab tail join
   stay distinct.
+  (09:44 Dec 21 hardening) An explicit-unit
+  fraction remainder after a scale/count
+  head folds too (`a hundred and a half
+  hundred` = 150, `a thousand and a half
+  thousand` = 1500, `a dozen and a half
+  hundred` = 62): the bare remainder stays
+  ambiguous (`a dozen and a half` is 12.5
+  or 18), a plain cardinal head keeps the
+  mixed-coefficient reading (`five and a
+  half hundred` is 550), and the unit forms
+  already folded alone (`a half hundred` is
+  50, `a dozen and a half dozen` is 18),
+  but the scale/count head folded piecewise
+  or worse (10050, 1206, 1000500, 12-and-50)
+  — a blocked member submitted under those
+  status keys, and a falsified falsifier
+  retuned as the respelling — now head +
+  fraction x explicit unit adds exactly,
+  signed through the head phrase, while a
+  comma list, an underscore/double-space
+  join, a plural/lookalike unit stem, an
+  article before the unit, a cardinal-
+  numerator fraction after a scale head, a
+  scale tail on the head, a count tail
+  after a scale unit, and a per-divisor
+  remainder stay distinct.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -3821,6 +3847,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 827 tests.
+`python3 -m unittest discover -s tests -v` — 833 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
