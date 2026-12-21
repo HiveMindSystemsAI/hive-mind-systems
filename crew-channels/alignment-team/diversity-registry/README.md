@@ -4031,6 +4031,28 @@ were prose there are now enforced in code.
   count tail, an again tail, a per-pair
   tail, and a per-divisor remainder stay
   distinct.
+  (15:44 Dec 21 hardening) The named 15:14
+  residual folds too, bounded to undecuple/
+  elevenfold only (`undecuple as much` = 11,
+  `elevenfold as many` = 11, `eleven-fold
+  as much` = 11), the same ratio `eleven
+  times as much` already claimed; it folded
+  piecewise or not at all before
+  (undecuple-as-much, elevenfold-as-much,
+  11-fold-as-much) — a blocked member
+  submitted under those status keys, and a
+  falsified falsifier retuned as the
+  respelling — now the exact ratio claims,
+  signed through the whole phrase, while a
+  bare undecuple/elevenfold, other `-fold`
+  as much, undecuple a dozen, undecuple/
+  elevenfold times as much, eleven time as
+  much, an article before undecuple, a
+  comma list, an underscore/double-space
+  join, a plural/lookalike stem, a scale/
+  count tail, an again tail, a per-pair
+  tail, and a per-divisor remainder stay
+  distinct.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
