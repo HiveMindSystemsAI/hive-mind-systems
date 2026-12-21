@@ -3848,14 +3848,36 @@ were prose there are now enforced in code.
   retuned as the respelling — now the exact
   ratio claims, signed through the whole
   phrase, while a bare double/twofold/one
-  time, triple/threefold/tenfold as much,
-  double a dozen, double/twofold times as
-  much, two/five time as much, an article
-  before double, a comma list, an
-  underscore/double-space join, a plural/
-  lookalike stem, a scale/count tail, an
-  again tail, a per-pair tail, and a
-  per-divisor remainder stay distinct.
+  time, tenfold as much, double a dozen,
+  double/twofold times as much, two/five
+  time as much, an article before double,
+  a comma list, an underscore/double-space
+  join, a plural/lookalike stem, a scale/
+  count tail, an again tail, a per-pair
+  tail, and a per-divisor remainder stay
+  distinct.
+  (11:44 Dec 21 hardening) The named 11:14
+  residual folds too, bounded to triple/
+  threefold only (`triple as much` = 3,
+  `threefold as many` = 3, `three-fold as
+  much` = 3), the same ratio `thrice` /
+  `three times as much` already claimed;
+  it folded piecewise or not at all before
+  (triple-as-much, threefold-as-much,
+  3-fold-as-much) — a blocked member
+  submitted under those status keys, and a
+  falsified falsifier retuned as the
+  respelling — now the exact ratio claims,
+  signed through the whole phrase, while a
+  bare triple/threefold, quadruple/
+  fourfold/other `-fold` as much, triple a
+  dozen, triple/threefold times as much,
+  three time as much, an article before
+  triple, a comma list, an underscore/
+  double-space join, a plural/lookalike
+  stem, a scale/count tail, an again tail,
+  a per-pair tail, and a per-divisor
+  remainder stay distinct.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -3912,6 +3934,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 851 tests.
+`python3 -m unittest discover -s tests -v` — 857 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

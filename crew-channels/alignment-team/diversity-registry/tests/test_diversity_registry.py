@@ -26331,8 +26331,8 @@ class TestDoubleTwofoldOneTime1114(
     # 10:44 base, blocked member submitted).
     # Now the exact ratio claims, signed
     # through the whole phrase; a bare
-    # double/twofold/one time, triple /
-    # threefold / tenfold as much, double a
+    # double/twofold/one time, tenfold as
+    # much, double a
     # dozen, double/twofold times as much,
     # two/five time as much, an article
     # before double, a comma list, an
@@ -26447,11 +26447,10 @@ class TestDoubleTwofoldOneTime1114(
                  "seed-twofold"),
                 ("lane-e", "seed-one time",
                  "seed-1-time"),
-                ("lane-f", "seed-triple as much",
-                 "seed-triple-as-much"),
-                ("lane-g",
-                 "seed-threefold as much",
-                 "seed-threefold-as-much"),
+                ("lane-f", "seed-triple",
+                 "seed-triple"),
+                ("lane-g", "seed-threefold",
+                 "seed-threefold"),
                 ("lane-h", "seed-double a dozen",
                  "seed-double-12"),
                 ("lane-i",
@@ -26493,6 +26492,192 @@ class TestDoubleTwofoldOneTime1114(
         h.record("chaos", "falsified")
         out = h.register("chaos",
                          "margin > 3")
+        self.assertEqual(out["version"], 2)
+
+
+class TestTripleThreefold1144(
+        unittest.TestCase):
+    # 11:44 Dec 21: the 11:14 named residual
+    # claims exactly, bounded to triple /
+    # threefold only -- triple as much / as
+    # many and threefold (three-fold) as
+    # much / as many are 3, the same
+    # standalone ratio thrice / three times
+    # as much already claimed. Before, they
+    # folded piecewise or not at all
+    # (triple-as-much, threefold-as-much,
+    # 3-fold-as-much; probe: all 42 gate
+    # trials accepted on the 11:14 base,
+    # blocked member submitted). Now the
+    # exact ratio claims, signed through the
+    # whole phrase; a bare triple/threefold,
+    # quadruple/fourfold/other -fold as
+    # much, triple a dozen, triple/threefold
+    # times as much, three time as much, an
+    # article before triple, a comma list,
+    # an underscore/double-space join, a
+    # plural/lookalike stem, a scale/count
+    # tail, an again tail, a per-pair tail,
+    # and a per-divisor remainder stay
+    # distinct. The 11:14 distinct
+    # assertions for triple/threefold as
+    # much were updated to the bare forms.
+    FORMS = (
+        ('triple as much', '3'),
+        ('triple as many', '3'),
+        ('threefold as much', '3'),
+        ('threefold as many', '3'),
+        ('three-fold as much', '3'),
+        ('three fold as much', '3'),
+        ('three-fold as many', '3'),
+        ('triple-as-much', '3'),
+        ('threefold-as-many', '3'),
+        ('three-fold-as-many', '3'),
+        ('triple as much eggs', '3 eggs'),
+        ('seed-triple as much', 'seed-3'),
+        ('seed-threefold as many', 'seed-3'),
+        ('minus triple as much', '-3'),
+        ('plus threefold as much', '3'),
+        ('minus three-fold as much', '-3'),
+        ('triple as much percent', '0.03'),
+        ('threefold as much percent', '0.03'),
+    )
+
+    def test_triple_threefold_folds(self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    f"struct-{plain}")
+            with self.assertRaises(
+                    ValueError, msg=spelling[:40]):
+                b.claim("lane-z", f"seed-{spelling}",
+                        f"struct-{spelling}")
+
+    def test_duplicate_basin_and_lane_refused(
+            self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-3", "struct-3")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-triple as much",
+                    "struct-triple as much")
+        b2 = BasinRegistry()
+        b2.claim("lane-3", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-threefold as many",
+                     "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(
+            self):
+        for member, key in (
+                ("prism-3", "prism-triple as much"),
+                ("prism-3",
+                 "prism-threefold as many"),
+                ("prism-3",
+                 "prism-three-fold as much")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 3",
+                 "margin > triple as much"),
+                ("margin > -3",
+                 "margin > minus triple as much"),
+                ("margin > 3",
+                 "margin > threefold as many"),
+                ("margin > -3",
+                 "margin > minus three-fold "
+                 "as much")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(
+            self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-3", "falsifier one")
+        h.record("box-3", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-triple as much",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-triple as much",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-3"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-3",
+                 "phoenix-threefold as many"])
+
+    def test_distinct_values_and_lookalikes(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-3", "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-2", "seed-2"),
+                ("lane-c", "seed-triple",
+                 "seed-triple"),
+                ("lane-d", "seed-threefold",
+                 "seed-threefold"),
+                ("lane-e",
+                 "seed-quadruple as much",
+                 "seed-quadruple-as-much"),
+                ("lane-f", "seed-fourfold as much",
+                 "seed-fourfold-as-much"),
+                ("lane-g", "seed-tenfold as much",
+                 "seed-tenfold-as-much"),
+                ("lane-h", "seed-triple a dozen",
+                 "seed-triple-12"),
+                ("lane-i",
+                 "seed-triple times as much",
+                 "seed-triple-times-as-much"),
+                ("lane-j", "seed-three time as much",
+                 "seed-3-time-as-much"),
+                ("lane-k", "seed-a triple as much",
+                 "seed-a-3"),
+                ("lane-l", "seed-triple_as_much",
+                 "seed-triple-as-much"),
+                ("lane-m", "seed-triple  as  much",
+                 "seed-triple-as-much"),
+                ("lane-n", "seed-triple, as much",
+                 "seed-triple-as-much"),
+                ("lane-o", "seed-triples as much",
+                 "seed-triples-as-much"),
+                ("lane-p",
+                 "seed-threefolds as much",
+                 "seed-threefolds-as-much"),
+                ("lane-q",
+                 "seed-triple as much dozen",
+                 "seed-triple-as-much-12"),
+                ("lane-r",
+                 "seed-triple as much again",
+                 "seed-triple-as-much-again"),
+                ("lane-s",
+                 "seed-720 per triple as much",
+                 "seed-720-per-3"),
+                ("lane-t",
+                 "seed-triple as much per pair",
+                 "seed-3-per-2"),
+                ("lane-u",
+                 "seed-a dozen and a half",
+                 "seed-12-and-0-5"),
+                ):
+            out = b.claim(lane, seed,
+                          f"struct-{lane}")
+            self.assertEqual(out["seed_family"],
+                             norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 3")
+        h.record("chaos", "falsified")
+        out = h.register("chaos",
+                         "margin > 2")
         self.assertEqual(out["version"], 2)
 
 
