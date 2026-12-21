@@ -8831,6 +8831,32 @@ def _fold_number_words(text):
         # a scale/count tail, an again tail, a
         # per-pair tail, and a per-divisor
         # remainder stay distinct, as before.
+        # 13:44 Dec 21: the named 13:14 residual
+        # next to it claims too, bounded to
+        # septuple/sevenfold only -- septuple
+        # as much / as many and sevenfold
+        # (seven-fold) as much / as many are 7,
+        # the same ratio seven times as much
+        # already claimed. They folded
+        # piecewise or not at all before
+        # (septuple-as-much, sevenfold-as-much,
+        # 7-fold-as-much; probe: all 42 gate
+        # trials accepted on the 13:14 base,
+        # blocked member submitted). Signed
+        # through the whole phrase, single
+        # space/hyphen joins only: a bare
+        # septuple/sevenfold, other -fold as
+        # much, septuple a dozen, septuple/
+        # sevenfold times as much, seven time
+        # as much, an article before septuple
+        # (a/the septuple as much), a comma
+        # list, an underscore/double-space
+        # join, a plural/lookalike stem
+        # (septuples, sevenfolds, muchs,
+        # muchly), a scale/count tail, an again
+        # tail, a per-pair tail, and a per-
+        # divisor remainder stay distinct, as
+        # before.
         def exact_join(a, b):
             for t in range(a, b - 1):
                 gap = text[tokens[t][2]:
@@ -8929,6 +8955,18 @@ def _fold_number_words(text):
                 == "fold" and word(j + 2) == "as" \
                 and word(j + 3) in ("much", "many"):
             return claim(6, j + 4)
+        # 13:44: septuple / sevenfold as much /
+        # as many is 7 (seven-fold joins as
+        # seven + fold). Bounded: other -fold
+        # stay distinct.
+        if word(j) in ("septuple", "sevenfold") \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(7, j + 3)
+        if word(j) == "seven" and word(j + 1) \
+                == "fold" and word(j + 2) == "as" \
+                and word(j + 3) in ("much", "many"):
+            return claim(7, j + 4)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The

@@ -3943,6 +3943,28 @@ were prose there are now enforced in code.
   count tail, an again tail, a per-pair
   tail, and a per-divisor remainder stay
   distinct.
+  (13:44 Dec 21 hardening) The named 13:14
+  residual folds too, bounded to septuple/
+  sevenfold only (`septuple as much` = 7,
+  `sevenfold as many` = 7, `seven-fold as
+  much` = 7), the same ratio `seven times
+  as much` already claimed; it folded
+  piecewise or not at all before
+  (septuple-as-much, sevenfold-as-much,
+  7-fold-as-much) — a blocked member
+  submitted under those status keys, and a
+  falsified falsifier retuned as the
+  respelling — now the exact ratio claims,
+  signed through the whole phrase, while a
+  bare septuple/sevenfold, other `-fold`
+  as much, septuple a dozen, septuple/
+  sevenfold times as much, seven time as
+  much, an article before septuple, a
+  comma list, an underscore/double-space
+  join, a plural/lookalike stem, a scale/
+  count tail, an again tail, a per-pair
+  tail, and a per-divisor remainder stay
+  distinct.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -3999,6 +4021,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 875 tests.
+`python3 -m unittest discover -s tests -v` — 881 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
