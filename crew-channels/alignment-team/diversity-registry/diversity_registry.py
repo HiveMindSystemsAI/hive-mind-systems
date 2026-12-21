@@ -6142,12 +6142,15 @@ def _scale_numerator_skeleton(match):
 # per one dozen/three dozen thousand dozen;
 # see spelled_denominator in
 # _fold_number_words).
+# 04:44 Dec 21: the plain phrase / plain
+# fraction with a count tail after a scale
+# tail claims too (three dozen thousand
+# dozen, 432000/three dozen thousand dozen;
+# see count_phrase_at and the plain phrase
+# claim in _fold_number_words).
 # Residual: a percent/fraction/
-# scientific numerator, the plain phrase /
-# plain fraction with a count tail after a
-# scale tail (three dozen thousand dozen,
-# 500/three dozen thousand dozen), and a
-# composing count-unit divisor percent tail
+# scientific numerator and a composing
+# count-unit divisor percent tail
 # (480 per dozen dozen%). A plural/lookalike
 # stem
 # (thousands, thousandx), a denominator word
@@ -7586,6 +7589,47 @@ def _fold_number_words(text):
             return None
         return value, m, tokens[m - 1][2]
 
+    def scale_count_chain(k):
+        # 04:44 Dec 21: (multiplier, next) for an
+        # exact-joined chain at k starting with a
+        # scale word and carrying a count unit
+        # after a scale (thousand dozen, hundred
+        # gross, thousand score dozen, thousand
+        # dozen thousand), alternating freely
+        # after that; single space or hyphen joins
+        # only. A scale with no count after it
+        # (thousand alone) is not claimed here --
+        # digit scale already folds it, and the
+        # guards that refuse a scale tail keep
+        # their reading. An underscore / double-
+        # space / tab join or a plural stem breaks
+        # the chain, as in the spelled denominator
+        # at 04:14.
+        if k >= len(tokens) or not (
+                word(k) == "hundred"
+                or word(k) in _NUMBER_SCALES):
+            return None
+        multiplier, m, counted = 1, k, False
+        while m < len(tokens) and text[
+                tokens[m - 1][2]:tokens[m][1]] \
+                in (" ", "-"):
+            if word(m) == "hundred" or word(m) \
+                    in _NUMBER_SCALES:
+                multiplier *= 100 if word(m) \
+                    == "hundred" else \
+                    _NUMBER_SCALES[word(m)]
+                m += 1
+            elif count_unit(m) is not None:
+                unit = count_unit(m)
+                multiplier *= unit[0]
+                m = unit[1]
+                counted = True
+            else:
+                break
+        if not counted:
+            return None
+        return multiplier, m
+
     def count_phrase_at(i):
         # Count units compose (05:44): a phrase followed
         # directly by another unit multiplies -- dozen
@@ -7605,6 +7649,47 @@ def _fold_number_words(text):
             if unit is None or not joined(i, unit[1]):
                 break
             value, k = value * unit[0], unit[1]
+        # 04:44 Dec 21: a count tail after a
+        # scale tail claims in the plain phrase
+        # too (three dozen thousand dozen is
+        # 432000, dozen thousand dozen is 144000,
+        # three and a half dozen thousand dozen
+        # is 504000), as the phrase without the
+        # count tail already folds (three dozen
+        # thousand is 36000), the digit chain
+        # already folds (36 thousand dozen is
+        # 432000), a fraction phrase with the
+        # whole chain already folds plain (a
+        # half thousand dozen is 6000), and the
+        # spelled denominator claimed the chain
+        # at 04:14 -- but the plain count phrase
+        # refused a count word after the scale
+        # tail, so it stayed piecewise
+        # (36000-12, never 432000; 12000-12;
+        # 42000-12), and the plain fraction
+        # denominator likewise (432000/three
+        # dozen thousand dozen to 12-12, never
+        # 1; 500/three dozen thousand dozen to
+        # 0.013888...-12; one dozen/three dozen
+        # thousand dozen to 0.000333...-12;
+        # 1 1/three dozen thousand dozen to
+        # 1.0000277...-12; probe: all 42 gate
+        # trials accepted, blocked member
+        # submitted). The chain alternates scale
+        # and count multipliers exactly (single
+        # space or hyphen join; dozen / gross /
+        # score / pair / century / myriad /
+        # baker's dozen / great / small gross
+        # included), and a trailing remainder
+        # then adds as after any count phrase.
+        # A zero coefficient, an underscore /
+        # double-space / tab join, and a plural
+        # stem still refuse.
+        if value:
+            chain = scale_count_chain(k)
+            if chain is not None and joined(
+                    i, chain[1]):
+                value, k = value * chain[0], chain[1]
         remainder = count_remainder(k)
         if remainder is not None and joined(i, k + 1):
             return (value + remainder[0], remainder[1],
@@ -11115,6 +11200,33 @@ def _fold_number_words(text):
             i += 1
             continue
         value, k = parsed[0], parsed[1]
+        # 04:44 Dec 21: the same chain after a
+        # plain cardinal / fraction / ordinal
+        # phrase (three thousand thousand dozen
+        # is 36000000, thousand thousand dozen
+        # is 12000000, hundred hundred dozen is
+        # 120000, three hundred hundred dozen
+        # is 360000), which stayed piecewise
+        # (3000000-12, 1000000-12, 10000-12,
+        # 30000-12) while the phrase without the
+        # count tail already folded (three
+        # thousand thousand is 3000000) and a
+        # cardinal coefficient with a count tail
+        # already folded (three thousand dozen
+        # is 36000). A remainder before the
+        # scale (three thousand five hundred
+        # thousand dozen -- a scale word inside
+        # the phrase with a group after it)
+        # still refuses, as in the spelled
+        # denominator, and a zero value claims
+        # nothing.
+        if value and len(parsed) == 2 and not any(
+                word(m) in _NUMBER_SCALES
+                for m in range(j, k - 1)):
+            chain = scale_count_chain(k)
+            if chain is not None and joined(
+                    j, chain[1]):
+                value, k = value * chain[0], chain[1]
         # A count phrase carries its own end offset
         # (08:44: a digit remainder ends past its
         # digits, not past a word token).

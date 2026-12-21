@@ -22289,9 +22289,11 @@ class TestCountTailAfterScaleTail0414(
         # underscore / double-space / tab join, a
         # remainder before the scale, a bare per
         # with no numerator, a scientific /
-        # percent-word divisor, and the plain
-        # phrase / plain fraction with the chain
-        # stay distinct; a composing count-unit
+        # percent-word divisor stay distinct;
+        # the plain phrase / plain fraction with
+        # the chain folded since 04:44 (rows
+        # below assert the folded value); a
+        # composing count-unit
         # divisor percent tail and a percent
         # numerator keep their existing fold /
         # piecewise norm (residuals).
@@ -22309,36 +22311,37 @@ class TestCountTailAfterScaleTail0414(
                 ("lane-d",
                  "seed-500 per 0/three dozen "
                  "thousand dozen",
-                 "seed-500-per-0-12"),
+                 # 04:44: the plain chain folds, so
+                 # the zero divisor over it is 0.
+                 "seed-500-per-0"),
                 ("lane-e",
                  "seed-500 per 1000/third thousand "
                  "dozen",
-                 "seed-500-per-0-3333333333333333-12"),
+                 "seed-500-per-0-027777777777777776"),
                 ("lane-f",
                  "seed-500 per 1000/three dozen "
                  "thousand dozen/2",
-                 "seed-500-per-0-027777777777777776-6"),
+                 "seed-500-per-1000-432000-2"),
                 ("lane-g",
                  "seed-500 per 1000/three dozen "
                  "thousand dozen%%",
-                 "seed-500-per-0-027777777777777776-12"),
+                 "seed-500-per-0-0023148148148148147"),
                 ("lane-h",
                  "seed-500 per 1000/three dozen "
                  "thousand dozen% thousand",
-                 "seed-500-per-0-027777777777777776-"
-                 "0-12-1000"),
+                 "seed-500-per-0-000023148148148148147-1000"),
                 ("lane-i",
                  "seed-500 per 1000/--three dozen "
                  "thousand dozen",
-                 "seed-500-per-1000-36000-12"),
+                 "seed-500-per-1000-432000"),
                 ("lane-j",
                  "seed-500 per 1000/\u2013three dozen "
                  "thousand dozen",
-                 "seed-500-per-1000-36000-12"),
+                 "seed-500-per-1000-432000"),
                 ("lane-k",
                  "seed-500 per 1000/minus minus three "
                  "dozen thousand dozen",
-                 "seed-500-per-1000-minus-36000-12"),
+                 "seed-500-per-1000-minus-432000"),
                 ("lane-l",
                  "seed-500 per 1000/three dozen "
                  "thousand dozens",
@@ -22368,19 +22371,19 @@ class TestCountTailAfterScaleTail0414(
                 ("lane-r",
                  "seed-eggs per 1000/three dozen "
                  "thousand dozen",
-                 "seed-eggs-per-0-027777777777777776-12"),
+                 "seed-eggs-per-0-0023148148148148147"),
                 ("lane-s",
                  "seed-per 1000/three dozen thousand "
                  "dozen",
-                 "seed-per-0-027777777777777776-12"),
+                 "seed-per-0-0023148148148148147"),
                 ("lane-t",
                  "seed-500 per 5e2/three dozen "
                  "thousand dozen",
-                 "seed-500-per-0-013888888888888888-12"),
+                 "seed-500-per-0-0011574074074074073"),
                 ("lane-u",
                  "seed-500 per 1000 percent/three "
                  "dozen thousand dozen",
-                 "seed-500-per-10-36000-12"),
+                 "seed-500-per-10-432000"),
                 ("lane-v",
                  "seed-480 per dozen dozen%",
                  "seed-4-8"),
@@ -22389,10 +22392,10 @@ class TestCountTailAfterScaleTail0414(
                  "seed-5-per-1000"),
                 ("lane-x",
                  "seed-three dozen thousand dozen",
-                 "seed-36000-12"),
+                 "seed-432000"),
                 ("lane-y",
                  "seed-500/three dozen thousand dozen",
-                 "seed-0-013888888888888888-12"),
+                 "seed-0-0011574074074074073"),
                 ):
             out = b.claim(lane, seed,
                           f"struct-{lane}")
@@ -22404,6 +22407,321 @@ class TestCountTailAfterScaleTail0414(
         h.record("chaos", "falsified")
         out = h.register("chaos",
                          "margin > 216001")
+        self.assertEqual(out["version"], 2)
+
+
+class TestPlainCountTailAfterScaleTail0444(
+        unittest.TestCase):
+    # 04:44 Dec 21: the plain phrase and plain
+    # fraction with a count tail after a scale
+    # tail -- the phrase without the count tail
+    # already folds (three dozen thousand is
+    # 36000, three thousand thousand is
+    # 3000000), a fraction phrase with the
+    # whole chain already folds plain (a half
+    # thousand dozen is 6000, three quarters
+    # thousand dozen dozen is 108000), the
+    # digit chain already folds (36 thousand
+    # dozen is 432000), and the spelled
+    # denominator claimed the chain at 04:14
+    # (per 1000/three dozen thousand dozen is
+    # 216000), but the plain count/cardinal
+    # phrase refused a count word after the
+    # scale tail, so it stayed piecewise:
+    # three dozen thousand dozen folded to
+    # 36000-12, never 432000, minus three
+    # dozen thousand dozen likewise, three
+    # thousand thousand dozen to 3000000-12,
+    # dozen thousand dozen to 12000-12, and
+    # the plain fraction 432000/three dozen
+    # thousand dozen to 12-12, never 1,
+    # 500/three dozen thousand dozen to
+    # 0.013888...-12, one dozen/three dozen
+    # thousand dozen to 0.000333...-12, and
+    # 1 1/three dozen thousand dozen to
+    # 1.0000277...-12 (probe: all 42 gate
+    # trials accepted, blocked member
+    # submitted). Now the composing chain
+    # alternates scale and count multipliers
+    # exactly (single space or hyphen join),
+    # percent-sign / rate tails included; a
+    # trailing remainder then adds. Norm drops
+    # sign as elsewhere; the falsifier
+    # fingerprint carries it. The older rows
+    # that encoded the piecewise norm now
+    # assert the folded value.
+
+    FORMS = (
+        ("three dozen thousand dozen", "432000"),
+        ("minus three dozen thousand dozen",
+         "-432000"),
+        ("negative three dozen thousand dozen",
+         "-432000"),
+        ("-three dozen thousand dozen", "-432000"),
+        ("+three dozen thousand dozen", "432000"),
+        ("plus three dozen thousand dozen",
+         "432000"),
+        ("three thousand thousand dozen",
+         "36000000"),
+        ("dozen thousand dozen", "144000"),
+        ("a dozen thousand dozen", "144000"),
+        ("thousand thousand dozen", "12000000"),
+        ("hundred hundred dozen", "120000"),
+        ("three hundred hundred dozen", "360000"),
+        ("three dozen hundred dozen", "43200"),
+        ("three dozen thousand gross", "5184000"),
+        ("three dozen thousand dozen dozen",
+         "5184000"),
+        ("three dozen thousand score", "720000"),
+        ("three dozen thousand pair", "72000"),
+        ("three dozen thousand century",
+         "3600000"),
+        ("three dozen thousand myriad",
+         "360000000"),
+        ("three dozen thousand baker's dozen",
+         "468000"),
+        ("three dozen thousand great gross",
+         "62208000"),
+        ("three dozen thousand small gross",
+         "5184000"),
+        ("three and a half dozen thousand dozen",
+         "504000"),
+        ("three dozen thousand dozen thousand",
+         "432000000"),
+        ("three dozen thousand score dozen",
+         "8640000"),
+        ("three-dozen thousand dozen", "432000"),
+        ("three dozen thousand-dozen", "432000"),
+        ("three dozen-thousand-dozen", "432000"),
+        ("three dozen thousand dozen eggs",
+         "432000 eggs"),
+        ("three dozen thousand dozen%", "4320"),
+        ("minus three dozen thousand dozen%",
+         "-4320"),
+        ("three dozen thousand dozen percent",
+         "4320"),
+        ("three dozen thousand dozen permille",
+         "432"),
+        ("three dozen thousand dozen per pair",
+         "216000"),
+        ("three dozen thousand dozen per "
+         "thousand", "432"),
+        ("three dozen thousand dozen and one",
+         "432001"),
+        ("four score and three dozen thousand "
+         "dozen", "432080"),
+        ("432000/three dozen thousand dozen", "1"),
+        ("432000/minus three dozen thousand "
+         "dozen", "-1"),
+        ("432000/-three dozen thousand dozen",
+         "-1"),
+        ("432000/three thousand thousand dozen",
+         "0.012"),
+        ("500/three dozen thousand dozen",
+         "0.0011574074074074073"),
+        ("432000 / three dozen thousand dozen",
+         "1"),
+        ("one dozen/three dozen thousand dozen",
+         "12/432000"),
+        ("dozen/three dozen thousand dozen",
+         "12/432000"),
+        ("1 1/three dozen thousand dozen",
+         "1.0000023148148147"),
+        ("432000\u2044three dozen thousand "
+         "dozen", "1"),
+        ("432000\u00f7three dozen thousand "
+         "dozen", "1"),
+        ("432000/three dozen thousand dozen%",
+         "0.01"),
+        ("432000/three dozen thousand dozen "
+         "percent", "0.01"),
+        ("three dozen thousand dozen/2",
+         "216000"),
+    )
+
+    def test_plain_count_tail_folds(self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    f"struct-{plain}")
+            with self.assertRaises(
+                    ValueError, msg=spelling[:40]):
+                b.claim("lane-z", f"seed-{spelling}",
+                        f"struct-{spelling}")
+
+    def test_duplicate_basin_and_lane_refused(
+            self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-432000",
+                "struct-432000")
+        with self.assertRaises(ValueError):
+            b.claim(
+                "lane-c",
+                "seed-three dozen thousand dozen",
+                "struct-three dozen thousand dozen")
+        b2 = BasinRegistry()
+        b2.claim("lane-36000000", "seed-1",
+                 "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim(
+                "lane-three thousand thousand dozen",
+                "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(
+            self):
+        for member, key in (
+                ("prism-432000",
+                 "prism-three dozen thousand dozen"),
+                ("prism-432000",
+                 "prism-minus three dozen thousand "
+                 "dozen"),
+                ("prism-36000000",
+                 "prism-three thousand thousand "
+                 "dozen"),
+                ("prism-1",
+                 "prism-432000/three dozen thousand "
+                 "dozen"),
+                ("prism-5184000",
+                 "prism-three dozen thousand gross")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 432000",
+                 "margin > three dozen thousand "
+                 "dozen"),
+                ("margin > -432000",
+                 "margin > minus three dozen "
+                 "thousand dozen"),
+                ("margin > 36000000",
+                 "margin > three thousand thousand "
+                 "dozen"),
+                ("margin > -1",
+                 "margin > 432000/minus three dozen "
+                 "thousand dozen"),
+                ("margin > 1",
+                 "margin > 432000/three dozen "
+                 "thousand dozen")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(
+            self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-432000", "falsifier one")
+        h.record("box-432000", "tie")
+        with self.assertRaises(ValueError):
+            h.register(
+                "box-three dozen thousand dozen",
+                "falsifier one")
+        self.assertEqual(
+            h.record(
+                "box-three dozen thousand dozen",
+                "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-432000"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-36000000",
+                 "phoenix-three thousand thousand "
+                 "dozen"])
+
+    def test_distinct_values_and_lookalikes(self):
+        # Distinct values, a zero coefficient or
+        # denominator, a bare ordinal phrase
+        # (third thousand dozen is 36000, never
+        # the chain value), a modulo lookalike,
+        # a double sign word, a plural stem, an
+        # underscore / double-space / tab join, a
+        # remainder before the scale, a per
+        # divisor with the plain chain, a spelled
+        # numerator over the chain, a composing
+        # count-unit divisor percent tail, and a
+        # percent numerator stay distinct /
+        # keep their existing fold (residuals).
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-432000",
+                "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-432001",
+                 "seed-432001"),
+                ("lane-c",
+                 "seed-zero dozen thousand dozen",
+                 "seed-0-12"),
+                ("lane-d",
+                 "seed-432000/zero dozen thousand "
+                 "dozen",
+                 "seed-432000-0-12"),
+                ("lane-e",
+                 "seed-third thousand dozen",
+                 "seed-36000"),
+                ("lane-f",
+                 "seed-three dozen thousand "
+                 "dozen%%",
+                 "seed-432000"),
+                ("lane-g",
+                 "seed-three dozen thousand "
+                 "dozen% thousand",
+                 "seed-4320-1000"),
+                ("lane-h",
+                 "seed-minus minus three dozen "
+                 "thousand dozen",
+                 "seed-minus-432000"),
+                ("lane-i",
+                 "seed-three dozen thousand dozens",
+                 "seed-36000-dozens"),
+                ("lane-j",
+                 "seed-three dozen thousand_dozen",
+                 "seed-36000-12"),
+                ("lane-k",
+                 "seed-three dozen thousand  dozen",
+                 "seed-36000-12"),
+                ("lane-l",
+                 "seed-three dozen thousand\tdozen",
+                 "seed-36000-12"),
+                ("lane-m",
+                 "seed-three thousand five hundred "
+                 "thousand dozen",
+                 "seed-3000-6000000"),
+                ("lane-n",
+                 "seed-three dozen and 1 thousand "
+                 "dozen",
+                 "seed-36-and-12000"),
+                ("lane-o",
+                 "seed-480 per three dozen "
+                 "thousand dozen",
+                 "seed-13-333333333333334-"
+                 "thousand-12"),
+                ("lane-p",
+                 "seed-four hundred thirty-two "
+                 "thousand/three dozen thousand "
+                 "dozen",
+                 "seed-432003-144000"),
+                ("lane-q",
+                 "seed-480 per dozen dozen%",
+                 "seed-4-8"),
+                ("lane-r",
+                 "seed-500% per 1000",
+                 "seed-5-per-1000"),
+                ):
+            out = b.claim(lane, seed,
+                          f"struct-{lane}")
+            self.assertEqual(out["seed_family"],
+                             norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 432000")
+        h.record("chaos", "falsified")
+        out = h.register("chaos",
+                         "margin > 432001")
         self.assertEqual(out["version"], 2)
 
 

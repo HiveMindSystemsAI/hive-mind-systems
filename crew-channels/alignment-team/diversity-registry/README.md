@@ -3384,6 +3384,58 @@ were prose there are now enforced in code.
   count-unit divisor percent tail, and a
   percent/fraction/scientific numerator
   stay distinct — residuals.
+  (04:44 Dec 21 hardening) the plain phrase
+  and plain fraction with a count tail after
+  a scale tail canonicalize: the phrase
+  without the count tail already folds
+  (`three dozen thousand` = 36000, `three
+  thousand thousand` = 3000000), a fraction
+  phrase with the whole chain already folds
+  plain (`a half thousand dozen` = 6000,
+  `three quarters thousand dozen dozen` =
+  108000), the digit chain already folds
+  (`36 thousand dozen` = 432000), and the
+  spelled denominator claimed the chain at
+  04:14 (`per 1000/three dozen thousand
+  dozen` = 216000), but the plain
+  count/cardinal phrase refused a count
+  word after the scale tail, so it stayed
+  piecewise — before, `three dozen thousand
+  dozen` folded to 36000-12, never 432000,
+  `minus three dozen thousand dozen`
+  likewise, `three thousand thousand dozen`
+  to 3000000-12, `dozen thousand dozen` to
+  12000-12, and the plain fraction
+  `432000/three dozen thousand dozen` to
+  12-12, never 1, `500/three dozen thousand
+  dozen` to 0.013888...-12, `one dozen/three
+  dozen thousand dozen` to 0.000333...-12,
+  and `1 1/three dozen thousand dozen` to
+  1.0000277...-12 — a blocked member
+  submitted under those status keys, and a
+  falsified falsifier retuned as the
+  respelling — now the composing chain
+  alternates scale and count multipliers
+  exactly (single space or hyphen join;
+  dozen / gross / score / pair / century /
+  myriad / baker's dozen / great / small
+  gross included), percent-sign / rate tails
+  included, and a trailing remainder adds,
+  while a zero coefficient or denominator, a
+  double sign word, a bare ordinal phrase
+  (`third thousand dozen` = 36000), a modulo
+  lookalike, an underscore / double-space /
+  tab join, a remainder before the scale
+  (`three thousand five hundred thousand
+  dozen`, `three dozen and 1 thousand
+  dozen`), and a plural stem (`three dozen
+  thousand dozens`) stay distinct; a per
+  divisor with the plain chain (`480 per
+  three dozen thousand dozen`), a spelled
+  numerator over the chain, a composing
+  count-unit divisor percent tail, and a
+  percent/fraction/scientific numerator
+  stay distinct — residuals.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
