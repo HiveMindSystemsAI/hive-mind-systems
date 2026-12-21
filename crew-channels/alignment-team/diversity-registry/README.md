@@ -3233,6 +3233,50 @@ were prose there are now enforced in code.
   stay distinct; a composing count-unit
   divisor percent tail stays distinct —
   residual.
+  (03:14 Dec 21 hardening) a scale tail after
+  a count / fraction spelled denominator
+  canonicalizes: the plain phrase already
+  folds (`three dozen thousand` = 36000, `a
+  half thousand` = 500), the plain fraction
+  folds (`500/three dozen thousand`), and the
+  phrase without the tail already folds (`per
+  1000/three dozen` = 18, `per 1000/a half` =
+  0.25), but the spelled-denominator claim
+  refused a scale word after the phrase, so a
+  spelled / digit / mixed / count-phrase
+  divisor stayed piecewise — before, `five
+  hundred per one thousand/three dozen
+  thousand` folded to 500-per-1003-12000,
+  never 18000, `500 per 1000/three dozen
+  thousand` to 500-per-0.027777..., `/a half
+  thousand` to 500-per-2, `/minus three dozen
+  thousand` likewise with the sign lost, `per
+  one dozen/three dozen thousand` to
+  41.666...-36000, and `480 per 1 1/three
+  dozen thousand` to 480-per-1.0000277... — a
+  blocked member submitted under those status
+  keys, and a falsified falsifier retuned as
+  the respelling — now a composing scale
+  chain after the count/fraction phrase
+  multiplies exactly (single space or hyphen
+  join, as the plain phrase claims it),
+  percent-sign / rate tails included; a
+  signed divisor times a signed denominator
+  is positive, while a zero divisor or
+  denominator, a double sign or en-dash
+  lookalike, a bare ordinal denominator
+  (`/third thousand`), a second scale after a
+  cardinal phrase (`/three thousand
+  thousand`), a count tail after the scale
+  (`/three dozen thousand dozen`), an
+  underscore / double-space / tab join, a
+  fraction or digit remainder before the
+  tail, a slash chain or modulo lookalike
+  after the tail, a scientific / percent-word
+  divisor, and a bare per with no numerator
+  stay distinct; a composing count-unit
+  divisor percent tail stays distinct —
+  residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -3289,6 +3333,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 749 tests.
+`python3 -m unittest discover -s tests -v` — 755 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
