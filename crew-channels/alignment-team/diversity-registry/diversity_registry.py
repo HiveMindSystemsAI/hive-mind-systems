@@ -6227,6 +6227,44 @@ def _scale_numerator_skeleton(match):
 # plural stem, and no numerator stay
 # distinct, as the plain spelling leaves
 # them.
+# 07:44 Dec 21: a spelled point/fraction
+# numerator claims too -- the plain
+# numerator already divided (5.5 per
+# thousand dozen/2, 0.5 per thousand
+# dozen/2) and the spelled numerator
+# already folds alone (five point five is
+# 5.5, one half is 0.5, five and a half is
+# 5.5, two thirds is 2/3) and over a
+# coefficient-headed or single-unit divisor
+# (per one thousand dozen, per dozen/2,
+# per two thousand dozen/2), but the claim
+# took only a spelled cardinal, so a bare
+# chain headed by thousand/million claimed
+# piecewise instead (five point five per
+# thousand dozen/2 folded to 0.066-2, one
+# half per thousand dozen/2 to 0.006-2,
+# five and a half to 0.066-2, two thirds
+# to 0.004, twenty-one hundredths to
+# 0.00252-2, percent-word and
+# signed/percent/rate tails likewise;
+# probe: all 42 gate trials accepted,
+# blocked member submitted). Now the left
+# operand may also be a spelled
+# point-decimal (digit words, oh for zero
+# in the point phrase, an optional scale
+# tail), a spelled fraction (bare
+# half/quarter, a/an plus a denominator,
+# a cardinal numerator plus a denominator
+# word, compound denominators included,
+# an optional scale tail), or a mixed
+# cardinal-and-fraction phrase, claimed
+# as the same exact quotient. A point
+# tail with a tens word (five point
+# fifty), a bare point head (point five),
+# a second point/fraction tail, a double
+# sign, a double-space join, a plural
+# stem, and no numerator stay distinct,
+# as the plain spelling leaves them.
 # Residual: a composing count-unit divisor
 # percent tail (480 per dozen dozen%). A
 # plural/lookalike
@@ -6286,6 +6324,65 @@ _SPELLED_CARDINAL = (
     r"(?:[ \-](?:and[ \-])?"
     + _SPELLED_U1000_REM + r")?"
     r"|" + _SPELLED_U1000 + r"|zero)")
+# 07:44 Dec 21: spelled point/fraction
+# numerator grammar (see above). Digit
+# words only after point (oh is zero in
+# the point phrase, as standalone); the
+# denominator words mirror
+# _FRACTION_DENOMINATORS plus compound
+# tens-plus-unit denominators
+# (twenty-first = 21).
+_SPELLED_DIGIT = (
+    r"(?:zero|oh|one|two|three|four|five"
+    r"|six|seven|eight|nine)")
+_SPELLED_DENOM = (
+    r"(?:(?:twenty|thirty|forty|fifty|sixty"
+    r"|seventy|eighty|ninety)[ \-]"
+    r"(?:first|second|third|fourth|fifth"
+    r"|sixth|seventh|eighth|ninth)s?"
+    r"|half|halves|(?:third|quarter|fourth"
+    r"|fifth|sixth|seventh|eighth|ninth"
+    r"|tenth|eleventh|twelfth|thirteenth"
+    r"|fourteenth|fifteenth|sixteenth"
+    r"|seventeenth|eighteenth|nineteenth"
+    r"|twentieth|thirtieth|fortieth"
+    r"|fiftieth|sixtieth|seventieth"
+    r"|eightieth|ninetieth|hundredth"
+    r"|thousandth|millionth|billionth"
+    r"|trillionth|quadrillionth)s?)")
+_SPELLED_NUM_SCALE = (
+    r"(?:hundred|thousand|million|billion"
+    r"|trillion|quadrillion)")
+_SPELLED_LEFT = (
+    r"(?:(?P<u_sp_card>" + _SPELLED_CARDINAL
+    + r")(?:[ \-]point[ \-]"
+      r"(?P<u_sp_digits>" + _SPELLED_DIGIT
+      + r"(?:[ \-]" + _SPELLED_DIGIT + r")*)"
+      r"(?:[ \-](?P<u_sp_pt_scale>"
+      + _SPELLED_NUM_SCALE + r"))?"
+      r"|[ \-](?P<u_sp_den>" + _SPELLED_DENOM
+      + r")(?:[ \-](?P<u_sp_den_scale>"
+      + _SPELLED_NUM_SCALE + r"))?"
+      r"|[ \-]and[ \-](?:(?P<u_sp_mx_num>"
+      + _SPELLED_CARDINAL + r")[ \-]"
+      r"(?P<u_sp_mx_den>" + _SPELLED_DENOM + r")"
+      r"|(?:a|an)[ \-](?P<u_sp_mx_den2>"
+      + _SPELLED_DENOM + r")"
+      r"|(?P<u_sp_mx_bare>half|quarter))"
+      r"(?:[ \-](?P<u_sp_mx_scale>"
+      + _SPELLED_NUM_SCALE + r"))?)?"
+    r"|oh[ \-]point[ \-]"
+      r"(?P<u_sp_oh_digits>" + _SPELLED_DIGIT
+      + r"(?:[ \-]" + _SPELLED_DIGIT + r")*)"
+      r"(?:[ \-](?P<u_sp_oh_scale>"
+      + _SPELLED_NUM_SCALE + r"))?"
+    r"|(?:a|an)[ \-](?P<u_sp_a_den>"
+      + _SPELLED_DENOM + r")"
+      r"(?:[ \-](?P<u_sp_a_scale>"
+      + _SPELLED_NUM_SCALE + r"))?"
+    r"|(?P<u_sp_bare>half|quarter)"
+      r"(?:[ \-](?P<u_sp_bare_scale>"
+      + _SPELLED_NUM_SCALE + r"))?)")
 _PER_FRACTION_UNIT = re.compile(
     r"(?<![0-9./\u2044\u2215\u00f7])(?<!\d[,_'])"
     # 06:44 Dec 21: the left operand may be a
@@ -6319,10 +6416,12 @@ _PER_FRACTION_UNIT = re.compile(
       r"(?:(?:st|nd|rd|th)(?:s|ly)?)?"
     # 07:14 Dec 21: or a spelled cardinal
     # numerator (see above), sign word and
-    # percent tail included.
+    # percent tail included; 07:44: a
+    # spelled point/fraction/mixed
+    # numerator too.
     r"|(?:(?P<u_left_sign>minus|negative|plus)"
       r"(?:[ ]+|-))?"
-      r"(?P<u_left_spelled>" + _SPELLED_CARDINAL
+      r"(?P<u_left_spelled>" + _SPELLED_LEFT
       + r")"
       r"(?P<u_spelled_pct>[ ]*[%\u066a\u2030\u2031]"
       r"(?![0-9%\u066a\u2030\u2031])"
@@ -6420,7 +6519,19 @@ def _per_fraction_unit_skeleton(match):
                 # A point-decimal tail is part of
                 # the larger spelled number (five
                 # point five), never a numerator.
-                "point"):
+                # 07:44: a denominator tail is
+                # likewise part of the larger
+                # fraction (one half half), never
+                # a second numerator.
+                "point", "half", "halves",
+                "quarter", "quarters", "third",
+                "thirds", "fourth", "fourths",
+                "fifth", "fifths", "sixth",
+                "sixths", "seventh", "sevenths",
+                "eighth", "eighths", "ninth",
+                "ninths", "tenth", "tenths",
+                "hundredth", "hundredths",
+                "thousandth", "thousandths"):
             return match.group(0)
     if _PER_FRACTION_TAIL_ITEM.match(
             match.string, match.end()):
@@ -6493,34 +6604,127 @@ def _per_fraction_unit_skeleton(match):
         # must descend (a scale chain refuses
         # and stays piecewise). The sign word
         # combines with the divisor sign below.
-        total, current, last_shift = 0, 0, None
-        for word in re.findall(
-                r"[a-z]+", groups["u_left_spelled"]):
-            if word == "and":
-                continue
-            if word in ("a", "an"):
-                current += 1
-            elif word in _SPELLED_COEF_VALUES:
-                current += _SPELLED_COEF_VALUES[word]
-            elif word == "hundred":
-                current = (current or 1) * 100
-            elif word == "zero":
-                current = 0
-            else:  # thousand..quadrillion
-                shift = _SCI_SCALE_SHIFTS[word]
-                if last_shift is not None and \
-                        shift >= last_shift:
-                    return match.group(0)
-                last_shift = shift
-                total += (current or 1) * 10 ** shift
-                current = 0
-        value = total + current
+        # 07:44 Dec 21: a spelled point /
+        # fraction / mixed left is the same
+        # exact rational value.
+        def _cardinal_value(text):
+            total, current, last_shift = 0, 0, None
+            for word in re.findall(r"[a-z]+", text):
+                if word == "and":
+                    continue
+                if word in ("a", "an"):
+                    current += 1
+                elif word in _SPELLED_COEF_VALUES:
+                    current += _SPELLED_COEF_VALUES[word]
+                elif word == "hundred":
+                    current = (current or 1) * 100
+                elif word == "zero":
+                    current = 0
+                else:  # thousand..quadrillion
+                    shift = _SCI_SCALE_SHIFTS[word]
+                    if last_shift is not None and \
+                            shift >= last_shift:
+                        return None
+                    last_shift = shift
+                    total += (current or 1) * 10 ** shift
+                    current = 0
+            return total + current
+
+        def _denominator_value(text):
+            words = re.findall(r"[a-z]+", text)
+            if len(words) == 2:
+                # Compound denominator:
+                # twenty-first = 21.
+                unit = {"first": 1, "second": 2,
+                        "third": 3, "fourth": 4,
+                        "fifth": 5, "sixth": 6,
+                        "seventh": 7, "eighth": 8,
+                        "ninth": 9}
+                return (_SPELLED_COEF_VALUES[words[0]]
+                        + unit[words[1].rstrip("s")])
+            return _FRACTION_DENOMINATORS[words[0]]
+
+        def _fraction_value(num_text, den_text,
+                            bare_text):
+            if bare_text is not None:
+                return Fraction(
+                    1, _denominator_value(bare_text))
+            if den_text is None:
+                return None
+            num = (1 if num_text is None
+                   else _cardinal_value(num_text))
+            if num is None:
+                return None
+            return Fraction(
+                num, _denominator_value(den_text))
+
+        value = None
+        scale_word = None
+        if groups.get("u_sp_digits") is not None \
+                or groups.get(
+                    "u_sp_oh_digits") is not None:
+            digits_text = (groups.get("u_sp_digits")
+                           or groups["u_sp_oh_digits"])
+            digit_words = re.findall(
+                r"[a-z]+", digits_text)
+            if len(digit_words) > 2000:
+                return match.group(0)  # bounded
+            digits = "".join(
+                str(_SPELLED_COEF_VALUES.get(word, 0))
+                for word in digit_words)
+            head = (0 if groups.get("u_sp_card")
+                    is None else _cardinal_value(
+                        groups["u_sp_card"]))
+            if head is None:
+                return match.group(0)
+            value = Fraction(head) + Fraction(
+                int(digits), 10 ** len(digits))
+            scale_word = (groups.get("u_sp_pt_scale")
+                          or groups.get(
+                              "u_sp_oh_scale"))
+        elif groups.get("u_sp_den") is not None:
+            value = _fraction_value(
+                groups["u_sp_card"],
+                groups["u_sp_den"], None)
+            scale_word = groups.get("u_sp_den_scale")
+        elif groups.get("u_sp_mx_den") is not None \
+                or groups.get(
+                    "u_sp_mx_den2") is not None \
+                or groups.get(
+                    "u_sp_mx_bare") is not None:
+            head = _cardinal_value(groups["u_sp_card"])
+            frac = _fraction_value(
+                groups.get("u_sp_mx_num"),
+                groups.get("u_sp_mx_den")
+                or groups.get("u_sp_mx_den2"),
+                groups.get("u_sp_mx_bare"))
+            if head is None or frac is None:
+                return match.group(0)
+            value = head + frac
+            scale_word = groups.get("u_sp_mx_scale")
+        elif groups.get("u_sp_a_den") is not None:
+            value = _fraction_value(
+                None, groups["u_sp_a_den"], None)
+            scale_word = groups.get("u_sp_a_scale")
+        elif groups.get("u_sp_bare") is not None:
+            value = _fraction_value(
+                None, None, groups["u_sp_bare"])
+            scale_word = groups.get("u_sp_bare_scale")
+        else:
+            card = _cardinal_value(groups["u_sp_card"])
+            if card is None:
+                return match.group(0)
+            value = Fraction(card)
+        if value is None:
+            return match.group(0)
+        if scale_word is not None:
+            value *= 10 ** _SCI_SCALE_SHIFTS[scale_word]
         if value == 0:
             return "0"  # zero numerator, as plain
         pct = groups.get("u_spelled_pct")
-        left = (str(value),
+        left = (str(value.numerator),
                 str(_pct_shift(pct) if pct else 0),
-                "1", "0")
+                str(value.denominator), "0")
     else:
         _num = _operand_canonical(
             "plain", groups["u_left"])

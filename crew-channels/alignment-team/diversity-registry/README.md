@@ -3615,6 +3615,46 @@ were prose there are now enforced in code.
   stem, and no numerator stay distinct; a
   composing count-unit divisor percent
   tail stays distinct — residual.
+  (07:44 Dec 21 hardening) A spelled
+  point/fraction numerator over a
+  unit-chain slash divisor folds too
+  (`five point five per thousand dozen/2`
+  = 5.5/6000, `one half per thousand
+  dozen/2`, `five and a half`, `two
+  thirds`): the plain numerator already
+  divided and the spelled numerator
+  already folds alone (five point five
+  is 5.5, one half is 0.5) and over a
+  coefficient-headed or single-unit
+  divisor (`per one thousand dozen`,
+  `per dozen/2`, `per two thousand
+  dozen/2`), but the per-fraction claim
+  took only a spelled cardinal, so a bare
+  chain headed by thousand/million
+  claimed piecewise instead (0.066-2,
+  0.006-2, 0.004, 0.00252-2, percent-word
+  and signed/percent/rate tails
+  likewise) — a blocked member submitted
+  under those status keys, and a
+  falsified falsifier retuned as the
+  respelling — now the left operand may
+  also be a spelled point-decimal (digit
+  words, oh for zero in the point
+  phrase, an optional scale tail), a
+  spelled fraction (bare half/quarter,
+  a/an plus a denominator, a cardinal
+  numerator plus a denominator word,
+  compound denominators included, an
+  optional scale tail), or a mixed
+  cardinal-and-fraction phrase, claimed
+  as the same exact quotient, while a
+  point tail with a tens word, a bare
+  point head, a second point/fraction
+  tail, a double sign, a double-space
+  join, a plural stem, and no numerator
+  stay distinct; a composing count-unit
+  divisor percent tail stays distinct —
+  residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -3671,6 +3711,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 803 tests.
+`python3 -m unittest discover -s tests -v` — 809 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

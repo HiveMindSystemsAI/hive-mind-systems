@@ -24020,9 +24020,9 @@ class TestPercentFractionSciNumerator0644(
                  "seed-eggs per thousand "
                  "dozen/2", "seed-eggs-per-6000"),
                 ("lane-p",
-                 "seed-five point five per "
+                 "seed-five point fifty per "
                  "thousand dozen/2",
-                 "seed-0-066-2"),
+                 "seed-5-point-0-6-2"),
                 ("lane-q", "seed-480 per dozen "
                  "dozen%", "seed-4-8"),
                 ("lane-r", "seed-500% per 1000",
@@ -24076,7 +24076,8 @@ class TestSpelledNumerator0714(
     # percent/permille/permyriad tail),
     # claimed as the same exact quotient,
     # while a spelled point/fraction
-    # numerator, a scale chain, a double
+    # numerator (folds since 07:44 Dec 21),
+    # a scale chain, a double
     # sign, a double-space join, a plural
     # stem, and no numerator stay distinct;
     # a composing count-unit divisor
@@ -24302,13 +24303,13 @@ class TestSpelledNumerator0714(
                  "per thousand dozen/2",
                  "seed-60000000-2"),
                 ("lane-m",
-                 "seed-five point five per "
+                 "seed-five point fifty per "
                  "thousand dozen/2",
-                 "seed-0-066-2"),
+                 "seed-5-point-0-6-2"),
                 ("lane-n",
-                 "seed-one half per thousand "
+                 "seed-thirds per thousand "
                  "dozen/2",
-                 "seed-0-006-2"),
+                 "seed-0-036-2"),
                 ("lane-o",
                  "seed-five hundred percent "
                  "percent per thousand "
@@ -24333,6 +24334,359 @@ class TestSpelledNumerator0714(
         out = h.register("chaos",
                          "margin > 0.09")
         self.assertEqual(out["version"], 2)
+
+
+class TestSpelledPointFraction0744(
+        unittest.TestCase):
+    # 07:44 Dec 21: a spelled point/fraction
+    # numerator over a unit-chain slash
+    # divisor (five point five per thousand
+    # dozen/2 = 5.5/6000, one half per
+    # thousand dozen/2, five and a half,
+    # two thirds). The plain numerator
+    # already divided (5.5 / 0.5 per
+    # thousand dozen/2) and the spelled
+    # numerator already folds alone (five
+    # point five is 5.5, one half is 0.5)
+    # and over a coefficient-headed or
+    # single-unit divisor (per one thousand
+    # dozen, per dozen/2, per two thousand
+    # dozen/2), but the per-fraction claim
+    # took only a spelled cardinal, so a
+    # bare chain headed by thousand/million
+    # claimed piecewise instead (0.066-2,
+    # one half to 0.006-2, five and a half
+    # to 0.066-2, two thirds to 0.004,
+    # twenty-one hundredths to 0.00252-2,
+    # percent-word and signed/percent/rate
+    # tails likewise) -- probe: all 42 gate
+    # trials accepted, blocked member
+    # submitted. Now the left operand may
+    # also be a spelled point-decimal
+    # (digit words, oh for zero in the
+    # point phrase, an optional scale
+    # tail), a spelled fraction (bare
+    # half/quarter, a/an plus a
+    # denominator, a cardinal numerator
+    # plus a denominator word, compound
+    # denominators included, an optional
+    # scale tail), or a mixed
+    # cardinal-and-fraction phrase, claimed
+    # as the same exact quotient, while a
+    # point tail with a tens word, a bare
+    # point head, a second point/fraction
+    # tail, a double sign, a double-space
+    # join, a plural stem, and no numerator
+    # stay distinct; a composing count-unit
+    # divisor percent tail stays residual.
+    FORMS = (
+        ("five point five per thousand "
+         "dozen/2", "5.5 per thousand dozen/2"),
+        ("zero point five per thousand "
+         "dozen/2", "0.5 per thousand dozen/2"),
+        ("oh point five per thousand dozen/2",
+         "0.5 per thousand dozen/2"),
+        ("five point oh five per thousand "
+         "dozen/2", "5.05 per thousand dozen/2"),
+        ("one hundred point five per "
+         "thousand dozen/2",
+         "100.5 per thousand dozen/2"),
+        ("five thousand point five per "
+         "thousand dozen/2",
+         "5000.5 per thousand dozen/2"),
+        ("one point five million per "
+         "thousand dozen/2",
+         "1500000 per thousand dozen/2"),
+        ("five point five hundred per "
+         "thousand dozen/2",
+         "550 per thousand dozen/2"),
+        ("zero point zero per thousand "
+         "dozen/2", "0"),
+        ("five-point-five per thousand "
+         "dozen/2", "5.5 per thousand dozen/2"),
+        ("one half per thousand dozen/2",
+         "0.5 per thousand dozen/2"),
+        ("a half per thousand dozen/2",
+         "0.5 per thousand dozen/2"),
+        ("half per thousand dozen/2",
+         "0.5 per thousand dozen/2"),
+        ("quarter per thousand dozen/2",
+         "0.25 per thousand dozen/2"),
+        ("a third per thousand dozen/2",
+         "1/3 per thousand dozen/2"),
+        ("an eighth per thousand dozen/2",
+         "0.125 per thousand dozen/2"),
+        ("two thirds per thousand dozen/2",
+         "2/3 per thousand dozen/2"),
+        ("three quarters per thousand "
+         "dozen/2", "0.75 per thousand dozen/2"),
+        ("seven eighths per thousand "
+         "dozen/2",
+         "0.875 per thousand dozen/2"),
+        ("twenty-one hundredths per "
+         "thousand dozen/2",
+         "0.21 per thousand dozen/2"),
+        ("one twenty-first per thousand "
+         "dozen/2", "1/21 per thousand dozen/2"),
+        ("two twenty-thirds per thousand "
+         "dozen/2", "2/23 per thousand dozen/2"),
+        ("hundred thirds per thousand "
+         "dozen/2",
+         "100/3 per thousand dozen/2"),
+        ("five halves per thousand dozen/2",
+         "2.5 per thousand dozen/2"),
+        ("zero halves per thousand dozen/2",
+         "0"),
+        ("one half thousand per thousand "
+         "dozen/2", "500 per thousand dozen/2"),
+        ("five and a half per thousand "
+         "dozen/2", "5.5 per thousand dozen/2"),
+        ("one and one third per thousand "
+         "dozen/2", "4/3 per thousand dozen/2"),
+        ("five and three quarters per "
+         "thousand dozen/2",
+         "5.75 per thousand dozen/2"),
+        ("one hundred and five and a half "
+         "per thousand dozen/2",
+         "105.5 per thousand dozen/2"),
+        ("five point five per million "
+         "dozen/2", "5.5 per million dozen/2"),
+        ("five point five parts per "
+         "thousand dozen/2",
+         "5.5 per thousand dozen/2"),
+        ("five point five per thousand "
+         "dozen/2 eggs",
+         "5.5 per thousand dozen/2 eggs"),
+        ("five point five per thousand "
+         "dozen/2%",
+         "5.5 per thousand dozen/2%"),
+        ("one half per thousand dozen/2%",
+         "0.5 per thousand dozen/2%"),
+        ("five point five per thousand "
+         "dozen/2 percent",
+         "5.5 per thousand dozen/2 percent"),
+        ("five point five per thousand "
+         "dozen/2 per pair",
+         "5.5 per thousand dozen/2 per pair"),
+        ("five point five per minus "
+         "thousand dozen/2",
+         "-5.5 per thousand dozen/2"),
+        ("minus five point five per "
+         "thousand dozen/2",
+         "-5.5 per thousand dozen/2"),
+        ("minus one half per thousand "
+         "dozen/2", "-0.5 per thousand dozen/2"),
+        ("minus five point five per minus "
+         "thousand dozen/2",
+         "5.5 per thousand dozen/2"),
+        ("five point five percent per "
+         "thousand dozen/2",
+         "5.5 percent per thousand dozen/2"),
+        ("five point five% per thousand "
+         "dozen/2",
+         "5.5% per thousand dozen/2"),
+        ("one half percent per thousand "
+         "dozen/2",
+         "0.5 percent per thousand dozen/2"),
+        ("five point five per cent per "
+         "thousand dozen/2",
+         "5.5 percent per thousand dozen/2"),
+    )
+
+    def test_spelled_point_fraction_folds(self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    f"struct-{plain}")
+            with self.assertRaises(
+                    ValueError, msg=spelling[:40]):
+                b.claim("lane-z", f"seed-{spelling}",
+                        f"struct-{spelling}")
+
+    def test_duplicate_basin_and_lane_refused(
+            self):
+        b = BasinRegistry()
+        b.claim("lane-a",
+                "seed-5.5 per thousand dozen/2",
+                "struct-5.5 per thousand dozen/2")
+        with self.assertRaises(ValueError):
+            b.claim(
+                "lane-c",
+                "seed-five point five per "
+                "thousand dozen/2",
+                "struct-five point five per "
+                "thousand dozen/2")
+        b2 = BasinRegistry()
+        b2.claim("lane-0.21 per thousand "
+                 "dozen/2", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim(
+                "lane-twenty-one hundredths per "
+                "thousand dozen/2",
+                "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(
+            self):
+        for member, key in (
+                ("prism-5.5 per thousand dozen/2",
+                 "prism-five point five per "
+                 "thousand dozen/2"),
+                ("prism-0.5 per thousand dozen/2",
+                 "prism-one half per thousand "
+                 "dozen/2"),
+                ("prism-5.5 per thousand dozen/2",
+                 "prism-five and a half per "
+                 "thousand dozen/2"),
+                ("prism-2/3 per thousand dozen/2",
+                 "prism-two thirds per thousand "
+                 "dozen/2"),
+                ("prism-5.5 per thousand dozen/2%",
+                 "prism-five point five per "
+                 "thousand dozen/2%")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 5.5 per thousand "
+                 "dozen/2",
+                 "margin > five point five per "
+                 "thousand dozen/2"),
+                ("margin > -5.5 per thousand "
+                 "dozen/2",
+                 "margin > minus five point five "
+                 "per thousand dozen/2"),
+                ("margin > -5.5 per thousand "
+                 "dozen/2",
+                 "margin > five point five per "
+                 "minus thousand dozen/2"),
+                ("margin > 0.5 per thousand "
+                 "dozen/2",
+                 "margin > one half per "
+                 "thousand dozen/2")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(
+            self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-5.5 per thousand "
+                   "dozen/2", "falsifier one")
+        h.record("box-5.5 per thousand "
+                 "dozen/2", "tie")
+        with self.assertRaises(ValueError):
+            h.register(
+                "box-five point five per "
+                "thousand dozen/2",
+                "falsifier one")
+        self.assertEqual(
+            h.record(
+                "box-five point five per "
+                "thousand dozen/2", "tie")["status"],
+            "retired-ties")
+        self.assertFalse(
+            h.is_active(
+                "box-5.5 per thousand dozen/2"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-0.21 per thousand "
+                 "dozen/2",
+                 "phoenix-twenty-one hundredths "
+                 "per thousand dozen/2"])
+
+    def test_distinct_values_and_lookalikes(self):
+        b = BasinRegistry()
+        b.claim("lane-a",
+                "seed-5.5 per thousand dozen/2",
+                "struct-a")
+        for lane, seed, norm in (
+                ("lane-b",
+                 "seed-5.6 per thousand dozen/2",
+                 "seed-0-0009333333333333333"),
+                ("lane-c",
+                 "seed-five point five per "
+                 "thousand dozens/2",
+                 "seed-5-5-per-1000-dozens-2"),
+                ("lane-d",
+                 "seed-five  point five per "
+                 "thousand dozen/2",
+                 "seed-0-066-2"),
+                ("lane-e",
+                 "seed-five point  five per "
+                 "thousand dozen/2",
+                 "seed-0-066-2"),
+                ("lane-f",
+                 "seed-five point fifty per "
+                 "thousand dozen/2",
+                 "seed-5-point-0-6-2"),
+                ("lane-g",
+                 "seed-five point per thousand "
+                 "dozen/2",
+                 "seed-5-point-per-6000"),
+                ("lane-h",
+                 "seed-point five per thousand "
+                 "dozen/2",
+                 "seed-point-0-06-2"),
+                ("lane-i",
+                 "seed-five point five point "
+                 "five per thousand dozen/2",
+                 "seed-5-5-point-0-06-2"),
+                ("lane-j",
+                 "seed-one half half per "
+                 "thousand dozen/2",
+                 "seed-0-5-0-006-2"),
+                ("lane-k",
+                 "seed-thirds per thousand "
+                 "dozen/2",
+                 "seed-0-036-2"),
+                ("lane-l",
+                 "seed-five point five per "
+                 "thousand dozen/0",
+                 "seed-0-066-0"),
+                ("lane-m",
+                 "seed-five point five per "
+                 "thousand dozen/two",
+                 "seed-0-066-2"),
+                ("lane-n",
+                 "seed-five point five per "
+                 "thousand dozen/2/2",
+                 "seed-0-066-2-2"),
+                ("lane-o",
+                 "seed-per thousand dozen/2",
+                 "seed-per-6000"),
+                ("lane-p",
+                 "seed-minus minus five point "
+                 "five per thousand dozen/2",
+                 "seed-minus-0-066-2"),
+                ("lane-q",
+                 "seed-five thousand million "
+                 "point five per thousand "
+                 "dozen/2",
+                 "seed-5000000000-point-0-06-2"),
+                ("lane-r", "seed-480 per dozen "
+                 "dozen%", "seed-4-8"),
+                ):
+            out = b.claim(lane, seed,
+                          f"struct-{lane}")
+            self.assertEqual(out["seed_family"],
+                             norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos",
+                   "margin > 5.5 per thousand "
+                   "dozen/2")
+        h.record("chaos", "falsified")
+        out = h.register("chaos",
+                         "margin > 0.09")
+        self.assertEqual(out["version"], 2)
+
 
 
 if __name__ == "__main__":
