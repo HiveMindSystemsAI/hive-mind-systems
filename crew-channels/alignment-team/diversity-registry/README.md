@@ -3899,6 +3899,28 @@ were prose there are now enforced in code.
   count tail, an again tail, a per-pair
   tail, and a per-divisor remainder stay
   distinct.
+  (12:44 Dec 21 hardening) The named 12:14
+  residual folds too, bounded to quintuple/
+  fivefold only (`quintuple as much` = 5,
+  `fivefold as many` = 5, `five-fold as
+  much` = 5), the same ratio `five times
+  as much` already claimed; it folded
+  piecewise or not at all before
+  (quintuple-as-much, fivefold-as-much,
+  5-fold-as-much) — a blocked member
+  submitted under those status keys, and a
+  falsified falsifier retuned as the
+  respelling — now the exact ratio claims,
+  signed through the whole phrase, while a
+  bare quintuple/fivefold, other `-fold`
+  as much, quintuple a dozen, quintuple/
+  fivefold times as much, five time as
+  much, an article before quintuple, a
+  comma list, an underscore/double-space
+  join, a plural/lookalike stem, a scale/
+  count tail, an again tail, a per-pair
+  tail, and a per-divisor remainder stay
+  distinct.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -3955,6 +3977,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 863 tests.
+`python3 -m unittest discover -s tests -v` — 869 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

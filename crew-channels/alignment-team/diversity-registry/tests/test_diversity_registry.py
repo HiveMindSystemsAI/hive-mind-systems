@@ -26813,14 +26813,12 @@ class TestQuadrupleFourfold1214(
                  "seed-quadruple"),
                 ("lane-d", "seed-fourfold",
                  "seed-fourfold"),
-                ("lane-e",
-                 "seed-fivefold as much",
-                 "seed-fivefold-as-much"),
+                ("lane-e", "seed-fivefold",
+                 "seed-fivefold"),
                 ("lane-f", "seed-tenfold as much",
                  "seed-tenfold-as-much"),
-                ("lane-g",
-                 "seed-five-fold as much",
-                 "seed-5-fold-as-much"),
+                ("lane-g", "seed-five-fold",
+                 "seed-5-fold"),
                 ("lane-h",
                  "seed-quadruple a dozen",
                  "seed-quadruple-12"),
@@ -26873,6 +26871,202 @@ class TestQuadrupleFourfold1214(
         h.record("chaos", "falsified")
         out = h.register("chaos",
                          "margin > 3")
+        self.assertEqual(out["version"], 2)
+
+
+class TestQuintupleFivefold1244(
+        unittest.TestCase):
+    # 12:44 Dec 21: the 12:14 named residual
+    # claims exactly, bounded to quintuple /
+    # fivefold only -- quintuple as much / as
+    # many and fivefold (five-fold) as
+    # much / as many are 5, the same
+    # standalone ratio five times as much
+    # already claimed. Before, they
+    # folded piecewise or not at all
+    # (quintuple-as-much, fivefold-as-much,
+    # 5-fold-as-much; probe: all 42 gate
+    # trials accepted on the 12:14 base,
+    # blocked member submitted). Now the
+    # exact ratio claims, signed through the
+    # whole phrase; a bare quintuple/
+    # fivefold, other -fold as much,
+    # quintuple a dozen, quintuple/fivefold
+    # times as much, five time as much, an
+    # article before quintuple, a comma list,
+    # an underscore/double-space join, a
+    # plural/lookalike stem, a scale/count
+    # tail, an again tail, a per-pair tail,
+    # and a per-divisor remainder stay
+    # distinct. The 12:14 distinct
+    # assertions for fivefold/five-fold as
+    # much were updated to the bare forms.
+    FORMS = (
+        ('quintuple as much', '5'),
+        ('quintuple as many', '5'),
+        ('fivefold as much', '5'),
+        ('fivefold as many', '5'),
+        ('five-fold as much', '5'),
+        ('five fold as much', '5'),
+        ('five-fold as many', '5'),
+        ('quintuple-as-much', '5'),
+        ('fivefold-as-many', '5'),
+        ('five-fold-as-many', '5'),
+        ('quintuple as much eggs', '5 eggs'),
+        ('seed-quintuple as much', 'seed-5'),
+        ('seed-fivefold as many', 'seed-5'),
+        ('minus quintuple as much', '-5'),
+        ('plus fivefold as much', '5'),
+        ('minus five-fold as much', '-5'),
+        ('quintuple as much percent', '0.05'),
+        ('fivefold as much percent', '0.05'),
+    )
+
+    def test_quintuple_fivefold_folds(self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    f"struct-{plain}")
+            with self.assertRaises(
+                    ValueError, msg=spelling[:40]):
+                b.claim("lane-z", f"seed-{spelling}",
+                        f"struct-{spelling}")
+
+    def test_duplicate_basin_and_lane_refused(
+            self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-5", "struct-5")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c",
+                    "seed-quintuple as much",
+                    "struct-quintuple as much")
+        b2 = BasinRegistry()
+        b2.claim("lane-5", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-fivefold as many",
+                     "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(
+            self):
+        for member, key in (
+                ("prism-5",
+                 "prism-quintuple as much"),
+                ("prism-5",
+                 "prism-fivefold as many"),
+                ("prism-5",
+                 "prism-five-fold as much")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 5",
+                 "margin > quintuple as much"),
+                ("margin > -5",
+                 "margin > minus quintuple "
+                 "as much"),
+                ("margin > 5",
+                 "margin > fivefold as many"),
+                ("margin > -5",
+                 "margin > minus five-fold "
+                 "as much")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(
+            self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-5", "falsifier one")
+        h.record("box-5", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-quintuple as much",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-quintuple as much",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-5"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-5",
+                 "phoenix-fivefold as many"])
+
+    def test_distinct_values_and_lookalikes(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-5", "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-4", "seed-4"),
+                ("lane-c", "seed-quintuple",
+                 "seed-quintuple"),
+                ("lane-d", "seed-fivefold",
+                 "seed-fivefold"),
+                ("lane-e",
+                 "seed-sixfold as much",
+                 "seed-sixfold-as-much"),
+                ("lane-f", "seed-tenfold as much",
+                 "seed-tenfold-as-much"),
+                ("lane-g",
+                 "seed-six-fold as much",
+                 "seed-6-fold-as-much"),
+                ("lane-h",
+                 "seed-quintuple a dozen",
+                 "seed-quintuple-12"),
+                ("lane-i",
+                 "seed-quintuple times as much",
+                 "seed-quintuple-times-as-much"),
+                ("lane-j", "seed-five time as much",
+                 "seed-5-time-as-much"),
+                ("lane-k",
+                 "seed-a quintuple as much",
+                 "seed-a-5"),
+                ("lane-l",
+                 "seed-quintuple_as_much",
+                 "seed-quintuple-as-much"),
+                ("lane-m",
+                 "seed-quintuple  as  much",
+                 "seed-quintuple-as-much"),
+                ("lane-n",
+                 "seed-quintuple, as much",
+                 "seed-quintuple-as-much"),
+                ("lane-o",
+                 "seed-quintuples as much",
+                 "seed-quintuples-as-much"),
+                ("lane-p",
+                 "seed-fivefolds as much",
+                 "seed-fivefolds-as-much"),
+                ("lane-q",
+                 "seed-quintuple as much dozen",
+                 "seed-quintuple-as-much-12"),
+                ("lane-r",
+                 "seed-quintuple as much again",
+                 "seed-quintuple-as-much-again"),
+                ("lane-s",
+                 "seed-1000 per quintuple as much",
+                 "seed-1000-per-5"),
+                ("lane-t",
+                 "seed-quintuple as much per pair",
+                 "seed-5-per-2"),
+                ("lane-u",
+                 "seed-a dozen and a half",
+                 "seed-12-and-0-5"),
+                ):
+            out = b.claim(lane, seed,
+                          f"struct-{lane}")
+            self.assertEqual(out["seed_family"],
+                             norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 5")
+        h.record("chaos", "falsified")
+        out = h.register("chaos",
+                         "margin > 4")
         self.assertEqual(out["version"], 2)
 
 

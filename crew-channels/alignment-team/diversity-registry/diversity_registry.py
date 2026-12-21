@@ -8780,6 +8780,32 @@ def _fold_number_words(text):
         # tail, a per-pair tail, and a per-
         # divisor remainder stay distinct, as
         # before.
+        # 12:44 Dec 21: the named 12:14 residual
+        # next to it claims too, bounded to
+        # quintuple/fivefold only -- quintuple
+        # as much / as many and fivefold
+        # (five-fold) as much / as many are 5,
+        # the same ratio five times as much
+        # already claimed. They folded
+        # piecewise or not at all before
+        # (quintuple-as-much, fivefold-as-much,
+        # 5-fold-as-much; probe: all 42 gate
+        # trials accepted on the 12:14 base,
+        # blocked member submitted). Signed
+        # through the whole phrase, single
+        # space/hyphen joins only: a bare
+        # quintuple/fivefold, other -fold as
+        # much, quintuple a dozen, quintuple/
+        # fivefold times as much, five time as
+        # much, an article before quintuple
+        # (a/the quintuple as much), a comma
+        # list, an underscore/double-space
+        # join, a plural/lookalike stem
+        # (quintuples, fivefolds, muchs,
+        # muchly), a scale/count tail, an again
+        # tail, a per-pair tail, and a per-
+        # divisor remainder stay distinct, as
+        # before.
         def exact_join(a, b):
             for t in range(a, b - 1):
                 gap = text[tokens[t][2]:
@@ -8854,6 +8880,18 @@ def _fold_number_words(text):
                 == "fold" and word(j + 2) == "as" \
                 and word(j + 3) in ("much", "many"):
             return claim(4, j + 4)
+        # 12:44: quintuple / fivefold as much /
+        # as many is 5 (five-fold joins as
+        # five + fold). Bounded: other -fold
+        # stay distinct.
+        if word(j) in ("quintuple", "fivefold") \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(5, j + 3)
+        if word(j) == "five" and word(j + 1) \
+                == "fold" and word(j + 2) == "as" \
+                and word(j + 3) in ("much", "many"):
+            return claim(5, j + 4)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The
