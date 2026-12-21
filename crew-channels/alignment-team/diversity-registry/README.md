@@ -2520,11 +2520,52 @@ were prose there are now enforced in code.
   per-fraction divisor with a scale-word
   numerator, a composing count-unit divisor
   percent tail, a per-divisor ppt composing
-  tail, a spelled parts-per count-unit or
-  hundred scale tail, a second composing
-  tail, and the bare per compound-divisor
-  spelling (`480 per thousand hundred` =
-  0.0048) stay distinct — residual.
+  tail, a second composing tail, and the bare
+  per compound-divisor spelling (`480 per
+  thousand hundred` = 0.0048) stay distinct
+  — residual.
+  (17:44 Dec 20 hardening) a scale word after a
+  spelled parts-per count-unit denominator
+  canonicalizes: the spelled form already folded
+  alone with those denominators (`500 parts per
+  pair` = 250, `500 parts per score` = 25, `500
+  parts per century` = 5), a scale word after
+  the spelled thousand form already composes
+  (`500 parts per thousand thousand` = 500), and
+  the plain composition composes (`250 thousand`
+  = 250000), but a scale word after a count-unit
+  denominator was never protected through the
+  words pass, so it folded bare — before, `500
+  parts per pair thousand` stayed 250-thousand,
+  never 250000, `500 parts per score thousand`
+  was not 25000, `500 parts per century million`
+  was not 5000000, `500 parts per pair million`
+  was not 250000000, `480 parts per dozen
+  thousand` was not 40000, and `12.5 parts per
+  pair thousand` was not 6250 — a blocked member
+  submitted under those status keys, and a
+  falsified falsifier retuned as the respelling
+  — now the scale word claims the same
+  protection the thousand denominator had, and a
+  plural denominator (`pairs` — it does not fold
+  alone), a plural/lookalike stem (`thousands`,
+  `thousandx`, `partsx`, `pairx`), a
+  tab/underscore/comma join, a joined
+  lookalike, an article, and a bare spelled
+  form with no number stay distinct; a
+  per-fraction divisor with a scale-word
+  numerator, a composing count-unit divisor
+  percent tail, a per-divisor ppt composing
+  tail, a myriad denominator (`500 parts per
+  myriad` does not fold alone), a hundred
+  denominator (`500 parts per hundred thousand`
+  is already the exact compound divisor 0.005,
+  never the composition), a count unit after
+  the hundred denominator (`500 parts per
+  hundred dozen` = 0.4166666666666667), a
+  second composing tail, and the bare per
+  spelling (`500 per pair thousand`) stay
+  distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is

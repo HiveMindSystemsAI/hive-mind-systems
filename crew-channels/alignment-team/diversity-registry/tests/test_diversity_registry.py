@@ -15904,9 +15904,8 @@ class TestSpelledPartsPerScaleTail1714(
         # with a scale-word numerator, a
         # composing count-unit divisor percent
         # tail, a per-divisor ppt composing
-        # tail, a spelled parts-per count-unit
-        # or hundred scale tail, a second
-        # composing tail, and the bare per
+        # tail, a second composing tail, and
+        # the bare per
         # compound-divisor spelling keep their
         # existing fold (residual, not
         # claimed).
@@ -15984,7 +15983,7 @@ class TestSpelledPartsPerScaleTail1714(
                 ("lane-s",
                  "seed-500 parts per pair "
                  "thousand",
-                 "seed-250-thousand"),
+                 "seed-250000"),
                 ("lane-t",
                  "seed-500 parts per hundred "
                  "thousand",
@@ -16011,6 +16010,310 @@ class TestSpelledPartsPerScaleTail1714(
         h.register("chaos", "margin > 500")
         h.record("chaos", "falsified")
         out = h.register("chaos", "margin > 501")
+        self.assertEqual(out["version"], 2)
+
+
+class TestSpelledPartsPerCountUnitScaleTail1744(
+        unittest.TestCase):
+    # 17:44: a scale word after a spelled
+    # parts-per count-unit denominator claims
+    # the same composition the thousand
+    # denominator had (500 parts per thousand
+    # thousand is 500), the spelled form
+    # already folds alone with those
+    # denominators (500 parts per pair is 250,
+    # 500 parts per score is 25, 500 parts per
+    # century is 5), and the plain composition
+    # composes (250 thousand is 250000), but a
+    # scale word after a count-unit
+    # denominator was never protected through
+    # the words pass, so it folded bare (500
+    # parts per pair thousand stayed
+    # 250-thousand, never 250000). Now it is
+    # protected. A myriad denominator does not
+    # fold alone and is not claimed; a hundred
+    # denominator is already the exact compound
+    # divisor (500 parts per hundred thousand
+    # is 0.005) and keeps that fold.
+    FORMS = (
+        ("500 parts per pair thousand",
+         "250000"),
+        ("500 parts per score thousand",
+         "25000"),
+        ("500 parts per century thousand",
+         "5000"),
+        ("500 parts per century million",
+         "5000000"),
+        ("500 parts per pair million",
+         "250000000"),
+        ("500 parts per pair hundred",
+         "25000"),
+        ("480 parts per dozen thousand",
+         "40000"),
+        ("1440 parts per gross thousand",
+         "10000"),
+        ("1300 parts per baker's dozen "
+         "thousand", "100000"),
+        ("1440 parts per small gross "
+         "thousand", "10000"),
+        ("1728 parts per great gross "
+         "thousand", "1000"),
+        ("500 parts per pair billion",
+         "250000000000"),
+        ("12.5 parts per pair thousand",
+         "6250"),
+        ("five hundred parts per pair "
+         "thousand", "250000"),
+        ("1/2 parts per pair thousand",
+         "250"),
+        ("500 PARTS PER PAIR THOUSAND",
+         "250000"),
+        ("500 part per pair thousand",
+         "250000"),
+        ("500-parts-per-pair-thousand",
+         "250000"),
+        ("500 parts per pair-thousand",
+         "250000"),
+        ("500 parts per pair thousand eggs",
+         "250000 eggs"),
+        ("500 parts per pair thousand "
+         "percent", "2500"),
+    )
+
+    def test_spelled_count_unit_tail_folds(self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    f"struct-{plain}")
+            with self.assertRaises(
+                    ValueError, msg=spelling[:40]):
+                b.claim("lane-z", f"seed-{spelling}",
+                        f"struct-{spelling}")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-250000",
+                "struct-250000")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c",
+                    "seed-500 parts per pair "
+                    "thousand",
+                    "struct-500 parts per pair "
+                    "thousand")
+        b2 = BasinRegistry()
+        b2.claim("lane-40000", "seed-1",
+                 "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-480 parts per dozen "
+                     "thousand",
+                     "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-250000",
+                 "prism-500 parts per pair "
+                 "thousand"),
+                ("prism-40000",
+                 "prism-480 parts per dozen "
+                 "thousand"),
+                ("prism-25000",
+                 "prism-500 parts per score "
+                 "thousand"),
+                ("prism-5000000",
+                 "prism-500 parts per century "
+                 "million")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 250000",
+                 "margin > 500 parts per pair "
+                 "thousand"),
+                ("margin > 40000",
+                 "margin > 480 parts per dozen "
+                 "thousand"),
+                ("margin > 25000",
+                 "margin > 500 parts per score "
+                 "thousand"),
+                ("margin > 5000000",
+                 "margin > 500 parts per "
+                 "century million")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-250000", "falsifier one")
+        h.record("box-250000", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-500 parts per pair "
+                       "thousand",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-500 parts per pair "
+                     "thousand",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-250000"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-40000",
+                 "phoenix-480 parts per dozen "
+                 "thousand"])
+
+    def test_distinct_values_and_lookalikes(self):
+        # Distinct values, a plural denominator
+        # (pairs, hundreds -- neither folds
+        # alone), a plural/lookalike stem, a
+        # tab/underscore/comma join, a joined
+        # lookalike, an article, and a bare
+        # spelled form with no number stay
+        # distinct; a per-fraction divisor with
+        # a scale-word numerator, a composing
+        # count-unit divisor percent tail, a
+        # per-divisor ppt composing tail, a
+        # myriad denominator, a hundred
+        # denominator (already the exact
+        # compound divisor), a count unit after
+        # the hundred denominator, a second
+        # composing tail, and the bare
+        # per spelling keep their existing fold
+        # (residual, not claimed).
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-250000",
+                "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-250001",
+                 "seed-250001"),
+                ("lane-c",
+                 "seed-501 parts per pair "
+                 "thousand",
+                 "seed-250500"),
+                ("lane-d",
+                 "seed-500 parts per pairs "
+                 "thousand",
+                 "seed-500-parts-per-pairs-"
+                 "1000"),
+                ("lane-e",
+                 "seed-500 parts per hundreds "
+                 "thousand",
+                 "seed-500-parts-per-"
+                 "hundreds-1000"),
+                ("lane-f",
+                 "seed-500 parts per pair "
+                 "thousands",
+                 "seed-250-thousands"),
+                ("lane-g",
+                 "seed-500 parts per pair "
+                 "thousandx",
+                 "seed-250-thousandx"),
+                ("lane-h",
+                 "seed-500 parts per pair"
+                 "\tthousand",
+                 "seed-250-1000"),
+                ("lane-i",
+                 "seed-500 parts per pair"
+                 "_thousand",
+                 "seed-250-1000"),
+                ("lane-j",
+                 "seed-500 parts per pair, "
+                 "thousand",
+                 "seed-250-1000"),
+                ("lane-k",
+                 "seed-500 parts per "
+                 "pairthousand",
+                 "seed-500-parts-per-"
+                 "pairthousand"),
+                ("lane-l",
+                 "seed-500 parts per pair a "
+                 "thousand",
+                 "seed-250-1000"),
+                ("lane-m",
+                 "seed-a parts per pair "
+                 "thousand",
+                 "seed-a-parts-per-2000"),
+                ("lane-n",
+                 "seed-parts per pair thousand",
+                 "seed-parts-per-2000"),
+                ("lane-o",
+                 "seed-500 parts per pair "
+                 "millions",
+                 "seed-250-millions"),
+                ("lane-p",
+                 "seed-500 partsx per pair "
+                 "thousand",
+                 "seed-500-partsx-per-2000"),
+                ("lane-q",
+                 "seed-500 parts per pairx "
+                 "thousand",
+                 "seed-500-parts-per-pairx-"
+                 "1000"),
+                ("lane-r",
+                 "seed-500 parts per hundredx "
+                 "thousand",
+                 "seed-500-parts-per-"
+                 "hundredx-1000"),
+                ("lane-s",
+                 "seed-480 per 1 thousand/3",
+                 "seed-480-per-333-"
+                 "3333333333333"),
+                ("lane-t",
+                 "seed-480 per dozen dozen%",
+                 "seed-4-8"),
+                ("lane-u",
+                 "seed-480 per two ppt "
+                 "thousand",
+                 "seed-0-24-1000"),
+                ("lane-v",
+                 "seed-500 parts per myriad "
+                 "thousand",
+                 "seed-500-parts-per-myriad-"
+                 "thousand"),
+                ("lane-w",
+                 "seed-500 parts per hundred "
+                 "dozen",
+                 "seed-0-4166666666666667"),
+                ("lane-w2",
+                 "seed-500 parts per hundred "
+                 "thousand",
+                 "seed-0-005"),
+                ("lane-x",
+                 "seed-500 parts per pair "
+                 "thousand dozen",
+                 "seed-250000-12"),
+                ("lane-y",
+                 "seed-500 parts per pair "
+                 "thousand thousand",
+                 "seed-250000-1000"),
+                ("lane-z",
+                 "seed-500 per pair thousand",
+                 "seed-250-thousand"),
+                ("lane-aa",
+                 "seed-500 per hundred "
+                 "thousand",
+                 "seed-0-005"),
+                ("lane-ab",
+                 "seed-480 per thousand "
+                 "hundred",
+                 "seed-0-0048")):
+            out = b.claim(lane, seed,
+                          f"struct-{lane}")
+            self.assertEqual(out["seed_family"],
+                             norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 250000")
+        h.record("chaos", "falsified")
+        out = h.register("chaos",
+                         "margin > 250001")
         self.assertEqual(out["version"], 2)
 
 
