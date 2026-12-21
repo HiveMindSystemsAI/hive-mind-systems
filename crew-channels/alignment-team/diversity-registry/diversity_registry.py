@@ -5888,6 +5888,167 @@ def _scale_numerator_skeleton(match):
         .translate(_RAT_ENCODE)
 
 
+# Per-fraction divisor with a unit numerator
+# (21:44 Dec 20). The plain divisor already
+# folds (480 per 1000/3 is 1.44, 480 per 1/3
+# thousand is 1.44, 480 per 12/3 is 120) and
+# the unit numerator alone already folds (1
+# thousand/3% is 10/3 since 08:14), but in
+# per-divisor position the scale-numerator
+# claim above refuses (per-fraction
+# precedence) and no later pass claimed it:
+# digit scale folded the numerator only after
+# the composition loop, so the fraction folded
+# to its float skeleton under a literal per
+# (480 per 1 thousand/3 stayed
+# 480-per-333.333..., never 1.44, 480 per 2
+# thousand/3 was not 0.72, 480 per 1 hundred/3
+# was not 14.4, 480 per 1 million/3 was not
+# 0.00144, 480 per 1 dozen/3 was not 120, and
+# 480 per 7 thousand/3 was not
+# 0.2057142857142857; probe: all 36 gate
+# trials accepted, blocked member submitted).
+# Now a plain numerator over a per-fraction
+# divisor whose numerator carries a composing
+# scale/count unit chain claims the exact
+# quotient as the same rational/decimal
+# sentinel token, in the composition loop (and
+# again after number words, so a spelled
+# numerator the words pass folded to digits
+# claims too: five hundred per 1 thousand/3
+# is 1.5), so a percent/permille/per-scale/
+# per-count word tail and a spelled per-divisor
+# rescale it exactly, as the plain spelling
+# does. A signed divisor (per minus / per -)
+# keeps its sign; a hyphen joining per to the
+# coefficient is a separator, never the sign,
+# as in the plain spelling. A composing
+# scale/count unit or an attached percent sign
+# right after the denominator binds the
+# divisor in the plain spelling (480 per
+# 1000/3 thousand is 0.00144, /3 dozen is
+# 0.12, /3% is 144), so that tail refuses here
+# and stays piecewise -- residual, with a
+# spelled/bare unit numerator (480 per one
+# thousand/3, 480 per thousand/3), a
+# percent/fraction/scientific numerator, and a
+# composing count-unit divisor percent tail
+# (480 per dozen dozen%). A plural/lookalike
+# stem (thousands, thousandx), a denominator
+# word (thousandth), a tab/underscore/comma
+# join, a slash chain, a zero coefficient or
+# denominator, and distinct values stay
+# distinct. Bounded as at 06:14: a canonical
+# mantissa past 2000 digits stays piecewise.
+_PER_FRACTION_UNIT = re.compile(
+    r"(?<![0-9./\u2044\u2215\u00f7])(?<!\d[,_'])"
+    r"(?P<u_left>[0-9]{1,3}(?:[ ,_'][0-9]{3})+"
+    r"(?:\.[0-9]+)?|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
+    r"(?:(?:st|nd|rd|th)(?:s|ly)?)?"
+    r"[ \-]*(?:parts?[ \-]*)?per"
+    r"(?:[ ]+(?:(?P<u_word>minus|negative|plus)"
+    r"[ \-]+|(?P<u_sym>[+\-\u2212])[ ]*)?"
+    r"|-(?:(?P<u_word2>minus|negative|plus)-)?)"
+    r"(?P<u_coef>[0-9]{1,3}(?:[ ,_'][0-9]{3})+"
+    r"(?:\.[0-9]+)?|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
+    r"(?:(?:st|nd|rd|th)(?:s|ly)?)?"
+    r"(?P<u_units>(?:[ \-](?:hundred|thousand"
+    r"|million|billion|trillion|quadrillion|"
+    + _SCI_COUNT_UNIT + r"))+)"
+    r"(?![0-9a-z])"
+    r"[ ]*[/\u2044\u2215\u00f7][ ]*"
+    r"(?P<u_den>[0-9]{1,3}(?:[ ,_'][0-9]{3})+"
+    r"(?:\.[0-9]+)?|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
+    r"(?![0-9a-z%\u066a\u2030\u2031])(?!\.[0-9])"
+    r"(?![,_'][0-9])"
+    r"(?![ ]*[/\u2044\u2215\u00f7][ ]*[0-9])"
+    r"(?![ \-]+(?:hundred|thousand|million"
+    r"|billion|trillion|quadrillion|"
+    + _SCI_COUNT_UNIT + r")(?![0-9a-z]))"
+    # A protected composing unit restored after
+    # the words pass is the same tail.
+    r"(?![ \-]+[\ue030\ue032])")
+
+
+def _per_fraction_unit_skeleton(match):
+    if _preceded_by_numberish(match):
+        return match.group(0)
+    groups = match.groupdict()
+    left = _operand_canonical("plain", groups["u_left"])
+    if left is None:
+        return "0"  # zero numerator, as plain
+    coef = _operand_canonical("plain", groups["u_coef"])
+    den = _operand_canonical("plain", groups["u_den"])
+    if coef is None or den is None:
+        return match.group(0)  # zero divisor, as plain
+    if max(len(left[0]), len(coef[0]),
+           len(den[0])) > 2000:
+        return match.group(0)  # bounded, piecewise
+    count, shift = 1, 0
+    words = re.findall(r"[a-z]+", groups["u_units"])
+    k = 0
+    while k < len(words):
+        if words[k] in ("baker", "bakers"):
+            count *= 13
+            k += 3 if words[k + 1:k + 2] == ["s"] else 2
+        elif words[k] == "small":
+            count *= 144
+            k += 2
+        elif words[k] == "great":
+            count *= 1728
+            k += 2
+        elif words[k] in _SCI_SCALE_SHIFTS:
+            shift += _SCI_SCALE_SHIFTS[words[k]]
+            k += 1
+        else:
+            count *= _SCI_COUNT_VALUES[words[k]]
+            k += 1
+    num_mantissa = str(int(left[0]) * int(den[0]))
+    den_mantissa = str(int(coef[0]) * count)
+    if max(len(num_mantissa), len(den_mantissa)) > 2000:
+        return match.group(0)  # bounded, piecewise
+    num_exponent = str(int(left[1]) + int(den[1]))
+    den_exponent = str(int(coef[1]) + shift)
+    sign = "-" if (groups["u_word"] in ("minus", "negative")
+                   or groups["u_word2"]
+                   in ("minus", "negative")
+                   or groups["u_sym"] in ("-", "\u2212")) \
+        else ""
+    canon = _rational_canonical(
+        num_mantissa, num_exponent,
+        den_mantissa, den_exponent)
+    if canon is not None:
+        return sign + f"{canon[0]}e{canon[1]}/{canon[2]}" \
+            .translate(_RAT_ENCODE)
+    # Terminating (or bounded): claim the exact
+    # decimal sentinel only when it really
+    # terminates, as _rat_rescaled does.
+    a, b = int(num_mantissa), int(den_mantissa)
+    common = _gcd(a, b)
+    a //= common
+    b //= common
+    rest, twos, fives = b, 0, 0
+    while rest % 2 == 0:
+        rest //= 2
+        twos += 1
+    while rest % 5 == 0:
+        rest //= 5
+        fives += 1
+    if rest != 1:
+        return match.group(0)  # bounded, piecewise
+    places = max(twos, fives)
+    mantissa = str(a * 2 ** (places - twos)
+                   * 5 ** (places - fives))
+    stripped = mantissa.rstrip("0")
+    exponent = _exponent_difference(
+        num_exponent, den_exponent,
+        (len(mantissa) - len(stripped)) - places)
+    if exponent is None:
+        return match.group(0)
+    return sign + f"{stripped}e{exponent}" \
+        .translate(_SCI_ENCODE)
+
+
 # Operand per-count quotient (06:14 Dec 20). A
 # sentinel numerator per count unit claimed since
 # 03:44, but a scientific/plain numerator past the
@@ -9684,7 +9845,16 @@ def _normalize_numbers(text):
     # exactly instead of digit scale claiming the
     # numerator after the loop and the composition
     # rescaling the float skeleton.
+    # 21:44 Dec 20: a per-fraction divisor with
+    # a unit numerator claims its exact quotient
+    # first each round too (see
+    # _PER_FRACTION_UNIT), so 480 per 1
+    # thousand/3 is 1.44 exactly instead of the
+    # scale numerator folding to its float
+    # skeleton under a literal per.
     for _ in range(8):
+        text = _PER_FRACTION_UNIT.sub(
+            _per_fraction_unit_skeleton, text)
         text = _SCALE_NUMERATOR.sub(
             _scale_numerator_skeleton, text)
         folded = _SCI_FRACTION.sub(
@@ -10393,7 +10563,14 @@ def _normalize_numbers(text):
     # rational compositions rescale it; its
     # whole/per-divisor guard keeps that plain
     # precedence exactly.
+    # 21:44 Dec 20: the per-fraction unit
+    # numerator claim runs once more here, so a
+    # spelled numerator the words pass folded to
+    # digits claims too (five hundred per 1
+    # thousand/3 is 1.5).
     for _ in range(8):
+        text = _PER_FRACTION_UNIT.sub(
+            _per_fraction_unit_skeleton, text)
         text = _SCI_DENOMINATOR.sub(
             _sci_denominator_skeleton, text)
         # 08:44: the decimal-sentinel compositions

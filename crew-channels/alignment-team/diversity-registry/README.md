@@ -2851,6 +2851,38 @@ were prose there are now enforced in code.
   scale-word numerator and a composing
   count-unit divisor percent tail stay
   distinct — residual.
+  (21:44 Dec 20 hardening) a per-fraction
+  divisor with a unit numerator
+  canonicalizes: the plain divisor already
+  folds (`480 per 1000/3` = 1.44, `480 per
+  1/3 thousand` = 1.44, `480 per 12/3` =
+  120) and the unit numerator alone already
+  folds (`1 thousand/3%` = 10/3), but in
+  per-divisor position the scale-numerator
+  claim refused and no later pass claimed
+  it — before, `480 per 1 thousand/3`
+  stayed 480-per-333.333..., never 1.44,
+  `480 per 2 thousand/3` was not 0.72,
+  `480 per 1 hundred/3` was not 14.4, `480
+  per 1 million/3` was not 0.00144, `480
+  per 1 dozen/3` was not 120, and `480 per
+  7 thousand/3` was not 0.2057142857142857
+  — a blocked member submitted under those
+  status keys, and a falsified falsifier
+  retuned as the respelling — now the exact
+  quotient claims in the composition loop
+  (and again after number words, so a
+  spelled numerator claims too), while a
+  plural/lookalike stem (`thousands`,
+  `thousandx`), a denominator word
+  (`thousandth`), a tab/underscore/comma
+  join, a slash chain, a zero coefficient
+  or denominator, a bare per with no
+  numerator, and a spelled/bare unit
+  numerator stay distinct; a composing tail
+  after the denominator and a composing
+  count-unit divisor percent tail stay
+  distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -2907,6 +2939,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 689 tests.
+`python3 -m unittest discover -s tests -v` — 695 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
