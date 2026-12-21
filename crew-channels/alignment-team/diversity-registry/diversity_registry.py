@@ -8528,6 +8528,141 @@ def _fold_number_words(text):
                 return None
         return value + frac[0] * multiplier, m
 
+    def fraction_again_remainder(j):
+        # 10:14 Dec 21: the bare fraction remainder
+        # stays ambiguous (a dozen and a half is
+        # 12.5 or 18, no one exact reading), but
+        # the "again" form disambiguates it
+        # exactly: a head plus "and" plus a
+        # fraction plus "again" (or "as much /
+        # as many again") adds that fraction of
+        # the head -- a dozen and half again is
+        # 18, a hundred and half again is 150, a
+        # dozen and three quarters again is 21 --
+        # and the standalone multiplier "half
+        # again as much" is 1.5. Both folded
+        # piecewise or worse before (a dozen and
+        # half again to 12-and-0.5-again, a
+        # hundred and half again to 100.5-again,
+        # a hundred and three quarters again to
+        # 103-quarters-again, half again as much
+        # to 0.5-again-as-much; probe: all 42
+        # gate trials accepted, blocked member
+        # submitted). Now head x (1 + fraction)
+        # claims exactly, signed through a sign
+        # on the whole head phrase. Single
+        # space/hyphen joins only, as in the
+        # chain claims: the bare remainder, a
+        # bare "half again" with no as-much tail,
+        # a comma list, an underscore/double-
+        # space join, a plural/lookalike again
+        # stem, a zero or fraction head, a digit
+        # head, a scale/count/denominator tail
+        # after again, and a per-divisor
+        # remainder stay distinct, as before.
+        def exact_join(a, b):
+            for t in range(a, b - 1):
+                gap = text[tokens[t][2]:
+                           tokens[t + 1][1]]
+                if gap not in (" ", "-") and not (
+                        tokens[t][0] == "baker"
+                        and tokens[t + 1][0] == "s"
+                        and gap in ("'", "\u2019")):
+                    return False
+            return True
+
+        def tail_refuses(m):
+            return m < len(tokens) and text[
+                tokens[m - 1][2]:tokens[m][1]] \
+                in (" ", "-") and (
+                    word(m) == "hundred"
+                    or word(m) in _NUMBER_SCALES
+                    or count_unit(m) is not None
+                    or denominator(m) is not None)
+
+        def again_tail(m):
+            # (next, standalone_ok) for the again
+            # tail at m: "again", "as much again",
+            # or "as many again" after a head;
+            # only "again as much / as many"
+            # standalone (handled by caller flag).
+            if word(m) == "again":
+                return m + 1
+            if word(m) == "as" and word(m + 1) \
+                    in ("much", "many") \
+                    and word(m + 2) == "again":
+                return m + 3
+            return None
+
+        # Standalone multiplier: fraction +
+        # "again as much / as many" = 1 + frac.
+        frac = fraction_at(j)
+        if frac is not None and frac[0] \
+                and word(frac[1]) == "again" \
+                and word(frac[1] + 1) == "as" \
+                and word(frac[1] + 2) \
+                in ("much", "many"):
+            m = frac[1] + 3
+            if exact_join(j, m) \
+                    and not tail_refuses(m):
+                return 1 + frac[0], m
+            return None
+        # Head form: split at each "and" whose
+        # fraction carries an again tail, and
+        # require the head phrase to consume
+        # exactly up to that "and" (so a cardinal
+        # numerator is never eaten as a head
+        # remainder: a hundred and three
+        # quarters again is 175, not 103...).
+        for k in range(j + 1, len(tokens)):
+            if word(k) != "and":
+                continue
+            frac = fraction_at(k + 1)
+            if frac is None or not frac[0]:
+                continue
+            m = again_tail(frac[1])
+            if m is None or tail_refuses(m) \
+                    or not exact_join(j, m):
+                continue
+            head = None
+            parsed = count_phrase_at(j)
+            if parsed is not None \
+                    and len(parsed) == 3 \
+                    and parsed[1] == k \
+                    and parsed[2] == \
+                    tokens[k - 1][2]:
+                head = parsed[0]
+            if head is None:
+                # Bounded cardinal head, so the
+                # fraction numerator is not eaten
+                # as a group remainder.
+                parsed = cardinal(j, stop=k)
+                if parsed is not None \
+                        and parsed[1] == k:
+                    head = parsed[0]
+            if head is None:
+                # Bounded count head with a cardinal
+                # remainder (four score and seven
+                # and half again is 130.5): the
+                # unbounded count phrase would eat
+                # the fraction as a mixed remainder.
+                parsed = count_phrase_once(j)
+                if parsed is not None:
+                    value, m2 = parsed
+                    while count_unit(m2) is not None:
+                        unit = count_unit(m2)
+                        value, m2 = \
+                            value * unit[0], unit[1]
+                    if m2 < k and word(m2) == "and":
+                        rest = cardinal(
+                            m2 + 1, stop=k)
+                        if rest is not None \
+                                and rest[1] == k:
+                            head = value + rest[0]
+            if head:
+                return head * (1 + frac[0]), m
+        return None
+
     out, copied, i = [], 0, 0
     while i < len(tokens):
         start = tokens[i][1]
@@ -12427,7 +12562,9 @@ def _fold_number_words(text):
         # two -> 2 gross).
         # A non-unit phrase is not claimed and falls
         # through unchanged.
-        parsed = explicit_unit_fraction_remainder(j)
+        parsed = fraction_again_remainder(j)
+        if parsed is None:
+            parsed = explicit_unit_fraction_remainder(j)
         if parsed is None:
             parsed = count_phrase_at(j)
         # Ordinal phrase next (03:44: first, twenty-first,

@@ -25906,5 +25906,208 @@ class TestFractionRemainderUnit0944(
         self.assertEqual(out["version"], 2)
 
 
+class TestFractionAgainRemainder1014(
+        unittest.TestCase):
+    # 10:14 Dec 21: the bare fraction remainder
+    # stays ambiguous (a dozen and a half is
+    # 12.5 or 18, no one exact reading), but
+    # the "again" form disambiguates it
+    # exactly: head plus "and" plus a fraction
+    # plus "again" (or "as much / as many
+    # again") adds that fraction of the head,
+    # and "half again as much" is the 1.5
+    # multiplier. Both folded piecewise or
+    # worse before (a dozen and half again to
+    # 12-and-0.5-again, a hundred and half
+    # again to 100.5-again, a hundred and
+    # three quarters again to
+    # 103-quarters-again, half again as much
+    # to 0.5-again-as-much; probe: all 42 gate
+    # trials accepted on the 09:44 base,
+    # blocked member submitted). Now head x
+    # (1 + fraction) claims exactly, signed
+    # through a sign on the whole head phrase.
+    # The bare remainder, a bare "half again",
+    # a comma list, an underscore/double-space
+    # join, a plural/lookalike again stem, a
+    # zero/fraction/digit head, a scale/count
+    # tail after again, a per-pair tail, and a
+    # per-divisor remainder stay distinct.
+    FORMS = (
+        ('a dozen and half again', '18'),
+        ('a hundred and half again', '150'),
+        ('twelve and half again', '18'),
+        ('five and half again', '7.5'),
+        ('a thousand and half again', '1500'),
+        ('two dozen and half again', '36'),
+        ('four score and seven and half again',
+         '130.5'),
+        ('a dozen and a quarter again', '15'),
+        ('a dozen and three quarters again', '21'),
+        ('a dozen and a third again', '16'),
+        ('a hundred and three quarters again',
+         '175'),
+        ('a gross and half again', '216'),
+        ('a score and half again', '30'),
+        ("baker's dozen and half again", '19.5'),
+        ('one thousand five hundred and half '
+         'again', '2250'),
+        ('a dozen and half as much again', '18'),
+        ('a dozen and half as many again', '18'),
+        ('half again as much', '1.5'),
+        ('half again as many', '1.5'),
+        ('a quarter again as much', '1.25'),
+        ('three quarters again as much', '1.75'),
+        ('a-dozen-and-half-again', '18'),
+        ('a dozen and half again eggs', '18 eggs'),
+        ('seed-a dozen and half again', 'seed-18'),
+        ('minus a dozen and half again', '-18'),
+        ('plus a dozen and half again', '18'),
+        ('a dozen and half again percent', '0.18'),
+    )
+
+    def test_fraction_again_folds(self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    f"struct-{plain}")
+            with self.assertRaises(
+                    ValueError, msg=spelling[:40]):
+                b.claim("lane-z", f"seed-{spelling}",
+                        f"struct-{spelling}")
+
+    def test_duplicate_basin_and_lane_refused(
+            self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-18", "struct-18")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c",
+                    "seed-a dozen and half again",
+                    "struct-a dozen and half again")
+        b2 = BasinRegistry()
+        b2.claim("lane-150", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim(
+                "lane-a hundred and half again",
+                "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(
+            self):
+        for member, key in (
+                ("prism-18",
+                 "prism-a dozen and half again"),
+                ("prism-150",
+                 "prism-a hundred and half again"),
+                ("prism-1500",
+                 "prism-a thousand and half again"),
+                ("prism-1.5",
+                 "prism-half again as much"),
+                ("prism-21",
+                 "prism-a dozen and three "
+                 "quarters again")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 18",
+                 "margin > a dozen and half again"),
+                ("margin > 150",
+                 "margin > a hundred and half "
+                 "again"),
+                ("margin > -18",
+                 "margin > minus a dozen and "
+                 "half again"),
+                ("margin > 1.5",
+                 "margin > half again as much")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(
+            self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-18", "falsifier one")
+        h.record("box-18", "tie")
+        with self.assertRaises(ValueError):
+            h.register(
+                "box-a dozen and half again",
+                "falsifier one")
+        self.assertEqual(
+            h.record(
+                "box-a dozen and half again",
+                "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-18"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-150",
+                 "phoenix-a hundred and half "
+                 "again"])
+
+    def test_distinct_values_and_lookalikes(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-18", "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-17", "seed-17"),
+                ("lane-c", "seed-a dozen and a half",
+                 "seed-12-and-0-5"),
+                ("lane-d", "seed-half again",
+                 "seed-0-5-again"),
+                ("lane-e",
+                 "seed-a dozen, and half again",
+                 "seed-12-and-0-5-again"),
+                ("lane-f",
+                 "seed-a_dozen_and_half_again",
+                 "seed-12-and-0-5-again"),
+                ("lane-g",
+                 "seed-a dozen  and  half  again",
+                 "seed-12-and-0-5-again"),
+                ("lane-h",
+                 "seed-a dozen and half agains",
+                 "seed-12-and-0-5-agains"),
+                ("lane-i",
+                 "seed-zero and half again",
+                 "seed-0-5-again"),
+                ("lane-j",
+                 "seed-a half and half again",
+                 "seed-0-5-and-0-5-again"),
+                ("lane-k",
+                 "seed-100 and half again",
+                 "seed-100-5-again"),
+                ("lane-l",
+                 "seed-a dozen and half again "
+                 "per pair",
+                 "seed-18-per-2"),
+                ("lane-m",
+                 "seed-480 per a dozen and half "
+                 "again",
+                 "seed-40-and-0-5-again"),
+                ("lane-n",
+                 "seed-a dozen and half again "
+                 "dozen",
+                 "seed-12-and-0-5-again-12"),
+                ("lane-o", "seed-twice as much",
+                 "seed-twice-as-much"),
+                ):
+            out = b.claim(lane, seed,
+                          f"struct-{lane}")
+            self.assertEqual(out["seed_family"],
+                             norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 18")
+        h.record("chaos", "falsified")
+        out = h.register("chaos",
+                         "margin > 19")
+        self.assertEqual(out["version"], 2)
+
+
 if __name__ == "__main__":
     unittest.main()

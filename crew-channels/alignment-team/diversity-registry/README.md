@@ -3791,6 +3791,27 @@ were prose there are now enforced in code.
   scale tail on the head, a count tail
   after a scale unit, and a per-divisor
   remainder stay distinct.
+  (10:14 Dec 21 hardening) The fraction-again
+  remainder folds too (`a dozen and half
+  again` = 18, `a hundred and half again` =
+  150, `a dozen and three quarters again` =
+  21, `half again as much` = 1.5): the bare
+  remainder stays ambiguous (`a dozen and a
+  half` is 12.5 or 18), but the "again" form
+  disambiguates it exactly, and it folded
+  piecewise or worse before (12-and-0.5-again,
+  100.5-again, 103-quarters-again,
+  0.5-again-as-much) — a blocked member
+  submitted under those status keys, and a
+  falsified falsifier retuned as the
+  respelling — now head x (1 + fraction)
+  claims exactly, signed through the head
+  phrase, while the bare remainder, a bare
+  "half again", a comma list, an underscore/
+  double-space join, a plural/lookalike again
+  stem, a zero/fraction/digit head, a scale/
+  count tail after again, a per-pair tail,
+  and a per-divisor remainder stay distinct.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -3847,6 +3868,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 833 tests.
+`python3 -m unittest discover -s tests -v` — 839 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
