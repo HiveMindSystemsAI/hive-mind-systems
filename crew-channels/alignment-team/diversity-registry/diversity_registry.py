@@ -9951,6 +9951,45 @@ def _normalize_numbers(text):
         # lookalike, a doubled abbreviation, an
         # article, and a zero divisor stay
         # distinct.
+        # 18:44 Dec 20: a composing count/scale
+        # word after the percent/permille/
+        # permyriad word following a count-unit
+        # divisor ending claims the same ending
+        # recognition the ppt abbreviation had
+        # since 18:14 -- the percent quotient
+        # already folds alone after those
+        # divisors (480 per dozen percent is
+        # 0.4), the word already composes after
+        # other divisors (480 per two percent
+        # thousand is 2400, 480 per hundred
+        # percent thousand is 48), the ppt
+        # abbreviation already composes there
+        # (480 per dozen ppt thousand is 40),
+        # and the plain composition composes
+        # (0.4 thousand is 400) -- but the
+        # count-unit ending was recognized for
+        # the abbreviation tail only, so the
+        # composing word folded bare: 480 per
+        # dozen percent thousand stayed
+        # 0.4-thousand, never 400, 480 per pair
+        # percent thousand was not 2400, 480
+        # per score percent thousand was not
+        # 240, 480 per century percent thousand
+        # was not 48, 480 per dozen permille
+        # thousand was not 40, and 480 per
+        # dozen per cent thousand was not 400
+        # (probe: all 36 gate trials accepted,
+        # blocked member submitted). A plural/
+        # lookalike stem (percentx, thousands,
+        # thousandx), a denominator word
+        # (thousandth), a tab/underscore/comma
+        # join, a joined lookalike, a doubled
+        # rate word, an article, a bare form
+        # with no number, and a zero divisor
+        # stay distinct; the unsigned plain-
+        # digit per-divisor ppt tail and a
+        # spelled parts-per myriad scale tail
+        # stay residual.
         unsigned_plain = re.search(
             r"\bper[ \-]+\.?[0-9]"
             r"[0-9 ,._']*$", before) is not None
@@ -10042,8 +10081,12 @@ def _normalize_numbers(text):
                 r"[0-9,._']*(?:st|nd|rd|th)(?:s|ly)?)"
                 r"[ \-]*$",
                 before) and not (
-                match.group("tail") in (
-                    "ppt", "ppm", "ppb")
+                re.fullmatch(
+                    r"ppt|ppm|ppb"
+                    r"|(?:percent|per[ \-]+cent"
+                    r"|permille|per[ \-]+mille"
+                    r"|permyriad|per[ \-]+myriad)s?",
+                    match.group("tail")) is not None
                 and re.search(
                     r"\b(?:dozen|gross|score|pair"
                     r"|century|myriad)[ \-]*$",

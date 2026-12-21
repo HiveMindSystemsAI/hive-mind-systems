@@ -2613,6 +2613,53 @@ were prose there are now enforced in code.
   tail (`500 parts per myriad` does not fold
   alone), and a second composing tail stay
   distinct — residual.
+  (18:44 Dec 20 hardening) a composing
+  count/scale word after the percent/
+  permille/permyriad word following a
+  count-unit divisor ending canonicalizes:
+  the percent quotient already folded alone
+  after those divisors (`480 per dozen
+  percent` = 0.4), the word already
+  composes after other divisors (`480 per
+  two percent thousand` = 2400, `480 per
+  hundred percent thousand` = 48), the ppt
+  abbreviation already composes there
+  (`480 per dozen ppt thousand` = 40 since
+  18:14), and the plain composition
+  composes (`0.4 thousand` = 400), but the
+  count-unit ending was recognized for the
+  abbreviation tail only, so the composing
+  word folded bare — before, `480 per dozen
+  percent thousand` stayed 0.4-thousand,
+  never 400, `480 per pair percent
+  thousand` was not 2400, `480 per score
+  percent thousand` was not 240, `480 per
+  century percent thousand` was not 48,
+  `480 per dozen permille thousand` was
+  not 40, and `480 per dozen per cent
+  thousand` was not 400 — a blocked member
+  submitted under those status keys, and a
+  falsified falsifier retuned as the
+  respelling — now the percent/permille/
+  permyriad word (either spelling) claims
+  the same count-unit ending recognition
+  the abbreviation had, while a plural/
+  lookalike stem (`percentx`, `thousands`,
+  `thousandx`), a denominator word
+  (`thousandth`), a tab/underscore/comma
+  join, a joined lookalike, a doubled rate
+  word, an article, a bare form with no
+  number, a plural/lookalike divisor
+  (`dozens`, `dozenx`), and a zero divisor
+  stay distinct; the unsigned plain-digit
+  per-divisor ppt tail (`480 per 2 ppt
+  thousand` binds ppt to the divisor), a
+  per-fraction divisor with a scale-word
+  numerator, a composing count-unit divisor
+  percent tail, a spelled parts-per myriad
+  scale tail (`500 parts per myriad` does
+  not fold alone), and a second composing
+  tail stay distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -2669,6 +2716,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 653 tests.
+`python3 -m unittest discover -s tests -v` — 659 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
