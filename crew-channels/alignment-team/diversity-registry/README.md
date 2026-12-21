@@ -3580,7 +3580,41 @@ were prose there are now enforced in code.
   numerator stay distinct; a spelled
   numerator over the chain and a composing
   count-unit divisor percent tail stay
-  distinct — residuals.
+  distinct — residuals. (07:14 Dec 21
+  hardening) A spelled cardinal numerator
+  over a unit-chain slash divisor folds
+  too (`five hundred per thousand dozen/2`
+  = 0.08333..., `five per thousand
+  dozen/2`, `twenty-one per thousand
+  dozen/2`): the plain numerator already
+  divided and the spelled numerator
+  already folds alone (five hundred is
+  500) and over a coefficient-headed or
+  single-unit divisor (`five hundred per
+  one thousand dozen`, `per dozen/2`,
+  `per two thousand dozen/2`), but the
+  per-fraction claim required a digit
+  left, so a bare chain headed by
+  thousand/million claimed piecewise
+  instead (6-2, 0.06-2, 60-2, 0.252-2,
+  0.006-2, percent-word and
+  signed/percent/rate tails likewise) — a
+  blocked member submitted under those
+  status keys, and a falsified falsifier
+  retuned as the respelling — now the
+  left operand may be a spelled cardinal
+  phrase (descending scale groups, an
+  optional and-remainder, a/an or a bare
+  scale head, zero, an optional sign
+  word, and an optional
+  percent/permille/permyriad tail),
+  claimed as the same exact quotient,
+  while a spelled point/fraction
+  numerator, a scale chain, a double
+  sign, a double-space join, a plural
+  stem, and no numerator stay distinct; a
+  composing count-unit divisor percent
+  tail stays distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -3637,6 +3671,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 797 tests.
+`python3 -m unittest discover -s tests -v` — 803 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

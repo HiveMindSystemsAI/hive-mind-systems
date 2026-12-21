@@ -6193,8 +6193,41 @@ def _scale_numerator_skeleton(match):
 # word, a slash chain, and a malformed
 # scientific form stay distinct, as the
 # plain spelling leaves them.
-# Residual: a spelled numerator over the
-# chain and a composing count-unit divisor
+# 07:14 Dec 21: a spelled cardinal
+# numerator claims too -- the plain
+# numerator already divided (500 per
+# thousand dozen/2 is 0.08333...) and the
+# spelled numerator already folds alone
+# (five hundred is 500) and over a
+# coefficient-headed or single-unit divisor
+# (five hundred per one thousand dozen,
+# per dozen/2, per two thousand dozen/2),
+# but the claim required a digit left, so
+# a bare chain headed by thousand/million
+# claimed piecewise instead (five hundred
+# per thousand dozen/2 folded to 6-2, five
+# per thousand dozen/2 to 0.06-2, five
+# thousand per thousand dozen/2 to 60-2,
+# twenty-one per thousand dozen/2 to
+# 0.252-2, five hundred per million
+# dozen/2 to 0.006-2, percent-word and
+# signed/percent/rate tails likewise;
+# probe: all 42 gate trials accepted,
+# blocked member submitted). Now the left
+# operand may be a spelled cardinal phrase
+# (descending scale groups, an optional
+# and-remainder, a/an or a bare scale head,
+# zero, an optional sign word, and an
+# optional percent/permille/permyriad tail)
+# claimed as the same exact quotient. A
+# spelled point/fraction numerator, a
+# scale chain (five thousand million, five
+# million thousand, hundred hundred), a
+# double sign, a double-space join, a
+# plural stem, and no numerator stay
+# distinct, as the plain spelling leaves
+# them.
+# Residual: a composing count-unit divisor
 # percent tail (480 per dozen dozen%). A
 # plural/lookalike
 # stem
@@ -6214,6 +6247,45 @@ _SPELLED_COEF_VALUES = {
     "nineteen": 19, "twenty": 20, "thirty": 30,
     "forty": 40, "fifty": 50, "sixty": 60,
     "seventy": 70, "eighty": 80, "ninety": 90}
+# 07:14 Dec 21: spelled cardinal phrase for
+# the left operand (see above). Single
+# space/hyphen joins, as in the unit chain.
+# A bare hundred heads only the first group:
+# after a scale group it is a chain
+# multiplier (one thousand hundred is
+# 100000, never 1100), so later groups and
+# the remainder take a/an or a coefficient.
+_SPELLED_U100 = (
+    r"(?:(?:twenty|thirty|forty|fifty|sixty"
+    r"|seventy|eighty|ninety)"
+    r"(?:[ \-](?:one|two|three|four|five|six"
+    r"|seven|eight|nine))?"
+    r"|one|two|three|four|five|six|seven"
+    r"|eight|nine|ten|eleven|twelve|thirteen"
+    r"|fourteen|fifteen|sixteen|seventeen"
+    r"|eighteen|nineteen)")
+_SPELLED_U1000_REM = (
+    r"(?:(?:a|an|" + _SPELLED_U100 + r")"
+    r"[ \-]hundred(?:[ \-]and)?"
+    r"(?:[ \-]" + _SPELLED_U100 + r")?"
+    r"|" + _SPELLED_U100 + r")")
+_SPELLED_U1000 = (
+    r"(?:hundred(?:[ \-]and)?"
+    r"(?:[ \-]" + _SPELLED_U100 + r")?"
+    r"|" + _SPELLED_U1000_REM + r")")
+_SPELLED_SCALE = (
+    r"(?:thousand|million|billion|trillion"
+    r"|quadrillion)")
+_SPELLED_CARDINAL = (
+    r"(?:(?:(?:" + _SPELLED_U1000 + r"|a|an)"
+    r"[ \-]" + _SPELLED_SCALE
+    + r"|" + _SPELLED_SCALE + r")"
+    r"(?:[ \-](?:and[ \-])?(?:"
+    + _SPELLED_U1000_REM + r"|a|an)"
+    r"[ \-]" + _SPELLED_SCALE + r")*"
+    r"(?:[ \-](?:and[ \-])?"
+    + _SPELLED_U1000_REM + r")?"
+    r"|" + _SPELLED_U1000 + r"|zero)")
 _PER_FRACTION_UNIT = re.compile(
     r"(?<![0-9./\u2044\u2215\u00f7])(?<!\d[,_'])"
     # 06:44 Dec 21: the left operand may be a
@@ -6244,7 +6316,20 @@ _PER_FRACTION_UNIT = re.compile(
       r"|(?P<u_left_sent>" + _SCI_SENTINEL + r")"
       r"|(?P<u_left>[0-9]{1,3}(?:[ ,_'][0-9]{3})+"
       r"(?:\.[0-9]+)?|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
-      r"(?:(?:st|nd|rd|th)(?:s|ly)?)?)"
+      r"(?:(?:st|nd|rd|th)(?:s|ly)?)?"
+    # 07:14 Dec 21: or a spelled cardinal
+    # numerator (see above), sign word and
+    # percent tail included.
+    r"|(?:(?P<u_left_sign>minus|negative|plus)"
+      r"(?:[ ]+|-))?"
+      r"(?P<u_left_spelled>" + _SPELLED_CARDINAL
+      + r")"
+      r"(?P<u_spelled_pct>[ ]*[%\u066a\u2030\u2031]"
+      r"(?![0-9%\u066a\u2030\u2031])"
+      r"|[ \-](?:percent|permille|permyriad)s?"
+      r"(?![0-9a-z])"
+      r"|[ \-]per[ \-](?:cent|mille|myriad)s?"
+      r"(?![0-9a-z]))?)"
     r"[ \-]*(?:parts?[ \-]*)?per"
     r"(?:[ ]+(?:(?P<u_word>minus|negative|plus)"
     r"[ \-]+|(?P<u_sym>[+\-\u2212])[ ]*)?"
@@ -6313,6 +6398,30 @@ _PER_FRACTION_TAIL_ITEM = re.compile(
 def _per_fraction_unit_skeleton(match):
     if _preceded_by_numberish(match):
         return match.group(0)
+    if match.groupdict().get(
+            "u_left_spelled") is not None:
+        # 07:14 Dec 21: a spelled numerator
+        # joined to a preceding word/digit/
+        # underscore/slash, or carrying a
+        # second sign word, stays piecewise
+        # (seedfive / seed_five hundred, a
+        # slash denominator, minus minus five
+        # hundred), as the plain flow leaves it.
+        before = match.string[:match.start()]
+        if before and (before[-1].isalnum()
+                       or before[-1] in "_/%\u066a"
+                       "\u2030\u2031\u2044\u2215"
+                       "\u00f7"):
+            return match.group(0)
+        head = re.search(
+            r"([a-z]+)[ \-]*$", before)
+        if head and head.group(1) in (
+                "minus", "negative", "plus",
+                # A point-decimal tail is part of
+                # the larger spelled number (five
+                # point five), never a numerator.
+                "point"):
+            return match.group(0)
     if _PER_FRACTION_TAIL_ITEM.match(
             match.string, match.end()):
         return match.group(0)
@@ -6378,6 +6487,40 @@ def _per_fraction_unit_skeleton(match):
         _num = _operand_canonical(
             "sent", groups["u_left_sent"])
         left = (_num[0], _num[1], "1", "0")
+    elif groups.get("u_left_spelled") is not None:
+        # 07:14 Dec 21: spelled cardinal left,
+        # exact integer value; scale groups
+        # must descend (a scale chain refuses
+        # and stays piecewise). The sign word
+        # combines with the divisor sign below.
+        total, current, last_shift = 0, 0, None
+        for word in re.findall(
+                r"[a-z]+", groups["u_left_spelled"]):
+            if word == "and":
+                continue
+            if word in ("a", "an"):
+                current += 1
+            elif word in _SPELLED_COEF_VALUES:
+                current += _SPELLED_COEF_VALUES[word]
+            elif word == "hundred":
+                current = (current or 1) * 100
+            elif word == "zero":
+                current = 0
+            else:  # thousand..quadrillion
+                shift = _SCI_SCALE_SHIFTS[word]
+                if last_shift is not None and \
+                        shift >= last_shift:
+                    return match.group(0)
+                last_shift = shift
+                total += (current or 1) * 10 ** shift
+                current = 0
+        value = total + current
+        if value == 0:
+            return "0"  # zero numerator, as plain
+        pct = groups.get("u_spelled_pct")
+        left = (str(value),
+                str(_pct_shift(pct) if pct else 0),
+                "1", "0")
     else:
         _num = _operand_canonical(
             "plain", groups["u_left"])
@@ -6442,10 +6585,18 @@ def _per_fraction_unit_skeleton(match):
     num_exponent = str(int(left[1]) + int(den[1]))
     den_exponent = str(
         int(left[3]) + int(coef[1]) + shift)
-    sign = "-" if (groups["u_word"] in ("minus", "negative")
-                   or groups["u_word2"]
-                   in ("minus", "negative")
-                   or groups["u_sym"] in ("-", "\u2212")) \
+    # 07:14 Dec 21: a spelled numerator sign
+    # word flips the divisor sign (minus five
+    # hundred per minus thousand dozen/2 is
+    # positive, as the plain spelling is).
+    sign = "-" if ((groups["u_word"]
+                    in ("minus", "negative")
+                    or groups["u_word2"]
+                    in ("minus", "negative")
+                    or groups["u_sym"]
+                    in ("-", "\u2212"))
+                   != (groups.get("u_left_sign")
+                       in ("minus", "negative"))) \
         else ""
     canon = _rational_canonical(
         num_mantissa, num_exponent,
