@@ -23770,5 +23770,275 @@ class TestUnderscoreChainDivisor0614(
         self.assertEqual(out["version"], 2)
 
 
+class TestPercentFractionSciNumerator0644(
+        unittest.TestCase):
+    # 06:44 Dec 21: a percent/fraction/
+    # scientific numerator over a unit-chain
+    # slash divisor (50000% per thousand
+    # dozen/2 = 0.08333..., 1000/2 per
+    # dozen/2 = 83.33..., 5e2 per thousand
+    # dozen/2). The plain numerator already
+    # divided (500 per thousand dozen/2, per
+    # dozen/2) and those numerators already
+    # fold alone (50000% / 1000/2 / 5e2 are
+    # all 500), but the per-fraction claim
+    # required a plain digit left, so the
+    # divisor claimed piecewise instead
+    # (6-2, 41.66...-2, 5e0.00033...,
+    # percent-word / permille / permyriad
+    # and percent/rate tails likewise) --
+    # probe: 36 of 42 gate trials accepted
+    # (the signed divisor already divided),
+    # blocked member submitted. Now the left
+    # operand may be a percent / permille /
+    # permyriad sign or word (per
+    # cent/mille/myriad included) over a
+    # plain / scientific / sentinel operand
+    # or a fraction, a bare fraction, or a
+    # scientific / sentinel operand, claimed
+    # as the same exact quotient, while a
+    # zero numerator, a zero fraction
+    # denominator, a modulo lookalike, a
+    # doubled percent word, a slash chain, a
+    # malformed scientific form, a plural
+    # stem, and no numerator stay distinct;
+    # a spelled numerator over the chain and
+    # a composing count-unit divisor percent
+    # tail stay residual.
+    FORMS = (
+        ("50000% per thousand dozen/2",
+         "0.08333333333333333"),
+        ("50000 percent per thousand dozen/2",
+         "0.08333333333333333"),
+        ("50000 per cent per dozen/2",
+         "83.33333333333333"),
+        ("500000 permille per thousand "
+         "dozen/2", "0.08333333333333333"),
+        ("500000 per mille per dozen/2",
+         "83.33333333333333"),
+        ("500000\u2030 per thousand dozen/2",
+         "0.08333333333333333"),
+        ("5000000 permyriad per thousand "
+         "dozen/2", "0.08333333333333333"),
+        ("5000000 per myriad per dozen/2",
+         "83.33333333333333"),
+        ("5000000\u2031 per thousand dozen/2",
+         "0.08333333333333333"),
+        ("1000/2 per thousand dozen/2",
+         "0.08333333333333333"),
+        ("1000/2 per dozen/2",
+         "83.33333333333333"),
+        ("1e3/2 per thousand dozen/2",
+         "0.08333333333333333"),
+        ("100000/2% per thousand dozen/2",
+         "0.08333333333333333"),
+        ("5e2 per thousand dozen/2",
+         "0.08333333333333333"),
+        ("5E2 per dozen/2",
+         "83.33333333333333"),
+        ("5e+2 per thousand dozen/2",
+         "0.08333333333333333"),
+        (".5e3 per thousand dozen/2",
+         "0.08333333333333333"),
+        ("500e0 per thousand dozen/2",
+         "0.08333333333333333"),
+        ("5e4% per thousand dozen/2",
+         "0.08333333333333333"),
+        ("5e4 percent per dozen/2",
+         "83.33333333333333"),
+        ("50000% per thousand/2", "1"),
+        ("5e2 per thousand/2", "1"),
+        ("1000/2 per thousand gross/2",
+         "0.006944444444444444"),
+        ("50000% parts per thousand dozen/2",
+         "0.08333333333333333"),
+        ("50000% per thousand dozen/2 eggs",
+         "0.08333333333333333 eggs"),
+        ("50000% per thousand dozen/2%",
+         "8.333333333333334"),
+        ("50000% per thousand dozen/2 "
+         "percent", "0.0008333333333333334"),
+        ("50000% per thousand dozen/2 per "
+         "pair", "0.041666666666666664"),
+        ("50000% per minus thousand dozen/2",
+         "-0.08333333333333333"),
+        ("-50000% per thousand dozen/2",
+         "-0.08333333333333333"),
+        ("5e2 per minus thousand dozen/2",
+         "-0.08333333333333333"),
+    )
+
+    def test_percent_fraction_sci_numerator_folds(
+            self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    f"struct-{plain}")
+            with self.assertRaises(
+                    ValueError, msg=spelling[:40]):
+                b.claim("lane-z", f"seed-{spelling}",
+                        f"struct-{spelling}")
+
+    def test_duplicate_basin_and_lane_refused(
+            self):
+        b = BasinRegistry()
+        b.claim("lane-a",
+                "seed-0.08333333333333333",
+                "struct-0.08333333333333333")
+        with self.assertRaises(ValueError):
+            b.claim(
+                "lane-c",
+                "seed-50000% per thousand "
+                "dozen/2",
+                "struct-50000% per thousand "
+                "dozen/2")
+        b2 = BasinRegistry()
+        b2.claim("lane-83.33333333333333",
+                 "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim(
+                "lane-5e2 per dozen/2",
+                "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(
+            self):
+        for member, key in (
+                ("prism-0.08333333333333333",
+                 "prism-50000% per thousand "
+                 "dozen/2"),
+                ("prism-0.08333333333333333",
+                 "prism-1000/2 per thousand "
+                 "dozen/2"),
+                ("prism-0.08333333333333333",
+                 "prism-5e2 per thousand "
+                 "dozen/2"),
+                ("prism-83.33333333333333",
+                 "prism-50000 percent per "
+                 "dozen/2"),
+                ("prism-83.33333333333333",
+                 "prism-1000/2 per dozen/2")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 0.08333333333333333",
+                 "margin > 50000% per thousand "
+                 "dozen/2"),
+                ("margin > -0.08333333333333333",
+                 "margin > 50000% per minus "
+                 "thousand dozen/2"),
+                ("margin > 83.33333333333333",
+                 "margin > 5e2 per dozen/2"),
+                ("margin > 83.33333333333333",
+                 "margin > 1000/2 per dozen/2")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(
+            self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-0.08333333333333333",
+                   "falsifier one")
+        h.record("box-0.08333333333333333",
+                 "tie")
+        with self.assertRaises(ValueError):
+            h.register(
+                "box-50000% per thousand "
+                "dozen/2", "falsifier one")
+        self.assertEqual(
+            h.record(
+                "box-50000% per thousand "
+                "dozen/2", "tie")["status"],
+            "retired-ties")
+        self.assertFalse(
+            h.is_active(
+                "box-0.08333333333333333"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-83.33333333333333",
+                 "phoenix-5e2 per dozen/2"])
+
+    def test_distinct_values_and_lookalikes(self):
+        b = BasinRegistry()
+        b.claim("lane-a",
+                "seed-0.08333333333333333",
+                "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-0.09",
+                 "seed-0-09"),
+                ("lane-c",
+                 "seed-0% per thousand dozen/2",
+                 "seed-0"),
+                ("lane-d",
+                 "seed-0/2 per thousand dozen/2",
+                 "seed-0"),
+                ("lane-e",
+                 "seed-0e2 per thousand dozen/2",
+                 "seed-0"),
+                ("lane-f",
+                 "seed-1000/0 per thousand "
+                 "dozen/2", "seed-1000-0-2"),
+                ("lane-g",
+                 "seed-50000%% per thousand "
+                 "dozen/2",
+                 "seed-50000-per-1000-dozen-2"),
+                ("lane-h",
+                 "seed-50000 percent percent "
+                 "per thousand dozen/2",
+                 "seed-0-06-2"),
+                ("lane-i",
+                 "seed-50000 percentx per "
+                 "thousand dozen/2",
+                 "seed-50000-percentx-per-6000"),
+                ("lane-j",
+                 "seed-1000/2/2 per thousand "
+                 "dozen/2",
+                 "seed-1000-2-0-024-2"),
+                ("lane-k",
+                 "seed-5e per thousand dozen/2",
+                 "seed-5e-per-6000"),
+                ("lane-l",
+                 "seed-50000% per thousand "
+                 "dozens/2",
+                 "seed-500-per-1000-dozens-2"),
+                ("lane-m",
+                 "seed-50000% per thousand  "
+                 "dozen/2", "seed-6-2"),
+                ("lane-n",
+                 "seed-per thousand dozen/2",
+                 "seed-per-6000"),
+                ("lane-o",
+                 "seed-eggs per thousand "
+                 "dozen/2", "seed-eggs-per-6000"),
+                ("lane-p",
+                 "seed-five hundred per "
+                 "thousand dozen/2", "seed-6-2"),
+                ("lane-q", "seed-480 per dozen "
+                 "dozen%", "seed-4-8"),
+                ("lane-r", "seed-500% per 1000",
+                 "seed-5-per-1000"),
+                ):
+            out = b.claim(lane, seed,
+                          f"struct-{lane}")
+            self.assertEqual(out["seed_family"],
+                             norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos",
+                   "margin > 0.08333333333333333")
+        h.record("chaos", "falsified")
+        out = h.register("chaos",
+                         "margin > 0.09")
+        self.assertEqual(out["version"], 2)
+
+
 if __name__ == "__main__":
     unittest.main()

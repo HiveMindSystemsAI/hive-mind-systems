@@ -6164,11 +6164,38 @@ def _scale_numerator_skeleton(match):
 # too (480 per 1_000 thousand dozen, 480 per
 # 1'000th hundred dozen; see the per-divisor
 # guard in _protect_count_unit below).
-# Residual: a percent/fraction/
-# scientific numerator, a spelled
-# numerator over the chain, and a
-# composing count-unit divisor percent
-# tail (480 per dozen dozen%). A
+# 06:44 Dec 21: a percent/fraction/
+# scientific numerator claims too -- the
+# plain numerator already divided (500 per
+# thousand dozen/2 is 0.08333..., per
+# dozen/2 is 83.33...), and those
+# numerators already fold alone (50000% /
+# 1000/2 / 5e2 are all 500), but the claim
+# required a plain digit left, so the
+# divisor claimed piecewise instead
+# (50000% per thousand dozen/2 folded to
+# 6-2, 1000/2 per dozen/2 to
+# 41.66...-2, 5e2 per thousand dozen/2 to
+# 5e0.00033..., percent-word / permille /
+# permyriad and signed/percent/rate tails
+# likewise; probe: 36 of 42 gate trials
+# accepted, the signed divisor already
+# dividing, blocked member submitted).
+# Now the left operand may be a percent /
+# permille / permyriad sign or word (per
+# cent/mille/myriad included) over a plain
+# / scientific / sentinel operand or a
+# fraction, a bare fraction, or a
+# scientific / sentinel operand, claimed
+# as the same exact quotient. A zero
+# numerator, a zero fraction denominator,
+# a modulo lookalike, a doubled percent
+# word, a slash chain, and a malformed
+# scientific form stay distinct, as the
+# plain spelling leaves them.
+# Residual: a spelled numerator over the
+# chain and a composing count-unit divisor
+# percent tail (480 per dozen dozen%). A
 # plural/lookalike
 # stem
 # (thousands, thousandx), a denominator word
@@ -6189,9 +6216,35 @@ _SPELLED_COEF_VALUES = {
     "seventy": 70, "eighty": 80, "ninety": 90}
 _PER_FRACTION_UNIT = re.compile(
     r"(?<![0-9./\u2044\u2215\u00f7])(?<!\d[,_'])"
-    r"(?P<u_left>[0-9]{1,3}(?:[ ,_'][0-9]{3})+"
-    r"(?:\.[0-9]+)?|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
-    r"(?:(?:st|nd|rd|th)(?:s|ly)?)?"
+    # 06:44 Dec 21: the left operand may be a
+    # percent/fraction/scientific numerator
+    # (see above), not only a plain digit.
+    r"(?:"
+    + _operand_pattern("lpn")
+    + r"[ ]*[/\u2044\u2215\u00f7][ ]*"
+    + _operand_pattern("lpd")
+    + r"(?P<u_pct_frac>[ ]*[%\u066a\u2030\u2031]"
+      r"(?![0-9%\u066a\u2030\u2031])"
+      r"|[ \-](?:percent|permille|permyriad)s?"
+      r"(?![0-9a-z])"
+      r"|[ \-]per[ \-](?:cent|mille|myriad)s?"
+      r"(?![0-9a-z]))"
+    r"|" + _operand_pattern("lpo")
+    + r"(?P<u_pct>[ ]*[%\u066a\u2030\u2031]"
+      r"(?![0-9%\u066a\u2030\u2031])"
+      r"|[ \-](?:percent|permille|permyriad)s?"
+      r"(?![0-9a-z])"
+      r"|[ \-]per[ \-](?:cent|mille|myriad)s?"
+      r"(?![0-9a-z]))"
+    r"|" + _operand_pattern("lfn")
+    + r"[ ]*[/\u2044\u2215\u00f7][ ]*"
+    + _operand_pattern("lfd")
+    + r"|(?P<u_left_sci>(?:[0-9]+(?:\.[0-9]+)?"
+      r"|\.[0-9]+)e[+\-\u2212]?[0-9]+)"
+      r"|(?P<u_left_sent>" + _SCI_SENTINEL + r")"
+      r"|(?P<u_left>[0-9]{1,3}(?:[ ,_'][0-9]{3})+"
+      r"(?:\.[0-9]+)?|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
+      r"(?:(?:st|nd|rd|th)(?:s|ly)?)?)"
     r"[ \-]*(?:parts?[ \-]*)?per"
     r"(?:[ ]+(?:(?P<u_word>minus|negative|plus)"
     r"[ \-]+|(?P<u_sym>[+\-\u2212])[ ]*)?"
@@ -6264,9 +6317,73 @@ def _per_fraction_unit_skeleton(match):
             match.string, match.end()):
         return match.group(0)
     groups = match.groupdict()
-    left = _operand_canonical("plain", groups["u_left"])
-    if left is None:
-        return "0"  # zero numerator, as plain
+    # 06:44 Dec 21: the left value as an exact
+    # rational (mantissa, exponent, denominator
+    # mantissa, denominator exponent); a plain
+    # digit left is the denominator-1 case.
+    def _left_operand(prefix):
+        for kind in ("sent", "sci", "plain"):
+            text = groups.get(f"{prefix}_{kind}")
+            if text is not None:
+                return _operand_canonical(kind, text)
+        return None
+
+    def _pct_shift(spelling):
+        for ch in spelling:
+            if ch in _SCI_SIGN_SHIFTS:
+                return _SCI_SIGN_SHIFTS[ch]
+        word = re.search(
+            r"percent|permille|permyriad"
+            r"|cent|mille|myriad", spelling).group(0)
+        return {"percent": -2, "cent": -2,
+                "permille": -3, "mille": -3,
+                "permyriad": -4,
+                "myriad": -4}[word]
+
+    if groups.get("u_pct_frac") is not None:
+        _num = _left_operand("lpn")
+        _den = _left_operand("lpd")
+        if _den is None:
+            return match.group(0)  # zero denominator
+        if _num is None:
+            return "0"  # zero numerator, as plain
+        left = (_num[0],
+                str(int(_num[1]) + _pct_shift(
+                    groups["u_pct_frac"])),
+                _den[0], _den[1])
+    elif groups.get("u_pct") is not None:
+        _num = _left_operand("lpo")
+        if _num is None:
+            return "0"  # zero numerator, as plain
+        left = (_num[0],
+                str(int(_num[1]) + _pct_shift(
+                    groups["u_pct"])), "1", "0")
+    elif groups.get("lfn_plain") is not None or \
+            groups.get("lfn_sci") is not None or \
+            groups.get("lfn_sent") is not None:
+        _num = _left_operand("lfn")
+        _den = _left_operand("lfd")
+        if _den is None:
+            return match.group(0)  # zero denominator
+        if _num is None:
+            return "0"  # zero numerator, as plain
+        left = (_num[0], _num[1], _den[0], _den[1])
+    elif groups.get("u_left_sci") is not None:
+        _num = _operand_canonical(
+            "sci", groups["u_left_sci"])
+        if _num is None:
+            return "0"  # zero numerator, as plain
+        left = (_num[0], _num[1], "1", "0")
+    elif groups.get("u_left_sent") is not None:
+        _num = _operand_canonical(
+            "sent", groups["u_left_sent"])
+        left = (_num[0], _num[1], "1", "0")
+    else:
+        _num = _operand_canonical(
+            "plain", groups["u_left"])
+        if _num is None:
+            return "0"  # zero numerator, as plain
+        left = (_num[0], _num[1], "1", "0")
     if groups.get("u_coef") is not None:
         coef = _operand_canonical(
             "plain", groups["u_coef"])
@@ -6283,8 +6400,8 @@ def _per_fraction_unit_skeleton(match):
     den = _operand_canonical("plain", groups["u_den"])
     if coef is None or den is None:
         return match.group(0)  # zero divisor, as plain
-    if max(len(left[0]), len(coef[0]),
-           len(den[0])) > 2000:
+    if max(len(left[0]), len(left[2]),
+           len(coef[0]), len(den[0])) > 2000:
         return match.group(0)  # bounded, piecewise
     count, shift = 1, 0
     # The numerator unit chain and the composing
@@ -6318,11 +6435,13 @@ def _per_fraction_unit_skeleton(match):
             count *= _SCI_COUNT_VALUES[words[k]]
             k += 1
     num_mantissa = str(int(left[0]) * int(den[0]))
-    den_mantissa = str(int(coef[0]) * count)
+    den_mantissa = str(
+        int(left[2]) * int(coef[0]) * count)
     if max(len(num_mantissa), len(den_mantissa)) > 2000:
         return match.group(0)  # bounded, piecewise
     num_exponent = str(int(left[1]) + int(den[1]))
-    den_exponent = str(int(coef[1]) + shift)
+    den_exponent = str(
+        int(left[3]) + int(coef[1]) + shift)
     sign = "-" if (groups["u_word"] in ("minus", "negative")
                    or groups["u_word2"]
                    in ("minus", "negative")

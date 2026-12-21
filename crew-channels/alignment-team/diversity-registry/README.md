@@ -3549,11 +3549,38 @@ were prose there are now enforced in code.
   sign, a modulo lookalike, an underscore /
   double-space / tab chain or first-scale
   join, a hyphen tail, a plural stem, and
-  no numerator stay distinct; a spelled
-  numerator over the chain, a composing
-  count-unit divisor percent tail, and a
-  percent/fraction/scientific numerator
-  stay distinct — residuals.
+  no numerator stay distinct. (06:44 Dec 21
+  hardening) A percent/fraction/scientific
+  numerator over a unit-chain slash divisor
+  folds too (`50000% per thousand dozen/2`
+  = 0.08333..., `1000/2 per dozen/2` =
+  83.33..., `5e2 per thousand dozen/2`):
+  the plain numerator already divided and
+  those numerators already fold alone
+  (50000% / 1000/2 / 5e2 are all 500), but
+  the per-fraction claim required a plain
+  digit left, so the divisor claimed
+  piecewise instead (6-2, 41.66...-2,
+  5e0.00033..., percent-word / permille /
+  permyriad and percent/rate tails
+  likewise) — a blocked member submitted
+  under those status keys, and a falsified
+  falsifier retuned as the respelling — now
+  the left operand may be a percent /
+  permille / permyriad sign or word (per
+  cent/mille/myriad included) over a plain
+  / scientific / sentinel operand or a
+  fraction, a bare fraction, or a
+  scientific / sentinel operand, claimed
+  as the same exact quotient, while a zero
+  numerator, a zero fraction denominator,
+  a modulo lookalike, a doubled percent
+  word, a slash chain, a malformed
+  scientific form, a plural stem, and no
+  numerator stay distinct; a spelled
+  numerator over the chain and a composing
+  count-unit divisor percent tail stay
+  distinct — residuals.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -3610,6 +3637,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 791 tests.
+`python3 -m unittest discover -s tests -v` — 797 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
