@@ -9912,6 +9912,45 @@ def _normalize_numbers(text):
         # tab/underscore/comma join, an
         # article, and a zero divisor stay
         # distinct.
+        # 18:14 Dec 20: a composing count/scale
+        # word after ppt/ppm/ppb in a per-divisor
+        # phrase claims the same protection the
+        # percent/permille word had -- the ppt
+        # quotient already folds alone after those
+        # divisors (480 per two ppt is 0.24, 480
+        # per dozen ppt is 0.04, 480 per hundred
+        # ppt is 0.0048), the word already
+        # composes there (480 per two permille
+        # thousand is 240, 480 per two permille
+        # dozen is 2.88), a plain ppt scale tail
+        # already composes (500 ppt thousand is
+        # 500 since 16:44), and the plain
+        # composition composes (0.24 thousand is
+        # 240) -- but the abbreviation was never
+        # treated as a joined rate word here, so
+        # the composing word folded bare: 480 per
+        # two ppt thousand stayed 0.24-1000, never
+        # 240, 480 per two ppm thousand was not
+        # 0.24, 480 per five ppt thousand was not
+        # 96, 480 per dozen ppt thousand was not
+        # 40, 480 per hundred ppt thousand was
+        # not 4.8, and 480 per 1/2 ppt thousand
+        # was not 960 (probe: all 36 gate trials
+        # accepted, blocked member submitted). A
+        # count-unit divisor ending (dozen, pair,
+        # score, century, gross, myriad) claims
+        # the same ending recognition for the
+        # abbreviation tail only. The unsigned
+        # plain-digit divisor keeps binding ppt
+        # to the divisor (480 per 2 ppt folds the
+        # divisor to 0.002, piecewise) and stays
+        # residual; a plural/lookalike stem
+        # (ppts, thousands, thousandx), a
+        # denominator word (thousandth), a
+        # tab/underscore/comma join, a joined
+        # lookalike, a doubled abbreviation, an
+        # article, and a zero divisor stay
+        # distinct.
         unsigned_plain = re.search(
             r"\bper[ \-]+\.?[0-9]"
             r"[0-9 ,._']*$", before) is not None
@@ -9925,7 +9964,8 @@ def _normalize_numbers(text):
         # plain form, never the quotient
         # composition.
         joined_rate = re.fullmatch(
-            r"(?:percent|permille|permyriad)s?",
+            r"(?:percent|permille|permyriad)s?"
+            r"|ppt|ppm|ppb",
             match.group("tail")) is not None \
             and re.search(
                 r"\bper[ \-]+\.?[0-9]"
@@ -10001,7 +10041,13 @@ def _normalize_numbers(text):
                 r"|\b(?=[0-9,._']*[1-9])[0-9]"
                 r"[0-9,._']*(?:st|nd|rd|th)(?:s|ly)?)"
                 r"[ \-]*$",
-                before):
+                before) and not (
+                match.group("tail") in (
+                    "ppt", "ppm", "ppb")
+                and re.search(
+                    r"\b(?:dozen|gross|score|pair"
+                    r"|century|myriad)[ \-]*$",
+                    before)):
             return match.group(0)
         unit = match.group("unit")
         _protected_units.append(unit)

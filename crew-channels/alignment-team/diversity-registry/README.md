@@ -2566,6 +2566,53 @@ were prose there are now enforced in code.
   second composing tail, and the bare per
   spelling (`500 per pair thousand`) stay
   distinct — residual.
+  (18:14 Dec 20 hardening) a composing
+  count/scale word after ppt/ppm/ppb in a
+  per-divisor phrase canonicalizes: the ppt
+  quotient already folded alone after those
+  divisors (`480 per two ppt` = 0.24, `480 per
+  dozen ppt` = 0.04, `480 per hundred ppt` =
+  0.0048), the percent/permille word already
+  composes there (`480 per two permille
+  thousand` = 240, `480 per two permille
+  dozen` = 2.88), a plain ppt scale tail
+  already composes (`500 ppt thousand` = 500),
+  and the plain composition composes (`0.24
+  thousand` = 240), but the abbreviation was
+  never treated as a joined rate word in the
+  protection pass, so the composing word
+  folded bare — before, `480 per two ppt
+  thousand` stayed 0.24-1000, never 240, `480
+  per two ppm thousand` was not 0.24, `480 per
+  five ppt thousand` was not 96, `480 per
+  dozen ppt thousand` was not 40, `480 per
+  hundred ppt thousand` was not 4.8, and `480
+  per 1/2 ppt thousand` was not 960 — a blocked
+  member submitted under those status keys,
+  and a falsified falsifier retuned as the
+  respelling — now ppt/ppm/ppb claims the same
+  joined rate-word protection the
+  percent/permille word had, and a count-unit
+  divisor ending claims the same ending
+  recognition for the abbreviation tail only,
+  while a plural/lookalike stem (`ppts`,
+  `thousands`, `thousandx`), a denominator
+  word (`thousandth`), a tab/underscore/comma
+  join, a joined lookalike, a hyphen-joined
+  divisor (`480 per two-ppt thousand` binds
+  the divisor), a doubled abbreviation, an
+  article, a bare form with no number, and a
+  zero divisor stay distinct; the unsigned
+  plain-digit divisor (`480 per 2 ppt
+  thousand` binds ppt to the divisor), a
+  per-fraction divisor with a scale-word
+  numerator, a composing count-unit divisor
+  percent tail, a count-unit divisor
+  percent-word tail (`480 per dozen percent
+  thousand`), a spelled parts-per myriad scale
+  tail (`500 parts per myriad` does not fold
+  alone), and a second composing tail stay
+  distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -2622,6 +2669,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 641 tests.
+`python3 -m unittest discover -s tests -v` — 653 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
