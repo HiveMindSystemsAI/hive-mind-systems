@@ -6152,13 +6152,19 @@ def _scale_numerator_skeleton(match):
 # chain claims too (480 per three dozen
 # thousand dozen; see the per divisor
 # branches in _fold_number_words).
+# 05:44 Dec 21: a digit-coefficient /
+# digit-ordinal chain divisor claims too
+# (480 per 36 thousand dozen, 480 per 3
+# dozen thousand dozen, 480 per 2 hundred
+# dozen, 480 per 2nd hundred dozen; see
+# the digit divisor branches in
+# _fold_number_words).
 # Residual: a percent/fraction/
-# scientific numerator, a composing
-# count-unit divisor percent tail
-# (480 per dozen dozen%), and a digit-
-# coefficient / digit-ordinal chain divisor
-# (480 per 36 thousand dozen, 480 per 2nd
-# hundred dozen). A plural/lookalike
+# scientific numerator, a spelled
+# numerator over the chain, and a
+# composing count-unit divisor percent
+# tail (480 per dozen dozen%). A
+# plural/lookalike
 # stem
 # (thousands, thousandx), a denominator word
 # (thousandth), a tab/underscore/comma join, a
@@ -7596,7 +7602,7 @@ def _fold_number_words(text):
             return None
         return value, m, tokens[m - 1][2]
 
-    def scale_count_chain(k):
+    def scale_count_chain(k, head_gap=True):
         # 04:44 Dec 21: (multiplier, next) for an
         # exact-joined chain at k starting with a
         # scale word and carrying a count unit
@@ -7611,15 +7617,24 @@ def _fold_number_words(text):
         # their reading. An underscore / double-
         # space / tab join or a plural stem breaks
         # the chain, as in the spelled denominator
-        # at 04:14.
+        # at 04:14. 05:44 Dec 21: head_gap=False
+        # when the caller already verified the
+        # join onto the first scale word under
+        # its own head rules (a digit coefficient
+        # / digit ordinal, whose head join is
+        # looser than the chain joins); every
+        # join after the first scale word stays
+        # exact single space or hyphen.
         if k >= len(tokens) or not (
                 word(k) == "hundred"
                 or word(k) in _NUMBER_SCALES):
             return None
         multiplier, m, counted = 1, k, False
-        while m < len(tokens) and text[
-                tokens[m - 1][2]:tokens[m][1]] \
-                in (" ", "-"):
+        while m < len(tokens) and (
+                m == k and not head_gap
+                or text[tokens[m - 1][2]:
+                        tokens[m][1]]
+                in (" ", "-")):
             if word(m) == "hundred" or word(m) \
                     in _NUMBER_SCALES:
                 multiplier *= 100 if word(m) \
@@ -8503,10 +8518,9 @@ def _fold_number_words(text):
                 # coefficient (per 0th hundred,
                 # per zeroth hundred), a plural
                 # lookalike (per 2nd hundreds),
-                # a hyphen/count/denominator
-                # tail after a scale word (per
-                # 2nd hundred-rate, per 2nd
-                # hundred dozen), or a fraction
+                # a hyphen/denominator tail
+                # after a scale word (per 2nd
+                # hundred-rate), or a fraction
                 # or percent-sign tail (per 2nd
                 # hundred/2, per 2nd hundred%).
                 # A remainder after the divisor
@@ -8523,19 +8537,69 @@ def _fold_number_words(text):
                     def ord_scale(w):
                         return 100 if w == "hundred" \
                             else _NUMBER_SCALES[w]
-                    value = coeff * ord_scale(word(k))
-                    k += 1
-                    while word(k) in (
-                            "hundred",
-                            *_NUMBER_SCALES) \
-                            and (text[tokens[k - 1][2]:
-                                      tokens[k][1]]
-                                 .isspace()
-                                 or text[tokens[k - 1][2]:
-                                         tokens[k][1]]
-                                 in ("-", "_")):
-                        value *= ord_scale(word(k))
+                    # 05:44 Dec 21: the plain
+                    # chain after a digit-
+                    # ordinal scale head claims
+                    # too (480 per 2nd hundred
+                    # dozen is 0.2, per minus
+                    # 2nd hundred dozen its
+                    # negative), as the plain
+                    # digit chain folds (2nd
+                    # hundred dozen is 2400),
+                    # the spelled ordinal head
+                    # claimed the chain at
+                    # 05:14, and the digit head
+                    # alone divides (480 per
+                    # 2nd hundred), but the
+                    # count tail refused here
+                    # folded the divisor plain
+                    # after a literal per
+                    # (480-per-200-12, never
+                    # the quotient; probe: all
+                    # 42 gate trials accepted,
+                    # blocked member
+                    # submitted). The chain
+                    # alternates scale and
+                    # count multipliers exactly
+                    # after the first scale
+                    # word; a hyphen/count/
+                    # denominator tail after
+                    # the chain still refuses
+                    # below, as after the head
+                    # alone, while a percent-
+                    # sign tail binds the
+                    # divisor and a slash
+                    # denominator binds it too.
+                    chain = scale_count_chain(
+                        k, head_gap=False) \
+                        if gap in (" ", "-") \
+                        else None
+                    if chain is not None and not \
+                            joined(s, chain[1]):
+                        chain = None
+                    if chain is not None:
+                        value, k = \
+                            coeff * chain[0], \
+                            chain[1]
+                    else:
+                        value = coeff * \
+                            ord_scale(word(k))
                         k += 1
+                        while word(k) in (
+                                "hundred",
+                                *_NUMBER_SCALES) \
+                                and (text[
+                                    tokens[k - 1][2]:
+                                    tokens[k][1]]
+                                     .isspace()
+                                     or text[
+                                         tokens[k - 1]
+                                         [2]:
+                                         tokens[k][1]]
+                                     in ("-", "_")):
+                            value *= ord_scale(
+                                word(k))
+                            k += 1
                     end = tokens[k - 1][2]
                     tail = text[end:end + 2]
                     hyphen_tail = k < len(tokens) and \
@@ -8583,6 +8647,32 @@ def _fold_number_words(text):
                                 in ("-", "_")):
                             break
                         value, k = value * nxt[0], nxt[1]
+                    # 05:44 Dec 21: the plain
+                    # chain after an ordinal
+                    # count head claims too
+                    # (480 per 2nd dozen
+                    # thousand dozen is
+                    # 480/288000, per second
+                    # dozen thousand dozen the
+                    # same -- this branch is
+                    # shared), as the spelled
+                    # count head claimed it at
+                    # 05:14 and the head alone
+                    # divides (480 per 2nd
+                    # dozen), but the head
+                    # claimed alone folded
+                    # piecewise
+                    # (20-thousand-12, never
+                    # the quotient; probe: all
+                    # 42 gate trials accepted,
+                    # blocked member
+                    # submitted).
+                    chain = scale_count_chain(k)
+                    if chain is not None and \
+                            joined(s, chain[1]):
+                        value, k = \
+                            value * chain[0], \
+                            chain[1]
                     return with_percent_tail(
                         sign * value, k, tokens[k - 1][2])
                 den = denominator(k)
@@ -9715,6 +9805,39 @@ def _fold_number_words(text):
                                 divisor_joined(nxt[1]):
                             break
                         value, k = value * nxt[0], nxt[1]
+                    # 05:44 Dec 21: the plain
+                    # chain after a digit-
+                    # coefficient count head
+                    # claims into the divisor
+                    # value (480 per 3 dozen
+                    # thousand dozen is
+                    # 480/432000, per minus 3
+                    # dozen thousand dozen its
+                    # negative), as the spelled
+                    # count head claimed it at
+                    # 05:14 and the digit head
+                    # alone divides (480 per 3
+                    # dozen), but the head
+                    # claimed alone folded
+                    # piecewise
+                    # (13.33...-thousand-12,
+                    # never the quotient; probe:
+                    # all 42 gate trials
+                    # accepted, blocked member
+                    # submitted). The chain
+                    # alternates scale and count
+                    # multipliers exactly
+                    # (single space or hyphen
+                    # join); a trailing
+                    # remainder follows the
+                    # quotient, as after any
+                    # per divisor.
+                    chain = scale_count_chain(k)
+                    if chain is not None and \
+                            joined(s, chain[1]):
+                        value, k = \
+                            value * chain[0], \
+                            chain[1]
                     divisor = with_percent_tail(
                         sign * value, k, tokens[k - 1][2])
                 if divisor is None and coeff and word(s) in (
@@ -9743,33 +9866,102 @@ def _fold_number_words(text):
                     # per 1/0 hundred), a plural or
                     # denominator lookalike (per 2
                     # hundreds, per 2 hundredth), a
-                    # hyphen/count/denominator tail
-                    # (per 2 hundred-rate, per 2
-                    # hundred dozen), a fraction or
-                    # percent-sign tail (per 2
-                    # hundred/2, per 2 hundred%), or
-                    # a double sign (per minus -2
-                    # hundred -- the digit match
-                    # refuses it). A remainder after
-                    # the divisor (per 2 hundred of
-                    # eggs, per 2 hundred and one)
-                    # follows the quotient, as with
-                    # the other per divisors.
+                    # hyphen/denominator tail
+                    # (per 2 hundred-rate), a
+                    # fraction or percent-sign tail
+                    # (per 2 hundred/2, per 2
+                    # hundred%), or a double sign
+                    # (per minus -2 hundred -- the
+                    # digit match refuses it). A
+                    # remainder after the divisor
+                    # (per 2 hundred of eggs, per 2
+                    # hundred and one) follows the
+                    # quotient, as with the other
+                    # per divisors.
                     def coeff_scale(w):
                         return 100 if w == "hundred" \
                             else _NUMBER_SCALES[w]
-                    value = coeff * coeff_scale(word(s))
-                    k = s + 1
-                    while word(k) in (
-                            "hundred", *_NUMBER_SCALES) \
-                            and (text[tokens[k - 1][2]:
-                                      tokens[k][1]]
-                                 .isspace()
-                                 or text[tokens[k - 1][2]:
+                    # 05:44 Dec 21: the plain
+                    # chain after a digit-
+                    # coefficient scale head
+                    # claims too (480 per 36
+                    # thousand dozen is
+                    # 480/432000, per 2 hundred
+                    # dozen is 0.2, per minus 36
+                    # thousand dozen its
+                    # negative), as the plain
+                    # digit chain folds (36
+                    # thousand dozen is 432000),
+                    # the spelled scale head
+                    # claimed the chain at
+                    # 05:14, and the digit head
+                    # alone divides (480 per 36
+                    # thousand, per 2 hundred),
+                    # but the count tail refused
+                    # here folded the divisor
+                    # plain after a literal per
+                    # (480-per-36000-12,
+                    # 480-per-200-12, never the
+                    # quotient; probe: all 42
+                    # gate trials accepted,
+                    # blocked member submitted).
+                    # The chain alternates scale
+                    # and count multipliers
+                    # exactly after the first
+                    # scale word (single space
+                    # or hyphen join; dozen /
+                    # gross / score / pair /
+                    # century / myriad / baker's
+                    # dozen / great / small
+                    # gross included); a
+                    # hyphen/count/denominator
+                    # tail after the chain still
+                    # refuses below, as after
+                    # the head alone, while a
+                    # percent-sign tail binds
+                    # the divisor and a slash
+                    # denominator binds it too.
+                    # The join onto the first
+                    # scale word is exact too
+                    # (single space or hyphen
+                    # after the coefficient),
+                    # as in the spelled chain;
+                    # a double-space /
+                    # underscore / tab join
+                    # keeps the piecewise fold.
+                    chain = scale_count_chain(
+                        s, head_gap=False) \
+                        if tokens[s][1] >= 2 \
+                        and text[tokens[s][1] - 1] \
+                        in (" ", "-") \
+                        and text[tokens[s][1] - 2] \
+                        not in " -_\t" else None
+                    if chain is not None and not \
+                            joined(s, chain[1]):
+                        chain = None
+                    if chain is not None:
+                        value, k = \
+                            coeff * chain[0], \
+                            chain[1]
+                    else:
+                        value = coeff * \
+                            coeff_scale(word(s))
+                        k = s + 1
+                        while word(k) in (
+                                "hundred",
+                                *_NUMBER_SCALES) \
+                                and (text[
+                                    tokens[k - 1][2]:
+                                    tokens[k][1]]
+                                     .isspace()
+                                     or text[
+                                         tokens[k - 1]
+                                         [2]:
                                          tokens[k][1]]
-                                 in ("-", "_")):
-                        value *= coeff_scale(word(k))
-                        k += 1
+                                     in ("-", "_")):
+                            value *= coeff_scale(
+                                word(k))
+                            k += 1
                     end = tokens[k - 1][2]
                     tail = text[end:end + 2]
                     hyphen_tail = k < len(tokens) and \
