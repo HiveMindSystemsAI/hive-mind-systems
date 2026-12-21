@@ -5989,7 +5989,14 @@ def _scale_numerator_skeleton(match):
 # claims an unsigned digit denominator (and
 # its composing tail) into the exact divisor
 # sentinel value (see _fold_number_words).
-# Residual: a spelled or signed denominator, a
+# 00:14 Dec 21: a signed digit denominator
+# claims too -- five hundred per one
+# thousand/-3 folded to 0.5-3, never -1.5,
+# though the unsigned slash and a signed
+# divisor (per minus one thousand/3) already
+# folded; that claim now takes an optional
+# sign on the denominator.
+# Residual: a spelled denominator, a
 # percent/fraction/scientific numerator, and a
 # composing count-unit divisor percent tail
 # (480 per dozen dozen%). A plural/lookalike
@@ -8425,8 +8432,11 @@ def _fold_number_words(text):
                 # let slash_fraction claim the
                 # fraction instead of refusing the
                 # composing tail word after it.
+                # 00:14 Dec 21: a signed digit
+                # denominator (/-3, /+3) too.
                 return re.match(
                     r"[ ]*[/\u2044\u2215\u00f7][ ]*"
+                    r"[+\-\u2212]?[ ]*"
                     r"(?:[0-9]{1,3}(?:[ ,_'][0-9]{3})+"
                     r"(?:\.[0-9]+)?"
                     r"|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
@@ -8465,7 +8475,7 @@ def _fold_number_words(text):
                 # per tails included. A tail item
                 # left behind (a slash chain or
                 # modulo lookalike: /3 thousand/2,
-                # /3%%, /3%5), a spelled or signed
+                # /3%%, /3%5), a spelled
                 # denominator, a zero denominator,
                 # and a denominator past 2000 digits
                 # refuse the slash claim and keep
@@ -8473,8 +8483,32 @@ def _fold_number_words(text):
                 # lookalike remainder (thousands,
                 # thousandx) follows the quotient,
                 # as in the digit spelling.
+                # 00:14 Dec 21: the denominator may
+                # carry a sign (five hundred per
+                # one thousand/-3 is -1.5, /+3 is
+                # 1.5; a signed divisor times a
+                # signed denominator is positive),
+                # as a signed plain number and a
+                # signed divisor already folded, but
+                # the unsigned-only claim left it
+                # piecewise (0.5-3, never -1.5; two
+                # thousand per one thousand/-3 was
+                # not -6, five hundred per two
+                # thousand/-3 was not -0.75,
+                # twenty-four per one dozen/-3 was
+                # not -6, seven per seven
+                # thousand/-3 was not -0.003, and
+                # five hundred per one dozen/-3 was
+                # not -125; probe: all 42 gate
+                # trials accepted, blocked member
+                # submitted). A double sign, an
+                # en-dash lookalike, a spelled
+                # denominator (/-three, /minus
+                # three), and a signed zero refuse
+                # the claim, piecewise as before.
                 match = re.match(
                     r"[ ]*[/\u2044\u2215\u00f7][ ]*"
+                    r"([+\-\u2212]?)[ ]*"
                     r"([0-9]{1,3}(?:[ ,_'][0-9]{3})+"
                     r"(?:\.[0-9]+)?"
                     r"|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
@@ -8490,7 +8524,7 @@ def _fold_number_words(text):
                     r"(?![0-9a-z%\u066a\u2030\u2031])"
                     r"(?!\.[0-9])"
                     r"(?![ ]*[/\u2044\u2215\u00f7]"
-                    r"[ ]*[0-9])",
+                    r"[ ]*[+\-\u2212]?[ ]*[0-9])",
                     text[end:])
                 if match is None:
                     return None
@@ -8504,14 +8538,16 @@ def _fold_number_words(text):
                         text[end + match.end():]):
                     return None  # tail item left behind
                 den_text = re.sub(
-                    r"[ ,_']", "", match.group(1))
+                    r"[ ,_']", "", match.group(2))
                 if len(den_text.replace(".", "")) > 2000:
                     return None  # bounded, piecewise
                 denominator = Fraction(den_text)
+                if match.group(1) in ("-", "\u2212"):
+                    denominator = -denominator
                 if not denominator:
                     return None  # zero, as plain
                 result = value / denominator
-                tail = match.group(2) or ""
+                tail = match.group(3) or ""
                 shift = sum(
                     _SCI_SIGN_SHIFTS[ch] for ch in tail
                     if ch in _SCI_SIGN_SHIFTS)
@@ -8591,6 +8627,36 @@ def _fold_number_words(text):
                         "\ue001")
                     copied, i = end, kk
                     continue
+                # 00:14 Dec 21: a signed slash
+                # denominator after a bare count
+                # unit (five hundred per dozen/-3
+                # is -125, as per one dozen/-3 and
+                # unsigned per dozen/3 already
+                # were) claims the same sentinel;
+                # unsigned keeps the per-count-unit
+                # pass, and a refused slash claim
+                # (chain, modulo, zero) leaves the
+                # unit unfolded as before.
+                if re.match(
+                        r"[ ]*[/\u2044\u2215\u00f7]"
+                        r"[ ]*[+\-\u2212]",
+                        text[tokens[k - 1][2]:]):
+                    slashed = slash_fraction(
+                        unit_value, tokens[k - 1][2])
+                    if slashed is not None:
+                        value, end = slashed
+                        kk = k
+                        while kk < len(tokens) \
+                                and tokens[kk][1] < end:
+                            kk += 1
+                        out.append(text[copied:start])
+                        out.append(
+                            "per \ue001"
+                            f"{value.numerator}:"
+                            f"{value.denominator}"
+                            "\ue001")
+                        copied, i = end, kk
+                        continue
                 i = k
                 continue
             if numerator:

@@ -2994,6 +2994,41 @@ were prose there are now enforced in code.
   with no numerator stay distinct; a
   composing count-unit divisor percent tail
   stays distinct — residual.
+  (00:14 Dec 21 hardening) a signed digit
+  denominator after a per-divisor phrase
+  canonicalizes: the unsigned slash already
+  folds (`five hundred per one thousand/3` =
+  1.5), a signed divisor already folds (`five
+  hundred per minus one thousand/3` = -1.5),
+  and a signed plain number folds, but the
+  slash claim required an unsigned
+  denominator, so the divisor phrase claimed
+  its sentinel value and the signed
+  denominator stayed piecewise — before,
+  `five hundred per one thousand/-3` folded
+  to 0.5-3, never -1.5, `two thousand per one
+  thousand/-3` was not -6, `five hundred per
+  two thousand/-3` was not -0.75,
+  `twenty-four per one dozen/-3` was not -6,
+  `seven per seven thousand/-3` was not
+  -0.003, and `five hundred per one
+  dozen/-3` was not -125 — a blocked member
+  submitted under those status keys, and a
+  falsified falsifier retuned as the
+  respelling — now the denominator may carry
+  a sign (`/-3`, `/+3`, composing/rate/
+  chained tails and a bare count-unit
+  divisor included; a signed divisor times a
+  signed denominator is positive), while a
+  plural/lookalike stem, an article
+  lookalike, a zero coefficient or
+  signed-zero denominator, a double sign or
+  en-dash lookalike, a spelled denominator, a
+  signed denominator after a digit divisor, a
+  slash chain or modulo lookalike after the
+  tail, and a bare per with no numerator stay
+  distinct; a composing count-unit divisor
+  percent tail stays distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
