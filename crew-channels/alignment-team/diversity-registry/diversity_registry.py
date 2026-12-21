@@ -8882,6 +8882,31 @@ def _fold_number_words(text):
         # a scale/count tail, an again tail, a
         # per-pair tail, and a per-divisor
         # remainder stay distinct, as before.
+        # 14:44 Dec 21: the named 14:14 residual
+        # next to it claims too, bounded to
+        # nonuple/ninefold only -- nonuple
+        # as much / as many and ninefold
+        # (nine-fold) as much / as many are 9,
+        # the same ratio nine times as much
+        # already claimed. They folded
+        # piecewise or not at all before
+        # (nonuple-as-much, ninefold-as-much,
+        # 9-fold-as-much; probe: all 42 gate
+        # trials accepted on the 14:14 base,
+        # blocked member submitted). Signed
+        # through the whole phrase, single
+        # space/hyphen joins only: a bare
+        # nonuple/ninefold, other -fold as
+        # much, nonuple a dozen, nonuple/
+        # ninefold times as much, nine time as
+        # much, an article before nonuple
+        # (a/the nonuple as much), a comma
+        # list, an underscore/double-space
+        # join, a plural/lookalike stem
+        # (nonuples, ninefolds, muchs, muchly),
+        # a scale/count tail, an again tail, a
+        # per-pair tail, and a per-divisor
+        # remainder stay distinct, as before.
         def exact_join(a, b):
             for t in range(a, b - 1):
                 gap = text[tokens[t][2]:
@@ -9004,6 +9029,18 @@ def _fold_number_words(text):
                 == "fold" and word(j + 2) == "as" \
                 and word(j + 3) in ("much", "many"):
             return claim(8, j + 4)
+        # 14:44: nonuple / ninefold as much /
+        # as many is 9 (nine-fold joins as
+        # nine + fold). Bounded: other -fold
+        # stay distinct.
+        if word(j) in ("nonuple", "ninefold") \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(9, j + 3)
+        if word(j) == "nine" and word(j + 1) \
+                == "fold" and word(j + 2) == "as" \
+                and word(j + 3) in ("much", "many"):
+            return claim(9, j + 4)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The
