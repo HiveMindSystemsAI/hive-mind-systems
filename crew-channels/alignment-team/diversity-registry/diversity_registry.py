@@ -6107,10 +6107,14 @@ def _scale_numerator_skeleton(match):
 # claims too (per 1000/-3, 500/-3; see
 # _SCI_DENOMINATOR and the digit fraction
 # divisor in _fold_number_words).
+# 01:44 Dec 21: a spelled denominator after
+# a digit divisor claims too (per 1000/three,
+# per 1000/minus three, per 1 1/three; see
+# the plain and mixed digit divisors in
+# _fold_number_words).
 # Residual: a scale-group, count, or fraction
-# spelled denominator, a spelled denominator
-# after a digit divisor (per 1000/minus three),
-# a percent/fraction numerator, and a
+# spelled denominator, a percent/fraction/
+# scientific numerator, and a
 # composing count-unit divisor percent tail
 # (480 per dozen dozen%). A plural/lookalike
 # stem
@@ -9407,12 +9411,19 @@ def _fold_number_words(text):
                         # 1 1/2) is a signed fraction
                         # divisor (11:14), not a plain
                         # digit divisor plus remainder.
+                        # 01:44 Dec 21: a spelled
+                        # denominator in the mixed
+                        # tail (per minus 1 1/three)
+                        # is a mixed divisor too,
+                        # claimed below, never the
+                        # plain head alone.
                         mixed_tail = re.match(
                             r"[ ]+(?:[0-9]{1,3}"
                             r"(?:[ ,_'][0-9]{3})+"
                             r"|[0-9]+)\s*"
                             r"[/\u2044\u2215\u00f7]\s*"
-                            r"[+\-\u2212]?[0-9]",
+                            r"(?:[+\-\u2212]?[0-9]"
+                            r"|[+\-\u2212]?[ ]*[a-z])",
                             text[end:])
                         # A space-grouped ordinal tail
                         # (per minus 1 000th) is one
@@ -9473,7 +9484,8 @@ def _fold_number_words(text):
                             r"(?:[ ,_'][0-9]{3})+"
                             r"|[0-9]+)\s*"
                             r"[/\u2044\u2215\u00f7]\s*"
-                            r"[+\-\u2212]?[0-9]",
+                            r"(?:[+\-\u2212]?[0-9]"
+                            r"|[+\-\u2212]?[ ]*[a-z])",
                             text[end:])
                         # 11:14 Dec 20: an unsigned
                         # plain digit divisor claims
@@ -9519,7 +9531,86 @@ def _fold_number_words(text):
                         word_claim = None if signed \
                             else percent_word_tail(
                                 end, s)
-                        if Fraction(re.sub(
+                        # 01:44 Dec 21: a spelled
+                        # denominator after a plain
+                        # digit divisor claims the
+                        # divisor into the sentinel
+                        # (five hundred per
+                        # 1000/three is 1.5, per
+                        # 1000/minus three is -1.5,
+                        # per minus 1000/three and
+                        # per -1000/three are -1.5,
+                        # per 12/three is 125), as
+                        # the digit slash already
+                        # folded (per 1000/3, per
+                        # 1000/-3 since 01:14), a
+                        # spelled divisor already
+                        # folded (per one
+                        # thousand/three since
+                        # 00:44), and the plain
+                        # fraction folds (500/three),
+                        # but the unsigned plain
+                        # digit divisor stays
+                        # piecewise by design with
+                        # no tail, so no branch
+                        # claimed it before the
+                        # spelled slash: per
+                        # 1000/three folded to
+                        # 500-per-333.333..., the
+                        # plain quotient folded
+                        # piecewise after a literal
+                        # per, never 1.5, /minus
+                        # three likewise with the
+                        # sign lost, per minus
+                        # 1000/three to
+                        # 500-per-minus-333..., and
+                        # per -1000/three to
+                        # -166.666... (probe: all
+                        # 42 gate trials accepted,
+                        # blocked member
+                        # submitted). The generic
+                        # slash claim below then
+                        # divides exactly, percent-
+                        # sign / rate tails
+                        # included, as for a spelled
+                        # divisor. Only a slash
+                        # claim that succeeds
+                        # claims here: a scale-
+                        # group / count / fraction
+                        # spelled denominator
+                        # (/three thousand, /three
+                        # dozen, /a half, /third), a
+                        # zero divisor or
+                        # denominator, a double sign
+                        # or en-dash lookalike, a
+                        # slash chain or modulo
+                        # lookalike after the tail
+                        # (/three/2, /three%%,
+                        # /three% thousand), and a
+                        # bare per with no numerator
+                        # stay distinct, piecewise
+                        # as before.
+                        plain_value = Fraction(re.sub(
+                            r"[ ,_']", "",
+                            plain.group(1)))
+                        if plain_value \
+                                and not composing \
+                                and mixed_tail is None \
+                                and grouped_ord_tail \
+                                is None \
+                                and grouped_coeff_tail \
+                                is None \
+                                and grouped_mixed_tail \
+                                is None \
+                                and spelled_denominator(
+                                    end) is not None \
+                                and slash_fraction(
+                                    sign * plain_value,
+                                    end) is not None:
+                            divisor = (
+                                sign * plain_value,
+                                s, end)
+                        elif Fraction(re.sub(
                                 r"[ ,_']", "",
                                 plain.group(1))) \
                                 and (signed or tail[:1]
@@ -9681,7 +9772,123 @@ def _fold_number_words(text):
                     # modulo lookalike after the
                     # tail, and a bare per with no
                     # numerator stay distinct.
-                    digit_frac = re.match(
+                    # 01:44 Dec 21: a mixed digit
+                    # divisor with a spelled
+                    # denominator claims too (480
+                    # per 1 1/three is 360, per
+                    # 1 1/minus three is 720, per
+                    # minus 1 1/three is -360), as
+                    # the digit mixed divisor
+                    # already folded (per 1 1/2,
+                    # per 1 1/-2 since 01:14) and a
+                    # spelled divisor already
+                    # folded; before, it stayed
+                    # piecewise (480-per-1-333...,
+                    # and a signed head claimed
+                    # alone). The denominator is
+                    # the same spelled cardinal
+                    # claim as after a spelled
+                    # divisor, so a scale-group /
+                    # count / fraction denominator
+                    # or tail (/three thousand,
+                    # /three dozen, /a half), a
+                    # zero denominator, a double
+                    # sign or en-dash lookalike, and
+                    # a slash chain or modulo
+                    # lookalike after it stay
+                    # distinct; an attached percent
+                    # sign binds the mixed divisor
+                    # (per 1 1/three% is 36000), as
+                    # in the digit spelling. A
+                    # space-grouped plain divisor
+                    # (per 1 000/three) is claimed
+                    # by the plain branch above,
+                    # thousands-first, never read
+                    # as a mixed number here.
+                    mixed_spelled = re.match(
+                        digit_prefix
+                        + r"([0-9]{1,3}"
+                        r"(?:[ ,_'][0-9]{3})+"
+                        r"|[0-9]+)[ ]+"
+                        r"([0-9]{1,3}"
+                        r"(?:[ ,_'][0-9]{3})+"
+                        r"|[0-9]+)",
+                        text[digit_at:])
+                    if mixed_spelled is not None \
+                            and not (
+                                re.fullmatch(
+                                    r"[0-9]{1,3}",
+                                    mixed_spelled
+                                    .group(1))
+                                and re.fullmatch(
+                                    r"[0-9]{3}",
+                                    mixed_spelled
+                                    .group(2))):
+                        spelled = spelled_denominator(
+                            digit_at
+                            + mixed_spelled.end())
+                        if spelled is not None:
+                            denominator, den_end = \
+                                spelled
+                            value = int(re.sub(
+                                r"[ ,_']", "",
+                                mixed_spelled
+                                .group(1))) \
+                                + Fraction(
+                                    int(re.sub(
+                                        r"[ ,_']", "",
+                                        mixed_spelled
+                                        .group(2))),
+                                    denominator)
+                            kk = s
+                            while kk < len(tokens) \
+                                    and tokens[kk][1] \
+                                    < den_end:
+                                kk += 1
+                            chain = re.match(
+                                r"[ ]*[/\u2044"
+                                r"\u2215\u00f7]"
+                                r"[ ]*[+\-\u2212]?"
+                                r"[ ]*[0-9]",
+                                text[den_end:]) \
+                                or spelled_denominator(
+                                    den_end) \
+                                is not None
+                            if value and not chain:
+                                if den_end < len(text) \
+                                        and text[den_end] \
+                                        in \
+                                        _PERCENT_DIVISORS:
+                                    percent_claim = \
+                                        percent_sign_tail(
+                                            den_end, kk)
+                                    if percent_claim \
+                                            is not None \
+                                            and not (
+                                                re.match(
+                                                    r"[ ]*"
+                                                    r"[/\u2044"
+                                                    r"\u2215"
+                                                    r"\u00f7]",
+                                                    text[
+                                                        percent_claim[1]:])
+                                                or spelled_denominator(
+                                                    percent_claim[1])
+                                                is not None):
+                                        divisor = (
+                                            sign * value
+                                            * percent_claim[2]
+                                            / percent_claim[0],
+                                            percent_claim[3],
+                                            percent_claim[1])
+                                    else:
+                                        divisor = False
+                                else:
+                                    divisor = (
+                                        sign * value,
+                                        kk, den_end)
+                    digit_frac = None if divisor \
+                        else re.match(
                         digit_prefix
                         + r"(?:([0-9]{1,3}(?:[ ,_'][0-9]{3})+"
                         r"(?:\.[0-9]+)?"

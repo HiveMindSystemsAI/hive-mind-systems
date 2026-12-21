@@ -3110,6 +3110,41 @@ were prose there are now enforced in code.
   with no numerator stay distinct; a
   composing count-unit divisor percent tail
   stays distinct — residual.
+  (01:44 Dec 21 hardening) a spelled
+  denominator after a digit divisor
+  canonicalizes: the digit slash already folds
+  (`500 per 1000/3` = 1.5, `per 1000/-3` =
+  -1.5), a spelled divisor already folds
+  (`five hundred per one thousand/three` =
+  1.5), and the plain fraction folds
+  (`500/three`), but the unsigned plain digit
+  divisor stays piecewise by design with no
+  tail, so no branch claimed it before the
+  spelled slash — before, `five hundred per
+  1000/three` folded to 500-per-333.333...,
+  never 1.5, `/minus three` likewise with the
+  sign lost, `five hundred per minus
+  1000/three` to 500-per-minus-333..., `500
+  per -1000/three` to -166.666..., and `480
+  per 1 1/three` was not 360 — a blocked
+  member submitted under those status keys,
+  and a falsified falsifier retuned as the
+  respelling — now the plain (and mixed) digit
+  divisor claims into the exact divisor
+  sentinel value and the generic slash claim
+  divides exactly (percent-sign / rate tails
+  included; a signed divisor times a signed
+  denominator is positive), while a zero
+  divisor or denominator, a double sign or
+  en-dash lookalike, a scale-group / count /
+  fraction spelled denominator (`/three
+  thousand`, `/one thousand`, `/three dozen`,
+  `/a half`, `/third`), a slash chain or
+  modulo lookalike after the tail, a
+  scientific / percent-word divisor, and a
+  bare per with no numerator stay distinct; a
+  composing count-unit divisor percent tail
+  stays distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -3166,6 +3201,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 731 tests.
+`python3 -m unittest discover -s tests -v` — 737 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
