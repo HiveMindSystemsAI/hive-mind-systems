@@ -6265,8 +6265,11 @@ def _scale_numerator_skeleton(match):
 # sign, a double-space join, a plural
 # stem, and no numerator stay distinct,
 # as the plain spelling leaves them.
-# Residual: a composing count-unit divisor
-# percent tail (480 per dozen dozen%). A
+# 08:14 Dec 21: a composing count-unit
+# divisor percent tail claims too (480 per
+# dozen dozen%; see _PER_COUNT_UNIT below).
+# Residual: a scale-headed chain percent
+# tail (480 per thousand dozen%). A
 # plural/lookalike
 # stem
 # (thousands, thousandx), a denominator word
@@ -7087,19 +7090,80 @@ _PER_COUNT_UNIT_WORD = (
     r"(?:baker['\u2019]?s?[ \-_]*dozen"
     r"|(?:small|great)[ \-_]*gross"
     r"|dozen|gross|score|pair|century)")
+# 08:14 Dec 21: a composing count-unit divisor
+# percent tail claims too -- a single unit
+# already divided with the sign (480 per
+# dozen% is 4000, per gross% is
+# 333.3333333333333) and a coefficient-headed
+# chain already divided (per a dozen dozen%,
+# per 12 dozen%, per minus dozen dozen% are
+# all 333.3333333333333), but the bare chain
+# claim above refused a percent sign after
+# the chain, so it backtracked to the first
+# unit and the rest folded piecewise (480
+# per dozen dozen% folded to 4.8, per pair
+# score% to 48, per score pair% to 0.48, per
+# dozen gross% to 57.6, per gross dozen% to
+# 0.4, permille/permyriad signs and a
+# composing/rate tail likewise; probe: all
+# 42 gate trials accepted, blocked member
+# submitted). Now an attached percent /
+# permille / permyriad sign after the chain,
+# an optional composing scale/count tail
+# after the sign, and an optional slash
+# denominator bind the divisor exactly, as
+# the coefficient-headed spelling leaves
+# them. A percent word or spaced sign (the
+# quotient-percent reading), a plural or
+# lookalike stem, a doubled sign, a zero
+# slash denominator, a slash chain, and an
+# underscore/tab tail join stay distinct.
+# Residual: a scale-headed chain percent
+# tail (480 per thousand dozen%).
+_PER_COUNT_TAIL_WORD = (
+    r"(?:hundred|thousand|million|billion"
+    r"|trillion|quadrillion|"
+    + _PER_COUNT_UNIT_WORD + r")")
 _PER_COUNT_UNIT = re.compile(
     r"(?<![0-9.])(?<!\d[,_'])"
     r"([0-9]+(?:\.[0-9]+)?|\.[0-9]+)[ \-_]*"
     r"(?:parts?[ \-_]*)?per[ \-_]*"
     r"(?:(" + _PER_COUNT_UNIT_WORD
     + r"(?:[ \-_]+" + _PER_COUNT_UNIT_WORD + r")*)"
+    # 08:14 Dec 21: the attached percent sign,
+    # composing tail, and slash denominator
+    # (see above); groups 3, 4, 5.
+    r"(?:([%\u066a\u2030\u2031])"
+    r"((?:(?:[ ]+|-[ ]*)\ue034?\ue032?"
+    + _PER_COUNT_TAIL_WORD
+    + r"\ue033?(?![0-9a-z])"
+    r"(?:(?:[ ]+|-[ ]*)\ue032?"
+    + _PER_COUNT_TAIL_WORD
+    + r"\ue033?(?![0-9a-z]))*\ue035?)?)"
+    r"(?:[ ]*[/\u2044\u2215\u00f7][ ]*"
+    r"([+\-\u2212]?[0-9]+(?:\.[0-9]+)?"
+    r"|[+\-\u2212]?\.[0-9]+))?)?"
     # 09:44: a coefficient count-phrase divisor
     # (per two dozen = /24) reaches this pass as a
     # sentinel exact value emitted by
     # _fold_number_words, which strips the sentinel
     # from caller text first so it cannot be forged
     # -- a literal per 24 stays piecewise.
-    r"|\ue001(-?[0-9]+):([0-9]+)\ue001)"
+    r"|\ue001(-?[0-9]+):([0-9]+)\ue001"
+    # 08:14 Dec 21: a marked composing tail
+    # after the sentinel divisor (the words
+    # pass claimed the bare chain percent
+    # divisor but not its protected count
+    # tail) binds the divisor too; group 8.
+    r"((?:(?:[ ]+|-[ ]*)\ue034\ue032?"
+    + _PER_COUNT_TAIL_WORD
+    + r"\ue033?(?![0-9a-z])"
+    r"(?:(?:[ ]+|-[ ]*)\ue032?"
+    + _PER_COUNT_TAIL_WORD
+    + r"\ue033?(?![0-9a-z]))*\ue035"
+    r"(?:[ ]*[/\u2044\u2215\u00f7][ ]*"
+    r"([+\-\u2212]?[0-9]+(?:\.[0-9]+)?"
+    r"|[+\-\u2212]?\.[0-9]+))?)?))"
     r"(?![0-9a-z%\u066a\u2030\u2031])")
 _PER_COUNT_DIVISORS = {"dozen": 12, "gross": 144,
                        "score": 20, "pair": 2,
@@ -7107,15 +7171,86 @@ _PER_COUNT_DIVISORS = {"dozen": 12, "gross": 144,
 
 
 def _per_count_unit_skeleton(match):
-    if match.group(3) is not None:
-        divisor = Fraction(int(match.group(3)),
-                           int(match.group(4)))
+    if match.group(6) is not None:
+        divisor = Fraction(int(match.group(6)),
+                           int(match.group(7)))
         if not divisor:
             return match.group(0)
+        if match.group(8):
+            words = re.findall(
+                r"[a-z]+", match.group(8))
+            k = 0
+            while k < len(words):
+                if words[k] in ("baker",
+                                "bakers"):
+                    divisor *= 13
+                    k += 3 if words[
+                        k + 1:k + 2] == ["s"] \
+                        else 2
+                elif words[k] == "small":
+                    divisor *= 144
+                    k += 2
+                elif words[k] == "great":
+                    divisor *= 1728
+                    k += 2
+                elif words[k] in _SCI_SCALE_SHIFTS:
+                    divisor *= 10 ** \
+                        _SCI_SCALE_SHIFTS[words[k]]
+                    k += 1
+                else:
+                    divisor *= _PER_COUNT_DIVISORS[
+                        words[k]]
+                    k += 1
+        if match.group(9) is not None:
+            slash_den = Fraction(
+                match.group(9).replace(
+                    "\u2212", "-"))
+            if not slash_den:
+                return match.group(0)
+            divisor /= slash_den
         return _value_skeleton(
             Fraction(match.group(1)) / divisor)
-    divisor = 1
-    words = re.findall(r"[a-z]+", match.group(2))
+    if match.group(3) is not None:
+        # 08:14 Dec 21: refuse a claim that
+        # backtracked over a composing tail it
+        # could not consume whole (a doubled
+        # sign or slash chain after it, a
+        # plural/lookalike tail stem, an
+        # underscore/tab tail join), so the
+        # form stays piecewise, as the
+        # coefficient-headed spelling leaves
+        # it.
+        rest = match.string[match.end():]
+        tail_word = (
+            r"(?:hundred|thousand|million"
+            r"|billion|trillion|quadrillion"
+            r"|baker|small|great|dozen|gross"
+            r"|score|pair|century)")
+        if re.match(
+                r"(?:[%\u066a\u2030\u2031]"
+                r"|[ ]*[/\u2044\u2215\u00f7]"
+                r"[ ]*[0-9.])", rest) or re.match(
+                r"(?:[ ]+|-[ ]*)\ue032?"
+                + tail_word
+                + r"\ue033?(?![0-9a-z])", rest) \
+                or re.match(
+                r"(?:[ \t_\-]+)" + tail_word
+                + r"(?![0-9a-z])", rest) \
+                or (not match.group(4)
+                    and not match.group(5)
+                    and re.match(
+                        r"(?:[ ]+|-[ ]*)"
+                        + tail_word + r"[0-9a-z]",
+                        rest)):
+            return match.group(0)
+        if match.group(5) is not None and \
+                not Fraction(match.group(5).replace(
+                    "\u2212", "-")):
+            return match.group(0)
+    divisor = Fraction(1)
+    words = re.findall(
+        r"[a-z]+",
+        match.group(2) + (match.group(4) or ""))
     k = 0
     while k < len(words):
         if words[k] in ("baker", "bakers"):
@@ -7127,10 +7262,22 @@ def _per_count_unit_skeleton(match):
         elif words[k] == "great":
             divisor *= 1728
             k += 2
+        elif words[k] in _SCI_SCALE_SHIFTS:
+            divisor *= 10 ** _SCI_SCALE_SHIFTS[
+                words[k]]
+            k += 1
         else:
             divisor *= _PER_COUNT_DIVISORS[words[k]]
             k += 1
-    return _value_skeleton(Fraction(match.group(1)) / divisor)
+    if match.group(3) is not None:
+        divisor /= _PERCENT_DIVISORS[
+            match.group(3)]
+        if match.group(5) is not None:
+            divisor /= Fraction(
+                match.group(5).replace(
+                    "\u2212", "-"))
+    return _value_skeleton(
+        Fraction(match.group(1)) / divisor)
 
 
 # 08:44 Dec 20: a count unit after a composition
@@ -12375,7 +12522,8 @@ def _normalize_numbers(text):
     _protected_units = []
     text = text.replace("\ue030", "").replace(
         "\ue031", "").replace(
-        "\ue032", "").replace("\ue033", "")
+        "\ue032", "").replace("\ue033", "").replace(
+        "\ue034", "").replace("\ue035", "")
 
     def _protect_count_unit(match):
         # 15:14: a scale word protects only
@@ -12715,7 +12863,40 @@ def _normalize_numbers(text):
                     r"\bper[ \-]+"
                     r"[0-9a-z/.,+'_\- ]*$",
                     before)):
-            return match.group(0)
+            # 08:14 Dec 21: except a bare
+            # composing count-unit chain
+            # divisor with the percent sign
+            # (480 per dozen dozen% dozen):
+            # the tail unit binds the divisor
+            # in _PER_COUNT_UNIT, so protect
+            # it through the words pass
+            # instead of letting it fold bare
+            # to a digit remainder. A myriad
+            # tail keeps its per-myriad
+            # reading and is not protected.
+            if not (
+                    match.group("tail")[:1]
+                    in "%ª‰‱"
+                    and "myriad" not in re.findall(
+                        r"[a-z]+",
+                        match.group("unit"))
+                    and re.search(
+                        r"\bper[ \-_]+"
+                        r"(?:baker['\u2019]?s?"
+                        r"[ \-_]*dozen"
+                        r"|(?:small|great)"
+                        r"[ \-_]*gross|dozen"
+                        r"|gross|score|pair"
+                        r"|century)"
+                        r"(?:[ \-_]+"
+                        r"(?:baker['\u2019]?s?"
+                        r"[ \-_]*dozen"
+                        r"|(?:small|great)"
+                        r"[ \-_]*gross|dozen"
+                        r"|gross|score|pair"
+                        r"|century))+$",
+                        before)):
+                return match.group(0)
         # 14:14: a per-cent / per-mille /
         # per-myriad tail inside an unsigned
         # plain-digit per divisor (480 per 2
@@ -12970,15 +13151,60 @@ def _normalize_numbers(text):
                     r"|century|myriad)[ \-]*$",
                     before)):
             return match.group(0)
+        if match.group("tail").rstrip()[-1:] \
+                in "%ª‰‱" and "myriad" in \
+                re.findall(r"[a-z]+",
+                           match.group("unit")):
+            # 08:14 Dec 21: a myriad composing
+            # tail keeps its per-myriad
+            # reading, never the divisor
+            # claim.
+            return match.group(0)
         unit = match.group("unit")
-        _protected_units.append(unit)
+        # 08:14 Dec 21: a whole-phrase bare
+        # chain percent tail restores marked
+        # (\ue034..\ue035) so _PER_COUNT_UNIT
+        # claims it with the divisor, even
+        # when the words pass already claimed
+        # the chain as a sentinel divisor.
+        _protected_units.append((unit, bool(
+            re.fullmatch(
+                r"(?:parts?[ \-_]*)?per"
+                r"[ \-_]+(?:baker['\u2019]?s?"
+                r"[ \-_]*dozen|(?:small|great)"
+                r"[ \-_]*gross|dozen|gross"
+                r"|score|pair|century)"
+                r"(?:[ \-_]+(?:baker['\u2019]?s?"
+                r"[ \-_]*dozen|(?:small|great)"
+                r"[ \-_]*gross|dozen|gross"
+                r"|score|pair|century))+"
+                r"[%\u066a\u2030\u2031]",
+                match.group("tail")))))
         return (match.group("tail") + match.group("gap")
                 + "\ue030"
                 + str(len(_protected_units) - 1)
                 + "\ue031")
 
     text = re.sub(
-        r"(?P<tail>[%\u066a\u2030\u2031]"
+        # 08:14 Dec 21: a bare composing
+        # count-unit chain divisor with an
+        # attached percent sign and a
+        # composing tail (480 per dozen
+        # dozen% dozen) matches whole here,
+        # before the per-count tail below
+        # can consume the chain and skip
+        # the percent tail; the unit
+        # protects for _PER_COUNT_UNIT.
+        r"(?P<tail>(?:parts?[ \-_]*)?per"
+        r"[ \-_]+(?:baker['\u2019]?s?"
+        r"[ \-_]*dozen|(?:small|great)"
+        r"[ \-_]*gross|dozen|gross|score"
+        r"|pair|century)"
+        r"(?:[ \-_]+(?:baker['\u2019]?s?"
+        r"[ \-_]*dozen|(?:small|great)"
+        r"[ \-_]*gross|dozen|gross|score"
+        r"|pair|century))+[%\u066a\u2030\u2031]"
+        r"|[%\u066a\u2030\u2031]"
         r"|(?:percent|per[ \-]+cent|permille"
         r"|per[ \-]+mille|permyriad"
         r"|per[ \-]+myriad)s?"
@@ -13009,7 +13235,8 @@ def _normalize_numbers(text):
         def _restore_unit(m):
             if int(m.group(1)) >= len(_protected_units):
                 return m.group(0)
-            unit = _protected_units[int(m.group(1))]
+            unit, _marked_tail = _protected_units[
+                int(m.group(1))]
             # 15:14: a protected scale word
             # restores marked, so the late
             # scale pass claims only it.
@@ -13018,10 +13245,14 @@ def _normalize_numbers(text):
             # the same way; count units in the
             # chain restore plain for the late
             # count pass.
-            return re.sub(
+            restored = re.sub(
                 r"\b(hundred|thousand|million"
                 r"|billion|trillion|quadrillion)\b",
                 "\ue032\\1\ue033", unit)
+            if _marked_tail:
+                return ("\ue034" + restored
+                        + "\ue035")
+            return restored
         text = re.sub(
             r"\ue030([0-9]+)\ue031",
             _restore_unit, text)
@@ -13190,6 +13421,8 @@ def _normalize_numbers(text):
     # two dozen) spells its value back out, so the
     # piecewise identity is the pre-09:44 one and no
     # sentinel ever reaches an identity key.
+    text = text.replace("\ue034", "").replace(
+        "\ue035", "")
     text = re.sub(
         r"\ue001(-?[0-9]+):([0-9]+)\ue001",
         lambda m: _value_skeleton(Fraction(

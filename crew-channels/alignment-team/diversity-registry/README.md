@@ -3655,6 +3655,41 @@ were prose there are now enforced in code.
   stay distinct; a composing count-unit
   divisor percent tail stays distinct —
   residual.
+  (08:14 Dec 21 hardening) A composing
+  count-unit divisor percent tail folds
+  too (`480 per dozen dozen%` =
+  480/(144%), `per pair score%`, `per
+  dozen gross%`): a single unit already
+  divided with the sign (`480 per
+  dozen%` is 4000, `per gross%` is
+  333.3333333333333) and a
+  coefficient-headed chain already
+  divided (`per a dozen dozen%`, `per 12
+  dozen%`, `per minus dozen dozen%`),
+  but the bare chain claim refused a
+  percent sign after the chain, so it
+  backtracked to the first unit and the
+  rest folded piecewise (4.8, 48, 0.48,
+  57.6, 0.4, permille/permyriad signs
+  and a composing/rate tail likewise) —
+  a blocked member submitted under those
+  status keys, and a falsified falsifier
+  retuned as the respelling — now an
+  attached percent/permille/permyriad
+  sign after the chain, an optional
+  composing scale/count tail after the
+  sign, and an optional slash
+  denominator bind the divisor exactly,
+  while a percent word or spaced sign
+  (the quotient-percent reading), a
+  plural or lookalike stem, a doubled
+  sign, a zero slash denominator, a
+  slash chain, and an underscore/tab
+  tail join stay distinct; a
+  scale-headed chain percent tail (`480
+  per thousand dozen%`) and a tail after
+  a slash denominator stay distinct —
+  residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -3711,6 +3746,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 809 tests.
+`python3 -m unittest discover -s tests -v` — 815 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

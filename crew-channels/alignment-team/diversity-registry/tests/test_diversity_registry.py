@@ -13691,7 +13691,7 @@ class TestPerPercentWord1214(unittest.TestCase):
                  "seed-1-44"),
                 ("lane-t",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8")):
+                 "seed-333-3333333333333")):
             out = b.claim(lane, seed, f"struct-{lane}")
             self.assertEqual(out["seed_family"], norm,
                              msg=seed[:40])
@@ -13909,7 +13909,7 @@ class TestPerPermilleWord1244(unittest.TestCase):
                  "seed-1-44"),
                 ("lane-v",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8")):
+                 "seed-333-3333333333333")):
             out = b.claim(lane, seed, f"struct-{lane}")
             self.assertEqual(out["seed_family"], norm,
                              msg=seed[:40])
@@ -14131,7 +14131,7 @@ class TestChainedPerRateTail1314(unittest.TestCase):
                  "seed-1-44"),
                 ("lane-r",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8")):
+                 "seed-333-3333333333333")):
             out = b.claim(lane, seed, f"struct-{lane}")
             self.assertEqual(out["seed_family"], norm,
                              msg=seed[:40])
@@ -14369,7 +14369,7 @@ class TestPerComposingAfterSign1344(unittest.TestCase):
                  "seed-1-44"),
                 ("lane-t",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8")):
+                 "seed-333-3333333333333")):
             out = b.claim(lane, seed, f"struct-{lane}")
             self.assertEqual(out["seed_family"], norm,
                              msg=seed[:40])
@@ -14596,7 +14596,7 @@ class TestPerComposingAfterPercentWord1414(unittest.TestCase):
                  "seed-1-44"),
                 ("lane-s",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8")):
+                 "seed-333-3333333333333")):
             out = b.claim(lane, seed, f"struct-{lane}")
             self.assertEqual(out["seed_family"], norm,
                              msg=seed[:40])
@@ -14826,7 +14826,7 @@ class TestPerComposingTailSpelledSignedFraction1444(
                  "seed-1-44"),
                 ("lane-u",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8"),
+                 "seed-333-3333333333333"),
                 ("lane-v",
                  "seed-480 per 2 percent dozen",
                  "seed-2000")):
@@ -15082,7 +15082,7 @@ class TestPerScaleTailPercentWord1514(
                  "seed-1-44"),
                 ("lane-r",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8"),
+                 "seed-333-3333333333333"),
                 ("lane-s",
                  "seed-50% thousand",
                  "seed-500"),
@@ -15337,7 +15337,7 @@ class TestOrdinalDivisorComposingTail1544(
                  "seed-1-44"),
                 ("lane-s",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8"),
+                 "seed-333-3333333333333"),
                 ("lane-t",
                  "seed-50% thousand",
                  "seed-500"),
@@ -15518,7 +15518,7 @@ class TestPercentSignScaleTail1614(
                  "seed-1-44"),
                 ("lane-q",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8"),
+                 "seed-333-3333333333333"),
                 ("lane-r", "seed-500 ppt thousand",
                  "seed-500"),
                 ("lane-s",
@@ -15710,7 +15710,7 @@ class TestPptPpmPpbScaleTail1644(
                  "seed-1-44"),
                 ("lane-s",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8"),
+                 "seed-333-3333333333333"),
                 ("lane-t",
                  "seed-500 parts per thousand "
                  "thousand",
@@ -15975,7 +15975,7 @@ class TestSpelledPartsPerScaleTail1714(
                  "seed-1-44"),
                 ("lane-q",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8"),
+                 "seed-333-3333333333333"),
                 ("lane-r",
                  "seed-480 per two ppt thousand",
                  "seed-240"),
@@ -16264,7 +16264,7 @@ class TestSpelledPartsPerCountUnitScaleTail1744(
                  "seed-1-44"),
                 ("lane-t",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8"),
+                 "seed-333-3333333333333"),
                 ("lane-u",
                  "seed-480 per two ppt "
                  "thousand",
@@ -16566,7 +16566,7 @@ class TestPerDivisorPptComposingTail1814(
                  "seed-0-48"),
                 ("lane-u",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8"),
+                 "seed-333-3333333333333"),
                 ("lane-v",
                  "seed-500 parts per myriad "
                  "thousand",
@@ -16858,7 +16858,7 @@ class TestCountUnitPercentWordTail1844(
                  "seed-240"),
                 ("lane-s",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8"),
+                 "seed-333-3333333333333"),
                 ("lane-t",
                  "seed-500 parts per myriad "
                  "thousand",
@@ -17120,7 +17120,7 @@ class TestUnsignedPlainPptTail1914(
                  "seed-0-24"),
                 ("lane-s",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8"),
+                 "seed-333-3333333333333"),
                 ("lane-t",
                  "seed-500 parts per myriad "
                  "thousand",
@@ -17363,7 +17363,7 @@ class TestChainedPerPpt1944(unittest.TestCase):
                  "seed-1-44"),
                 ("lane-u",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8"),
+                 "seed-333-3333333333333"),
                 ("lane-v",
                  "seed-500 ppt per 2",
                  "seed-0-5-per-2")):
@@ -17622,7 +17622,7 @@ class TestPartsPerMyriadScaleTail2014(
                  "seed-1-44"),
                 ("lane-r",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8"),
+                 "seed-333-3333333333333"),
                 ("lane-s",
                  "seed-500 parts per myriad "
                  "thousand thousand",
@@ -17877,7 +17877,7 @@ class TestPartsPerCentMille2044(
                  "seed-1-44"),
                 ("lane-u",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8"),
+                 "seed-333-3333333333333"),
                 ("lane-v",
                  "seed-500 parts per cent "
                  "thousand thousand",
@@ -18147,7 +18147,7 @@ class TestSecondComposingTail2114(unittest.TestCase):
                  "seed-1-44"),
                 ("lane-q",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8")):
+                 "seed-333-3333333333333")):
             out = b.claim(lane, seed,
                           f"struct-{lane}")
             self.assertEqual(out["seed_family"],
@@ -18407,7 +18407,7 @@ class TestPerFractionUnitNumerator2144(
                  "seed-144"),
                 ("lane-w",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8")):
+                 "seed-333-3333333333333")):
             out = b.claim(lane, seed,
                           f"struct-{lane}")
             self.assertEqual(out["seed_family"],
@@ -18723,7 +18723,7 @@ class TestPerFractionComposingTail2214(
                  "seed-0-125"),
                 ("lane-t",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8")):
+                 "seed-333-3333333333333")):
             out = b.claim(lane, seed,
                           f"struct-{lane}")
             self.assertEqual(out["seed_family"],
@@ -19003,7 +19003,7 @@ class TestPerFractionSpelledBareNumerator2244(
                  "seed-0-125"),
                 ("lane-t",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8")):
+                 "seed-333-3333333333333")):
             out = b.claim(lane, seed,
                           f"struct-{lane}")
             self.assertEqual(out["seed_family"],
@@ -19328,7 +19328,7 @@ class TestSpelledLeftPerFraction2314(
                  "seed-1500"),
                 ("lane-p",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8")):
+                 "seed-333-3333333333333")):
             out = b.claim(lane, seed,
                           f"struct-{lane}")
             self.assertEqual(out["seed_family"],
@@ -19662,7 +19662,7 @@ class TestSignedDenominator0014(
                  "seed-1500"),
                 ("lane-s",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8")):
+                 "seed-333-3333333333333")):
             out = b.claim(lane, seed,
                           f"struct-{lane}")
             self.assertEqual(out["seed_family"],
@@ -20051,7 +20051,7 @@ class TestSpelledDenominator0044(
                  "seed-1500"),
                 ("lane-z",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8")):
+                 "seed-333-3333333333333")):
             out = b.claim(lane, seed,
                           f"struct-{lane}")
             self.assertEqual(out["seed_family"],
@@ -20303,7 +20303,7 @@ class TestSignedDigitDenominator0114(
                  "seed-0-3333333333333333-3"),
                 ("lane-r",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8")):
+                 "seed-333-3333333333333")):
             out = b.claim(lane, seed,
                           f"struct-{lane}")
             self.assertEqual(out["seed_family"],
@@ -20581,7 +20581,7 @@ class TestSpelledDenominatorDigitDivisor0144(
                  "seed-467-02702702702703"),
                 ("lane-x",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8")):
+                 "seed-333-3333333333333")):
             out = b.claim(lane, seed,
                           f"struct-{lane}")
             self.assertEqual(out["seed_family"],
@@ -20885,7 +20885,7 @@ class TestScaleGroupSpelledDenominator0214(
                  "seed-500-per-10-3000"),
                 ("lane-w",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8")):
+                 "seed-333-3333333333333")):
             out = b.claim(lane, seed,
                           f"struct-{lane}")
             self.assertEqual(out["seed_family"],
@@ -21223,7 +21223,7 @@ class TestCountFractionSpelledDenominator0244(
                  "seed-500-per-10-36"),
                 ("lane-v",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8")):
+                 "seed-333-3333333333333")):
             out = b.claim(lane, seed,
                           f"struct-{lane}")
             self.assertEqual(out["seed_family"],
@@ -21610,7 +21610,7 @@ class TestScaleTailCountFractionDenominator0314(
                  "seed-500-per-10-36000"),
                 ("lane-x",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8")):
+                 "seed-333-3333333333333")):
             out = b.claim(lane, seed,
                           f"struct-{lane}")
             self.assertEqual(out["seed_family"],
@@ -21984,7 +21984,7 @@ class TestSecondScaleCardinalDenominator0344(
                  "seed-500-per-10-3000000"),
                 ("lane-x",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8"),
+                 "seed-333-3333333333333"),
                 ("lane-y",
                  "seed-500% per 1000",
                  "seed-5-per-1000"),
@@ -22386,7 +22386,7 @@ class TestCountTailAfterScaleTail0414(
                  "seed-500-per-10-432000"),
                 ("lane-v",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8"),
+                 "seed-333-3333333333333"),
                 ("lane-w",
                  "seed-500% per 1000",
                  "seed-5-per-1000"),
@@ -22705,7 +22705,7 @@ class TestPlainCountTailAfterScaleTail0444(
                  "seed-432003-144000"),
                 ("lane-q",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8"),
+                 "seed-333-3333333333333"),
                 ("lane-r",
                  "seed-500% per 1000",
                  "seed-5-per-1000"),
@@ -23078,7 +23078,7 @@ class TestPerDivisorPlainChain0514(
                  "seed-0-2"),
                 ("lane-s",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8"),
+                 "seed-333-3333333333333"),
                 ("lane-t",
                  "seed-500% per 1000",
                  "seed-5-per-1000"),
@@ -23445,7 +23445,7 @@ class TestDigitChainDivisor0544(
                  "seed-0-00004"),
                 ("lane-r",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8"),
+                 "seed-333-3333333333333"),
                 ("lane-s", "seed-500% per 1000",
                  "seed-5-per-1000"),
                 ("lane-t",
@@ -23753,7 +23753,7 @@ class TestUnderscoreChainDivisor0614(
                  "seed-eggs-per-1000000-12"),
                 ("lane-p",
                  "seed-480 per dozen dozen%",
-                 "seed-4-8"),
+                 "seed-333-3333333333333"),
                 ("lane-q", "seed-500% per 1000",
                  "seed-5-per-1000"),
                 ):
@@ -24024,7 +24024,7 @@ class TestPercentFractionSciNumerator0644(
                  "thousand dozen/2",
                  "seed-5-point-0-6-2"),
                 ("lane-q", "seed-480 per dozen "
-                 "dozen%", "seed-4-8"),
+                 "dozen%", "seed-333-3333333333333"),
                 ("lane-r", "seed-500% per 1000",
                  "seed-5-per-1000"),
                 ):
@@ -24320,7 +24320,7 @@ class TestSpelledNumerator0714(
                  "thousand dozen/2",
                  "seed-500-per-1000-dozen-2"),
                 ("lane-q", "seed-480 per dozen "
-                 "dozen%", "seed-4-8"),
+                 "dozen%", "seed-333-3333333333333"),
                 ):
             out = b.claim(lane, seed,
                           f"struct-{lane}")
@@ -24671,7 +24671,7 @@ class TestSpelledPointFraction0744(
                  "dozen/2",
                  "seed-5000000000-point-0-06-2"),
                 ("lane-r", "seed-480 per dozen "
-                 "dozen%", "seed-4-8"),
+                 "dozen%", "seed-333-3333333333333"),
                 ):
             out = b.claim(lane, seed,
                           f"struct-{lane}")
@@ -24685,6 +24685,311 @@ class TestSpelledPointFraction0744(
         h.record("chaos", "falsified")
         out = h.register("chaos",
                          "margin > 0.09")
+        self.assertEqual(out["version"], 2)
+
+
+class TestCountUnitPercentTail0814(
+        unittest.TestCase):
+    # 08:14 Dec 21: a composing count-unit
+    # divisor percent tail claims exactly.
+    # A single unit already divided with the
+    # sign (480 per dozen% is 4000, per
+    # gross% is 333.3333333333333) and a
+    # coefficient-headed chain already
+    # divided (per a dozen dozen%, per 12
+    # dozen%, per minus dozen dozen% are all
+    # 333.3333333333333), but the bare chain
+    # claim refused a percent sign after the
+    # chain, so it backtracked to the first
+    # unit and the rest folded piecewise:
+    # 480 per dozen dozen% folded to 4.8,
+    # per pair score% to 48, per score
+    # pair% to 0.48, per dozen gross% to
+    # 57.6, per gross dozen% to 0.4, and
+    # permille/permyriad signs and a
+    # composing/rate tail likewise (probe:
+    # all 42 gate trials accepted on the
+    # 07:44 base, blocked member submitted).
+    # Now an attached percent/permille/
+    # permyriad sign after the chain, an
+    # optional composing scale/count tail
+    # after the sign, and an optional slash
+    # denominator bind the divisor exactly.
+    # A percent word or spaced sign (the
+    # quotient-percent reading), a plural or
+    # lookalike stem, a doubled sign, a zero
+    # slash denominator, a slash chain, and
+    # an underscore/tab tail join stay
+    # distinct; a scale-headed chain percent
+    # tail (480 per thousand dozen%) and a
+    # tail after a slash denominator stay
+    # residual.
+    FORMS = (
+        ("480 per dozen dozen%",
+         "480 per gross%"),
+        ("480 per dozen dozen\u2030",
+         "480 per gross\u2030"),
+        ("480 per dozen dozen\u2031",
+         "480 per gross\u2031"),
+        ("480 per dozen dozen\u066a",
+         "480 per gross%"),
+        ("480 per pair score%", "480 per 40%"),
+        ("480 per score pair%", "480 per 40%"),
+        ("480 per dozen gross%",
+         "480 per great gross%"),
+        ("480 per gross dozen%",
+         "480 per great gross%"),
+        ("480 per century dozen%",
+         "480 per 1200%"),
+        ("480 per small gross dozen%",
+         "480 per great gross%"),
+        ("480 per dozen small gross%",
+         "480 per great gross%"),
+        ("480 per great gross dozen%",
+         "480 per 20736%"),
+        ("480 per baker's dozen dozen%",
+         "480 per 156%"),
+        ("480 per dozen baker's dozen%",
+         "480 per 156%"),
+        ("480 per dozen dozen dozen%",
+         "480 per 1728%"),
+        ("480 per dozen-dozen%",
+         "480 per gross%"),
+        ("480 per dozen  dozen%",
+         "480 per gross%"),
+        ("480-parts-per-dozen-dozen%",
+         "480 per gross%"),
+        ("480 parts per dozen dozen%",
+         "480 per gross%"),
+        ("five hundred per dozen dozen%",
+         "500 per gross%"),
+        ("five point five per dozen dozen%",
+         "5.5 per gross%"),
+        ("one half per dozen dozen%",
+         "0.5 per gross%"),
+        ("500% per dozen dozen%",
+         "5 per gross%"),
+        ("500 percent per dozen dozen%",
+         "5 per gross%"),
+        ("5e2 per dozen dozen%",
+         "500 per gross%"),
+        ("1000/2 per dozen dozen%",
+         "500 per gross%"),
+        ("480.5 per dozen dozen%",
+         "480.5 per gross%"),
+        ("1,000 per dozen dozen%",
+         "1000 per gross%"),
+        ("480th per dozen dozen%",
+         "480 per gross%"),
+        ("480 per dozen dozen% eggs",
+         "480 per gross% eggs"),
+        ("480 per dozen dozen% dozen",
+         "480 per gross% dozen"),
+        ("480 per dozen dozen% dozen dozen",
+         "480 per gross% dozen dozen"),
+        ("480 per dozen dozen% thousand",
+         "480 per gross% thousand"),
+        ("480 per dozen dozen% hundred",
+         "480 per gross% hundred"),
+        ("480 per dozen dozen% million",
+         "480 per gross% million"),
+        ("480 per dozen dozen% pair",
+         "480 per gross% pair"),
+        ("480 per dozen dozen% baker's dozen",
+         "480 per gross% baker's dozen"),
+        ("480 per dozen dozen% small gross",
+         "480 per gross% small gross"),
+        ("480 per dozen dozen% dozen "
+         "thousand",
+         "480 per gross% dozen thousand"),
+        ("480 per dozen dozen% thousand "
+         "dozen",
+         "480 per gross% thousand dozen"),
+        ("480 per dozen dozen%-dozen",
+         "480 per gross%-dozen"),
+        ("480 per dozen dozen%  dozen",
+         "480 per gross%  dozen"),
+        ("480 per dozen dozen% per pair",
+         "480 per gross% per pair"),
+        ("480 per dozen dozen% per dozen",
+         "480 per gross% per dozen"),
+        ("480 per dozen dozen%/2",
+         "480 per gross%/2"),
+        ("480 per dozen dozen%/-2",
+         "480 per gross%/-2"),
+        ("480 per dozen dozen% dozen/2",
+         "480 per gross% dozen/2"),
+        ("480 per dozen dozen% percent",
+         "480 per gross% percent"),
+        ("480 per dozen dozen% myriad",
+         "480 per gross% myriad"),
+        ("five hundred per dozen dozen% "
+         "dozen", "500 per gross% dozen"),
+    )
+
+    def test_count_unit_percent_tail_folds(
+            self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    f"struct-{plain}")
+            with self.assertRaises(
+                    ValueError, msg=spelling[:40]):
+                b.claim("lane-z", f"seed-{spelling}",
+                        f"struct-{spelling}")
+
+    def test_duplicate_basin_and_lane_refused(
+            self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-480 per gross%",
+                "struct-480 per gross%")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c",
+                    "seed-480 per dozen dozen%",
+                    "struct-480 per dozen dozen%")
+        b2 = BasinRegistry()
+        b2.claim("lane-480 per 40%", "seed-1",
+                 "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-480 per pair score%",
+                     "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(
+            self):
+        for member, key in (
+                ("prism-480 per gross%",
+                 "prism-480 per dozen dozen%"),
+                ("prism-480 per 40%",
+                 "prism-480 per pair score%"),
+                ("prism-500 per gross%",
+                 "prism-five hundred per dozen "
+                 "dozen%"),
+                ("prism-480 per gross% dozen",
+                 "prism-480 per dozen dozen% "
+                 "dozen"),
+                ("prism-480 per great gross%",
+                 "prism-480 per dozen gross%")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 480 per gross%",
+                 "margin > 480 per dozen dozen%"),
+                ("margin > 480 per 40%",
+                 "margin > 480 per pair score%"),
+                ("margin > -480 per gross%/2",
+                 "margin > 480 per dozen "
+                 "dozen%/-2"),
+                ("margin > 480 per gross% dozen",
+                 "margin > 480 per dozen "
+                 "dozen% dozen")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(
+            self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-480 per gross%",
+                   "falsifier one")
+        h.record("box-480 per gross%", "tie")
+        with self.assertRaises(ValueError):
+            h.register(
+                "box-480 per dozen dozen%",
+                "falsifier one")
+        self.assertEqual(
+            h.record(
+                "box-480 per dozen dozen%",
+                "tie")["status"],
+            "retired-ties")
+        self.assertFalse(
+            h.is_active("box-480 per gross%"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-480 per 40%",
+                 "phoenix-480 per pair score%"])
+
+    def test_distinct_values_and_lookalikes(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-480 per gross%",
+                "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-480 per gross",
+                 "seed-3-3333333333333335"),
+                ("lane-c", "seed-4.8", "seed-4-8"),
+                ("lane-d",
+                 "seed-480 per dozen dozen "
+                 "percent",
+                 "seed-0-033333333333333335"),
+                ("lane-e",
+                 "seed-480 per dozen dozen %",
+                 "seed-0-033333333333333335"),
+                ("lane-f",
+                 "seed-480 per dozen dozens%",
+                 "seed-40-dozens"),
+                ("lane-g",
+                 "seed-480 per dozens dozen%",
+                 "seed-480-per-dozens-dozen"),
+                ("lane-h",
+                 "seed-480 per dozen dozenx%",
+                 "seed-40-dozenx"),
+                ("lane-i",
+                 "seed-480 per dozen dozen%%",
+                 "seed-480"),
+                ("lane-j",
+                 "seed-480 per dozen dozen%2",
+                 "seed-480-2"),
+                ("lane-k",
+                 "seed-480 per dozen dozen%dozen",
+                 "seed-480-12"),
+                ("lane-l",
+                 "seed-480 per dozen dozen%_dozen",
+                 "seed-333-3333333333333-12"),
+                ("lane-m",
+                 "seed-480 per dozen dozen% "
+                 "dozens",
+                 "seed-480-per-dozen-dozen-"
+                 "dozens"),
+                ("lane-n",
+                 "seed-480 per dozen dozen% "
+                 "thousandx",
+                 "seed-480-per-dozen-dozen-"
+                 "thousandx"),
+                ("lane-o",
+                 "seed-480 per thousand dozen%",
+                 "seed-0-0576"),
+                ("lane-p",
+                 "seed-480 per dozen thousand%",
+                 "seed-40-thousand"),
+                ("lane-q",
+                 "seed-minus 480 per dozen "
+                 "dozen%",
+                 "seed-minus-333-3333333333333"),
+                ("lane-r",
+                 "seed-480 per zero dozen%",
+                 "seed-480-per-0"),
+                ("lane-s",
+                 "seed-480 per dozen dozen%/0",
+                 "seed-480-per-dozen-dozen-0"),
+                ):
+            out = b.claim(lane, seed,
+                          f"struct-{lane}")
+            self.assertEqual(out["seed_family"],
+                             norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos",
+                   "margin > 480 per gross%")
+        h.record("chaos", "falsified")
+        out = h.register("chaos",
+                         "margin > 334")
         self.assertEqual(out["version"], 2)
 
 
