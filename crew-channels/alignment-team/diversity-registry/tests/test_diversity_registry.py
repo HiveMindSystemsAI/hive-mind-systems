@@ -16488,9 +16488,7 @@ class TestPerDivisorPptComposingTail1814(
         # lookalike, a hyphen-joined divisor
         # (two-ppt binds the divisor), an
         # article, a bare form with no number,
-        # and a zero divisor stay distinct; the
-        # unsigned plain-digit divisor keeps
-        # binding ppt to the divisor, a
+        # and a zero divisor stay distinct; a
         # composing count-unit divisor percent
         # tail, a spelled parts-per myriad scale
         # tail, a per-fraction divisor with a
@@ -16562,14 +16560,14 @@ class TestPerDivisorPptComposingTail1814(
                  "seed-480-per-0"),
                 ("lane-r",
                  "seed-480 per 2 ppt thousand",
-                 "seed-480-per-0-002-1000"),
+                 "seed-240"),
                 ("lane-s",
                  "seed-480 per 2.5 ppt thousand",
-                 "seed-480-per-0-0025-1000"),
+                 "seed-192"),
                 ("lane-t",
                  "seed-480 per 1,000 ppt "
                  "thousand",
-                 "seed-480-per-1-1000"),
+                 "seed-0-48"),
                 ("lane-u",
                  "seed-480 per dozen dozen%",
                  "seed-4-8"),
@@ -16786,8 +16784,7 @@ class TestCountUnitPercentWordTail1844(
         # rate word, an article, a bare form
         # with no number, a plural/lookalike
         # divisor (dozens, dozenx), and a zero
-        # divisor stay distinct; the unsigned
-        # plain-digit per-divisor ppt tail, a
+        # divisor stay distinct; a
         # composing count-unit divisor percent
         # tail, a spelled parts-per myriad
         # scale tail, a per-fraction divisor
@@ -16864,7 +16861,7 @@ class TestCountUnitPercentWordTail1844(
                  "seed-480-per-0-thousand"),
                 ("lane-r",
                  "seed-480 per 2 ppt thousand",
-                 "seed-480-per-0-002-1000"),
+                 "seed-240"),
                 ("lane-s",
                  "seed-480 per dozen dozen%",
                  "seed-4-8"),
@@ -16896,6 +16893,266 @@ class TestCountUnitPercentWordTail1844(
         out = h.register("chaos",
                          "margin > 401")
         self.assertEqual(out["version"], 2)
+
+
+class TestUnsignedPlainPptTail1914(
+        unittest.TestCase):
+    # 19:14: the ppt/ppm/ppb abbreviation
+    # after an unsigned plain-digit per
+    # divisor binds the divisor, as it binds
+    # a standalone plain value (2 ppt is
+    # 0.002) and as the permille word claims
+    # this divisor with its composing chain
+    # (480 per 2 permille thousand is 240,
+    # 480 per 2 permille dozen is 20000),
+    # the spelled divisor already composes
+    # (480 per two ppt thousand is 240), and
+    # the plain divisor value already divides
+    # (480 per 0.002 thousand is 240), but
+    # the abbreviation was never claimed for
+    # this divisor, so it folded piecewise
+    # after a literal per: 480 per 2 ppt
+    # thousand stayed 480-per-0-002-1000,
+    # never 240, 480 per 2 ppt dozen was
+    # not 20000 (the divisor-bound reading,
+    # as percent), 480 per 2 ppm thousand
+    # was not 240000, 480 per 2 ppb
+    # thousand was not 240000000, 480 per
+    # 5 ppt thousand was not 96, and 480
+    # per 2 ppt hundred was not 2400
+    # (probe: all 36 gate trials accepted
+    # on the 18:44 base, blocked member
+    # submitted).
+    FORMS = (
+        ("480 per 2 ppt thousand", "240"),
+        ("480 per 2 ppt dozen", "20000"),
+        ("480 per 2 ppm thousand", "240000"),
+        ("480 per 2 ppb thousand",
+         "240000000"),
+        ("480 per 5 ppt thousand", "96"),
+        ("480 per 2 ppt hundred", "2400"),
+        ("480 per 2 ppt", "240000"),
+        ("480 per 24 ppt", "20000"),
+        ("480 per 2.5 ppt", "192000"),
+        ("480 per 1,000 ppt", "480"),
+        ("480 per 2 ppm", "240000000"),
+        ("480 per 2 ppb", "240000000000"),
+        ("480 per 2 ppt pair", "120000"),
+        ("480 per 2 ppt score", "12000"),
+        ("480 per 2 ppt century", "2400"),
+        ("480 per 2 ppt gross",
+         "1666.6666666666667"),
+        ("480 per 2 ppt myriad", "24"),
+        ("480 per 2 ppt million", "0.24"),
+        ("480 per 2 ppt baker's dozen",
+         "18461.53846153846"),
+        ("480 per 2 ppt small gross",
+         "1666.6666666666667"),
+        ("480 per 2 ppt great gross",
+         "138.88888888888889"),
+        ("480 per 2 ppm million", "240"),
+        ("480 per 2 ppb billion", "240"),
+        ("480 per 2.5 ppt thousand", "192"),
+        ("480 per .5 ppt thousand", "960"),
+        ("480 per 1,000 ppt thousand", "0.48"),
+        ("480 per 2,000 ppt thousand", "0.24"),
+        ("480 per 2 000 ppt thousand", "0.24"),
+        ("480 per 2.0 ppt thousand", "240"),
+        ("480 per 1000 ppt dozen", "40"),
+        ("480 per 1 ppt thousand", "480"),
+        ("480 per 1 ppm million", "480"),
+        ("480 per 1 ppb billion", "480"),
+        ("480 PER 2 PPT THOUSAND", "240"),
+        ("480 per 2 ppt-thousand", "240"),
+        ("480 per-2 ppt thousand", "240"),
+        ("480 per 2-ppt thousand", "240"),
+        ("480 per 2 ppt thousand eggs",
+         "240 eggs"),
+        ("480 per 2 ppt eggs", "240000 eggs"),
+        ("480 per 2 ppt thousand percent",
+         "2.4"),
+        ("480 per 2 ppt percent", "2400"),
+        ("480 per 2 ppt ppt", "240"),
+        ("480 per 2 ppt thousand dozen", "20"),
+        ("480 per 2 ppt dozen thousand", "20"),
+        ("480 per 2 ppt thousand thousand",
+         "0.24"),
+    )
+
+    def test_unsigned_plain_ppt_tail_folds(self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    f"struct-{plain}")
+            with self.assertRaises(
+                    ValueError, msg=spelling[:40]):
+                b.claim("lane-z", f"seed-{spelling}",
+                        f"struct-{spelling}")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-240", "struct-240")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c",
+                    "seed-480 per 2 ppt thousand",
+                    "struct-480 per 2 ppt thousand")
+        b2 = BasinRegistry()
+        b2.claim("lane-20000", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-480 per 2 ppt dozen",
+                     "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-240",
+                 "prism-480 per 2 ppt thousand"),
+                ("prism-20000",
+                 "prism-480 per 2 ppt dozen"),
+                ("prism-240000",
+                 "prism-480 per 2 ppm thousand"),
+                ("prism-96",
+                 "prism-480 per 5 ppt thousand")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 240",
+                 "margin > 480 per 2 ppt thousand"),
+                ("margin > 20000",
+                 "margin > 480 per 2 ppt dozen"),
+                ("margin > 240000",
+                 "margin > 480 per 2 ppm thousand"),
+                ("margin > 96",
+                 "margin > 480 per 5 ppt thousand")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-240", "falsifier one")
+        h.record("box-240", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-480 per 2 ppt thousand",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-480 per 2 ppt thousand",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-240"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-20000",
+                 "phoenix-480 per 2 ppt dozen"])
+
+    def test_distinct_values_and_lookalikes(self):
+        # Distinct values, a plural/lookalike
+        # stem (ppts, pptx, thousands,
+        # thousandx), a denominator word
+        # (thousandth), a tab/underscore/comma
+        # join, a joined lookalike, an article,
+        # a bare form with no number, a zero
+        # divisor, and an underscore/apostrophe
+        # grouped divisor stay distinct; a
+        # composing count-unit divisor percent
+        # tail, a spelled parts-per myriad
+        # scale tail, a per-fraction divisor
+        # with a scale-word numerator, and a
+        # chained per after the abbreviation
+        # keep their existing fold (residual,
+        # not claimed).
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-240",
+                "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-241",
+                 "seed-241"),
+                ("lane-c",
+                 "seed-481 per 2 ppt thousand",
+                 "seed-240-5"),
+                ("lane-d",
+                 "seed-480 per 2 pptx thousand",
+                 "seed-480-per-2-pptx-1000"),
+                ("lane-e",
+                 "seed-480 per 2 ppts thousand",
+                 "seed-480-per-2-ppts-1000"),
+                ("lane-f",
+                 "seed-480 per 2 ppt thousands",
+                 "seed-480-per-0-002-thousands"),
+                ("lane-g",
+                 "seed-480 per 2 ppt thousandx",
+                 "seed-480-per-0-002-"
+                 "thousandx"),
+                ("lane-h",
+                 "seed-480 per 2 ppt thousandth",
+                 "seed-480-per-0-002-1000"),
+                ("lane-i",
+                 "seed-480 per 2 ppt\tthousand",
+                 "seed-480-per-0-002-1000"),
+                ("lane-j",
+                 "seed-480 per 2 ppt_thousand",
+                 "seed-480-per-0-002-1000"),
+                ("lane-k",
+                 "seed-480 per 2 ppt, thousand",
+                 "seed-240000-1000"),
+                ("lane-l",
+                 "seed-480 per 2 pptthousand",
+                 "seed-480-per-2-pptthousand"),
+                ("lane-m",
+                 "seed-480 per 2 ppt a thousand",
+                 "seed-240000-1000"),
+                ("lane-n",
+                 "seed-480 per 2 ppt ppt "
+                 "thousand",
+                 "seed-240000"),
+                ("lane-o",
+                 "seed-per 2 ppt thousand",
+                 "seed-per-0-002-1000"),
+                ("lane-p",
+                 "seed-480 per 0 ppt thousand",
+                 "seed-480-per-0-1000"),
+                ("lane-q",
+                 "seed-480 per 2_000 ppt "
+                 "thousand",
+                 "seed-480-per-2000"),
+                ("lane-r",
+                 "seed-480 per 2'000 ppt "
+                 "thousand",
+                 "seed-480-per-2000"),
+                ("lane-s",
+                 "seed-480 per dozen dozen%",
+                 "seed-4-8"),
+                ("lane-t",
+                 "seed-500 parts per myriad "
+                 "thousand",
+                 "seed-500-parts-per-myriad-"
+                 "thousand"),
+                ("lane-u",
+                 "seed-480 per 1 thousand/3",
+                 "seed-480-per-"
+                 "333-3333333333333"),
+                ("lane-v",
+                 "seed-480 per 2 ppt per two",
+                 "seed-240000-per-2")):
+            out = b.claim(lane, seed,
+                          f"struct-{lane}")
+            self.assertEqual(out["seed_family"],
+                             norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 240")
+        h.record("chaos", "falsified")
+        out = h.register("chaos",
+                         "margin > 241")
+        self.assertEqual(out["version"], 2)
+
 
 
 if __name__ == "__main__":

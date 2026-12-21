@@ -7693,19 +7693,68 @@ def _fold_number_words(text):
                 # after a per-mille / per-myriad
                 # tail stays residual, as after
                 # a per-cent tail.
+                # 19:14 Dec 20: the ppt/ppm/ppb
+                # abbreviation after this divisor
+                # binds the same way, as it binds
+                # a standalone plain value (2 ppt
+                # is 0.002, 2 ppm is 0.000002, 2
+                # ppb is 0.000000002) and as the
+                # permille word claims this
+                # divisor with its composing
+                # chain (480 per 2 permille
+                # thousand is 240, 480 per 2
+                # permille dozen is 20000), but
+                # the abbreviation was never
+                # claimed here, so it folded
+                # piecewise after a literal per:
+                # 480 per 2 ppt thousand never
+                # matched 240, 480 per 2 ppt
+                # dozen was not 20000 (the
+                # divisor-bound reading, as
+                # percent), 480 per 2 ppm
+                # thousand was not 240000, 480
+                # per 2 ppb thousand was not
+                # 240000000, 480 per 5 ppt
+                # thousand was not 96, and 480
+                # per 2 ppt hundred was not 2400
+                # (probe: all 36 gate trials
+                # accepted, blocked member
+                # submitted). Every other divisor
+                # form already divides, so the
+                # abbreviation there stays of the
+                # quotient (480 per two ppt
+                # thousand is 240, 480 per two
+                # ppt dozen is 2.88) and is not
+                # claimed here. Not claimed: a
+                # plural/lookalike stem (ppts,
+                # pptx -- neither folds alone),
+                # an attached sign, a slash/dot
+                # tail, or a denominator word
+                # after the abbreviation; a
+                # composing count/scale chain
+                # after it claims into the
+                # divisor, as after the word. A
+                # second rate tail and a plain
+                # remainder still follow the
+                # quotient; a chained per after
+                # the abbreviation stays residual,
+                # as after a standalone ppt (500
+                # ppt per two).
                 # Returns (divisor 100 / 1000 /
-                # 10000, end past word and any
+                # 10000 / 1000000 / 1000000000,
+                # end past word and any
                 # composing chain, next token,
                 # composing multiplier), False
                 # when a word is present but
                 # refused, or None when no word
                 # follows.
                 word_match = re.match(
-                    r"[ \-]*(percent"
+                    r"[ \-]*(?:(percent"
                     r"|per[ \-]+cent"
                     r"|permille|per[ \-]+mille"
                     r"|permyriad"
-                    r"|per[ \-]+myriad)s?",
+                    r"|per[ \-]+myriad)s?"
+                    r"|(ppt|ppm|ppb))",
                     text[end:])
                 if word_match is None:
                     return None
@@ -7804,7 +7853,16 @@ def _fold_number_words(text):
                                 or count_unit(k) \
                                 is not None:
                             return False
-                rate_word = word_match.group(1)
+                rate_word = word_match.group(1) \
+                    or word_match.group(2)
+                if rate_word == "ppt":
+                    return (1000, pos, kk, multiplier)
+                if rate_word == "ppm":
+                    return (1000000, pos, kk,
+                            multiplier)
+                if rate_word == "ppb":
+                    return (1000000000, pos, kk,
+                            multiplier)
                 if "mille" in rate_word:
                     return (1000, pos, kk, multiplier)
                 if "myriad" in rate_word:
@@ -8533,6 +8591,11 @@ def _fold_number_words(text):
                         # 240000, 480 per 2 permyriad
                         # is 2400000); a signed one
                         # stays of the quotient.
+                        # 19:14: the ppt/ppm/ppb
+                        # abbreviation claims the
+                        # same way (480 per 2 ppt
+                        # thousand is 240); a signed
+                        # one stays of the quotient.
                         word_claim = None if signed \
                             else percent_word_tail(
                                 end, s)
