@@ -20789,8 +20789,8 @@ class TestScaleGroupSpelledDenominator0214(
     def test_distinct_values_and_lookalikes(self):
         # Distinct values, a zero divisor or
         # denominator, a count / fraction spelled
-        # denominator, a second scale word or
-        # count tail after the group, a slash
+        # denominator, a count tail after the
+        # group, a slash
         # chain or modulo lookalike, a double
         # sign or en-dash lookalike, a plural
         # stem, a bare per with no numerator, and
@@ -20826,12 +20826,11 @@ class TestScaleGroupSpelledDenominator0214(
                 ("lane-i",
                  "seed-500 per 1000/three "
                  "thousand thousand",
-                 "seed-500-per-0-"
-                 "0003333333333333333"),
+                 "seed-1500000"),
                 ("lane-j",
                  "seed-500 per 1000/thousand "
                  "thousand",
-                 "seed-500-per-0-001"),
+                 "seed-500000"),
                 ("lane-k",
                  "seed-500 per 1000/three "
                  "thousand dozen",
@@ -21497,7 +21496,6 @@ class TestScaleTailCountFractionDenominator0314(
         # Distinct values, a zero divisor or
         # denominator, a bare ordinal denominator
         # (/third thousand -- never 1/3 here), a
-        # second scale after a cardinal phrase, a
         # count tail after the scale, a slash
         # chain or modulo lookalike, a double
         # sign or en-dash lookalike, a plural
@@ -21530,8 +21528,7 @@ class TestScaleTailCountFractionDenominator0314(
                 ("lane-f",
                  "seed-500 per 1000/three "
                  "thousand thousand",
-                 "seed-500-per-0-"
-                 "0003333333333333333"),
+                 "seed-1500000"),
                 ("lane-g",
                  "seed-500 per 1000/three dozen "
                  "thousand dozen",
@@ -21623,6 +21620,382 @@ class TestScaleTailCountFractionDenominator0314(
         h.record("chaos", "falsified")
         out = h.register("chaos",
                          "margin > 18001")
+        self.assertEqual(out["version"], 2)
+
+class TestSecondScaleCardinalDenominator0344(
+        unittest.TestCase):
+    # 03:44 Dec 21: a second scale after a
+    # cardinal spelled denominator -- the plain
+    # phrase already folds (three thousand
+    # thousand is 3000000, three thousand
+    # hundred is 300000, thousand thousand is
+    # 1000000), the plain fraction folds
+    # (500/three thousand thousand), and the
+    # phrase without the second scale already
+    # folds (per 1000/three thousand is 1500),
+    # but spelled_denominator refused a scale
+    # word after the cardinal phrase, so a
+    # spelled / digit / mixed / count-phrase
+    # divisor stayed piecewise: five hundred
+    # per one thousand/three thousand thousand
+    # folded to 0.5-3000000, never 1500000, 500
+    # per 1000/three thousand thousand to
+    # 500-per-0.000333..., /minus three
+    # thousand thousand likewise with the sign
+    # lost, per one dozen/three thousand
+    # thousand to 41.666...-3000000, per
+    # dozen/three thousand thousand to 125, and
+    # per 1 1/three thousand thousand to
+    # 480-per-1.00000033... (probe: all 42 gate
+    # trials accepted, blocked member
+    # submitted). Now a composing scale chain
+    # after the cardinal phrase multiplies
+    # exactly (single space or hyphen join, as
+    # the plain phrase claims it), percent-sign
+    # / rate tails included; a signed divisor
+    # times a signed denominator is positive.
+    # Norm drops sign as elsewhere; the
+    # falsifier fingerprint carries it. The
+    # older rows that encoded the piecewise
+    # norm now assert the folded value.
+
+    FORMS = (
+        ("five hundred per one thousand/three "
+         "thousand thousand",
+         "1500000"),
+        ("500 per 1000/three thousand thousand",
+         "1500000"),
+        ("five hundred per one thousand/minus "
+         "three thousand thousand",
+         "-1500000"),
+        ("500 per 1000/negative three thousand "
+         "thousand",
+         "-1500000"),
+        ("500 per 1000/-three thousand thousand",
+         "-1500000"),
+        ("500 per 1000/+three thousand thousand",
+         "1500000"),
+        ("500 per 1000/plus three thousand "
+         "thousand",
+         "1500000"),
+        ("500 per 1000/three thousand hundred",
+         "150000"),
+        ("500 per 1000/three hundred hundred",
+         "15000"),
+        ("500 per 1000/two hundred hundred",
+         "10000"),
+        ("500 per 1000/fifteen hundred hundred",
+         "75000"),
+        ("500 per 1000/one thousand thousand",
+         "500000"),
+        ("500 per 1000/a thousand thousand",
+         "500000"),
+        ("500 per 1000/thousand thousand",
+         "500000"),
+        ("500 per 1000/hundred thousand thousand",
+         "50000000"),
+        ("500 per 1000/hundred hundred",
+         "5000"),
+        ("500 per 1000/three million million",
+         "1500000000000"),
+        ("500 per 1000/three thousand million",
+         "1500000000"),
+        ("500 per 1000/three million thousand",
+         "1500000000"),
+        ("500 per 1000/two million three hundred "
+         "thousand thousand",
+         "1150000000"),
+        ("500 per 1000/three hundred thousand "
+         "thousand",
+         "150000000"),
+        ("500 per 1000/one hundred twenty "
+         "thousand thousand",
+         "60000000"),
+        ("500 per 1000/twenty-one thousand "
+         "thousand",
+         "10500000"),
+        ("500 per 1000/three point five thousand "
+         "thousand",
+         "1750000"),
+        ("500 per 1000/three and a half thousand "
+         "thousand",
+         "1750000"),
+        ("500 per 1000/three thousand thousand "
+         "thousand",
+         "1500000000"),
+        ("500 per 1000/three thousand-thousand",
+         "1500000"),
+        ("500 per 1000/three-thousand thousand",
+         "1500000"),
+        ("500 per minus 1000/three thousand "
+         "thousand",
+         "-1500000"),
+        ("500 per -1000/three thousand thousand",
+         "-1500000"),
+        ("500 per minus 1000/minus three "
+         "thousand thousand",
+         "1500000"),
+        ("500 per minus one thousand/three "
+         "thousand thousand",
+         "-1500000"),
+        ("five hundred per 1000 / three thousand "
+         "thousand",
+         "1500000"),
+        ("500 per 1000/three thousand thousand%",
+         "150000000"),
+        ("500 per 1000/minus three thousand "
+         "thousand%",
+         "-150000000"),
+        ("500 per 1000/three thousand thousand "
+         "percent",
+         "15000"),
+        ("500 per 1000/three thousand thousand "
+         "permille",
+         "1500"),
+        ("500 per 1000/three thousand thousand "
+         "per pair",
+         "750000"),
+        ("500 per 1000/three thousand thousand "
+         "per thousand",
+         "1500"),
+        ("480 per 1 1/three thousand thousand",
+         "479.9998400000533"),
+        ("500 per one dozen/three thousand "
+         "thousand",
+         "125000000"),
+        ("24 per one dozen/three thousand "
+         "thousand",
+         "6000000"),
+        ("500 per dozen/three thousand thousand",
+         "125000000"),
+    )
+
+    def test_second_scale_denominator_folds(self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    f"struct-{plain}")
+            with self.assertRaises(
+                    ValueError, msg=spelling[:40]):
+                b.claim("lane-z", f"seed-{spelling}",
+                        f"struct-{spelling}")
+
+    def test_duplicate_basin_and_lane_refused(
+            self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-1500000",
+                "struct-1500000")
+        with self.assertRaises(ValueError):
+            b.claim(
+                "lane-c",
+                "seed-five hundred per one "
+                "thousand/three thousand thousand",
+                "struct-five hundred per one "
+                "thousand/three thousand thousand")
+        b2 = BasinRegistry()
+        b2.claim("lane-150000", "seed-1",
+                 "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim(
+                "lane-500 per 1000/three thousand "
+                "hundred",
+                "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(
+            self):
+        for member, key in (
+                ("prism-1500000",
+                 "prism-five hundred per one "
+                 "thousand/three thousand thousand"),
+                ("prism-1500000",
+                 "prism-five hundred per one "
+                 "thousand/minus three thousand "
+                 "thousand"),
+                ("prism-150000",
+                 "prism-500 per 1000/three "
+                 "thousand hundred"),
+                ("prism-500000",
+                 "prism-500 per 1000/thousand "
+                 "thousand"),
+                ("prism-125000000",
+                 "prism-500 per one dozen/three "
+                 "thousand thousand")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 1500000",
+                 "margin > five hundred per one "
+                 "thousand/three thousand thousand"),
+                ("margin > -1500000",
+                 "margin > five hundred per one "
+                 "thousand/minus three thousand "
+                 "thousand"),
+                ("margin > 150000",
+                 "margin > 500 per 1000/three "
+                 "thousand hundred"),
+                ("margin > -1500000",
+                 "margin > 500 per minus one "
+                 "thousand/three thousand thousand"),
+                ("margin > 125000000",
+                 "margin > 500 per one dozen/"
+                 "three thousand thousand")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(
+            self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-1500000", "falsifier one")
+        h.record("box-1500000", "tie")
+        with self.assertRaises(ValueError):
+            h.register(
+                "box-five hundred per one "
+                "thousand/three thousand thousand",
+                "falsifier one")
+        self.assertEqual(
+            h.record(
+                "box-five hundred per one "
+                "thousand/three thousand thousand",
+                "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-1500000"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-125000000",
+                 "phoenix-500 per one dozen/three "
+                 "thousand thousand"])
+
+    def test_distinct_values_and_lookalikes(self):
+        # Distinct values, a zero divisor or
+        # denominator, a bare ordinal denominator
+        # (/third thousand -- never 1/3 here), a
+        # count tail after the scale, a slash
+        # chain or modulo lookalike, a double
+        # sign or en-dash lookalike, a plural
+        # stem, an underscore / double-space /
+        # tab join, a remainder before the second
+        # scale, a bare per with no numerator, and
+        # a scientific / percent-word divisor
+        # stay distinct; a composing count-unit
+        # divisor percent tail and a percent
+        # numerator keep their existing fold /
+        # piecewise norm (residuals).
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-1500000",
+                "struct-a")
+        for lane, seed, norm in (
+                ("lane-b",
+                 "seed-1500001",
+                 "seed-1500001"),
+                ("lane-c",
+                 "seed-500 per 1000/zero thousand "
+                 "thousand",
+                 "seed-500-per-1000-zero-thousand-thousa"
+                 "nd"),
+                ("lane-d",
+                 "seed-500 per 0/three thousand thousand",
+                 "seed-500-per-0"),
+                ("lane-e",
+                 "seed-500 per 1000/third thousand",
+                 "seed-500-per-0-3333333333333333"),
+                ("lane-f",
+                 "seed-500 per 1000/three thousand "
+                 "thousand dozen",
+                 "seed-500-per-0-0003333333333333333-12"),
+                ("lane-g",
+                 "seed-500 per 1000/three dozen thousand "
+                 "dozen",
+                 "seed-500-per-0-027777777777777776-12"),
+                ("lane-h",
+                 "seed-500 per 1000/a half thousand "
+                 "dozen",
+                 "seed-500-per-2-12"),
+                ("lane-i",
+                 "seed-500 per 1000/three thousand "
+                 "thousand/2",
+                 "seed-500-per-1000-3000000-2"),
+                ("lane-j",
+                 "seed-500 per 1000/three thousand "
+                 "thousand%%",
+                 "seed-500-per-0-0003333333333333333"),
+                ("lane-k",
+                 "seed-500 per 1000/three thousand "
+                 "thousand% thousand",
+                 "seed-500-per-0-000003333333333333333-1"
+                 "000"),
+                ("lane-l",
+                 "seed-500 per 1000/--three thousand "
+                 "thousand",
+                 "seed-500-per-1000-3000000"),
+                ("lane-m",
+                 "seed-500 per 1000/\u2013three thousand "
+                 "thousand",
+                 "seed-500-per-1000-3000000"),
+                ("lane-n",
+                 "seed-500 per 1000/minus minus three "
+                 "thousand thousand",
+                 "seed-500-per-1000-minus-3000000"),
+                ("lane-o",
+                 "seed-500 per 1000/three thousand "
+                 "thousands",
+                 "seed-1500-thousands"),
+                ("lane-p",
+                 "seed-500 per 1000/three "
+                 "thousand_thousand",
+                 "seed-500-per-0-3333333333333333-1000"),
+                ("lane-q",
+                 "seed-500 per 1000/three thousand  "
+                 "thousand",
+                 "seed-500-per-0-3333333333333333-1000"),
+                ("lane-r",
+                 "seed-500 per 1000/three "
+                 "thousand\tthousand",
+                 "seed-500-per-0-3333333333333333-1000"),
+                ("lane-s",
+                 "seed-500 per 1000/three thousand five "
+                 "hundred thousand",
+                 "seed-500-per-0-3333333333333333-500000"),
+                ("lane-t",
+                 "seed-eggs per 1000/three thousand "
+                 "thousand",
+                 "seed-eggs-per-0-0003333333333333333"),
+                ("lane-u",
+                 "seed-per 1000/three thousand thousand",
+                 "seed-per-0-0003333333333333333"),
+                ("lane-v",
+                 "seed-500 per 5e2/three thousand "
+                 "thousand",
+                 "seed-500-per-0-00016666666666666666"),
+                ("lane-w",
+                 "seed-500 per 1000 percent/three "
+                 "thousand thousand",
+                 "seed-500-per-10-3000000"),
+                ("lane-x",
+                 "seed-480 per dozen dozen%",
+                 "seed-4-8"),
+                ("lane-y",
+                 "seed-500% per 1000",
+                 "seed-5-per-1000"),
+                ):
+            out = b.claim(lane, seed,
+                          f"struct-{lane}")
+            self.assertEqual(out["seed_family"],
+                             norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 1500000")
+        h.record("chaos", "falsified")
+        out = h.register("chaos",
+                         "margin > 1500001")
         self.assertEqual(out["version"], 2)
 
 

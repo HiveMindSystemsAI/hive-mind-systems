@@ -6129,10 +6129,14 @@ def _scale_numerator_skeleton(match):
 # 1000/a half thousand, per one dozen/three
 # dozen thousand; see spelled_denominator
 # in _fold_number_words).
+# 03:44 Dec 21: a second scale after a
+# cardinal spelled denominator claims too
+# (per 1000/three thousand thousand, per
+# 1000/three thousand hundred, per one
+# dozen/three thousand thousand; see
+# spelled_denominator in _fold_number_words).
 # Residual: a percent/fraction/
-# scientific numerator, a second scale after
-# a cardinal denominator (per 1000/three
-# thousand thousand), a count tail after a
+# scientific numerator, a count tail after a
 # scale tail (per 1000/three dozen thousand
 # dozen), and a composing count-unit
 # divisor percent tail
@@ -8804,6 +8808,62 @@ def _fold_number_words(text):
                 # scale after a cardinal phrase
                 # (three thousand thousand) still
                 # refuse in the tail check below.
+                # 03:44 Dec 21: a second scale
+                # after a cardinal phrase claims
+                # too (five hundred per one
+                # thousand/three thousand thousand
+                # is 1500000, /minus three
+                # thousand thousand is -1500000,
+                # 500 per 1000/three thousand
+                # hundred is 150000, per one
+                # dozen/three thousand thousand
+                # is 125000000, per dozen/three
+                # thousand thousand is 125000000,
+                # per 1 1/three thousand thousand
+                # is 479.99984...), as the plain
+                # phrase already folds (three
+                # thousand thousand is 3000000,
+                # three thousand hundred is
+                # 300000, thousand thousand is
+                # 1000000, three point five
+                # thousand thousand is 3500000),
+                # the plain fraction folds
+                # (500/three thousand thousand),
+                # and the phrase without the
+                # second scale already folds (per
+                # 1000/three thousand is 1500),
+                # but the tail check below refused
+                # a scale word after the cardinal
+                # phrase, so a spelled / digit /
+                # mixed / count-phrase divisor
+                # stayed piecewise (0.5-3000000,
+                # never 1500000,
+                # 500-per-0.000333..., /minus
+                # three thousand thousand
+                # likewise with the sign lost, per
+                # one dozen/three thousand
+                # thousand to 41.666...-3000000,
+                # per dozen/three thousand
+                # thousand to 125, per 1 1/three
+                # thousand thousand to
+                # 480-per-1.00000033...; probe:
+                # all 42 gate trials accepted,
+                # blocked member submitted). The
+                # composing scale chain below now
+                # multiplies after a cardinal
+                # phrase too, joined by a single
+                # space or hyphen only, as the
+                # plain phrase claims it: an
+                # underscore / double-space / tab
+                # join, a remainder before the
+                # second scale (three thousand
+                # five hundred thousand -- the
+                # plain phrase stays piecewise), a
+                # count tail after the scale
+                # (three thousand thousand dozen),
+                # and a bare ordinal denominator
+                # (third thousand) still refuse in
+                # the tail check below.
                 # 02:44: a count phrase first (so
                 # a fraction coefficient before a
                 # unit is the count value), then
@@ -8814,18 +8874,15 @@ def _fold_number_words(text):
                 # and 1), which no word token
                 # owns.
                 phrase_end = None
-                scaled_phrase = False
                 counted = count_phrase_at(t)
                 if counted is not None \
                         and joined(t, counted[1]):
                     value, k, phrase_end = counted
-                    scaled_phrase = True
                 else:
                     frac = fraction_at(t)
                     if frac is not None \
                             and joined(t, frac[1]):
                         value, k = frac
-                        scaled_phrase = True
                     else:
                         parsed = cardinal(t)
                         if parsed is None:
@@ -8866,14 +8923,15 @@ def _fold_number_words(text):
                                         _NUMBER_SCALES[
                                             word(k)]
                                     k += 1
-                if scaled_phrase and (
-                        phrase_end is None
-                        or phrase_end
-                        == tokens[k - 1][2]):
-                    # 03:14: the scale tail (see
-                    # above); a digit remainder's
-                    # end owns no word token, so
-                    # its phrase_end differs and no
+                if phrase_end is None \
+                        or phrase_end \
+                        == tokens[k - 1][2]:
+                    # 03:14 / 03:44: the scale tail
+                    # (see above) after a count,
+                    # fraction, or cardinal phrase;
+                    # a digit remainder's end owns
+                    # no word token, so its
+                    # phrase_end differs and no
                     # tail is claimed after it.
                     while k < len(tokens) and (
                             word(k) == "hundred"
