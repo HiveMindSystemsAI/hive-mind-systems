@@ -6118,9 +6118,15 @@ def _scale_numerator_skeleton(match):
 # thousand, per 1 1/three thousand, per one
 # dozen/three thousand; see
 # spelled_denominator in _fold_number_words).
-# Residual: a count or fraction
-# spelled denominator, a percent/fraction/
-# scientific numerator, and a
+# 02:44 Dec 21: a count or fraction spelled
+# denominator claims too (per one
+# thousand/three dozen, per 1000/a half, per
+# 1 1/a half, per one dozen/three dozen; see
+# spelled_denominator in _fold_number_words).
+# Residual: a percent/fraction/
+# scientific numerator, a scale tail after a
+# count/fraction denominator (per
+# 1000/three dozen thousand), and a
 # composing count-unit divisor percent tail
 # (480 per dozen dozen%). A plural/lookalike
 # stem
@@ -8593,13 +8599,13 @@ def _fold_number_words(text):
                 # three point five, two and a half;
                 # a bare scale word alone, thousand,
                 # too). Not claimed, piecewise as
-                # before: a count/fraction
-                # denominator phrase (three dozen,
-                # dozen, a half, third), a zero, a
-                # double sign or en-dash lookalike,
-                # and a joined number/scale/count/
-                # denominator word after the
-                # cardinal (three dozen, three
+                # before: a bare ordinal denominator
+                # (third -- the ordinal 3
+                # standalone, never 1/3 here), a
+                # zero, a double sign or en-dash
+                # lookalike, and a joined
+                # number/scale/count/denominator
+                # word after the phrase (three
                 # five). A plural/lookalike
                 # remainder (thousands, thousandx)
                 # and a plain remainder follow the
@@ -8658,6 +8664,56 @@ def _fold_number_words(text):
                 # thousand thousand, three
                 # thousand dozen) still refuse in
                 # the tail check below.
+                # 02:44 Dec 21: a count or fraction
+                # phrase claims too (five hundred
+                # per one thousand/three dozen is
+                # 18, /minus three dozen is -18,
+                # 500 per 1000/a half is 0.25, per
+                # 1000/dozen is 6, per one
+                # dozen/three dozen is 1500, per
+                # 1 1/a half is 160), as the plain
+                # fraction already folded
+                # (500/three dozen, 500/a half), a
+                # bare count-unit divisor already
+                # folded it (per dozen/three dozen
+                # is 1500), and a cardinal /
+                # scale-group spelled denominator
+                # already folded (per 1000/three,
+                # per 1000/three thousand), but
+                # this claim refused a count or
+                # fraction phrase, so a spelled /
+                # digit / mixed / count-phrase
+                # divisor stayed piecewise
+                # (500-per-1003-12, never 18,
+                # 500-per-27.777..., /a half to
+                # 500-per-2000, /minus three dozen
+                # likewise with the sign lost, per
+                # one dozen/three dozen to
+                # 41.666...-36, per 1 1/a half to
+                # 480-per-1-2; probe: all 42 gate
+                # trials accepted, blocked member
+                # submitted). The count grammar
+                # already parses the phrase exactly
+                # (bare/a-an unit, fraction/mixed/
+                # point-decimal/scale coefficient,
+                # composing units, a trailing
+                # remainder: half a dozen, one and
+                # a half dozen, three thousand
+                # dozen, four score and seven),
+                # and the fraction grammar likewise
+                # (half, a third, three quarters);
+                # the count phrase is tried first,
+                # so a fraction coefficient before
+                # a unit (three quarters dozen)
+                # is the count value. A zero
+                # phrase, a scale tail after the
+                # phrase (three dozen thousand,
+                # three quarters thousand, a half
+                # thousand), a fraction remainder
+                # with no one exact reading (a
+                # dozen and a half), and a joined
+                # remainder after the phrase still
+                # refuse in the tail check below.
                 match = re.match(
                     r"[ ]*[/\u2044\u2215\u00f7][ ]*"
                     r"(?:[+\-\u2212][ ]*)?[a-z]",
@@ -8690,38 +8746,70 @@ def _fold_number_words(text):
                         return None  # double sign
                     sign = _NUMBER_SIGNS[word(t)]
                     t += 1
-                parsed = cardinal(t)
-                if parsed is None:
-                    return None
-                value, k = parsed
-                if value.denominator == 1 \
-                        and word(k) == "and" \
-                        and joined(t, k + 1):
-                    frac = fraction_at(k + 1)
-                    if frac is not None and \
-                            joined(t, frac[1]):
-                        value, k = \
-                            value + frac[0], frac[1]
-                        # 02:14: a scale word after
-                        # the and-fraction multiplies
-                        # it, as the plain phrase
-                        # folds (three and a half
-                        # thousand is 3500, three and
-                        # a half hundred is 350); a
-                        # further scale/count word
-                        # still refuses below.
-                        if (word(k) == "hundred"
-                                or word(k)
-                                in _NUMBER_SCALES) \
+                # 02:44: a count phrase first (so
+                # a fraction coefficient before a
+                # unit is the count value), then
+                # a fraction phrase, then the
+                # cardinal claim as before.
+                # phrase_end carries a digit
+                # remainder's end (three dozen
+                # and 1), which no word token
+                # owns.
+                phrase_end = None
+                counted = count_phrase_at(t)
+                if counted is not None \
+                        and joined(t, counted[1]):
+                    value, k, phrase_end = counted
+                else:
+                    frac = fraction_at(t)
+                    if frac is not None \
+                            and joined(t, frac[1]):
+                        value, k = frac
+                    else:
+                        parsed = cardinal(t)
+                        if parsed is None:
+                            return None
+                        value, k = parsed
+                        if value.denominator == 1 \
+                                and word(k) == "and" \
                                 and joined(t, k + 1):
-                            value *= 100 if \
-                                word(k) == "hundred" \
-                                else _NUMBER_SCALES[
-                                    word(k)]
-                            k += 1
+                            frac = fraction_at(k + 1)
+                            if frac is not None and \
+                                    joined(t, frac[1]):
+                                value, k = \
+                                    value + frac[0], \
+                                    frac[1]
+                                # 02:14: a scale
+                                # word after the
+                                # and-fraction
+                                # multiplies it, as
+                                # the plain phrase
+                                # folds (three and
+                                # a half thousand
+                                # is 3500, three
+                                # and a half
+                                # hundred is 350);
+                                # a further scale/
+                                # count word still
+                                # refuses below.
+                                if (word(k)
+                                        == "hundred"
+                                        or word(k)
+                                        in _NUMBER_SCALES) \
+                                        and joined(
+                                            t, k + 1):
+                                    value *= 100 if \
+                                        word(k) \
+                                        == "hundred" \
+                                        else \
+                                        _NUMBER_SCALES[
+                                            word(k)]
+                                    k += 1
                 if not value:
                     return None  # zero, as plain
-                den_end = tokens[k - 1][2]
+                den_end = phrase_end \
+                    if phrase_end is not None \
+                    else tokens[k - 1][2]
                 if den_end < len(text) \
                         and text[den_end].isalnum():
                     return None

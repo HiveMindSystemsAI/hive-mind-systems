@@ -3192,6 +3192,47 @@ were prose there are now enforced in code.
   stay distinct; a composing count-unit
   divisor percent tail stays distinct —
   residual.
+  (02:44 Dec 21 hardening) a count / fraction
+  spelled denominator canonicalizes: the plain
+  fraction already folds (`500/three dozen`,
+  `500/a half` = 1000), a bare count-unit
+  divisor already folds it (`per dozen/three
+  dozen` = 1500), and a cardinal / scale-group
+  spelled denominator already folds (`per
+  1000/three`, `per 1000/three thousand`), but
+  the spelled-denominator claim refused a
+  count or fraction phrase, so a spelled /
+  digit / mixed / count-phrase divisor stayed
+  piecewise — before, `five hundred per one
+  thousand/three dozen` folded to
+  500-per-1003-12, never 18, `500 per
+  1000/three dozen` to 500-per-27.777...,
+  `/a half` to 500-per-2000, `/minus three
+  dozen` likewise with the sign lost, `500 per
+  one dozen/three dozen` to 41.666...-36, and
+  `480 per 1 1/a half` to 480-per-1-2 — a
+  blocked member submitted under those status
+  keys, and a falsified falsifier retuned as
+  the respelling — now the count grammar
+  (bare/a-an unit, fraction/mixed/
+  point-decimal/scale coefficient, composing
+  units, a trailing remainder) and the
+  fraction grammar (half, a third, three
+  quarters) claim exactly, percent-sign /
+  rate tails included; a signed divisor times
+  a signed denominator is positive, while a
+  zero divisor or denominator, a double sign
+  or en-dash lookalike, a bare ordinal
+  denominator (`/third`), a scale tail after
+  the phrase (`/three dozen thousand`, `/a
+  half thousand`), a fraction remainder with
+  no one exact reading (`/a dozen and a
+  half`), a slash chain or modulo lookalike
+  after the tail, a scientific / percent-word
+  divisor, and a bare per with no numerator
+  stay distinct; a composing count-unit
+  divisor percent tail stays distinct —
+  residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -3248,6 +3289,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 743 tests.
+`python3 -m unittest discover -s tests -v` — 749 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
