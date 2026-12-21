@@ -2482,9 +2482,49 @@ were prose there are now enforced in code.
   an article, and a bare abbreviation with no
   number stay distinct; a per-fraction divisor
   with a scale-word numerator, a composing
-  count-unit divisor percent tail, a spelled
-  parts-per scale tail, and a per-divisor ppt
-  composing tail stay distinct — residual.
+  count-unit divisor percent tail, and a
+  per-divisor ppt composing tail stay
+  distinct — residual.
+  (17:14 Dec 20 hardening) a spelled parts-per
+  scale tail canonicalizes: the spelled form
+  already folded alone (`500 parts per
+  thousand` = 0.5, `500 parts per million` =
+  0.0005, `500 parts per billion` =
+  0.0000005), it already composed with a
+  count unit (`500 parts per thousand dozen`
+  = 6), the abbreviation already composed
+  with a scale word (`500 ppt thousand` =
+  500), and the plain composition composes
+  (`0.5 thousand` = 500), but a scale word
+  after the spelled parts-per form was never
+  protected through the words pass, so the
+  two scale words merged into one bigger
+  denominator — before, `500 parts per
+  thousand thousand` folded as parts per
+  million (0.0005), never 500, `500 parts per
+  million thousand` was not 0.5, `500 parts
+  per billion thousand` was not 0.0005, `500
+  parts per thousand million` was not
+  500000, `500 parts per million million`
+  was not 500, and `12.5 parts per thousand
+  thousand` was not 12.5 — a blocked member
+  submitted under those status keys, and a
+  falsified falsifier retuned as the
+  respelling — now the scale word claims the
+  same protection the abbreviation had, and a
+  plural/lookalike stem (`thousands`,
+  `thousandx`, `partsx`), a
+  tab/underscore/comma join, a joined
+  lookalike, an article, and a bare spelled
+  form with no number stay distinct; a
+  per-fraction divisor with a scale-word
+  numerator, a composing count-unit divisor
+  percent tail, a per-divisor ppt composing
+  tail, a spelled parts-per count-unit or
+  hundred scale tail, a second composing
+  tail, and the bare per compound-divisor
+  spelling (`480 per thousand hundred` =
+  0.0048) stay distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -2541,6 +2581,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 635 tests.
+`python3 -m unittest discover -s tests -v` — 641 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

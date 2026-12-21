@@ -9712,6 +9712,47 @@ def _normalize_numbers(text):
         # lookalike, a doubled abbreviation,
         # an article, and a bare abbreviation
         # with no number stay distinct.
+        # 17:14 Dec 20: a spelled parts-per
+        # scale tail claims the same
+        # protection -- the spelled form
+        # already folds alone (500 parts per
+        # thousand is 0.5, 500 parts per
+        # million is 0.0005, 500 parts per
+        # billion is 0.0000005), it already
+        # composes with a count unit (500
+        # parts per thousand dozen is 6), the
+        # abbreviation already composes with
+        # a scale word (500 ppt thousand is
+        # 500), and the plain composition
+        # composes (0.5 thousand is 500) --
+        # but a scale word after the spelled
+        # parts-per form was never protected,
+        # so the two scale words merged into
+        # one bigger denominator: 500 parts
+        # per thousand thousand folded as
+        # parts per million (0.0005), never
+        # 500, 500 parts per million
+        # thousand was not 0.5, 500 parts per
+        # billion thousand was not 0.0005,
+        # 500 parts per thousand million was
+        # not 500000, 500 parts per million
+        # million was not 500, and 12.5 parts
+        # per thousand thousand was not 12.5
+        # (probe: all 36 gate trials
+        # accepted, blocked member
+        # submitted). A plural/lookalike stem
+        # (thousands, thousandx, partsx), a
+        # tab/underscore/comma join, a joined
+        # lookalike, an article, and a bare
+        # spelled form with no number stay
+        # distinct; a count-unit or hundred
+        # denominator (parts per pair
+        # thousand, parts per hundred
+        # thousand) and the bare per spelling
+        # (480 per thousand hundred is the
+        # compound divisor 0.0048, never the
+        # quotient composition) keep their
+        # existing fold.
         if match.group("unit") in (
                 "hundred", "thousand", "million",
                 "billion", "trillion",
@@ -9720,7 +9761,10 @@ def _normalize_numbers(text):
                 r"|permille|per[ \-]+mille"
                 r"|permyriad|per[ \-]+myriad)s?"
                 r"|[%\u066a\u2030\u2031]"
-                r"|ppt|ppm|ppb",
+                r"|ppt|ppm|ppb"
+                r"|parts?[ \-]*per[ \-]*"
+                r"(?:thousand|million|billion"
+                r"|trillion|quadrillion)s?",
                 match.group("tail")) is None:
             return match.group(0)
         before = match.string[:match.start("tail")]
