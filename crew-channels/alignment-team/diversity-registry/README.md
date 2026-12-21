@@ -3965,6 +3965,28 @@ were prose there are now enforced in code.
   count tail, an again tail, a per-pair
   tail, and a per-divisor remainder stay
   distinct.
+  (14:14 Dec 21 hardening) The named 13:44
+  residual folds too, bounded to octuple/
+  eightfold only (`octuple as much` = 8,
+  `eightfold as many` = 8, `eight-fold as
+  much` = 8), the same ratio `eight times
+  as much` already claimed; it folded
+  piecewise or not at all before
+  (octuple-as-much, eightfold-as-much,
+  8-fold-as-much) — a blocked member
+  submitted under those status keys, and a
+  falsified falsifier retuned as the
+  respelling — now the exact ratio claims,
+  signed through the whole phrase, while a
+  bare octuple/eightfold, other `-fold`
+  as much, octuple a dozen, octuple/
+  eightfold times as much, eight time as
+  much, an article before octuple, a
+  comma list, an underscore/double-space
+  join, a plural/lookalike stem, a scale/
+  count tail, an again tail, a per-pair
+  tail, and a per-divisor remainder stay
+  distinct.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
