@@ -17063,11 +17063,11 @@ class TestUnsignedPlainPptTail1914(
         # grouped divisor stay distinct; a
         # composing count-unit divisor percent
         # tail, a spelled parts-per myriad
-        # scale tail, a per-fraction divisor
-        # with a scale-word numerator, and a
-        # chained per after the abbreviation
-        # keep their existing fold (residual,
-        # not claimed).
+        # scale tail and a per-fraction divisor
+        # with a scale-word numerator keep
+        # their existing fold (residual, not
+        # claimed); a chained per after the
+        # abbreviation claims since 19:44.
         b = BasinRegistry()
         b.claim("lane-a", "seed-240",
                 "struct-a")
@@ -17140,7 +17140,7 @@ class TestUnsignedPlainPptTail1914(
                  "333-3333333333333"),
                 ("lane-v",
                  "seed-480 per 2 ppt per two",
-                 "seed-240000-per-2")):
+                 "seed-120000")):
             out = b.claim(lane, seed,
                           f"struct-{lane}")
             self.assertEqual(out["seed_family"],
@@ -17152,6 +17152,245 @@ class TestUnsignedPlainPptTail1914(
         out = h.register("chaos",
                          "margin > 241")
         self.assertEqual(out["version"], 2)
+
+
+class TestChainedPerPpt1944(unittest.TestCase):
+    # 19:44: a chained per after the
+    # ppt/ppm/ppb abbreviation divides, as
+    # it binds a standalone value (500 ppt
+    # is 0.5), as the permille/percent word
+    # and the spelled parts-per form already
+    # chain (500 permille per two, 50
+    # percent per two, and 500 parts per
+    # thousand per two are all 0.25), and
+    # as the plain value already divides
+    # (0.5 per two is 0.25), but the
+    # abbreviation was never a numerator
+    # word before the chained per, so the
+    # divisor folded to a literal per 2:
+    # 500 ppt per two stayed 0-5-per-2,
+    # never 0.25, 500 ppm per two was not
+    # 0.00025, 500 ppb per two was not
+    # 0.00000025, 1000 ppt per two was not
+    # 0.5, 250 ppt per two was not 0.125,
+    # and 2000 ppt per two was not 1
+    # (probe: all 36 gate trials accepted
+    # on the 19:14 base, blocked member
+    # submitted).
+    FORMS = (
+        ("500 ppt per two", "0.25"),
+        ("500 ppm per two", "0.00025"),
+        ("500 ppb per two", "0.00000025"),
+        ("1000 ppt per two", "0.5"),
+        ("250 ppt per two", "0.125"),
+        ("2000 ppt per two", "1"),
+        ("500 ppt per four", "0.125"),
+        ("500 ppt per pair", "0.25"),
+        ("500 ppt per dozen",
+         "0.041666666666666664"),
+        ("500 ppt per two dozen",
+         "0.020833333333333332"),
+        ("500 ppt per two thousand", "0.00025"),
+        ("500 ppt per thousand", "0.0005"),
+        ("500 ppt per hundred", "0.005"),
+        ("500 ppt per two hundred", "0.0025"),
+        ("500 ppt per half", "1"),
+        ("500 ppt per a dozen",
+         "0.041666666666666664"),
+        ("500 ppt per second", "0.25"),
+        ("500 ppt per 2nd", "0.25"),
+        ("500 ppt per two thousandth", "250"),
+        ("500 ppt per two percent", "0.0025"),
+        ("500 ppt per two ppt", "0.00025"),
+        ("500 ppt per two dozen percent",
+         "0.00020833333333333332"),
+        ("500 ppt per minus two", "0.25"),
+        ("500 ppt per +2", "0.25"),
+        ("500 ppt per -2", "0.25"),
+        ("five hundred ppt per two", "0.25"),
+        ("1/2 ppt per two", "0.00025"),
+        ("2.5 ppt per two", "0.00125"),
+        ("1,000 ppt per two", "0.5"),
+        ("500 PPT PER TWO", "0.25"),
+        ("500 ppt-per-two", "0.25"),
+        ("500-ppt per two", "0.25"),
+        ("500ppt per two", "0.25"),
+        ("500 ppt_per_two", "0.25"),
+        ("500 ppt per two eggs", "0.25 eggs"),
+        ("500 ppt per two per two", "0.125"),
+        ("480 per 2 ppt per two", "120000"),
+        ("500 ppt dozen per two", "3"),
+        ("500 ppt thousand per two", "250"),
+    )
+
+    def test_chained_per_ppt_folds(self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    f"struct-{plain}")
+            with self.assertRaises(
+                    ValueError, msg=spelling[:40]):
+                b.claim("lane-z", f"seed-{spelling}",
+                        f"struct-{spelling}")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-0.25", "struct-0.25")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c",
+                    "seed-500 ppt per two",
+                    "struct-500 ppt per two")
+        b2 = BasinRegistry()
+        b2.claim("lane-0.00025", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-500 ppm per two",
+                     "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-0.25",
+                 "prism-500 ppt per two"),
+                ("prism-0.00025",
+                 "prism-500 ppm per two"),
+                ("prism-0.00000025",
+                 "prism-500 ppb per two"),
+                ("prism-0.5",
+                 "prism-1000 ppt per two")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 0.25",
+                 "margin > 500 ppt per two"),
+                ("margin > 0.00025",
+                 "margin > 500 ppm per two"),
+                ("margin > 0.00000025",
+                 "margin > 500 ppb per two"),
+                ("margin > 0.5",
+                 "margin > 1000 ppt per two")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-0.25", "falsifier one")
+        h.record("box-0.25", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-500 ppt per two",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-500 ppt per two",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-0.25"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-0.00025",
+                 "phoenix-500 ppm per two"])
+
+    def test_distinct_values_and_lookalikes(self):
+        # Distinct values, a plural/lookalike
+        # stem (ppts, pptx, twox, twos,
+        # dozenx, thousands), a tab/comma join
+        # before the chained per, an article,
+        # a bare abbreviation with no number,
+        # a zero divisor, and an unsigned plain
+        # digit divisor stay distinct; a
+        # spelled parts-per myriad scale tail,
+        # a per-fraction divisor with a
+        # scale-word numerator, and a composing
+        # count-unit divisor percent tail keep
+        # their existing fold (residual, not
+        # claimed).
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-0.25",
+                "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-0.26",
+                 "seed-0-26"),
+                ("lane-c",
+                 "seed-501 ppt per two",
+                 "seed-0-2505"),
+                ("lane-d",
+                 "seed-500 pptx per two",
+                 "seed-500-pptx-per-2"),
+                ("lane-e",
+                 "seed-500 ppts per two",
+                 "seed-500-ppts-per-2"),
+                ("lane-f",
+                 "seed-500 ppt per twox",
+                 "seed-0-5-per-twox"),
+                ("lane-g",
+                 "seed-500 ppt per twos",
+                 "seed-0-5-per-twos"),
+                ("lane-h",
+                 "seed-500 ppt per two dozenx",
+                 "seed-0-5-per-2-dozenx"),
+                ("lane-i",
+                 "seed-500 ppt per two thousands",
+                 "seed-0-5-per-2-thousands"),
+                ("lane-j",
+                 "seed-500 ppt\tper two",
+                 "seed-0-5-per-2"),
+                ("lane-k",
+                 "seed-500 ppt, per two",
+                 "seed-0-5-per-2"),
+                ("lane-l",
+                 "seed-500 ppt per the two",
+                 "seed-0-5-per-the-2"),
+                ("lane-m",
+                 "seed-500 ppt per a two",
+                 "seed-0-5-per-a-2"),
+                ("lane-n",
+                 "seed-ppt per two",
+                 "seed-ppt-per-2"),
+                ("lane-o",
+                 "seed-eggs ppt per two",
+                 "seed-eggs-ppt-per-2"),
+                ("lane-p",
+                 "seed-500 ppt per zero",
+                 "seed-0-5-per-0"),
+                ("lane-q",
+                 "seed-500 ppt per 0",
+                 "seed-0-5-per-0"),
+                ("lane-r",
+                 "seed-500 ppt per",
+                 "seed-0-5-per"),
+                ("lane-s",
+                 "seed-500 parts per myriad "
+                 "thousand",
+                 "seed-500-parts-per-myriad-"
+                 "thousand"),
+                ("lane-t",
+                 "seed-480 per 1 thousand/3",
+                 "seed-480-per-"
+                 "333-3333333333333"),
+                ("lane-u",
+                 "seed-480 per dozen dozen%",
+                 "seed-4-8"),
+                ("lane-v",
+                 "seed-500 ppt per 2",
+                 "seed-0-5-per-2")):
+            out = b.claim(lane, seed,
+                          f"struct-{lane}")
+            self.assertEqual(out["seed_family"],
+                             norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 0.25")
+        h.record("chaos", "falsified")
+        out = h.register("chaos",
+                         "margin > 0.26")
+        self.assertEqual(out["version"], 2)
+
 
 
 

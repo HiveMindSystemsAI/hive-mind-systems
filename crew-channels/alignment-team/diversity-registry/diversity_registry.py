@@ -7213,6 +7213,38 @@ def _fold_number_words(text):
             # tail (eggs per cent per two) the
             # sentinel spells back piecewise, exactly
             # as eggs percent per two already did.
+            # 19:44 Dec 20: a ppt/ppm/ppb
+            # abbreviation right before a chained
+            # "per" is a numerator too -- it already
+            # binds a standalone value (500 ppt is
+            # 0.5), the permille/percent word and
+            # the spelled parts-per form already
+            # chain (500 permille per two, 50
+            # percent per two, and 500 parts per
+            # thousand per two are all 0.25), and
+            # the plain value already divides (0.5
+            # per two is 0.25) -- but the
+            # abbreviation was never in the
+            # numerator word list below, so the
+            # chained divisor folded to a literal
+            # per 2: 500 ppt per two stayed
+            # 0-5-per-2, never 0.25, 500 ppm per
+            # two was not 0.00025, 500 ppb per two
+            # was not 0.00000025, 1000 ppt per two
+            # was not 0.5, 250 ppt per two was not
+            # 0.125, and 2000 ppt per two was not
+            # 1 (probe: all 36 gate trials
+            # accepted, blocked member submitted).
+            # A plural/lookalike stem (ppts, pptx
+            # -- neither folds alone), a
+            # tab/comma join before the chained
+            # per, an article, a bare abbreviation
+            # with no number, and a zero divisor
+            # stay distinct, as after permille; a
+            # composing tail before the chained
+            # per claims too (500 ppt dozen per
+            # two is 3, 500 ppt thousand per two
+            # is 250, as permille).
             rate_tail = j >= 0 and (
                 word(j) in ("percents", "permilles",
                             "permyriads")
@@ -7250,7 +7282,8 @@ def _fold_number_words(text):
                         "hundred", "dozen", "gross",
                         "score", "pair", "century",
                         "myriad", "percent",
-                        "permille", "permyriad")))
+                        "permille", "permyriad",
+                        "ppt", "ppm", "ppb")))
             # Signed divisor (10:44): a sign word
             # (per minus twenty-four, per plus two
             # dozen) or a sign symbol (per -24, per

@@ -2703,6 +2703,44 @@ were prose there are now enforced in code.
   abbreviation (`500 ppt per two`), and a
   second composing tail stay distinct —
   residual.
+  (19:44 Dec 20 hardening) a chained per
+  after the ppt/ppm/ppb abbreviation
+  canonicalizes: it already binds a
+  standalone value (`500 ppt` = 0.5), the
+  permille/percent word and the spelled
+  parts-per form already chain (`500
+  permille per two`, `50 percent per two`,
+  and `500 parts per thousand per two` are
+  all 0.25), and the plain value already
+  divides (`0.5 per two` = 0.25), but the
+  abbreviation was never a numerator word
+  before the chained per, so the divisor
+  folded to a literal per 2 — before,
+  `500 ppt per two` stayed 0-5-per-2,
+  never 0.25, `500 ppm per two` was not
+  0.00025, `500 ppb per two` was not
+  0.00000025, `1000 ppt per two` was not
+  0.5, `250 ppt per two` was not 0.125,
+  and `2000 ppt per two` was not 1 — a
+  blocked member submitted under those
+  status keys, and a falsified falsifier
+  retuned as the respelling — now the
+  abbreviation is a numerator word before
+  the chained per, as percent/permille
+  already were, composing tail included
+  (`500 ppt dozen per two` = 3), while a
+  plural/lookalike stem (`ppts`, `pptx`,
+  `twox`, `twos`, `dozenx`, `thousands`),
+  a tab/comma join, an article, a bare
+  abbreviation with no number, a zero
+  divisor, and an unsigned plain digit
+  divisor stay distinct; a per-fraction
+  divisor with a scale-word numerator, a
+  composing count-unit divisor percent
+  tail, a spelled parts-per myriad scale
+  tail (`500 parts per myriad` does not
+  fold alone), and a second composing
+  tail stay distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -2759,6 +2797,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 665 tests.
+`python3 -m unittest discover -s tests -v` — 671 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
