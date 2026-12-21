@@ -6148,10 +6148,17 @@ def _scale_numerator_skeleton(match):
 # dozen, 432000/three dozen thousand dozen;
 # see count_phrase_at and the plain phrase
 # claim in _fold_number_words).
+# 05:14 Dec 21: a per divisor with the plain
+# chain claims too (480 per three dozen
+# thousand dozen; see the per divisor
+# branches in _fold_number_words).
 # Residual: a percent/fraction/
-# scientific numerator and a composing
+# scientific numerator, a composing
 # count-unit divisor percent tail
-# (480 per dozen dozen%). A plural/lookalike
+# (480 per dozen dozen%), and a digit-
+# coefficient / digit-ordinal chain divisor
+# (480 per 36 thousand dozen, 480 per 2nd
+# hundred dozen). A plural/lookalike
 # stem
 # (thousands, thousandx), a denominator word
 # (thousandth), a tab/underscore/comma join, a
@@ -9406,6 +9413,54 @@ def _fold_number_words(text):
                         break
                     unit_value *= nxt[0]
                     k = nxt[1]
+                # 05:14 Dec 21: a bare-unit divisor
+                # with the plain chain (480 per
+                # dozen thousand dozen is
+                # 480/144000, per score thousand
+                # dozen is 0.002) claims the same
+                # sentinel, as the plain chain
+                # folds since 04:44 (dozen
+                # thousand dozen is 144000) and a
+                # bare unit alone divides (480 per
+                # dozen is 40), but leaving the
+                # unit unfolded folded it piecewise
+                # (40-thousand-12, never the
+                # quotient; probe: all 42 gate
+                # trials accepted, blocked member
+                # submitted). An attached percent
+                # sign binds the whole divisor
+                # (per dozen thousand dozen%),
+                # a slash denominator binds it
+                # too (per dozen thousand
+                # dozen/-2), and a refused sign
+                # (%%) leaves the unit unfolded
+                # as before.
+                chain = scale_count_chain(k)
+                if chain is not None and joined(
+                        i, chain[1]):
+                    claimed = with_percent_tail(
+                        unit_value * chain[0],
+                        chain[1],
+                        tokens[chain[1] - 1][2])
+                    if claimed:
+                        slashed = slash_fraction(
+                            claimed[0], claimed[2])
+                        value, end = slashed \
+                            if slashed else \
+                            (claimed[0], claimed[2])
+                        kk = claimed[1]
+                        while kk < len(tokens) \
+                                and tokens[kk][1] \
+                                < end:
+                            kk += 1
+                        out.append(text[copied:start])
+                        out.append(
+                            "per \ue001"
+                            f"{value.numerator}:"
+                            f"{value.denominator}"
+                            "\ue001")
+                        copied, i = end, kk
+                        continue
                 # 11:14 Dec 20: an attached
                 # percent sign after the unit
                 # claims the exact divisor
@@ -10176,6 +10231,39 @@ def _fold_number_words(text):
                                     divisor_joined(nxt[1]):
                                 break
                             value, k = value * nxt[0], nxt[1]
+                        # 05:14 Dec 21: the plain
+                        # chain after a count-phrase
+                        # divisor head claims into
+                        # the divisor value (480 per
+                        # three dozen thousand dozen
+                        # is 480/432000, per minus
+                        # three dozen thousand dozen
+                        # its negative, per half a
+                        # dozen thousand dozen is
+                        # 480/72000), as the plain
+                        # chain folds since 04:44
+                        # and the head alone divides
+                        # (480 per three dozen),
+                        # but the head claimed alone
+                        # folded piecewise
+                        # (13.33...-thousand-12,
+                        # never the quotient; probe:
+                        # all 42 gate trials
+                        # accepted, blocked member
+                        # submitted). The chain
+                        # alternates scale and count
+                        # multipliers exactly
+                        # (single space or hyphen
+                        # join); a remainder after
+                        # it follows the quotient,
+                        # as after any per divisor.
+                        chain = scale_count_chain(k)
+                        if chain is not None and \
+                                divisor_joined(
+                                    chain[1]):
+                            value, k = \
+                                value * chain[0], \
+                                chain[1]
                         divisor = with_percent_tail(
                             sign * value, k,
                             tokens[k - 1][2])
@@ -10502,6 +10590,33 @@ def _fold_number_words(text):
                                 and divisor_joined(
                                     parsed[1]):
                             value, k = parsed
+                            # 05:14 Dec 21: the
+                            # plain chain after a
+                            # fraction divisor head
+                            # claims too (480 per a
+                            # half thousand dozen is
+                            # 0.08, per three
+                            # quarters thousand
+                            # dozen dozen is
+                            # 480/108000), as the
+                            # fraction phrase with
+                            # the chain folds plain
+                            # and the head alone
+                            # divides, but it folded
+                            # to a literal per 6000
+                            # / per 108000, which
+                            # stays piecewise. An
+                            # ordinal phrase
+                            # consuming as much
+                            # still wins above.
+                            chain = \
+                                scale_count_chain(k)
+                            if chain is not None \
+                                    and divisor_joined(
+                                        chain[1]):
+                                value, k = \
+                                    value * chain[0], \
+                                    chain[1]
                             hyphen_tail = \
                                 k < len(tokens) and \
                                 text[tokens[k - 1][2]:
@@ -10736,9 +10851,82 @@ def _fold_number_words(text):
                         # scale word is not an ordinal
                         # phrase, so per hundred
                         # hundred stays piecewise.
-                        divisor = ordinal_coeff_divisor(
-                            parsed[0], parsed[1],
-                            tokens[parsed[1] - 1][2])
+                        # 05:14 Dec 21: the plain
+                        # chain after an ordinal
+                        # divisor head claims too
+                        # (480 per twenty-fourth
+                        # thousand dozen is
+                        # 480/288000, per hundredth
+                        # thousand dozen is
+                        # 0.0004), as the ordinal
+                        # phrase with the chain
+                        # folds plain since 04:44
+                        # and the head alone
+                        # divides, but it folded to
+                        # a literal per 288000,
+                        # which stays piecewise. A
+                        # hyphen/count/scale/
+                        # denominator tail after
+                        # the chain still refuses,
+                        # as after the head alone.
+                        chain = scale_count_chain(
+                            parsed[1])
+                        if chain is not None and \
+                                divisor_joined(
+                                    chain[1]):
+                            ck = chain[1]
+                            cend = tokens[ck - 1][2]
+                            if text[cend:cend + 1] \
+                                    in \
+                                    _PERCENT_DIVISORS \
+                                    or slash_ahead(
+                                        cend) or not (
+                                    (ck < len(tokens)
+                                     and text[
+                                         tokens[ck - 1][2]:
+                                         tokens[ck][1]]
+                                     in ("-", "_")
+                                     and word(ck)
+                                     not in (
+                                         "percent",
+                                         "permille",
+                                         "per", "part",
+                                         "parts"))
+                                    or (word(ck)
+                                        is not None
+                                        and word(ck)
+                                        .startswith((
+                                            "dozen",
+                                            "gross",
+                                            "score",
+                                            "pair",
+                                            "century",
+                                            "myriad",
+                                            "baker",
+                                            "hundred",
+                                            "thousand",
+                                            "million",
+                                            "billion",
+                                            "trillion",
+                                            "quadrillion"
+                                            )))
+                                    or denominator(ck)
+                                    is not None
+                                    or count_unit(ck)
+                                    is not None):
+                                divisor = \
+                                    with_percent_tail(
+                                        sign
+                                        * parsed[0]
+                                        * chain[0],
+                                        ck, cend)
+                        if divisor is None:
+                            divisor = \
+                                ordinal_coeff_divisor(
+                                    parsed[0],
+                                    parsed[1],
+                                    tokens[parsed[1]
+                                           - 1][2])
                     if divisor is None \
                             and parsed is None \
                             and word(s) in (
@@ -10766,13 +10954,42 @@ def _fold_number_words(text):
                                 else _NUMBER_SCALES[w]
                         value = bare_scale(word(s))
                         k = s + 1
-                        while word(k) in (
-                                "hundred",
-                                *_NUMBER_SCALES) \
-                                and divisor_joined(k + 1):
-                            value *= bare_scale(word(k))
-                            k += 1
-                        if word(k) == "and" \
+                        # 05:14 Dec 21: the plain
+                        # chain after a bare-scale
+                        # divisor head claims too
+                        # (480 per hundred hundred
+                        # dozen is 0.004, per
+                        # thousand thousand dozen
+                        # is 0.00004), as the plain
+                        # chain folds since 04:44
+                        # and a bare scale alone
+                        # divides, but it folded to
+                        # a literal per 120000 /
+                        # per 12000000, which stays
+                        # piecewise. A scale with
+                        # no count after it keeps
+                        # the compound bare-scale
+                        # claim below.
+                        chain = scale_count_chain(k)
+                        if chain is not None and not \
+                                divisor_joined(
+                                    chain[1]):
+                            chain = None
+                        if chain is not None:
+                            value, k = \
+                                value * chain[0], \
+                                chain[1]
+                        else:
+                            while word(k) in (
+                                    "hundred",
+                                    *_NUMBER_SCALES) \
+                                    and divisor_joined(
+                                        k + 1):
+                                value *= bare_scale(
+                                    word(k))
+                                k += 1
+                        if chain is None \
+                                and word(k) == "and" \
                                 and divisor_joined(k + 1):
                             tail_ord = ordinal_tail(k + 1)
                             if tail_ord is not None \
@@ -10796,7 +11013,8 @@ def _fold_number_words(text):
                         # claim (per hundred and
                         # first) is longer still and
                         # stays.
-                        longer_cardinal = cardinal(s)
+                        longer_cardinal = cardinal(s) \
+                            if chain is None else None
                         if longer_cardinal is not None \
                                 and longer_cardinal[1] > k \
                                 and divisor_joined(
@@ -10900,6 +11118,42 @@ def _fold_number_words(text):
                                     divisor_joined(frac[1]):
                                 value, k = \
                                     value + frac[0], frac[1]
+                        # 05:14 Dec 21: the plain
+                        # chain after a cardinal
+                        # divisor head claims too
+                        # (480 per three thousand
+                        # thousand dozen is
+                        # 480/36000000, per three
+                        # hundred hundred dozen is
+                        # 480/360000, per two and a
+                        # half thousand dozen is
+                        # 0.016), as the plain
+                        # chain folds since 04:44
+                        # and the head alone
+                        # divides, but it folded to
+                        # a literal per 36000000,
+                        # which stays piecewise. A
+                        # remainder before the
+                        # scale (per three thousand
+                        # five hundred thousand
+                        # dozen -- a scale word
+                        # inside the head with a
+                        # group after it) still
+                        # refuses, as in the plain
+                        # phrase claim.
+                        if not any(
+                                word(m)
+                                in _NUMBER_SCALES
+                                for m in range(
+                                    s, k - 1)):
+                            chain = \
+                                scale_count_chain(k)
+                            if chain is not None \
+                                    and divisor_joined(
+                                        chain[1]):
+                                value, k = \
+                                    value * chain[0], \
+                                    chain[1]
                         longer = fraction_at(s)
                         ordinal = ordinal_at(s)
                         # A hyphen/underscore-joined tail

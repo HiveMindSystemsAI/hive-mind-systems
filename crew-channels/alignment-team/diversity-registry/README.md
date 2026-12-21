@@ -3436,6 +3436,53 @@ were prose there are now enforced in code.
   count-unit divisor percent tail, and a
   percent/fraction/scientific numerator
   stay distinct — residuals.
+  (05:14 Dec 21 hardening) a per divisor
+  with the plain chain canonicalizes: the
+  plain chain already folds (`three dozen
+  thousand dozen` = 432000), the plain
+  fraction already divides by it
+  (`480/three dozen thousand dozen`), and a
+  per divisor without the chain already
+  divides (`480 per three dozen`, `480 per
+  twenty-four` = 20, `480 per half` = 960),
+  but a per divisor carrying the chain
+  stayed piecewise — before, `480 per three
+  dozen thousand dozen` folded to
+  13.33...-thousand-12, never the quotient,
+  `480 per dozen thousand dozen` to
+  40-thousand-12, `480 per three thousand
+  thousand dozen` to 480-per-36000000, `480
+  per a half thousand dozen` to
+  480-per-6000, `480 per twenty-fourth
+  thousand dozen` to 480-per-288000, and
+  `480 per hundred hundred dozen` to
+  480-per-120000 — a blocked member
+  submitted under those status keys, and a
+  falsified falsifier retuned as the
+  respelling — now the composing chain
+  alternates scale and count multipliers
+  exactly after a count-phrase, bare-unit,
+  fraction, ordinal, bare-scale, or
+  cardinal divisor head (single space or
+  hyphen join in the chain; dozen / gross /
+  score / pair / century / myriad / baker's
+  dozen / great / small gross included),
+  percent-sign / rate tails and a slash
+  denominator included, and a trailing
+  remainder follows the quotient, while a
+  zero head, a double sign, a modulo
+  lookalike, an underscore / double-space /
+  tab chain join, a remainder before the
+  scale (`480 per three thousand five
+  hundred thousand dozen`), a plural stem,
+  and no numerator stay distinct; a digit-
+  coefficient / digit-ordinal chain divisor
+  (`480 per 36 thousand dozen`, `480 per
+  2nd hundred dozen`), a spelled numerator
+  over the chain, a composing count-unit
+  divisor percent tail, and a
+  percent/fraction/scientific numerator
+  stay distinct — residuals.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -3492,6 +3539,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 761 tests.
+`python3 -m unittest discover -s tests -v` — 779 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
