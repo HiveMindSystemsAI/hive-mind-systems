@@ -14658,9 +14658,9 @@ class TestPerComposingTailSpelledSignedFraction1444(
          "28.8"),
         ("480 per two percent dozen per two", "14.4"),
         ("480 per two percent dozen percent", "0.288"),
-        ("480 per two percent dozen dozen", "28.8-12"),
+        ("480 per two percent dozen dozen", "345.6"),
         ("480 per two percent dozen thousand",
-         "28.8-1000"),
+         "28800"),
     )
 
     def test_composing_tail_folds(self):
@@ -14913,9 +14913,9 @@ class TestPerScaleTailPercentWord1514(
         ("50 percent thousand", "500"),
         ("50 per cent thousand", "500"),
         ("480 per two percent thousand dozen",
-         "2400-12"),
+         "28800"),
         ("480 per two percent thousand thousand",
-         "2400-1000"),
+         "2400000"),
     )
 
     def test_scale_tail_folds(self):
@@ -15165,9 +15165,9 @@ class TestOrdinalDivisorComposingTail1544(
          "0.288"),
         ("second percent dozen", "0.24"),
         ("480 per second percent dozen dozen",
-         "28.8-12"),
+         "345.6"),
         ("480 per second percent thousand dozen",
-         "2400-12"),
+         "28800"),
     )
 
     def test_ordinal_tail_folds(self):
@@ -15394,8 +15394,8 @@ class TestPercentSignScaleTail1614(
         ("0.5% thousand", "5"),
         ("50% thousand eggs", "500 eggs"),
         ("50% thousand percent", "5"),
-        ("50% thousand dozen", "500-12"),
-        ("50% thousand thousand", "500-1000"),
+        ("50% thousand dozen", "6000"),
+        ("50% thousand thousand", "500000"),
     )
 
     def test_sign_scale_tail_folds(self):
@@ -15579,9 +15579,9 @@ class TestPptPpmPpbScaleTail1644(
         ("500 ppt-thousand", "500"),
         ("500 ppt thousand eggs", "500 eggs"),
         ("500 ppt thousand percent", "5"),
-        ("500 ppt thousand dozen", "500-12"),
+        ("500 ppt thousand dozen", "6000"),
         ("500 ppt thousand thousand",
-         "500-1000"),
+         "500000"),
     )
 
     def test_abbrev_scale_tail_folds(self):
@@ -15991,12 +15991,11 @@ class TestSpelledPartsPerScaleTail1714(
                 ("lane-u",
                  "seed-500 parts per thousand "
                  "thousand dozen",
-                 "seed-500-parts-per-1000000-12"),
+                 "seed-6000"),
                 ("lane-v",
                  "seed-500 parts per thousand "
                  "thousand thousand",
-                 "seed-500-parts-per-1000000-"
-                 "1000"),
+                 "seed-500000"),
                 ("lane-w",
                  "seed-500 per thousand thousand",
                  "seed-0-0005"),
@@ -16287,11 +16286,11 @@ class TestSpelledPartsPerCountUnitScaleTail1744(
                 ("lane-x",
                  "seed-500 parts per pair "
                  "thousand dozen",
-                 "seed-250000-12"),
+                 "seed-3000000"),
                 ("lane-y",
                  "seed-500 parts per pair "
                  "thousand thousand",
-                 "seed-250000-1000"),
+                 "seed-250000000"),
                 ("lane-z",
                  "seed-500 per pair thousand",
                  "seed-250-thousand"),
@@ -16391,9 +16390,9 @@ class TestPerDivisorPptComposingTail1814(
          "2.4"),
         ("dozen ppt thousand", "12"),
         ("480 per two ppt thousand dozen",
-         "240-12"),
+         "2880"),
         ("480 per two ppt thousand thousand",
-         "240-1000"),
+         "240000"),
     )
 
     def test_composing_tail_folds(self):
@@ -16585,15 +16584,15 @@ class TestPerDivisorPptComposingTail1814(
                 ("lane-y",
                  "seed-480 per two ppt "
                  "thousand dozen",
-                 "seed-240-12"),
+                 "seed-2880"),
                 ("lane-z",
                  "seed-480 per two ppt "
                  "thousand thousand",
-                 "seed-240-1000"),
+                 "seed-240000"),
                 ("lane-aa",
                  "seed-480 per two ppt dozen "
                  "dozen",
-                 "seed-2-88-12")):
+                 "seed-34-56")):
             out = b.claim(lane, seed,
                           f"struct-{lane}")
             self.assertEqual(out["seed_family"],
@@ -16680,9 +16679,9 @@ class TestCountUnitPercentWordTail1844(
         ("480 per dozen-percent thousand", "400"),
         ("480-per-dozen-percent-thousand", "400"),
         ("480 per dozen percent thousand dozen",
-         "400-12"),
+         "4800"),
         ("480 per dozen percent thousand "
-         "thousand", "400-1000"),
+         "thousand", "400000"),
     )
 
     def test_composing_tail_folds(self):
@@ -16874,11 +16873,11 @@ class TestCountUnitPercentWordTail1844(
                 ("lane-v",
                  "seed-480 per dozen percent "
                  "thousand dozen",
-                 "seed-400-12"),
+                 "seed-4800"),
                 ("lane-w",
                  "seed-480 per dozen percent "
                  "thousand thousand",
-                 "seed-400-1000")):
+                 "seed-400000")):
             out = b.claim(lane, seed,
                           f"struct-{lane}")
             self.assertEqual(out["seed_family"],
@@ -17634,7 +17633,7 @@ class TestPartsPerMyriadScaleTail2014(
                 ("lane-s",
                  "seed-500 parts per myriad "
                  "thousand thousand",
-                 "seed-50-1000")):
+                 "seed-50000")):
             out = b.claim(lane, seed,
                           f"struct-{lane}")
             self.assertEqual(out["seed_family"],
@@ -17890,7 +17889,7 @@ class TestPartsPerCentMille2044(
                 ("lane-v",
                  "seed-500 parts per cent "
                  "thousand thousand",
-                 "seed-5000-1000")):
+                 "seed-5000000")):
             out = b.claim(lane, seed,
                           f"struct-{lane}")
             self.assertEqual(out["seed_family"],
@@ -17901,6 +17900,273 @@ class TestPartsPerCentMille2044(
         h.record("chaos", "falsified")
         out = h.register("chaos",
                          "margin > 6")
+        self.assertEqual(out["version"], 2)
+
+
+
+
+class TestSecondComposingTail2114(unittest.TestCase):
+    # 21:14 Dec 20: a second composing tail --
+    # one composing tail already folds and
+    # composes (500 parts per cent thousand is
+    # 5000, 500 percent thousand is 5000, 50%
+    # thousand is 500, 500 ppt thousand is 500,
+    # 500 percent dozen is 60), and the plain
+    # values already chain (5 thousand
+    # thousand is 5000000, 5 dozen dozen is
+    # 720) -- but protection claimed only ONE
+    # composing unit after the tail, so the
+    # second folded bare: 500 parts per cent
+    # thousand thousand stayed 5000-1000,
+    # never 5000000, 500 parts per mille
+    # thousand thousand was not 500000, 500
+    # percent thousand thousand was not
+    # 5000000, 50% thousand thousand was not
+    # 500000, 500 percent dozen dozen was not
+    # 720, and 500 percent thousand dozen was
+    # not 60000 (probe: all 36 gate trials
+    # accepted, blocked member submitted).
+    # Now the whole adjacent chain of
+    # composing units protects together and
+    # composes exactly.
+    FORMS = (
+        ("500 parts per cent thousand thousand",
+         "5000000"),
+        ("500 parts per mille thousand thousand",
+         "500000"),
+        ("500 percent thousand thousand",
+         "5000000"),
+        ("500 per cent thousand thousand",
+         "5000000"),
+        ("50% thousand thousand", "500000"),
+        ("500 ppt thousand thousand", "500000"),
+        ("500 parts per pair thousand thousand",
+         "250000000"),
+        ("500 percent dozen dozen", "720"),
+        ("500 percent thousand dozen", "60000"),
+        ("500 percent dozen thousand", "60000"),
+        ("500 percent hundred hundred", "50000"),
+        ("500 percent thousand million",
+         "5000000000"),
+        ("500 percent million thousand",
+         "5000000000"),
+        ("500 parts per cent dozen dozen", "720"),
+        ("500 parts per cent thousand dozen",
+         "60000"),
+        ("500 parts per mille dozen thousand",
+         "6000"),
+        ("12.5 percent thousand thousand",
+         "125000"),
+        ("five hundred percent thousand thousand",
+         "5000000"),
+        ("1/2 percent thousand thousand", "5000"),
+        ("500 PERCENT THOUSAND THOUSAND",
+         "5000000"),
+        ("500 percent-thousand-thousand",
+         "5000000"),
+        ("500 percent thousand thousand eggs",
+         "5000000 eggs"),
+        ("500 percent thousand thousand percent",
+         "50000"),
+        ("500 percent thousand thousand per two",
+         "2500000"),
+        ("500 percent thousand thousand thousand",
+         "5000000000"),
+        ("480 per two percent thousand thousand",
+         "2400000"),
+        ("500 parts per myriad thousand thousand",
+         "50000"),
+        ("500 permille thousand thousand",
+         "500000"),
+        ("500 per mille thousand thousand",
+         "500000"),
+        ("500 parts per century thousand thousand",
+         "5000000"),
+        ("500 percent pair pair", "20"),
+        ("500 percent score dozen", "1200"),
+        ("500 percent gross hundred", "72000"),
+        ("500 percent baker's dozen thousand",
+         "65000"),
+        ("500 percent thousand baker's dozen",
+         "65000"),
+    )
+
+    def test_second_composing_tail_folds(self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    f"struct-{plain}")
+            with self.assertRaises(
+                    ValueError, msg=spelling[:40]):
+                b.claim("lane-z", f"seed-{spelling}",
+                        f"struct-{spelling}")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-5000000",
+                "struct-5000000")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c",
+                    "seed-500 parts per cent "
+                    "thousand thousand",
+                    "struct-500 parts per cent "
+                    "thousand thousand")
+        b2 = BasinRegistry()
+        b2.claim("lane-500000", "seed-1",
+                 "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-500 parts per mille "
+                     "thousand thousand",
+                     "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-5000000",
+                 "prism-500 parts per cent "
+                 "thousand thousand"),
+                ("prism-500000",
+                 "prism-500 parts per mille "
+                 "thousand thousand"),
+                ("prism-720",
+                 "prism-500 percent dozen dozen"),
+                ("prism-60000",
+                 "prism-500 percent thousand "
+                 "dozen")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 5000000",
+                 "margin > 500 parts per cent "
+                 "thousand thousand"),
+                ("margin > 500000",
+                 "margin > 500 parts per mille "
+                 "thousand thousand"),
+                ("margin > 720",
+                 "margin > 500 percent dozen "
+                 "dozen"),
+                ("margin > 60000",
+                 "margin > 500 percent thousand "
+                 "dozen")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-5000000", "falsifier one")
+        h.record("box-5000000", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-500 parts per cent "
+                       "thousand thousand",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-500 parts per cent "
+                     "thousand thousand",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-5000000"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-500000",
+                 "phoenix-500 parts per mille "
+                 "thousand thousand"])
+
+    def test_distinct_values_and_lookalikes(self):
+        # Distinct values, a plural/lookalike
+        # stem (thousands, thousandx, dozens),
+        # a denominator word (thousandth), a
+        # tab/underscore/comma join, an
+        # article, and a bare tail with no
+        # number stay distinct; a per-fraction
+        # divisor with a scale-word numerator
+        # and a composing count-unit divisor
+        # percent tail keep their existing fold
+        # (residual, not claimed).
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-5000000",
+                "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-5000001",
+                 "seed-5000001"),
+                ("lane-c",
+                 "seed-501 percent thousand "
+                 "thousand",
+                 "seed-5010000"),
+                ("lane-d",
+                 "seed-500 percent thousand "
+                 "thousands",
+                 "seed-5000-thousands"),
+                ("lane-e",
+                 "seed-500 percent thousand "
+                 "thousandx",
+                 "seed-5000-thousandx"),
+                ("lane-f",
+                 "seed-500 percent thousands "
+                 "thousand",
+                 "seed-5-thousands-1000"),
+                ("lane-g",
+                 "seed-500 percent thousand"
+                 "\tthousand",
+                 "seed-5000-1000"),
+                ("lane-h",
+                 "seed-500 percent thousand, "
+                 "thousand",
+                 "seed-5000-1000"),
+                ("lane-i",
+                 "seed-500 percent_thousand_"
+                 "thousand",
+                 "seed-5-1000-1000"),
+                ("lane-j",
+                 "seed-500 percent thousand "
+                 "the thousand",
+                 "seed-5000-the-1000"),
+                ("lane-k",
+                 "seed-percent thousand "
+                 "thousand",
+                 "seed-percent-thousand-"
+                 "thousand"),
+                ("lane-l",
+                 "seed-eggs percent thousand "
+                 "thousand",
+                 "seed-eggs-percent-thousand-"
+                 "thousand"),
+                ("lane-m",
+                 "seed-500 percent thousand "
+                 "zero",
+                 "seed-5000-0"),
+                ("lane-n",
+                 "seed-500 percent dozen "
+                 "dozens",
+                 "seed-60-dozens"),
+                ("lane-o",
+                 "seed-500 percent thousand "
+                 "thousandth",
+                 "seed-5000-1000"),
+                ("lane-p",
+                 "seed-480 per 1 thousand/3",
+                 "seed-480-per-"
+                 "333-3333333333333"),
+                ("lane-q",
+                 "seed-480 per dozen dozen%",
+                 "seed-4-8")):
+            out = b.claim(lane, seed,
+                          f"struct-{lane}")
+            self.assertEqual(out["seed_family"],
+                             norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 5000000")
+        h.record("chaos", "falsified")
+        out = h.register("chaos",
+                         "margin > 5000001")
         self.assertEqual(out["version"], 2)
 
 

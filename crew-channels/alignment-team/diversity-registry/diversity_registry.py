@@ -9965,7 +9965,49 @@ def _normalize_numbers(text):
         # count-unit divisor percent tail, and
         # a second composing tail stay
         # residual.
-        if match.group("unit") in (
+        # 21:14 Dec 20: a second composing
+        # tail claims the same protection --
+        # one composing tail already folds and
+        # composes (500 parts per cent
+        # thousand is 5000, 500 percent
+        # thousand is 5000, 50% thousand is
+        # 500, 500 ppt thousand is 500, 500
+        # percent dozen is 60), and the plain
+        # values already chain (5 thousand
+        # thousand is 5000000, 5 dozen dozen
+        # is 720) -- but protection claimed
+        # only ONE composing unit after the
+        # tail, so the second folded bare:
+        # 500 parts per cent thousand
+        # thousand stayed 5000-1000, never
+        # 5000000, 500 parts per mille
+        # thousand thousand was not 500000,
+        # 500 percent thousand thousand was
+        # not 5000000, 50% thousand thousand
+        # was not 500000, 500 percent dozen
+        # dozen was not 720, and 500 percent
+        # thousand dozen was not 60000
+        # (probe: all 36 gate trials accepted,
+        # blocked member submitted). The
+        # whole adjacent chain of composing
+        # units now protects together (the
+        # first-unit guard below is unchanged,
+        # so a bare scale tail still refuses);
+        # a plural/lookalike stem (thousands,
+        # thousandx, dozens), a denominator
+        # word (thousandth), a
+        # tab/underscore/comma join, an
+        # article, and a bare tail with no
+        # number stay distinct; a
+        # per-fraction divisor with a
+        # scale-word numerator and a
+        # composing count-unit divisor
+        # percent tail stay residual.
+        _first_unit = re.match(
+            r"baker['\u2019]?s?[ \-]*dozen"
+            r"|(?:small|great)[ \-]*gross"
+            r"|[a-z]+", match.group("unit"))
+        if _first_unit.group(0) in (
                 "hundred", "thousand", "million",
                 "billion", "trillion",
                 "quadrillion") and re.fullmatch(
@@ -10286,9 +10328,17 @@ def _normalize_numbers(text):
         r"|baker['\u2019]?s?[ \-]*dozen"
         r"|(?:small|great)[ \-]*gross)s?)"
         r"(?P<gap>[ \-]+)"
-        r"(?P<unit>" + _SCI_COUNT_UNIT
+        # 21:14 Dec 20: the composing unit is
+        # a chain -- every adjacent count/scale
+        # unit after the tail protects together,
+        # so a second composing tail composes
+        # instead of folding bare.
+        r"(?P<unit>(?:" + _SCI_COUNT_UNIT
         + r"|hundred|thousand|million|billion"
         r"|trillion|quadrillion)"
+        r"(?:[ \-]+(?:" + _SCI_COUNT_UNIT
+        + r"|hundred|thousand|million|billion"
+        r"|trillion|quadrillion))*)"
         r"(?![0-9a-z])",
         _protect_count_unit, text)
     text = _fold_number_words(text)
@@ -10300,11 +10350,15 @@ def _normalize_numbers(text):
             # 15:14: a protected scale word
             # restores marked, so the late
             # scale pass claims only it.
-            if unit in ("hundred", "thousand",
-                        "million", "billion",
-                        "trillion", "quadrillion"):
-                return "\ue032" + unit + "\ue033"
-            return unit
+            # 21:14 Dec 20: every scale word in
+            # a protected composing chain marks
+            # the same way; count units in the
+            # chain restore plain for the late
+            # count pass.
+            return re.sub(
+                r"\b(hundred|thousand|million"
+                r"|billion|trillion|quadrillion)\b",
+                "\ue032\\1\ue033", unit)
         text = re.sub(
             r"\ue030([0-9]+)\ue031",
             _restore_unit, text)
@@ -10439,7 +10493,10 @@ def _normalize_numbers(text):
     # claims on the decimal the passes above leave,
     # and the compositions rerun so a further tail
     # chains too (50 percent dozen percent is 0.06).
-    for _ in range(4):
+    # 21:14 Dec 20: a protected composing chain
+    # claims one unit per pass here, so the loop
+    # runs 8 deep for a second/third tail.
+    for _ in range(8):
         folded = _PER_COUNT_UNIT.sub(
             _per_count_unit_skeleton,
             _PER_SCALE_WORD.sub(
