@@ -8694,17 +8694,41 @@ def _fold_number_words(text):
         # signed through a sign on the whole
         # phrase. Single space/hyphen joins
         # only, as in the again claim: a bare
-        # twice/thrice, double/twofold as much,
-        # twice a dozen, twelve times two, five
-        # times with no as-much tail, one time /
-        # five time as much, a zero or digit
-        # coefficient, a comma list, an
+        # twice/thrice, twice a dozen, twelve
+        # times two, five times with no as-much
+        # tail, five time as much, a zero or
+        # digit coefficient, a comma list, an
         # underscore/double-space join, a plural
         # or lookalike stem (twices, muchs,
         # muchly), a scale/count tail after
         # much/many, an again tail, a per-pair
         # tail, and a per-divisor remainder stay
         # distinct, as before.
+        # 11:14 Dec 21: the named 10:44 residual
+        # next to it claims too -- double as
+        # much / as many and twofold (two-fold)
+        # as much / as many are 2, one time as
+        # much / as many is 1, the same ratio
+        # twice / two times / one times as much
+        # already claimed. They folded piecewise
+        # or not at all before (double-as-much,
+        # twofold-as-much, 2-fold-as-much,
+        # 1-time-as-much; probe: all 42 gate
+        # trials accepted on the 10:44 base,
+        # blocked member submitted). Signed
+        # through the whole phrase, single
+        # space/hyphen joins only: a bare
+        # double/twofold/one time, triple /
+        # threefold / tenfold as much, double a
+        # dozen, double/twofold times as much,
+        # two/five time as much, an article
+        # before double (a/the double as much),
+        # a comma list, an underscore/double-
+        # space join, a plural/lookalike stem
+        # (doubles, twofolds, muchs, muchly), a
+        # scale/count tail, an again tail, a
+        # per-pair tail, and a per-divisor
+        # remainder stay distinct, as before.
         def exact_join(a, b):
             for t in range(a, b - 1):
                 gap = text[tokens[t][2]:
@@ -8739,6 +8763,22 @@ def _fold_number_words(text):
             return claim(
                 2 if word(j) == "twice" else 3,
                 j + 3)
+        # 11:14: double / twofold as much /
+        # as many is 2; one time as much / as
+        # many is 1 (two-fold joins as two +
+        # fold, one-time as one + time).
+        if word(j) in ("double", "twofold") \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(2, j + 3)
+        if word(j) == "two" and word(j + 1) \
+                == "fold" and word(j + 2) == "as" \
+                and word(j + 3) in ("much", "many"):
+            return claim(2, j + 4)
+        if word(j) == "one" and word(j + 1) \
+                == "time" and word(j + 2) == "as" \
+                and word(j + 3) in ("much", "many"):
+            return claim(1, j + 4)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The

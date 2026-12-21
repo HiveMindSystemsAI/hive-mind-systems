@@ -26132,10 +26132,10 @@ class TestMultiplierAsMuch1044(
     # accepted on the 10:14 base, blocked
     # member submitted). Now the exact ratio
     # claims, signed through the whole phrase;
-    # a bare twice/thrice, double/twofold as
-    # much, twice a dozen, twelve times two,
-    # five times alone, one time / five time
-    # as much, a zero/digit coefficient, a
+    # a bare twice/thrice, twice a dozen,
+    # twelve times two, five times alone,
+    # five time as much, a zero/digit
+    # coefficient, a
     # comma list, an underscore/double-space
     # join, a plural/lookalike stem, a scale/
     # count tail, an again tail, a per-pair
@@ -26262,18 +26262,18 @@ class TestMultiplierAsMuch1044(
                 ("lane-b", "seed-3", "seed-3"),
                 ("lane-c", "seed-twice",
                  "seed-twice"),
-                ("lane-d", "seed-double as much",
-                 "seed-double-as-much"),
-                ("lane-e", "seed-twofold as much",
-                 "seed-twofold-as-much"),
+                ("lane-d", "seed-double",
+                 "seed-double"),
+                ("lane-e", "seed-twofold",
+                 "seed-twofold"),
                 ("lane-f", "seed-twice a dozen",
                  "seed-twice-12"),
                 ("lane-g", "seed-twelve times two",
                  "seed-12-times-2"),
                 ("lane-h", "seed-five times",
                  "seed-5-times"),
-                ("lane-i", "seed-one time as much",
-                 "seed-1-time-as-much"),
+                ("lane-i", "seed-one time",
+                 "seed-1-time"),
                 ("lane-j",
                  "seed-zero times as much",
                  "seed-0-times-as-much"),
@@ -26299,6 +26299,187 @@ class TestMultiplierAsMuch1044(
                  "seed-twice as much per pair",
                  "seed-2-per-2"),
                 ("lane-t",
+                 "seed-a dozen and a half",
+                 "seed-12-and-0-5"),
+                ):
+            out = b.claim(lane, seed,
+                          f"struct-{lane}")
+            self.assertEqual(out["seed_family"],
+                             norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 2")
+        h.record("chaos", "falsified")
+        out = h.register("chaos",
+                         "margin > 3")
+        self.assertEqual(out["version"], 2)
+
+
+class TestDoubleTwofoldOneTime1114(
+        unittest.TestCase):
+    # 11:14 Dec 21: the 10:44 named residual
+    # claims exactly -- double as much / as
+    # many and twofold (two-fold) as much /
+    # as many are 2, one time as much / as
+    # many is 1, the same standalone ratio
+    # twice / two times / one times as much
+    # already claimed at 10:44. Before, they
+    # folded piecewise or not at all
+    # (double-as-much, twofold-as-much,
+    # 2-fold-as-much, 1-time-as-much; probe:
+    # all 42 gate trials accepted on the
+    # 10:44 base, blocked member submitted).
+    # Now the exact ratio claims, signed
+    # through the whole phrase; a bare
+    # double/twofold/one time, triple /
+    # threefold / tenfold as much, double a
+    # dozen, double/twofold times as much,
+    # two/five time as much, an article
+    # before double, a comma list, an
+    # underscore/double-space join, a plural/
+    # lookalike stem, a scale/count tail, an
+    # again tail, a per-pair tail, and a
+    # per-divisor remainder stay distinct.
+    FORMS = (
+        ('double as much', '2'),
+        ('double as many', '2'),
+        ('twofold as much', '2'),
+        ('twofold as many', '2'),
+        ('two-fold as much', '2'),
+        ('two fold as much', '2'),
+        ('one time as much', '1'),
+        ('one time as many', '1'),
+        ('one-time as much', '1'),
+        ('double-as-much', '2'),
+        ('twofold-as-many', '2'),
+        ('one-time-as-many', '1'),
+        ('double as much eggs', '2 eggs'),
+        ('seed-double as much', 'seed-2'),
+        ('seed-one time as much', 'seed-1'),
+        ('minus double as much', '-2'),
+        ('plus twofold as much', '2'),
+        ('minus one time as much', '-1'),
+        ('double as much percent', '0.02'),
+        ('one time as much percent', '0.01'),
+    )
+
+    def test_double_twofold_one_time_folds(
+            self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    f"struct-{plain}")
+            with self.assertRaises(
+                    ValueError, msg=spelling[:40]):
+                b.claim("lane-z", f"seed-{spelling}",
+                        f"struct-{spelling}")
+
+    def test_duplicate_basin_and_lane_refused(
+            self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-2", "struct-2")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-double as much",
+                    "struct-double as much")
+        b2 = BasinRegistry()
+        b2.claim("lane-1", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-one time as much",
+                     "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(
+            self):
+        for member, key in (
+                ("prism-2", "prism-double as much"),
+                ("prism-2", "prism-twofold as many"),
+                ("prism-1",
+                 "prism-one time as much")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 2",
+                 "margin > double as much"),
+                ("margin > -2",
+                 "margin > minus double as much"),
+                ("margin > 1",
+                 "margin > one time as much"),
+                ("margin > -1",
+                 "margin > minus one time "
+                 "as much")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(
+            self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-2", "falsifier one")
+        h.record("box-2", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-double as much",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-double as much",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-2"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-1",
+                 "phoenix-one time as much"])
+
+    def test_distinct_values_and_lookalikes(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-2", "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-3", "seed-3"),
+                ("lane-c", "seed-double",
+                 "seed-double"),
+                ("lane-d", "seed-twofold",
+                 "seed-twofold"),
+                ("lane-e", "seed-one time",
+                 "seed-1-time"),
+                ("lane-f", "seed-triple as much",
+                 "seed-triple-as-much"),
+                ("lane-g",
+                 "seed-threefold as much",
+                 "seed-threefold-as-much"),
+                ("lane-h", "seed-double a dozen",
+                 "seed-double-12"),
+                ("lane-i",
+                 "seed-double times as much",
+                 "seed-double-times-as-much"),
+                ("lane-j", "seed-two time as much",
+                 "seed-2-time-as-much"),
+                ("lane-k", "seed-a double as much",
+                 "seed-a-2"),
+                ("lane-l", "seed-double_as_much",
+                 "seed-double-as-much"),
+                ("lane-m", "seed-double  as  much",
+                 "seed-double-as-much"),
+                ("lane-n", "seed-doubles as much",
+                 "seed-doubles-as-much"),
+                ("lane-o",
+                 "seed-double as much dozen",
+                 "seed-double-as-much-12"),
+                ("lane-p",
+                 "seed-double as much again",
+                 "seed-double-as-much-again"),
+                ("lane-q",
+                 "seed-480 per double as much",
+                 "seed-480-per-2"),
+                ("lane-r",
+                 "seed-double as much per pair",
+                 "seed-2-per-2"),
+                ("lane-s",
                  "seed-a dozen and a half",
                  "seed-12-and-0-5"),
                 ):
