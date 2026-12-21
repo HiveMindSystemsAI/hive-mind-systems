@@ -3524,13 +3524,36 @@ were prose there are now enforced in code.
   underscore / double-space / tab chain or
   first-scale join, a hyphen tail after a
   scale head, a plural stem, and no
-  numerator stay distinct; an underscore /
-  apostrophe-grouped coefficient chain
-  divisor (`480 per 1_000 thousand dozen`),
-  a spelled numerator over the chain, a
-  composing count-unit divisor percent
-  tail, and a percent/fraction/scientific
-  numerator stay distinct — residuals.
+  numerator stay distinct. (06:14 Dec 21
+  hardening) An underscore / apostrophe-
+  grouped coefficient chain divisor folds
+  too (`480 per 1_000 thousand dozen` =
+  0.00004, `480 per 1'000th hundred dozen` =
+  0.0004): the plain chain folded, the
+  comma/space-grouped chain divisor divided,
+  and a grouped divisor without the chain
+  divided, but the per-divisor guards did
+  not admit `_` / `'` in the divisor phrase,
+  so the chain unit was protected and
+  rescaled the quotient (0.00576, 0.0576,
+  signed and percent/rate/slash tails
+  likewise) — a blocked member submitted
+  under those status keys, and a falsified
+  falsifier retuned as the respelling — now
+  the grouping characters are admitted in
+  those guards and the exact divisor claim
+  divides exactly, percent-sign / rate tails
+  and a slash denominator included, while a
+  malformed group (`1_00`, `3_6` — not a
+  thousands group), a zero head, a double
+  sign, a modulo lookalike, an underscore /
+  double-space / tab chain or first-scale
+  join, a hyphen tail, a plural stem, and
+  no numerator stay distinct; a spelled
+  numerator over the chain, a composing
+  count-unit divisor percent tail, and a
+  percent/fraction/scientific numerator
+  stay distinct — residuals.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -3587,6 +3610,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 785 tests.
+`python3 -m unittest discover -s tests -v` — 791 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

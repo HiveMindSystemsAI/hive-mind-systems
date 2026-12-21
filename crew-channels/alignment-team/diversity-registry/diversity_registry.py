@@ -6159,6 +6159,11 @@ def _scale_numerator_skeleton(match):
 # dozen, 480 per 2nd hundred dozen; see
 # the digit divisor branches in
 # _fold_number_words).
+# 06:14 Dec 21: an underscore / apostrophe-
+# grouped coefficient chain divisor claims
+# too (480 per 1_000 thousand dozen, 480 per
+# 1'000th hundred dozen; see the per-divisor
+# guard in _protect_count_unit below).
 # Residual: a percent/fraction/
 # scientific numerator, a spelled
 # numerator over the chain, and a
@@ -12174,6 +12179,43 @@ def _normalize_numbers(text):
                 match.group("tail")) is None:
             return match.group(0)
         before = match.string[:match.start("tail")]
+        # 06:14 Dec 21: an underscore / apostrophe-
+        # grouped coefficient chain divisor claims
+        # too (480 per 1_000 thousand dozen is
+        # 0.00004, per 1'000 thousand dozen the
+        # same, per 1_000th hundred dozen is
+        # 0.0004), as the plain chain folds
+        # (1_000 thousand dozen is 12000000), the
+        # comma/space-grouped chain divisor
+        # divides since 05:44 (480 per 1,000
+        # thousand dozen, per 1 000th hundred
+        # dozen), and a grouped divisor without
+        # the chain divides (480 per 1_000
+        # thousand, per 1_000 dozen, per 1_000th
+        # hundred) -- but the per-divisor guards
+        # below did not admit _ or ' in the
+        # divisor phrase, so the chain unit was
+        # protected here and rescaled the
+        # quotient instead (480 per 1_000
+        # thousand dozen folded to 0.00576, per
+        # 1_000th hundred dozen to 0.0576, signed
+        # and percent/rate/slash tails likewise;
+        # probe: 36 of 42 gate trials accepted,
+        # the count head already dividing,
+        # blocked member submitted). Admitting
+        # the grouping characters in those guards
+        # leaves the unit for the divisor claim
+        # in _fold_number_words, which already
+        # parses the grouped coefficient exactly.
+        # A malformed group (1_00, 1__000, 3_6 --
+        # not a thousands group, as 3_6 alone is
+        # not 36), a zero head, a double sign, a
+        # modulo lookalike, an underscore /
+        # double-space / tab chain or first-scale
+        # join, a hyphen tail after a scale head,
+        # a plural stem, and no numerator stay
+        # distinct, as the comma forms leave
+        # them.
         # A tail inside a per-divisor phrase (480 per
         # 2 hundred dozen, 480 per one third percent
         # dozen) binds the divisor, not the whole
@@ -12190,14 +12232,14 @@ def _normalize_numbers(text):
         # divisor in the words pass; protecting
         # it would rescale the quotient instead.
         if re.search(
-                r"\bper[ \-]+[0-9a-z/.,+\- ]*"
-                r"[%ª‰‱][0-9a-z/.,%ª‰‱ \-]*$",
+                r"\bper[ \-]+[0-9a-z/.,+'_\- ]*"
+                r"[%ª‰‱][0-9a-z/.,'%_ª‰‱ \-]*$",
                 before) or (
                 match.group("tail")[:1]
                 in "%ª‰‱"
                 and re.search(
                     r"\bper[ \-]+"
-                    r"[0-9a-z/.,+\- ]*$",
+                    r"[0-9a-z/.,+'_\- ]*$",
                     before)):
             return match.group(0)
         # 14:14: a per-cent / per-mille /
@@ -12381,7 +12423,7 @@ def _normalize_numbers(text):
                 r"(?!(?:pair|dozen|gross|score|century"
                 r"|myriad|thousand|million|billion"
                 r"|trillion|quadrillion|cent|mille)\b)"
-                r"[0-9a-z/.,%ª‰‱ \-]*$",
+                r"[0-9a-z/.,'%_ª‰‱ \-]*$",
                 before):
             return match.group(0)
         # 15:44 Dec 20: an ordinal divisor

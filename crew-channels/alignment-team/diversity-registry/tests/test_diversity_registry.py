@@ -17113,11 +17113,11 @@ class TestUnsignedPlainPptTail1914(
                 ("lane-q",
                  "seed-480 per 2_000 ppt "
                  "thousand",
-                 "seed-480-per-2000"),
+                 "seed-0-24"),
                 ("lane-r",
                  "seed-480 per 2'000 ppt "
                  "thousand",
-                 "seed-480-per-2000"),
+                 "seed-0-24"),
                 ("lane-s",
                  "seed-480 per dozen dozen%",
                  "seed-4-8"),
@@ -23376,7 +23376,6 @@ class TestDigitChainDivisor0544(
         # chain or first-scale join, a modulo
         # lookalike, a double sign, a hyphen tail
         # after a scale head, no numerator, an
-        # underscore-grouped coefficient chain, a
         # spelled numerator over the chain, a
         # composing count-unit divisor percent
         # tail, and a percent numerator stay
@@ -23443,7 +23442,7 @@ class TestDigitChainDivisor0544(
                 ("lane-q",
                  "seed-480 per 1_000 thousand "
                  "dozen",
-                 "seed-0-00576"),
+                 "seed-0-00004"),
                 ("lane-r",
                  "seed-480 per dozen dozen%",
                  "seed-4-8"),
@@ -23467,6 +23466,308 @@ class TestDigitChainDivisor0544(
         out = h.register("chaos", "margin > 0.002")
         self.assertEqual(out["version"], 2)
 
+
+
+class TestUnderscoreChainDivisor0614(
+        unittest.TestCase):
+    # 06:14 Dec 21: an underscore / apostrophe-
+    # grouped coefficient chain divisor (480 per
+    # 1_000 thousand dozen = 0.00004, per
+    # 1'000th hundred dozen = 0.0004). The plain
+    # chain folds (1_000 thousand dozen =
+    # 12000000), the comma/space-grouped chain
+    # divisor divides since 05:44, and a grouped
+    # divisor without the chain divides (480 per
+    # 1_000 thousand, per 1_000 dozen, per
+    # 1_000th hundred), but the per-divisor
+    # guards in _protect_count_unit did not
+    # admit _ or ' in the divisor phrase, so
+    # the chain unit was protected and rescaled
+    # the quotient (0.00576, 0.0576, signed and
+    # percent/rate/slash tails likewise) --
+    # probe: 36 of 42 gate trials accepted (the
+    # count head already divided), blocked
+    # member submitted. Now the grouping
+    # characters are admitted in those guards
+    # and the exact divisor claim in
+    # _fold_number_words divides exactly,
+    # percent-sign / rate tails and a slash
+    # denominator included, while a malformed
+    # group (1_00, 1__000, 3_6 -- not a
+    # thousands group), a zero head, a double
+    # sign, a modulo lookalike, an underscore /
+    # double-space / tab chain or first-scale
+    # join, a hyphen tail, a plural stem, no
+    # numerator, and distinct values stay
+    # distinct; a spelled numerator over the
+    # chain, a composing count-unit divisor
+    # percent tail, and a percent numerator
+    # stay residual. Older rows that encoded
+    # the piecewise norm now assert the
+    # folded value (480 per 2_000 ppt
+    # thousand is 0.24, as the comma form).
+    FORMS = (
+        ("480 per 1_000 thousand dozen",
+         "0.00004"),
+        ("480 per 1'000 thousand dozen",
+         "0.00004"),
+        ("480 per minus 1_000 thousand dozen",
+         "-0.00004"),
+        ("480 per -1_000 thousand dozen",
+         "-0.00004"),
+        ("480 per plus 1'000 thousand dozen",
+         "0.00004"),
+        ("480 per negative 1_000 thousand "
+         "dozen", "-0.00004"),
+        ("480 parts per 1_000 thousand dozen",
+         "0.00004"),
+        ("480 per 1_000 hundred dozen",
+         "0.0004"),
+        ("480000 per 1_000 thousand gross",
+         "0.0033333333333333335"),
+        ("480000 per 1_000 thousand dozen "
+         "dozen", "0.0033333333333333335"),
+        ("480000 per 1_000 thousand dozen "
+         "thousand", "0.00004"),
+        ("480 per 1_000-thousand-dozen",
+         "0.00004"),
+        ("480 per 1_000 thousand-dozen",
+         "0.00004"),
+        ("480 per 1_000 thousand dozen eggs",
+         "0.00004 eggs"),
+        ("480 per 1_000 thousand dozen and "
+         "one", "0.00004 and 1"),
+        ("480 per 1_000 thousand dozen%",
+         "0.004"),
+        ("480 per minus 1_000 thousand dozen%",
+         "-0.004"),
+        ("480 per 1_000 thousand dozen "
+         "percent", "0.0000004"),
+        ("480 per 1_000 thousand dozen per "
+         "pair", "0.00002"),
+        ("480 per 1_000 thousand dozen/2",
+         "0.00008"),
+        ("480 per 1_000 thousand dozen/-2",
+         "-0.00008"),
+        ("480000 per 1_000 dozen thousand "
+         "dozen", "0.0033333333333333335"),
+        ("480000 per 1'000 dozen thousand "
+         "dozen", "0.0033333333333333335"),
+        ("480000 per minus 1_000 dozen "
+         "thousand dozen",
+         "-0.0033333333333333335"),
+        ("480000 per 1_000 dozen thousand "
+         "dozen%", "0.3333333333333333"),
+        ("480 per 1_000th hundred dozen",
+         "0.0004"),
+        ("480 per 1'000th hundred dozen",
+         "0.0004"),
+        ("480 per minus 1_000th hundred dozen",
+         "-0.0004"),
+        ("480 per -1_000th hundred dozen",
+         "-0.0004"),
+        ("480 per 1_000th thousand dozen",
+         "0.00004"),
+        ("480 per 1_000th hundred dozen%",
+         "0.04"),
+        ("480 per 1_000th hundred dozen "
+         "percent", "0.000004"),
+        ("480 per 1_000th hundred dozen per "
+         "pair", "0.0002"),
+        ("480 per 1_000th hundred dozen/2",
+         "0.0008"),
+        ("480 per 1_000th hundred dozen/-2",
+         "-0.0008"),
+        ("480000 per 1_000th dozen thousand "
+         "dozen", "0.0033333333333333335"),
+        ("480 per 1_000,000 thousand dozen",
+         "0.00000004"),
+        ("480 per 1,000_000 thousand dozen",
+         "0.00000004"),
+        ("480000 per 1_000.5 thousand dozen",
+         "0.0399800099950025"),
+        ("480 per 1_000% dozen", "4"),
+        ("480 per 1_000 percent dozen", "4"),
+    )
+
+    def test_underscore_chain_divisor_folds(
+            self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    f"struct-{plain}")
+            with self.assertRaises(
+                    ValueError, msg=spelling[:40]):
+                b.claim("lane-z", f"seed-{spelling}",
+                        f"struct-{spelling}")
+
+    def test_duplicate_basin_and_lane_refused(
+            self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-0.00004",
+                "struct-0.00004")
+        with self.assertRaises(ValueError):
+            b.claim(
+                "lane-c",
+                "seed-480 per 1_000 thousand "
+                "dozen",
+                "struct-480 per 1_000 thousand "
+                "dozen")
+        b2 = BasinRegistry()
+        b2.claim("lane-0.0004", "seed-1",
+                 "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim(
+                "lane-480 per 1'000th hundred "
+                "dozen", "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(
+            self):
+        for member, key in (
+                ("prism-0.00004",
+                 "prism-480 per 1_000 thousand "
+                 "dozen"),
+                ("prism-0.00004",
+                 "prism-480 per 1'000 thousand "
+                 "dozen"),
+                ("prism-0.00004",
+                 "prism-480 per minus 1_000 "
+                 "thousand dozen"),
+                ("prism-0.0004",
+                 "prism-480 per 1_000 hundred "
+                 "dozen"),
+                ("prism-0.0004",
+                 "prism-480 per 1_000th hundred "
+                 "dozen"),
+                ("prism-0.0004",
+                 "prism-480 per 1'000th hundred "
+                 "dozen")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 0.00004",
+                 "margin > 480 per 1_000 "
+                 "thousand dozen"),
+                ("margin > -0.00004",
+                 "margin > 480 per minus 1_000 "
+                 "thousand dozen"),
+                ("margin > 0.0004",
+                 "margin > 480 per 1_000th "
+                 "hundred dozen"),
+                ("margin > -0.0004",
+                 "margin > 480 per minus "
+                 "1'000th hundred dozen")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(
+            self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-0.00004",
+                   "falsifier one")
+        h.record("box-0.00004", "tie")
+        with self.assertRaises(ValueError):
+            h.register(
+                "box-480 per 1_000 thousand "
+                "dozen", "falsifier one")
+        self.assertEqual(
+            h.record(
+                "box-480 per 1_000 thousand "
+                "dozen", "tie")["status"],
+            "retired-ties")
+        self.assertFalse(
+            h.is_active("box-0.00004"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-0.0004",
+                 "phoenix-480 per 1_000th "
+                 "hundred dozen"])
+
+    def test_distinct_values_and_lookalikes(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-0.00004",
+                "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-0.00005",
+                 "seed-0-00005"),
+                ("lane-c",
+                 "seed-480 per 0_000 thousand "
+                 "dozen",
+                 "seed-480-per-0-12"),
+                ("lane-d",
+                 "seed-480 per 1_00 thousand "
+                 "dozen",
+                 "seed-480-per-1-00-thousand-12"),
+                ("lane-e",
+                 "seed-480 per 3_6 thousand "
+                 "dozen",
+                 "seed-480-per-3-6-thousand-12"),
+                ("lane-f",
+                 "seed-480 per 1_000 thousand "
+                 "dozens",
+                 "seed-480-per-1000000-dozens"),
+                ("lane-g",
+                 "seed-480 per 1_000 thousand_"
+                 "dozen",
+                 "seed-480-per-1000000-12"),
+                ("lane-h",
+                 "seed-480 per 1_000 thousand  "
+                 "dozen",
+                 "seed-480-per-1000000-12"),
+                ("lane-i",
+                 "seed-480 per 1_000  thousand "
+                 "dozen",
+                 "seed-480-per-1000-12000"),
+                ("lane-j",
+                 "seed-480 per 1_000th  hundred "
+                 "dozen",
+                 "seed-480-per-1000-1200"),
+                ("lane-k",
+                 "seed-480 per 1_000 thousand "
+                 "dozen%%",
+                 "seed-480-per-1000000-12"),
+                ("lane-l",
+                 "seed-480 per minus minus 1_000 "
+                 "thousand dozen",
+                 "seed-480-per-minus-minus-"
+                 "1000000-12"),
+                ("lane-m",
+                 "seed-480 per 1_000 thousand "
+                 "dozen-rate",
+                 "seed-480-per-1000000-12-rate"),
+                ("lane-n",
+                 "seed-per 1_000 thousand dozen",
+                 "seed-per-1000000-12"),
+                ("lane-o",
+                 "seed-eggs per 1_000 thousand "
+                 "dozen",
+                 "seed-eggs-per-1000000-12"),
+                ("lane-p",
+                 "seed-480 per dozen dozen%",
+                 "seed-4-8"),
+                ("lane-q", "seed-500% per 1000",
+                 "seed-5-per-1000"),
+                ):
+            out = b.claim(lane, seed,
+                          f"struct-{lane}")
+            self.assertEqual(out["seed_family"],
+                             norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 0.00004")
+        h.record("chaos", "falsified")
+        out = h.register("chaos",
+                         "margin > 0.00005")
+        self.assertEqual(out["version"], 2)
 
 
 if __name__ == "__main__":
