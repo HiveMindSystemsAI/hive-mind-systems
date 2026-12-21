@@ -3023,7 +3023,50 @@ were prose there are now enforced in code.
   plural/lookalike stem, an article
   lookalike, a zero coefficient or
   signed-zero denominator, a double sign or
-  en-dash lookalike, a spelled denominator, a
+  en-dash lookalike, a scale-group spelled
+  denominator, a signed denominator after a
+  digit divisor, a slash chain or modulo
+  lookalike after the tail, and a bare per
+  with no numerator stay distinct; a composing
+  count-unit divisor percent tail stays
+  distinct — residual.
+  (00:44 Dec 21 hardening) a spelled cardinal
+  denominator after a per-divisor phrase
+  canonicalizes: the digit slash already folds
+  (`five hundred per one thousand/3` = 1.5,
+  `/-3` = -1.5), a spelled divisor already
+  folds (`five hundred per minus one
+  thousand/3` = -1.5), and a spelled plain
+  number folds, but the slash claim required a
+  digit denominator, so the divisor phrase
+  claimed its sentinel value and the spelled
+  denominator stayed piecewise / merged —
+  before, `five hundred per one
+  thousand/three` folded to 500-per-1003,
+  never 1.5, `/minus three` to 0.5-3, `two
+  thousand per one thousand/three` was not 6,
+  `five hundred per two thousand/three` was
+  not 0.75, `twenty-four per one dozen/three`
+  was not 6, `seven per seven thousand/three`
+  was not 0.003, and `five hundred per one
+  dozen/three` was not 125 — a blocked member
+  submitted under those status keys, and a
+  falsified falsifier retuned as the
+  respelling — now the denominator may be a
+  spelled cardinal (`/three`, `/-three`,
+  `/minus three`, point-decimal and mixed
+  forms, a bare scale word alone,
+  percent-sign / rate-word / chained tails
+  and a bare count-unit divisor included; a
+  scale-group divisor claims its prefix before
+  the slash instead of swallowing the
+  denominator as a final group), while a
+  plural/lookalike stem, an article lookalike,
+  a zero coefficient or denominator, a double
+  sign or en-dash lookalike, a scale-group /
+  count / fraction spelled denominator
+  (`/three thousand`, `/one thousand`,
+  `/three dozen`, `/a half`, `/third`), a
   signed denominator after a digit divisor, a
   slash chain or modulo lookalike after the
   tail, and a bare per with no numerator stay
@@ -3085,6 +3128,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 713 tests.
+`python3 -m unittest discover -s tests -v` — 725 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

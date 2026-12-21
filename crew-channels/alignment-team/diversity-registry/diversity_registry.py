@@ -5996,7 +5996,18 @@ def _scale_numerator_skeleton(match):
 # divisor (per minus one thousand/3) already
 # folded; that claim now takes an optional
 # sign on the denominator.
-# Residual: a spelled denominator, a
+# 00:44 Dec 21: a spelled cardinal denominator
+# claims too -- five hundred per one
+# thousand/three folded to 500-per-1003, never
+# 1.5, and /minus three to 0.5-3, though the
+# digit slash and a spelled plain number
+# already folded; that claim now takes a
+# spelled cardinal (sign symbol or word
+# included), refusing a scale-group / count /
+# fraction denominator phrase.
+# Residual: a scale-group, count, or fraction
+# spelled denominator, a signed denominator
+# after a digit divisor or plain fraction, a
 # percent/fraction/scientific numerator, and a
 # composing count-unit divisor percent tail
 # (480 per dozen dozen%). A plural/lookalike
@@ -6762,26 +6773,37 @@ def _fold_number_words(text):
     def word(i):
         return tokens[i][0] if i < len(tokens) else None
 
-    def under100(i):
-        if word(i) in _NUMBER_TENS:
-            if (word(i + 1) in _NUMBER_UNITS
-                    and 1 <= _NUMBER_UNITS[word(i + 1)] <= 9
+    def under100(i, stop=None):
+        # stop (00:44 Dec 21): token index the
+        # parse must not reach, so a divisor
+        # prefix before a spelled slash
+        # denominator parses without swallowing
+        # the denominator as a final group.
+        def w(j):
+            return word(j) if stop is None \
+                or j < stop else None
+        if w(i) in _NUMBER_TENS:
+            if (w(i + 1) in _NUMBER_UNITS
+                    and 1 <= _NUMBER_UNITS[w(i + 1)] <= 9
                     and joined(i, i + 2)):
-                return (_NUMBER_TENS[word(i)]
-                        + _NUMBER_UNITS[word(i + 1)], i + 2)
-            return _NUMBER_TENS[word(i)], i + 1
-        if word(i) in _NUMBER_UNITS:
-            return _NUMBER_UNITS[word(i)], i + 1
+                return (_NUMBER_TENS[w(i)]
+                        + _NUMBER_UNITS[w(i + 1)], i + 2)
+            return _NUMBER_TENS[w(i)], i + 1
+        if w(i) in _NUMBER_UNITS:
+            return _NUMBER_UNITS[w(i)], i + 1
         return None
 
-    def under1000(i):
+    def under1000(i, stop=None):
+        def w(j):
+            return word(j) if stop is None \
+                or j < stop else None
         # (a/an | under-100 multiplier) hundred [and] [under100],
         # else a plain under100. A zero multiplier never combines
         # (zero hundred stays two tokens).
-        if word(i) in ("a", "an") and word(i + 1) == "hundred" \
+        if w(i) in ("a", "an") and w(i + 1) == "hundred" \
                 and joined(i, i + 2):
             value, j = 100, i + 2
-        elif word(i) == "hundred":
+        elif w(i) == "hundred":
             # Bare scale word (00:14 Dec 20): hundred
             # alone is 100, like a hundred / one
             # hundred, with the same optional
@@ -6790,26 +6812,29 @@ def _fold_number_words(text):
             # every coefficient spelling folded.
             value, j = 100, i + 1
         else:
-            head = under100(i)
+            head = under100(i, stop)
             if head is None:
                 return None
             value, j = head
-            if not (value and word(j) == "hundred"
+            if not (value and w(j) == "hundred"
                     and joined(i, j + 1)):
                 return value, j
             value, j = value * 100, j + 1
         # Optional remainder, with or without "and"; "and" is
         # consumed only when a remainder actually follows it.
-        k = j + 1 if word(j) == "and" and joined(j, j + 1) else j
-        rest = under100(k) if joined(j, k + 1) else None
+        k = j + 1 if w(j) == "and" and joined(j, j + 1) else j
+        rest = under100(k, stop) if joined(j, k + 1) else None
         if rest is not None and joined(i, rest[1]):
             return value + rest[0], rest[1]
         return value, j
 
-    def cardinal(i):
+    def cardinal(i, stop=None):
+        def w(j):
+            return word(j) if stop is None \
+                or j < stop else None
         total, last_scale, j = 0, None, i
         while True:
-            if j > i and word(j) == "hundred":
+            if j > i and w(j) == "hundred":
                 # A bare hundred after a scale group
                 # is a composing multiplier, not an
                 # added group (one thousand hundred
@@ -6817,11 +6842,11 @@ def _fold_number_words(text):
                 # 1100): stop here and let that pass
                 # multiply, remainder and all.
                 break
-            if word(j) in ("a", "an") \
-                    and word(j + 1) in _NUMBER_SCALES \
+            if w(j) in ("a", "an") \
+                    and w(j + 1) in _NUMBER_SCALES \
                     and joined(j, j + 2):
                 group, k = 1, j + 1
-            elif j == i and word(j) in _NUMBER_SCALES:
+            elif j == i and w(j) in _NUMBER_SCALES:
                 # Bare scale word (00:14 Dec 20):
                 # thousand / million / billion /
                 # trillion / quadrillion alone is
@@ -6837,25 +6862,25 @@ def _fold_number_words(text):
                 # thousand / hundred already did.
                 group, k = 1, j
             else:
-                head = under1000(j)
+                head = under1000(j, stop)
                 if head is None:
                     break
                 group, k = head
-            if word(k) in _NUMBER_SCALES and joined(j, k + 1):
-                scale = _NUMBER_SCALES[word(k)]
+            if w(k) in _NUMBER_SCALES and joined(j, k + 1):
+                scale = _NUMBER_SCALES[w(k)]
                 if not group or (last_scale is not None
                                  and scale >= last_scale):
                     break
                 total += group * scale
                 last_scale, j = scale, k + 1
                 # "and" before a smaller final/scale group only.
-                if word(j) == "and" and joined(j, j + 1):
-                    peek = under1000(j + 1)
-                    if word(j + 1) == "hundred":
+                if w(j) == "and" and joined(j, j + 1):
+                    peek = under1000(j + 1, stop)
+                    if w(j + 1) == "hundred":
                         peek = None
                     if peek is not None and joined(j, peek[1]) and (
-                            word(peek[1]) not in _NUMBER_SCALES
-                            or _NUMBER_SCALES[word(peek[1])]
+                            w(peek[1]) not in _NUMBER_SCALES
+                            or _NUMBER_SCALES[w(peek[1])]
                             < last_scale):
                         j += 1
                 continue
@@ -6866,20 +6891,20 @@ def _fold_number_words(text):
             return None
         value = Fraction(total)
         # Point-decimal tail: point + digit words (zero..nine).
-        if word(j) == "point" and joined(i, j + 1) \
-                and word(j + 1) in _NUMBER_UNITS \
-                and _NUMBER_UNITS[word(j + 1)] <= 9:
+        if w(j) == "point" and joined(i, j + 1) \
+                and w(j + 1) in _NUMBER_UNITS \
+                and _NUMBER_UNITS[w(j + 1)] <= 9:
             digits, k = "", j + 1
-            while word(k) in _NUMBER_UNITS \
-                    and _NUMBER_UNITS[word(k)] <= 9 \
+            while w(k) in _NUMBER_UNITS \
+                    and _NUMBER_UNITS[w(k)] <= 9 \
                     and joined(j, k + 1):
-                digits += str(_NUMBER_UNITS[word(k)])
+                digits += str(_NUMBER_UNITS[w(k)])
                 k += 1
             value += Fraction(int(digits), 10 ** len(digits))
             j = k
             # A scale word after a decimal multiplies it
             # (one point five million = 1500000).
-            scale_word = word(j)
+            scale_word = w(j)
             if (scale_word == "hundred"
                     or scale_word in _NUMBER_SCALES) \
                     and joined(i, j + 1):
@@ -8424,6 +8449,146 @@ def _fold_number_words(text):
                         sign * value, k, end)
                 return None
 
+            def spelled_denominator(end):
+                # 00:44 Dec 21: a spelled cardinal
+                # denominator right after a divisor
+                # phrase (five hundred per one
+                # thousand/three is 1.5, /-three and
+                # /minus three are -1.5), as the
+                # digit slash already folded (/3,
+                # /-3 since 00:14) and a spelled
+                # plain number folds, but the slash
+                # claim required a digit
+                # denominator, so the divisor phrase
+                # claimed its sentinel value and the
+                # spelled denominator stayed
+                # piecewise / merged (500-per-1003,
+                # never 1.5; /minus three folded to
+                # 0.5-3; two thousand per one
+                # thousand/three was not 6, five
+                # hundred per two thousand/three
+                # was not 0.75, twenty-four per one
+                # dozen/three was not 6, seven per
+                # seven thousand/three was not
+                # 0.003, and five hundred per one
+                # dozen/three was not 125; probe:
+                # all 42 gate trials accepted,
+                # blocked member submitted). The
+                # denominator is an optional sign
+                # (symbol or minus/plus/negative
+                # word) plus a spelled cardinal
+                # (twenty-four, one hundred twenty,
+                # three point five, two and a half;
+                # a bare scale word alone, thousand,
+                # too). Not claimed, piecewise as
+                # before: a scale-group cardinal
+                # (one thousand, three thousand --
+                # the scale word is also the digit
+                # slash's composing tail, /3
+                # thousand, so no one exact reading
+                # in this grammar), a count/fraction
+                # denominator phrase (three dozen,
+                # dozen, a half, third), a zero, a
+                # double sign or en-dash lookalike,
+                # and a joined number/scale/count/
+                # denominator word after the
+                # cardinal (three thousand, three
+                # dozen, three five, three and
+                # seven). A plural/lookalike
+                # remainder (thousands, thousandx)
+                # and a plain remainder follow the
+                # quotient, as in the digit
+                # spelling. Returns (denominator,
+                # end past the cardinal) or None.
+                match = re.match(
+                    r"[ ]*[/\u2044\u2215\u00f7][ ]*"
+                    r"(?:[+\-\u2212][ ]*)?[a-z]",
+                    text[end:])
+                if match is None:
+                    return None
+                match = re.match(
+                    r"[ ]*[/\u2044\u2215\u00f7][ ]*",
+                    text[end:])
+                pos = end + match.end()
+                sign, symbol = 1, False
+                if pos < len(text) and text[pos] in \
+                        "+-\u2212":
+                    sign = -1 if text[pos] in \
+                        "-\u2212" else 1
+                    symbol = True
+                    pos += 1
+                    while pos < len(text) \
+                            and text[pos] == " ":
+                        pos += 1
+                t = i + 1
+                while t < len(tokens) \
+                        and tokens[t][1] < pos:
+                    t += 1
+                if t >= len(tokens) \
+                        or tokens[t][1] != pos:
+                    return None
+                if word(t) in _NUMBER_SIGNS:
+                    if symbol or not joined(t, t + 2):
+                        return None  # double sign
+                    sign = _NUMBER_SIGNS[word(t)]
+                    t += 1
+                parsed = cardinal(t)
+                if parsed is None:
+                    return None
+                value, k = parsed
+                if k - t > 1 and any(
+                        word(m) in _NUMBER_SCALES
+                        for m in range(t, k)):
+                    return None  # scale group, above
+                if value.denominator == 1 \
+                        and word(k) == "and" \
+                        and joined(t, k + 1):
+                    frac = fraction_at(k + 1)
+                    if frac is not None and \
+                            joined(t, frac[1]):
+                        value, k = \
+                            value + frac[0], frac[1]
+                if not value:
+                    return None  # zero, as plain
+                den_end = tokens[k - 1][2]
+                if den_end < len(text) \
+                        and text[den_end].isalnum():
+                    return None
+                if k < len(tokens):
+                    gap = text[den_end:tokens[k][1]]
+                    if gap in ("-", "_") \
+                            or gap.isspace():
+                        w = word(k)
+                        if w in _NUMBER_UNITS \
+                                or w in _NUMBER_TENS \
+                                or w in _NUMBER_SCALES \
+                                or w in _NUMBER_SIGNS \
+                                or w in _ORDINAL_UNITS \
+                                or w in _ORDINAL_TENS \
+                                or w in _ORDINAL_SCALES \
+                                or w in ("hundred",
+                                         "point") \
+                                or denominator(k) \
+                                is not None \
+                                or count_unit(k) \
+                                is not None:
+                            return None
+                        if w == "and" and (
+                                fraction_at(k + 1)
+                                is not None
+                                or cardinal(k + 1)
+                                is not None
+                                or count_unit(k + 1)
+                                is not None):
+                            return None
+                        if w in ("a", "an") and (
+                                denominator(k + 1)
+                                is not None
+                                or count_unit(k + 1)
+                                is not None):
+                            return None
+                return sign * value, den_end
+
             def slash_ahead(end):
                 # 23:14: an unsigned digit
                 # denominator right after a divisor
@@ -8434,6 +8599,9 @@ def _fold_number_words(text):
                 # composing tail word after it.
                 # 00:14 Dec 21: a signed digit
                 # denominator (/-3, /+3) too.
+                # 00:44 Dec 21: a spelled cardinal
+                # denominator (/three, /-three,
+                # /minus three) too.
                 return re.match(
                     r"[ ]*[/\u2044\u2215\u00f7][ ]*"
                     r"[+\-\u2212]?[ ]*"
@@ -8442,7 +8610,9 @@ def _fold_number_words(text):
                     r"|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
                     r"(?![0-9a-z])(?!\.[0-9])"
                     r"(?![,_'][0-9])",
-                    text[end:]) is not None
+                    text[end:]) is not None \
+                    or spelled_denominator(end) \
+                    is not None
 
             def slash_fraction(value, end):
                 # 23:14 Dec 20: a slash denominator
@@ -8506,6 +8676,59 @@ def _fold_number_words(text):
                 # denominator (/-three, /minus
                 # three), and a signed zero refuse
                 # the claim, piecewise as before.
+                # 00:44 Dec 21: a spelled cardinal
+                # denominator claims too (see
+                # spelled_denominator above), with
+                # an attached percent/permille sign
+                # tail binding the whole fraction
+                # as in the digit spelling (/three%
+                # is 150, like /3%); a scale/count
+                # word tail after it (three
+                # thousand, three dozen, three%
+                # thousand), a slash chain
+                # (/three/2, /three/three), a modulo
+                # lookalike (/three%%, /three%5),
+                # and a scale-group / count /
+                # fraction denominator phrase refuse
+                # the claim, piecewise as before.
+                spelled = spelled_denominator(end)
+                if spelled is not None:
+                    denominator, den_end = spelled
+                    if re.match(r"[.,_'][0-9]",
+                                text[den_end:]):
+                        return None
+                    result = value / denominator
+                    result_end = den_end
+                    if den_end < len(text) and \
+                            text[den_end] in \
+                            _PERCENT_DIVISORS:
+                        after = text[den_end + 1:
+                                     den_end + 2]
+                        if after.isalnum() or after \
+                                in _PERCENT_DIVISORS:
+                            return None  # modulo
+                        if re.match(
+                                r"(?:[ ]+|-[ ]*)"
+                                r"(?:hundred|thousand"
+                                r"|million|billion"
+                                r"|trillion"
+                                r"|quadrillion|"
+                                + _SCI_COUNT_UNIT
+                                + r")(?![0-9a-z])",
+                                text[den_end + 1:]):
+                            return None  # tail left
+                        result *= Fraction(10) ** \
+                            _SCI_SIGN_SHIFTS[
+                                text[den_end]]
+                        result_end = den_end + 1
+                    if re.match(
+                            r"[ ]*[/\u2044\u2215\u00f7]"
+                            r"[ ]*[+\-\u2212]?[ ]*[0-9]",
+                            text[result_end:]) \
+                            or spelled_denominator(
+                                result_end) is not None:
+                        return None  # slash chain
+                    return result, result_end
                 match = re.match(
                     r"[ ]*[/\u2044\u2215\u00f7][ ]*"
                     r"([+\-\u2212]?)[ ]*"
@@ -8637,10 +8860,22 @@ def _fold_number_words(text):
                 # pass, and a refused slash claim
                 # (chain, modulo, zero) leaves the
                 # unit unfolded as before.
+                # 00:44 Dec 21: a spelled cardinal
+                # slash denominator after a bare
+                # count unit claims the same
+                # sentinel (five hundred per
+                # dozen/-three and per dozen/minus
+                # three are -125, per dozen/+three
+                # is 125; unsigned per dozen/three
+                # already folded and claims the
+                # same exact value here).
                 if re.match(
                         r"[ ]*[/\u2044\u2215\u00f7]"
                         r"[ ]*[+\-\u2212]",
-                        text[tokens[k - 1][2]:]):
+                        text[tokens[k - 1][2]:]) \
+                        or spelled_denominator(
+                            tokens[k - 1][2]) \
+                        is not None:
                     slashed = slash_fraction(
                         unit_value, tokens[k - 1][2])
                     if slashed is not None:
@@ -9768,6 +10003,39 @@ def _fold_number_words(text):
                     # 11:14/11:44, and an ordinal /
                     # bare-scale divisor at 12:14).
                     parsed = cardinal(s)
+                    if parsed is not None and not \
+                            divisor_joined(parsed[1]):
+                        # 00:44 Dec 21: a scale-group
+                        # divisor swallows a spelled
+                        # slash denominator as its
+                        # final group (per one
+                        # thousand/three parsed as
+                        # 1003 across the slash, so
+                        # the joined check refused
+                        # the whole divisor; a sign
+                        # word, /minus three, broke
+                        # the group and already
+                        # claimed). Claim the divisor
+                        # prefix before the slash
+                        # instead, parsed with the
+                        # denominator token as stop,
+                        # so slash_fraction below
+                        # claims the denominator.
+                        for m in range(s + 1, parsed[1]):
+                            end_m = tokens[m - 1][2]
+                            if end_m < len(text) and \
+                                    text[end_m] in \
+                                    _PERCENT_DIVISORS:
+                                end_m += 1
+                            if spelled_denominator(
+                                    end_m) is not None:
+                                prefix = cardinal(
+                                    s, stop=m)
+                                if prefix is not None \
+                                        and prefix[1] == m \
+                                        and prefix[0]:
+                                    parsed = prefix
+                                break
                     if parsed is not None and parsed[0] \
                             and divisor_joined(parsed[1]):
                         value, k = parsed
