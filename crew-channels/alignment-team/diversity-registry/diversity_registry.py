@@ -6268,8 +6268,12 @@ def _scale_numerator_skeleton(match):
 # 08:14 Dec 21: a composing count-unit
 # divisor percent tail claims too (480 per
 # dozen dozen%; see _PER_COUNT_UNIT below).
-# Residual: a scale-headed chain percent
-# tail (480 per thousand dozen%). A
+# 08:44 Dec 21: a scale-headed chain
+# percent tail claims too (480 per
+# thousand dozen%; see _protect_count_unit
+# below). Residual: a composing tail after
+# a slash denominator in a count-unit chain
+# (480 per dozen dozen%/2 dozen). A
 # plural/lookalike
 # stem
 # (thousands, thousandx), a denominator word
@@ -7118,8 +7122,12 @@ _PER_COUNT_UNIT_WORD = (
 # lookalike stem, a doubled sign, a zero
 # slash denominator, a slash chain, and an
 # underscore/tab tail join stay distinct.
-# Residual: a scale-headed chain percent
-# tail (480 per thousand dozen%).
+# 08:44 Dec 21: a scale-headed chain
+# percent tail claims too (480 per
+# thousand dozen%; see _protect_count_unit
+# below). Residual: a composing tail after
+# a slash denominator in a count-unit chain
+# (480 per dozen dozen%/2 dozen).
 _PER_COUNT_TAIL_WORD = (
     r"(?:hundred|thousand|million|billion"
     r"|trillion|quadrillion|"
@@ -12526,6 +12534,50 @@ def _normalize_numbers(text):
         "\ue034", "").replace("\ue035", "")
 
     def _protect_count_unit(match):
+        # 08:44 Dec 21: a scale-headed chain
+        # percent tail (480 per thousand
+        # dozen%) is a divisor, not a composing
+        # tail -- the coefficient-headed form
+        # already divided (per a thousand
+        # dozen%, per one thousand dozen%, per
+        # 1 thousand dozen%, per minus thousand
+        # dozen% are all 4, per hundred dozen%
+        # is 40, per thousand thousand% is
+        # 0.048, per thousand dozen/2 is 0.08),
+        # but the count unit after the scale
+        # word protected here, so the words
+        # pass claimed only per thousand and
+        # the rest folded piecewise (480 per
+        # thousand dozen% folded to 0.0576, per
+        # thousand pair% to 0.0096, per million
+        # dozen% to 0.0000576, permille /
+        # permyriad signs and a composing/rate
+        # tail likewise; probe: all 42 gate
+        # trials accepted, blocked member
+        # submitted). Refusing the protection
+        # leaves the chain for the words pass,
+        # which claims it as the exact divisor
+        # sentinel as it claims the coefficient
+        # form; a composing tail after the sign
+        # protects marked below. A percent word
+        # or spaced sign (the quotient-percent
+        # reading), a plural or lookalike stem,
+        # a count-headed chain (per dozen
+        # thousand%), and no sign stay distinct.
+        if re.fullmatch(
+                r"(?:parts?[ \-_]*)?per[ \-_]*"
+                r"(?:thousand|million|billion"
+                r"|trillion|quadrillion)",
+                match.group("tail")) and re.match(
+                r"(?:baker|small|great|dozen"
+                r"|gross|score|pair|century"
+                r"|myriad)(?![0-9a-z])",
+                match.group("unit")) and \
+                match.string[match.end("unit"):
+                             match.end("unit") + 1] \
+                in ("%", "\u066a", "\u2030",
+                    "\u2031"):
+            return match.group(0)
         # 15:14: a scale word protects only
         # after a percent/permille/permyriad
         # word (either spelling); after any
@@ -13170,14 +13222,24 @@ def _normalize_numbers(text):
         _protected_units.append((unit, bool(
             re.fullmatch(
                 r"(?:parts?[ \-_]*)?per"
+                r"[ \-_]+(?:(?:thousand|million"
+                r"|billion|trillion|quadrillion)"
                 r"[ \-_]+(?:baker['\u2019]?s?"
+                r"[ \-_]*dozen|(?:small|great)"
+                r"[ \-_]*gross|dozen|gross|score"
+                r"|pair|century|myriad)"
+                r"(?:[ \-_]+(?:baker['\u2019]?s?"
+                r"[ \-_]*dozen|(?:small|great)"
+                r"[ \-_]*gross|dozen|gross|score"
+                r"|pair|century|myriad))*"
+                r"|(?:baker['\u2019]?s?"
                 r"[ \-_]*dozen|(?:small|great)"
                 r"[ \-_]*gross|dozen|gross"
                 r"|score|pair|century)"
                 r"(?:[ \-_]+(?:baker['\u2019]?s?"
                 r"[ \-_]*dozen|(?:small|great)"
                 r"[ \-_]*gross|dozen|gross"
-                r"|score|pair|century))+"
+                r"|score|pair|century))+)"
                 r"[%\u066a\u2030\u2031]",
                 match.group("tail")))))
         return (match.group("tail") + match.group("gap")
@@ -13196,14 +13258,24 @@ def _normalize_numbers(text):
         # the percent tail; the unit
         # protects for _PER_COUNT_UNIT.
         r"(?P<tail>(?:parts?[ \-_]*)?per"
+        r"[ \-_]+(?:(?:thousand|million"
+        r"|billion|trillion|quadrillion)"
         r"[ \-_]+(?:baker['\u2019]?s?"
+        r"[ \-_]*dozen|(?:small|great)"
+        r"[ \-_]*gross|dozen|gross|score"
+        r"|pair|century|myriad)"
+        r"(?:[ \-_]+(?:baker['\u2019]?s?"
+        r"[ \-_]*dozen|(?:small|great)"
+        r"[ \-_]*gross|dozen|gross|score"
+        r"|pair|century|myriad))*"
+        r"|(?:baker['\u2019]?s?"
         r"[ \-_]*dozen|(?:small|great)"
         r"[ \-_]*gross|dozen|gross|score"
         r"|pair|century)"
         r"(?:[ \-_]+(?:baker['\u2019]?s?"
         r"[ \-_]*dozen|(?:small|great)"
         r"[ \-_]*gross|dozen|gross|score"
-        r"|pair|century))+[%\u066a\u2030\u2031]"
+        r"|pair|century))+)[%\u066a\u2030\u2031]"
         r"|[%\u066a\u2030\u2031]"
         r"|(?:percent|per[ \-]+cent|permille"
         r"|per[ \-]+mille|permyriad"
