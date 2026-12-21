@@ -9655,13 +9655,43 @@ def _normalize_numbers(text):
         # word (either spelling); after any
         # other tail it keeps its existing
         # fold.
+        # 16:14 Dec 20: a percent-sign scale
+        # tail claims the same protection --
+        # the percent word already composed
+        # (50 percent thousand is 500, 50
+        # permille thousand is 50), the sign
+        # already composed with a count unit
+        # (50% dozen is 6), and the plain
+        # composition composes (0.5 thousand
+        # is 500) -- but a scale word after a
+        # percent / permille /
+        # per-ten-thousand sign was never
+        # protected, so it folded bare: 50%
+        # thousand never matched 500, the
+        # permille sign form was not 50, the
+        # per-ten-thousand sign form was not
+        # 5, the Arabic percent sign form was
+        # not 500, 50% million was not
+        # 500000, and 12.5% thousand was not
+        # 125 (probe: all 36 gate trials
+        # accepted, blocked member
+        # submitted). A plural/lookalike stem
+        # (thousands, thousandx), a
+        # denominator word (thousandth), a
+        # tab/underscore/comma join, a joined
+        # lookalike, a doubled sign, an
+        # article, and a bare sign with no
+        # number stay distinct; a
+        # per-divisor sign keeps its divisor
+        # claim (480 per 2% thousand is 24).
         if match.group("unit") in (
                 "hundred", "thousand", "million",
                 "billion", "trillion",
                 "quadrillion") and re.fullmatch(
                 r"(?:percent|per[ \-]+cent"
                 r"|permille|per[ \-]+mille"
-                r"|permyriad|per[ \-]+myriad)s?",
+                r"|permyriad|per[ \-]+myriad)s?"
+                r"|[%\u066a\u2030\u2031]",
                 match.group("tail")) is None:
             return match.group(0)
         before = match.string[:match.start("tail")]

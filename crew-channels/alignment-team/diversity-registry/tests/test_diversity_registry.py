@@ -15014,11 +15014,11 @@ class TestPerScaleTailPercentWord1514(
         # divisor keeps its divisor claim (480
         # per 2 percent thousand is 24); a
         # per-fraction divisor with a scale-word
-        # numerator, a composing count-unit
-        # divisor percent
-        # tail, and a percent-sign scale tail
-        # keep their piecewise fold (residual,
-        # not claimed).
+        # numerator and a composing count-unit
+        # divisor percent tail keep their
+        # piecewise fold (residual, not
+        # claimed; the percent-sign scale tail
+        # folds since 16:14).
         b = BasinRegistry()
         b.claim("lane-a", "seed-2400", "struct-a")
         for lane, seed, norm in (
@@ -15085,7 +15085,7 @@ class TestPerScaleTailPercentWord1514(
                  "seed-4-8"),
                 ("lane-s",
                  "seed-50% thousand",
-                 "seed-0-5-1000"),
+                 "seed-500"),
                 ("lane-t",
                  "seed-480 per 2 percent thousand",
                  "seed-24")):
@@ -15266,10 +15266,11 @@ class TestOrdinalDivisorComposingTail1544(
         # divisor keeps its divisor claim (480
         # per 2 percent dozen is 2000); a
         # per-fraction divisor with a scale-word
-        # numerator, a composing count-unit
-        # divisor percent tail, and a
-        # percent-sign scale tail keep their
-        # piecewise fold (residual, not claimed).
+        # numerator and a composing count-unit
+        # divisor percent tail keep their
+        # piecewise fold (residual, not
+        # claimed; the percent-sign scale tail
+        # folds since 16:14).
         b = BasinRegistry()
         b.claim("lane-a", "seed-28.8", "struct-a")
         for lane, seed, norm in (
@@ -15339,7 +15340,7 @@ class TestOrdinalDivisorComposingTail1544(
                  "seed-4-8"),
                 ("lane-t",
                  "seed-50% thousand",
-                 "seed-0-5-1000"),
+                 "seed-500"),
                 ("lane-u",
                  "seed-480 per 2 percent dozen",
                  "seed-2000")):
@@ -15350,6 +15351,186 @@ class TestOrdinalDivisorComposingTail1544(
         h.register("chaos", "margin > 28.8")
         h.record("chaos", "falsified")
         out = h.register("chaos", "margin > 28.9")
+        self.assertEqual(out["version"], 2)
+
+
+class TestPercentSignScaleTail1614(
+        unittest.TestCase):
+    # 16:14: a percent-sign scale tail claims
+    # the same composition the percent word
+    # had (50 percent thousand is 500, 50
+    # permille thousand is 50), the sign
+    # already composed with a count unit
+    # (50% dozen is 6), and the plain
+    # composition composes (0.5 thousand is
+    # 500), but a scale word after a percent /
+    # permille / per-ten-thousand sign was
+    # never protected through the words pass,
+    # so it folded bare and the tail stayed
+    # piecewise (50% thousand was 0-5-1000,
+    # never 500). Now it is protected, while a
+    # per-divisor sign keeps its divisor claim
+    # (480 per 2% thousand is 24).
+    FORMS = (
+        ("50% thousand", "500"),
+        ("50 % thousand", "500"),
+        ("50%-thousand", "500"),
+        ("50\u066a thousand", "500"),
+        ("50\uff05 thousand", "500"),
+        ("50\u2030 thousand", "50"),
+        ("50\u2031 thousand", "5"),
+        ("50% hundred", "50"),
+        ("50% million", "500000"),
+        ("50% billion", "500000000"),
+        ("50% trillion", "500000000000"),
+        ("50% quadrillion", "500000000000000"),
+        ("12.5% thousand", "125"),
+        ("25% thousand", "250"),
+        ("100% thousand", "1000"),
+        ("0% thousand", "0"),
+        ("zero% thousand", "0"),
+        ("fifty% thousand", "500"),
+        ("1/2% thousand", "5"),
+        ("0.5% thousand", "5"),
+        ("50% thousand eggs", "500 eggs"),
+        ("50% thousand percent", "5"),
+        ("50% thousand dozen", "500-12"),
+        ("50% thousand thousand", "500-1000"),
+    )
+
+    def test_sign_scale_tail_folds(self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    f"struct-{plain}")
+            with self.assertRaises(
+                    ValueError, msg=spelling[:40]):
+                b.claim("lane-z", f"seed-{spelling}",
+                        f"struct-{spelling}")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-500", "struct-500")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-50% thousand",
+                    "struct-50% thousand")
+        b2 = BasinRegistry()
+        b2.claim("lane-50", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-50\u2030 thousand",
+                     "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-500", "prism-50% thousand"),
+                ("prism-50",
+                 "prism-50\u2030 thousand"),
+                ("prism-5",
+                 "prism-50\u2031 thousand"),
+                ("prism-500000",
+                 "prism-50% million")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 500",
+                 "margin > 50% thousand"),
+                ("margin > 50",
+                 "margin > 50\u2030 thousand"),
+                ("margin > 5",
+                 "margin > 50\u2031 thousand"),
+                ("margin > 500000",
+                 "margin > 50% million")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-500", "falsifier one")
+        h.record("box-500", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-50% thousand",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-50% thousand",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-500"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-500000",
+                 "phoenix-50% million"])
+
+    def test_distinct_values_and_lookalikes(self):
+        # Distinct values, a plural/lookalike
+        # stem, a denominator word, a
+        # tab/underscore/comma join, a joined
+        # lookalike, a doubled sign, an
+        # article, and a bare sign with no
+        # number stay distinct; a per-divisor
+        # sign keeps its divisor claim (480 per
+        # 2% thousand is 24); a per-fraction
+        # divisor with a scale-word numerator,
+        # a composing count-unit divisor
+        # percent tail, and a ppt scale tail
+        # keep their piecewise fold (residual,
+        # not claimed).
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-500", "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-501", "seed-501"),
+                ("lane-c", "seed-51% thousand",
+                 "seed-510"),
+                ("lane-d", "seed-50% thousands",
+                 "seed-0-5-thousands"),
+                ("lane-e", "seed-50% thousandx",
+                 "seed-0-5-thousandx"),
+                ("lane-f", "seed-50% thousandth",
+                 "seed-0-5-1000"),
+                ("lane-g", "seed-50%\tthousand",
+                 "seed-0-5-1000"),
+                ("lane-h", "seed-50%_thousand",
+                 "seed-0-5-1000"),
+                ("lane-i", "seed-50%, thousand",
+                 "seed-0-5-1000"),
+                ("lane-j", "seed-50%thousand",
+                 "seed-50-1000"),
+                ("lane-k", "seed-50%% thousand",
+                 "seed-50-thousand"),
+                ("lane-l", "seed-50% a thousand",
+                 "seed-0-5-1000"),
+                ("lane-m", "seed-a% thousand",
+                 "seed-a-thousand"),
+                ("lane-n", "seed-% thousand",
+                 "seed-10"),
+                ("lane-o", "seed-50% millions",
+                 "seed-0-5-millions"),
+                ("lane-p",
+                 "seed-480 per 1 thousand/3",
+                 "seed-480-per-333-3333333333333"),
+                ("lane-q",
+                 "seed-480 per dozen dozen%",
+                 "seed-4-8"),
+                ("lane-r", "seed-500 ppt thousand",
+                 "seed-0-5-1000"),
+                ("lane-s",
+                 "seed-480 per 2% thousand",
+                 "seed-24")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 500")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > 501")
         self.assertEqual(out["version"], 2)
 
 

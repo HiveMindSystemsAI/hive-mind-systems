@@ -2422,9 +2422,39 @@ were prose there are now enforced in code.
   a tab/underscore/comma join, a joined lookalike,
   an attached sign, an article, and a zero ordinal
   (`zeroth`, `0th`) stay distinct; a per-fraction
-  divisor with a scale-word numerator, a composing
-  count-unit divisor percent tail, and a
-  percent-sign scale tail stay distinct — residual.
+  divisor with a scale-word numerator and a
+  composing count-unit divisor percent tail stay
+  distinct — residual.
+  (16:14 Dec 20 hardening) a percent-sign scale
+  tail canonicalizes: the percent word already
+  composed (`50 percent thousand` = 500,
+  `50 permille thousand` = 50), the sign already
+  composed with a count unit (`50% dozen` = 6),
+  and the plain composition composes
+  (`0.5 thousand` = 500), but a scale word after
+  a percent / permille / per-ten-thousand sign
+  was never protected through the words pass, so
+  it folded bare — before, `50% thousand` never
+  matched 500, the permille-sign form was not
+  50, the per-ten-thousand-sign form was not 5,
+  the Arabic percent-sign form was not 500,
+  `50% million` was not 500000, and
+  `12.5% thousand` was not 125 — a blocked
+  member submitted under those status keys, and
+  a falsified falsifier retuned as the
+  respelling — now the scale word claims the
+  same protection the percent word had, while a
+  per-divisor sign keeps its divisor claim
+  (`480 per 2% thousand` = 24), and a
+  plural/lookalike stem (`thousands`,
+  `thousandx`), a denominator word
+  (`thousandth`), a tab/underscore/comma join, a
+  joined lookalike, a doubled sign, an article,
+  and a bare sign with no number stay distinct;
+  a per-fraction divisor with a scale-word
+  numerator, a composing count-unit divisor
+  percent tail, and a ppt/ppm/ppb scale tail
+  stay distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -2481,6 +2511,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 623 tests.
+`python3 -m unittest discover -s tests -v` — 629 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
