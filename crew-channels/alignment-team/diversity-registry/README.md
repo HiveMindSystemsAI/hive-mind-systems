@@ -3687,9 +3687,10 @@ were prose there are now enforced in code.
   slash chain, and an underscore/tab
   tail join stay distinct; a
   scale-headed chain percent tail (`480
-  per thousand dozen%`) and a tail after
-  a slash denominator stay distinct —
-  residual.
+  per thousand dozen%`) claims since
+  08:44, and a tail after a slash
+  denominator in a count-unit chain
+  claims since 09:14.
   (08:44 Dec 21 hardening) A scale-headed
   chain percent tail folds too (`480 per
   thousand dozen%` = 480/(12000%), `per
@@ -3721,9 +3722,49 @@ were prose there are now enforced in code.
   dozen thousand%`), no sign, and an
   underscore/tab tail join stay distinct;
   a composing tail after a slash
-  denominator in a count-unit chain (`480
-  per dozen dozen%/2 dozen`) stays
-  distinct — residual.
+  denominator in a count-unit chain
+  claims since 09:14.
+  (09:14 Dec 21 hardening) A composing
+  tail after a slash denominator in a
+  count-unit chain folds too (`480 per
+  dozen dozen%/2 dozen` =
+  55.55555555555556, `per dozen pair%/2
+  dozen`, `per dozen dozen%/2 thousand`):
+  the coefficient-headed form already
+  divided (`per a dozen dozen%/2 dozen`,
+  `per one dozen dozen%/2 dozen`, `per
+  minus dozen dozen%/2 dozen` are all
+  55.55555555555556), a single unit
+  already divided (`per dozen%/2 dozen`
+  is 666.6666666666666), the
+  scale-headed chain already divided
+  (`per thousand dozen%/2 dozen` is
+  0.6666666666666666), and the tail
+  before the slash already divided (`per
+  dozen dozen% dozen/2` is
+  55.55555555555556), but the bare chain
+  claim took the slash denominator only
+  after the composing tail, so a tail
+  after the denominator folded piecewise
+  (666.6666666666666-12, 4000-12, a scale
+  tail rescaling the quotient instead,
+  permille/permyriad signs and a rate
+  tail likewise) — a blocked member
+  submitted under those status keys, and
+  a falsified falsifier retuned as the
+  respelling — now the composing
+  scale/count/myriad tail after the
+  slash denominator protects through the
+  words pass and restores marked, so it
+  binds the divisor in either order
+  around the denominator, while a
+  percent word or spaced sign (the
+  quotient-percent reading), a plural or
+  lookalike stem, a doubled sign, a zero
+  slash denominator, a slash chain after
+  the tail, an attached sign after the
+  tail, and an underscore/tab tail join
+  stay distinct.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -3780,6 +3821,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 821 tests.
+`python3 -m unittest discover -s tests -v` — 827 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

@@ -6271,9 +6271,11 @@ def _scale_numerator_skeleton(match):
 # 08:44 Dec 21: a scale-headed chain
 # percent tail claims too (480 per
 # thousand dozen%; see _protect_count_unit
-# below). Residual: a composing tail after
-# a slash denominator in a count-unit chain
-# (480 per dozen dozen%/2 dozen). A
+# below).
+# 09:14 Dec 21: a composing tail after a
+# slash denominator in a count-unit chain
+# claims too (480 per dozen dozen%/2
+# dozen; see _PER_COUNT_UNIT below). A
 # plural/lookalike
 # stem
 # (thousands, thousandx), a denominator word
@@ -7125,12 +7127,45 @@ _PER_COUNT_UNIT_WORD = (
 # 08:44 Dec 21: a scale-headed chain
 # percent tail claims too (480 per
 # thousand dozen%; see _protect_count_unit
-# below). Residual: a composing tail after
-# a slash denominator in a count-unit chain
-# (480 per dozen dozen%/2 dozen).
+# below).
+# 09:14 Dec 21: a composing tail after a
+# slash denominator in a count-unit chain
+# claims too -- the coefficient-headed form
+# already divided (480 per a dozen
+# dozen%/2 dozen, per one dozen dozen%/2
+# dozen, per minus dozen dozen%/2 dozen
+# are all 55.55555555555556), a single
+# unit already divided (per dozen%/2 dozen
+# is 666.6666666666666), the scale-headed
+# chain already divided (per thousand
+# dozen%/2 dozen is 0.6666666666666666),
+# and the tail before the slash already
+# divided (per dozen dozen% dozen/2 is
+# 55.55555555555556), but the bare chain
+# claim took the slash denominator only
+# after the composing tail, so a tail
+# after the denominator folded piecewise
+# (480 per dozen dozen%/2 dozen folded to
+# 666.6666666666666-12, per dozen pair%/2
+# dozen to 4000-12, per dozen dozen%/2
+# thousand rescaled the quotient instead,
+# permille/permyriad signs and a rate tail
+# likewise; probe: all 42 gate trials
+# accepted, blocked member submitted).
+# Now the composing scale/count/myriad
+# tail after the slash denominator
+# protects through the number-words pass
+# (see _protect_count_unit) and binds the
+# divisor here, in either order around
+# the denominator. A percent word or
+# spaced sign (the quotient-percent
+# reading), a plural or lookalike stem, a
+# doubled sign, a zero slash denominator,
+# a slash chain after the tail, and an
+# underscore/tab tail join stay distinct.
 _PER_COUNT_TAIL_WORD = (
     r"(?:hundred|thousand|million|billion"
-    r"|trillion|quadrillion|"
+    r"|trillion|quadrillion|myriad|"
     + _PER_COUNT_UNIT_WORD + r")")
 _PER_COUNT_UNIT = re.compile(
     r"(?<![0-9.])(?<!\d[,_'])"
@@ -7142,12 +7177,27 @@ _PER_COUNT_UNIT = re.compile(
     # composing tail, and slash denominator
     # (see above); groups 3, 4, 5.
     r"(?:([%\u066a\u2030\u2031])"
-    r"((?:(?:[ ]+|-[ ]*)\ue034?\ue032?"
+    # 09:14 Dec 21: group 4 is the composing
+    # tail in either order -- after the sign
+    # (the 08:14 form, slash denominator in
+    # group 5) or after a slash denominator
+    # carried inside group 4 itself.
+    r"((?:[ ]*[/\u2044\u2215\u00f7][ ]*"
+    r"(?:[+\-\u2212]?(?:[0-9]{1,3}"
+    r"(?:[, '_][0-9]{3})+(?:\.[0-9]+)?"
+    r"|[0-9]+(?:\.[0-9]+)?|\.[0-9]+))"
+    r"(?:(?:[ ]+|-[ ]*)\ue034?\ue032?"
     + _PER_COUNT_TAIL_WORD
     + r"\ue033?(?![0-9a-z])"
     r"(?:(?:[ ]+|-[ ]*)\ue032?"
     + _PER_COUNT_TAIL_WORD
-    + r"\ue033?(?![0-9a-z]))*\ue035?)?)"
+    + r"\ue033?(?![0-9a-z]))*\ue035?)"
+    r"|(?:(?:[ ]+|-[ ]*)\ue034?\ue032?"
+    + _PER_COUNT_TAIL_WORD
+    + r"\ue033?(?![0-9a-z])"
+    r"(?:(?:[ ]+|-[ ]*)\ue032?"
+    + _PER_COUNT_TAIL_WORD
+    + r"\ue033?(?![0-9a-z]))*\ue035?)?))"
     r"(?:[ ]*[/\u2044\u2215\u00f7][ ]*"
     r"([+\-\u2212]?[0-9]+(?:\.[0-9]+)?"
     r"|[+\-\u2212]?\.[0-9]+))?)?"
@@ -7175,7 +7225,8 @@ _PER_COUNT_UNIT = re.compile(
     r"(?![0-9a-z%\u066a\u2030\u2031])")
 _PER_COUNT_DIVISORS = {"dozen": 12, "gross": 144,
                        "score": 20, "pair": 2,
-                       "century": 100}
+                       "century": 100,
+                       "myriad": 10000}
 
 
 def _per_count_unit_skeleton(match):
@@ -7232,8 +7283,8 @@ def _per_count_unit_skeleton(match):
         tail_word = (
             r"(?:hundred|thousand|million"
             r"|billion|trillion|quadrillion"
-            r"|baker|small|great|dozen|gross"
-            r"|score|pair|century)")
+            r"|myriad|baker|small|great|dozen"
+            r"|gross|score|pair|century)")
         if re.match(
                 r"(?:[%\u066a\u2030\u2031]"
                 r"|[ ]*[/\u2044\u2215\u00f7]"
@@ -7251,8 +7302,25 @@ def _per_count_unit_skeleton(match):
                         + tail_word + r"[0-9a-z]",
                         rest)):
             return match.group(0)
-        if match.group(5) is not None and \
-                not Fraction(match.group(5).replace(
+        # 09:14 Dec 21: the slash denominator
+        # is group 5 after a composing tail,
+        # or carried at the head of group 4
+        # before the tail; either way a zero
+        # denominator refuses the claim.
+        _slash = match.group(5)
+        if _slash is None and match.group(4):
+            _head = re.match(
+                r"[ ]*[/\u2044\u2215\u00f7][ ]*"
+                r"([+\-\u2212]?(?:[0-9]{1,3}"
+                r"(?:[, '_][0-9]{3})+"
+                r"(?:\.[0-9]+)?|[0-9]+"
+                r"(?:\.[0-9]+)?|\.[0-9]+))",
+                match.group(4))
+            if _head is not None:
+                _slash = re.sub(
+                    r"[, '_]", "", _head.group(1))
+        if _slash is not None and \
+                not Fraction(_slash.replace(
                     "\u2212", "-")):
             return match.group(0)
     divisor = Fraction(1)
@@ -7280,10 +7348,9 @@ def _per_count_unit_skeleton(match):
     if match.group(3) is not None:
         divisor /= _PERCENT_DIVISORS[
             match.group(3)]
-        if match.group(5) is not None:
+        if _slash is not None:
             divisor /= Fraction(
-                match.group(5).replace(
-                    "\u2212", "-"))
+                _slash.replace("\u2212", "-"))
     return _value_skeleton(
         Fraction(match.group(1)) / divisor)
 
@@ -12829,11 +12896,62 @@ def _normalize_numbers(text):
         # scale-word numerator and a
         # composing count-unit divisor
         # percent tail stay residual.
+        # 09:14 Dec 21: a composing tail after
+        # a slash denominator in a count-unit
+        # chain (480 per dozen dozen%/2 dozen,
+        # per dozen dozen%/2 thousand) binds
+        # the divisor, as the coefficient /
+        # single-unit / scale-headed / digit
+        # forms already leave it; the tail
+        # protects marked below for
+        # _PER_COUNT_UNIT, scale tails
+        # included, instead of folding bare
+        # or rescaling the quotient.
+        _slash_chain_tail = re.fullmatch(
+            r"(?:parts?[ \-_]*)?per[ \-_]+"
+            r"(?:baker['\u2019]?s?[ \-_]*dozen"
+            r"|(?:small|great)[ \-_]*gross"
+            r"|dozen|gross|score|pair|century)"
+            r"(?:[ \-_]+(?:baker['\u2019]?s?"
+            r"[ \-_]*dozen|(?:small|great)"
+            r"[ \-_]*gross|dozen|gross|score"
+            r"|pair|century))+"
+            r"[%\u066a\u2030\u2031][ ]*"
+            r"[/\u2044\u2215\u00f7][ ]*"
+            r"[+\-\u2212]?(?:[0-9]{1,3}"
+            r"(?:[, '_][0-9]{3})+(?:\.[0-9]+)?"
+            r"|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)",
+            match.group("tail")) is not None
+        if _slash_chain_tail:
+            # A zero denominator, a slash chain
+            # after the tail, or an attached
+            # sign after the tail stays
+            # piecewise, as the digit form
+            # leaves it; do not protect.
+            _den = re.search(
+                r"[/\u2044\u2215\u00f7][ ]*"
+                r"([+\-\u2212]?(?:[0-9]{1,3}"
+                r"(?:[, '_][0-9]{3})+"
+                r"(?:\.[0-9]+)?|[0-9]+"
+                r"(?:\.[0-9]+)?|\.[0-9]+))$",
+                match.group("tail"))
+            if _den is not None and not Fraction(
+                    re.sub(r"[, '_]", "",
+                           _den.group(1)).replace(
+                               "\u2212", "-")):
+                return match.group(0)
+            if re.match(
+                    r"(?:[%\u066a\u2030\u2031]"
+                    r"|[ ]*[/\u2044\u2215\u00f7]"
+                    r"[ ]*[+\-\u2212]?[0-9.])",
+                    match.string[match.end():]):
+                return match.group(0)
         _first_unit = re.match(
             r"baker['\u2019]?s?[ \-]*dozen"
             r"|(?:small|great)[ \-]*gross"
             r"|[a-z]+", match.group("unit"))
-        if _first_unit.group(0) in (
+        if not _slash_chain_tail and \
+                _first_unit.group(0) in (
                 "hundred", "thousand", "million",
                 "billion", "trillion",
                 "quadrillion") and re.fullmatch(
@@ -13210,7 +13328,13 @@ def _normalize_numbers(text):
             # 08:14 Dec 21: a myriad composing
             # tail keeps its per-myriad
             # reading, never the divisor
-            # claim.
+            # claim. 09:14 Dec 21: after a
+            # slash denominator the tail ends
+            # in the denominator digit, not
+            # the sign, and the digit form
+            # binds myriad to the divisor
+            # (480 per gross%/2 myriad), so
+            # that form protects marked.
             return match.group(0)
         unit = match.group("unit")
         # 08:14 Dec 21: a whole-phrase bare
@@ -13219,6 +13343,9 @@ def _normalize_numbers(text):
         # claims it with the divisor, even
         # when the words pass already claimed
         # the chain as a sentinel divisor.
+        # 09:14 Dec 21: the same marked
+        # restore for a composing tail after
+        # a slash denominator in the chain.
         _protected_units.append((unit, bool(
             re.fullmatch(
                 r"(?:parts?[ \-_]*)?per"
@@ -13240,7 +13367,12 @@ def _normalize_numbers(text):
                 r"[ \-_]*dozen|(?:small|great)"
                 r"[ \-_]*gross|dozen|gross"
                 r"|score|pair|century))+)"
-                r"[%\u066a\u2030\u2031]",
+                r"[%\u066a\u2030\u2031]"
+                r"(?:[ ]*[/\u2044\u2215\u00f7][ ]*"
+                r"[+\-\u2212]?(?:[0-9]{1,3}"
+                r"(?:[, '_][0-9]{3})+"
+                r"(?:\.[0-9]+)?|[0-9]+"
+                r"(?:\.[0-9]+)?|\.[0-9]+))?",
                 match.group("tail")))))
         return (match.group("tail") + match.group("gap")
                 + "\ue030"
@@ -13257,6 +13389,12 @@ def _normalize_numbers(text):
         # can consume the chain and skip
         # the percent tail; the unit
         # protects for _PER_COUNT_UNIT.
+        # 09:14 Dec 21: the count-chain
+        # branch also carries a slash
+        # denominator after the sign, so a
+        # composing tail after the
+        # denominator (480 per dozen
+        # dozen%/2 dozen) protects whole.
         r"(?P<tail>(?:parts?[ \-_]*)?per"
         r"[ \-_]+(?:(?:thousand|million"
         r"|billion|trillion|quadrillion)"
@@ -13268,6 +13406,7 @@ def _normalize_numbers(text):
         r"[ \-_]*dozen|(?:small|great)"
         r"[ \-_]*gross|dozen|gross|score"
         r"|pair|century|myriad))*"
+        r"[%\u066a\u2030\u2031]"
         r"|(?:baker['\u2019]?s?"
         r"[ \-_]*dozen|(?:small|great)"
         r"[ \-_]*gross|dozen|gross|score"
@@ -13275,7 +13414,12 @@ def _normalize_numbers(text):
         r"(?:[ \-_]+(?:baker['\u2019]?s?"
         r"[ \-_]*dozen|(?:small|great)"
         r"[ \-_]*gross|dozen|gross|score"
-        r"|pair|century))+)[%\u066a\u2030\u2031]"
+        r"|pair|century))+"
+        r"[%\u066a\u2030\u2031]"
+        r"(?:[ ]*[/\u2044\u2215\u00f7][ ]*"
+        r"[+\-\u2212]?(?:[0-9]{1,3}"
+        r"(?:[, '_][0-9]{3})+(?:\.[0-9]+)?"
+        r"|[0-9]+(?:\.[0-9]+)?|\.[0-9]+))?)"
         r"|[%\u066a\u2030\u2031]"
         r"|(?:percent|per[ \-]+cent|permille"
         r"|per[ \-]+mille|permyriad"

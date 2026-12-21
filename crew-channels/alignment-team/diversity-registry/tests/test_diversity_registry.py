@@ -24723,8 +24723,8 @@ class TestCountUnitPercentTail0814(
     # distinct; a scale-headed chain percent
     # tail (480 per thousand dozen%) claims
     # since 08:44, and a tail after a slash
-    # denominator in a count-unit chain stays
-    # residual.
+    # denominator in a count-unit chain
+    # claims since 09:14.
     FORMS = (
         ("480 per dozen dozen%",
          "480 per gross%"),
@@ -25027,8 +25027,8 @@ class TestScaleHeadedPercentTail0844(
     # underscore/tab tail join stay distinct;
     # a composing tail after a slash
     # denominator in a count-unit chain
-    # (480 per dozen dozen%/2 dozen) stays
-    # residual.
+    # (480 per dozen dozen%/2 dozen) claims
+    # since 09:14.
     FORMS = (
         ("480 per thousand dozen%",
          "480 per 12000%"),
@@ -25290,7 +25290,7 @@ class TestScaleHeadedPercentTail0844(
                 ("lane-s",
                  "seed-480 per dozen dozen%/2 "
                  "dozen",
-                 "seed-666-6666666666666-12"),
+                 "seed-55-55555555555556"),
                 ):
             out = b.claim(lane, seed,
                           f"struct-{lane}")
@@ -25305,6 +25305,351 @@ class TestScaleHeadedPercentTail0844(
                          "margin > 5")
         self.assertEqual(out["version"], 2)
 
+
+
+class TestSlashDenominatorTail0914(
+        unittest.TestCase):
+    # 09:14 Dec 21: a composing tail after a
+    # slash denominator in a count-unit chain
+    # claims exactly, the preferred residual
+    # from the 08:44 cycle. The
+    # coefficient-headed form already divided
+    # (480 per a dozen dozen%/2 dozen, per
+    # one dozen dozen%/2 dozen, per minus
+    # dozen dozen%/2 dozen are all
+    # 55.55555555555556), a single unit
+    # already divided (per dozen%/2 dozen is
+    # 666.6666666666666), the scale-headed
+    # chain already divided (per thousand
+    # dozen%/2 dozen is 0.6666666666666666),
+    # and the tail before the slash already
+    # divided (per dozen dozen% dozen/2 is
+    # 55.55555555555556), but the bare chain
+    # claim took the slash denominator only
+    # after the composing tail, so a tail
+    # after the denominator folded piecewise:
+    # 480 per dozen dozen%/2 dozen folded to
+    # 666.6666666666666-12, per dozen pair%/2
+    # dozen to 4000-12, per dozen dozen%/2
+    # thousand rescaled the quotient instead,
+    # and permille/permyriad signs and a
+    # rate tail likewise (probe: all 42 gate
+    # trials accepted on the 08:44 base,
+    # blocked member submitted). Now the
+    # composing scale/count/myriad tail
+    # after the slash denominator protects
+    # through the number-words pass and
+    # restores marked, so it binds the
+    # divisor in _PER_COUNT_UNIT in either
+    # order around the denominator. A
+    # percent word or spaced sign (the
+    # quotient-percent reading), a plural or
+    # lookalike stem, a doubled sign, a zero
+    # slash denominator, a slash chain after
+    # the tail, an attached sign after the
+    # tail, and an underscore/tab tail join
+    # stay distinct. Pinned distinct-list
+    # expectation for seed-480 per dozen
+    # dozen%/2 dozen updated from
+    # seed-666-6666666666666-12 to the exact
+    # seed-55-55555555555556.
+    FORMS = (
+        ('480 per dozen dozen%/2 dozen', '480 per gross%/2 dozen'),
+        ("480 per dozen dozen\u2030/2 dozen",
+         "480 per gross\u2030/2 dozen"),
+        ("480 per dozen dozen\u2031/2 dozen",
+         "480 per gross\u2031/2 dozen"),
+        ("480 per dozen dozen\u066a/2 dozen", '480 per gross%/2 dozen'),
+        ('480 per dozen pair%/2 dozen', '480 per 24%/2 dozen'),
+        ('480 per pair score%/2 thousand', '480 per 40%/2 thousand'),
+        ('480 per dozen gross%/2 pair', '480 per great gross%/2 pair'),
+        ("480 per baker's dozen dozen%/2 dozen",
+         '480 per 156%/2 dozen'),
+        ("480 per dozen baker's dozen%/2 dozen",
+         '480 per 156%/2 dozen'),
+        ('480 per small gross dozen%/2 dozen',
+         '480 per great gross%/2 dozen'),
+        ('480 per century dozen%/2 dozen', '480 per 1200%/2 dozen'),
+        ('480 per dozen dozen dozen%/2 dozen',
+         '480 per great gross%/2 dozen'),
+        ('480 per dozen dozen%/2 pair', '480 per gross%/2 pair'),
+        ('480 per dozen dozen%/2 thousand',
+         '480 per gross%/2 thousand'),
+        ('480 per dozen dozen%/2 hundred', '480 per gross%/2 hundred'),
+        ('480 per dozen dozen%/2 million', '480 per gross%/2 million'),
+        ('480 per dozen dozen%/2 dozen dozen',
+         '480 per gross%/2 dozen dozen'),
+        ("480 per dozen dozen%/2 baker's dozen",
+         "480 per gross%/2 baker's dozen"),
+        ('480 per dozen dozen%/2 small gross',
+         '480 per gross%/2 small gross'),
+        ('480 per dozen dozen%/2 great gross',
+         '480 per gross%/2 great gross'),
+        ('480 per dozen dozen%/2 myriad', '480 per gross%/2 myriad'),
+        ('480 per dozen dozen%/2 dozen myriad',
+         '480 per gross%/2 dozen myriad'),
+        ('480 per dozen dozen%/2 hundred dozen',
+         '480 per gross%/2 hundred dozen'),
+        ('480 per dozen dozen%/2 dozen hundred',
+         '480 per gross%/2 dozen hundred'),
+        ('480-per-dozen-dozen%/2-dozen', '480 per gross%/2-dozen'),
+        ('480 per dozen-dozen%/2 dozen', '480 per gross%/2 dozen'),
+        ('480 per dozen  dozen%/2 dozen', '480 per gross%/2 dozen'),
+        ('480 parts per dozen dozen%/2 dozen',
+         '480 per gross%/2 dozen'),
+        ('five hundred per dozen dozen%/2 dozen',
+         '500 per gross%/2 dozen'),
+        ('five point five per dozen dozen%/2 dozen',
+         '5.5 per gross%/2 dozen'),
+        ('one half per dozen dozen%/2 dozen', '0.5 per gross%/2 dozen'),
+        ('500% per dozen dozen%/2 dozen', '5 per gross%/2 dozen'),
+        ('500 percent per dozen dozen%/2 dozen',
+         '5 per gross%/2 dozen'),
+        ('5e2 per dozen dozen%/2 dozen', '500 per gross%/2 dozen'),
+        ('1000/2 per dozen dozen%/2 dozen', '500 per gross%/2 dozen'),
+        ('480.5 per dozen dozen%/2 dozen', '480.5 per gross%/2 dozen'),
+        ('.5 per dozen dozen%/2 dozen', '0.5 per gross%/2 dozen'),
+        ('1,000 per dozen dozen%/2 dozen', '1000 per gross%/2 dozen'),
+        ('480th per dozen dozen%/2 dozen', '480 per gross%/2 dozen'),
+        ('seed-480 per dozen dozen%/2 dozen',
+         'seed-480 per gross%/2 dozen'),
+        ('480 per dozen dozen%/2 dozen eggs',
+         '480 per gross%/2 dozen eggs'),
+        ('480 per dozen dozen% /2 dozen', '480 per gross% /2 dozen'),
+        ('480 per dozen dozen%/ 2 dozen', '480 per gross%/ 2 dozen'),
+        ('480 per dozen dozen%/2  dozen', '480 per gross%/2  dozen'),
+        ('480 per dozen dozen%/-2 dozen', '480 per gross%/-2 dozen'),
+        ('480 per dozen dozen%/+2 dozen', '480 per gross%/+2 dozen'),
+        ("480 per dozen dozen%/\u22122 dozen",
+         "480 per gross%/\u22122 dozen"),
+        ('480 per dozen dozen%/2.5 dozen', '480 per gross%/2.5 dozen'),
+        ('480 per dozen dozen%/.5 dozen', '480 per gross%/.5 dozen'),
+        ('480 per dozen dozen%/12 dozen', '480 per gross%/12 dozen'),
+        ('480 per dozen dozen%/1,000 dozen',
+         '480 per gross%/1,000 dozen'),
+        ('480 per dozen dozen%/1_000 dozen',
+         '480 per gross%/1_000 dozen'),
+        ("480 per dozen dozen%/1'000 dozen",
+         "480 per gross%/1'000 dozen"),
+        ('480 per dozen dozen%/2 dozen per pair',
+         '480 per gross%/2 dozen per pair'),
+        ('480 per dozen dozen%/2 dozen per dozen',
+         '480 per gross%/2 dozen per dozen'),
+        ('-480 per dozen dozen%/2 dozen', '480 per gross%/2 dozen'),
+        ('0 per dozen dozen%/2 dozen', '0'),
+        ("480 per dozen dozen%\u20442 dozen",
+         "480 per gross%\u20442 dozen"),
+        ("480 per dozen dozen%\u22152 dozen",
+         "480 per gross%\u22152 dozen"),
+        ("480 per dozen dozen%\u00f72 dozen",
+         "480 per gross%\u00f72 dozen"),
+    )
+
+    def test_slash_denominator_tail_folds(
+            self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    f"struct-{plain}")
+            with self.assertRaises(
+                    ValueError, msg=spelling[:40]):
+                b.claim("lane-z", f"seed-{spelling}",
+                        f"struct-{spelling}")
+
+    def test_duplicate_basin_and_lane_refused(
+            self):
+        b = BasinRegistry()
+        b.claim("lane-a",
+                "seed-480 per gross%/2 dozen",
+                "struct-480 per gross%/2 dozen")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c",
+                    "seed-480 per dozen "
+                    "dozen%/2 dozen",
+                    "struct-480 per dozen "
+                    "dozen%/2 dozen")
+        b2 = BasinRegistry()
+        b2.claim("lane-480 per 24%/2 dozen",
+                 "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim(
+                "lane-480 per dozen pair%/2 "
+                "dozen", "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(
+            self):
+        for member, key in (
+                ("prism-480 per gross%/2 dozen",
+                 "prism-480 per dozen "
+                 "dozen%/2 dozen"),
+                ("prism-480 per 24%/2 dozen",
+                 "prism-480 per dozen pair%/2 "
+                 "dozen"),
+                ("prism-500 per gross%/2 dozen",
+                 "prism-five hundred per dozen "
+                 "dozen%/2 dozen"),
+                ("prism-480 per gross%/2 "
+                 "thousand",
+                 "prism-480 per dozen "
+                 "dozen%/2 thousand"),
+                ("prism-480 per gross%/2 myriad",
+                 "prism-480 per dozen "
+                 "dozen%/2 myriad")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 480 per gross%/2 "
+                 "dozen",
+                 "margin > 480 per dozen "
+                 "dozen%/2 dozen"),
+                ("margin > 480 per 24%/2 dozen",
+                 "margin > 480 per dozen "
+                 "pair%/2 dozen"),
+                ("margin > -480 per gross%/2 "
+                 "dozen",
+                 "margin > 480 per dozen "
+                 "dozen%/-2 dozen"),
+                ("margin > 480 per gross%/2 "
+                 "thousand",
+                 "margin > 480 per dozen "
+                 "dozen%/2 thousand")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(
+            self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register(
+            "box-480 per gross%/2 dozen",
+            "falsifier one")
+        h.record("box-480 per gross%/2 dozen",
+                 "tie")
+        with self.assertRaises(ValueError):
+            h.register(
+                "box-480 per dozen dozen%/2 "
+                "dozen", "falsifier one")
+        self.assertEqual(
+            h.record(
+                "box-480 per dozen dozen%/2 "
+                "dozen", "tie")["status"],
+            "retired-ties")
+        self.assertFalse(
+            h.is_active(
+                "box-480 per gross%/2 dozen"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-480 per 24%/2 dozen",
+                 "phoenix-480 per dozen "
+                 "pair%/2 dozen"])
+
+    def test_distinct_values_and_lookalikes(self):
+        b = BasinRegistry()
+        b.claim("lane-a",
+                "seed-480 per gross%/2 dozen",
+                "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-480 per gross%/2",
+                 "seed-666-6666666666666"),
+                ("lane-c",
+                 "seed-480 per dozen dozen "
+                 "percent/2 dozen",
+                 "seed-0-033333333333333335"
+                 "-2-12"),
+                ("lane-d",
+                 "seed-480 per dozen dozen "
+                 "%/2 dozen",
+                 "seed-0-033333333333333335"
+                 "-2-12"),
+                ("lane-e",
+                 "seed-480 per dozen dozens%/2 "
+                 "dozen",
+                 "seed-40-dozens-2-12"),
+                ("lane-f",
+                 "seed-480 per dozens dozen%/2 "
+                 "dozen",
+                 "seed-480-per-dozens-dozen"
+                 "-2-12"),
+                ("lane-g",
+                 "seed-480 per dozen dozenx%/2 "
+                 "dozen",
+                 "seed-40-dozenx-2-12"),
+                ("lane-h",
+                 "seed-480 per dozen dozen%%/2 "
+                 "dozen",
+                 "seed-480-2-12"),
+                ("lane-i",
+                 "seed-480 per dozen dozen%/0 "
+                 "dozen",
+                 "seed-333-3333333333333"
+                 "-0-12"),
+                ("lane-j",
+                 "seed-480 per dozen dozen%/2 "
+                 "dozens",
+                 "seed-666-6666666666666"
+                 "-dozens"),
+                ("lane-k",
+                 "seed-480 per dozen dozen%/2 "
+                 "dozenx",
+                 "seed-666-6666666666666"
+                 "-dozenx"),
+                ("lane-l",
+                 "seed-480 per dozen dozen%/2 "
+                 "thousandx",
+                 "seed-666-6666666666666"
+                 "-thousandx"),
+                ("lane-m",
+                 "seed-480 per dozen dozen%/2 "
+                 "thousands",
+                 "seed-666-6666666666666"
+                 "-thousands"),
+                ("lane-n",
+                 "seed-480 per dozen "
+                 "dozen%/2_dozen",
+                 "seed-666-6666666666666-12"),
+                ("lane-o",
+                 "seed-480 per dozen "
+                 "dozen%/2\tdozen",
+                 "seed-666-6666666666666-12"),
+                ("lane-p",
+                 "seed-480 per dozen dozen%/2 "
+                 "dozen/3",
+                 "seed-333-3333333333333"
+                 "-2-4"),
+                ("lane-q",
+                 "seed-480 per dozen dozen%/2 "
+                 "dozen%",
+                 "seed-5555-555555555556"),
+                ("lane-r",
+                 "seed-minus 480 per dozen "
+                 "dozen%/2 dozen",
+                 "seed-minus-55-55555555555556"),
+                ("lane-s",
+                 "seed-480 per dozen dozen/2 "
+                 "dozen",
+                 "seed-0-5555555555555556"),
+                ):
+            out = b.claim(lane, seed,
+                          f"struct-{lane}")
+            self.assertEqual(out["seed_family"],
+                             norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register(
+            "chaos",
+            "margin > 480 per gross%/2 dozen")
+        h.record("chaos", "falsified")
+        out = h.register("chaos",
+                         "margin > 56")
+        self.assertEqual(out["version"], 2)
 
 
 if __name__ == "__main__":
