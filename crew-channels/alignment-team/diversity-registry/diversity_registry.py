@@ -6112,7 +6112,13 @@ def _scale_numerator_skeleton(match):
 # per 1000/minus three, per 1 1/three; see
 # the plain and mixed digit divisors in
 # _fold_number_words).
-# Residual: a scale-group, count, or fraction
+# 02:14 Dec 21: a scale-group spelled
+# denominator claims too (per one
+# thousand/three thousand, per 1000/three
+# thousand, per 1 1/three thousand, per one
+# dozen/three thousand; see
+# spelled_denominator in _fold_number_words).
+# Residual: a count or fraction
 # spelled denominator, a percent/fraction/
 # scientific numerator, and a
 # composing count-unit divisor percent tail
@@ -8587,25 +8593,71 @@ def _fold_number_words(text):
                 # three point five, two and a half;
                 # a bare scale word alone, thousand,
                 # too). Not claimed, piecewise as
-                # before: a scale-group cardinal
-                # (one thousand, three thousand --
-                # the scale word is also the digit
-                # slash's composing tail, /3
-                # thousand, so no one exact reading
-                # in this grammar), a count/fraction
+                # before: a count/fraction
                 # denominator phrase (three dozen,
                 # dozen, a half, third), a zero, a
                 # double sign or en-dash lookalike,
                 # and a joined number/scale/count/
                 # denominator word after the
-                # cardinal (three thousand, three
-                # dozen, three five, three and
-                # seven). A plural/lookalike
+                # cardinal (three dozen, three
+                # five). A plural/lookalike
                 # remainder (thousands, thousandx)
                 # and a plain remainder follow the
                 # quotient, as in the digit
                 # spelling. Returns (denominator,
                 # end past the cardinal) or None.
+                # 02:14 Dec 21: a scale-group
+                # cardinal claims too (five hundred
+                # per one thousand/three thousand
+                # is 1500, /minus three thousand is
+                # -1500, 500 per 1000/three
+                # thousand is 1500, per one
+                # thousand is 500, per 1 1/three
+                # thousand is 479.840..., per one
+                # dozen/three thousand is 125000),
+                # as the digit denominator already
+                # folded (per 1000/3000), a spelled
+                # cardinal denominator already
+                # folded (per 1000/three since
+                # 01:44), a bare scale word and a
+                # hundred group already folded
+                # (per 1000/thousand, per 1000/two
+                # hundred), the plain fraction
+                # folds (500/three thousand), and a
+                # bare count-unit divisor already
+                # folded it (per dozen/three
+                # thousand is 125000), but this
+                # claim refused a cardinal
+                # containing a scale word, so a
+                # spelled / digit / mixed /
+                # count-phrase divisor stayed
+                # piecewise (0.5-3000,
+                # 500-per-0.333..., /minus three
+                # thousand likewise with the sign
+                # lost, per minus 1000/three
+                # thousand to
+                # 500-per-minus-0.333..., per
+                # -1000/three thousand to
+                # 0.166..., per one dozen/three
+                # thousand to 41.666...-3000;
+                # probe: all 42 gate trials
+                # accepted, blocked member
+                # submitted). The cardinal grammar
+                # already parses the scale groups
+                # exactly (one hundred and five
+                # thousand, two million three
+                # hundred thousand, thousand five
+                # hundred, three point five
+                # thousand); an and-a-half tail
+                # takes a following scale word as
+                # the plain phrase does (three and
+                # a half thousand is 3500). A
+                # second scale word, a count/
+                # fraction tail, and a joined
+                # remainder after the group (three
+                # thousand thousand, three
+                # thousand dozen) still refuse in
+                # the tail check below.
                 match = re.match(
                     r"[ ]*[/\u2044\u2215\u00f7][ ]*"
                     r"(?:[+\-\u2212][ ]*)?[a-z]",
@@ -8642,10 +8694,6 @@ def _fold_number_words(text):
                 if parsed is None:
                     return None
                 value, k = parsed
-                if k - t > 1 and any(
-                        word(m) in _NUMBER_SCALES
-                        for m in range(t, k)):
-                    return None  # scale group, above
                 if value.denominator == 1 \
                         and word(k) == "and" \
                         and joined(t, k + 1):
@@ -8654,6 +8702,23 @@ def _fold_number_words(text):
                             joined(t, frac[1]):
                         value, k = \
                             value + frac[0], frac[1]
+                        # 02:14: a scale word after
+                        # the and-fraction multiplies
+                        # it, as the plain phrase
+                        # folds (three and a half
+                        # thousand is 3500, three and
+                        # a half hundred is 350); a
+                        # further scale/count word
+                        # still refuses below.
+                        if (word(k) == "hundred"
+                                or word(k)
+                                in _NUMBER_SCALES) \
+                                and joined(t, k + 1):
+                            value *= 100 if \
+                                word(k) == "hundred" \
+                                else _NUMBER_SCALES[
+                                    word(k)]
+                            k += 1
                 if not value:
                     return None  # zero, as plain
                 den_end = tokens[k - 1][2]

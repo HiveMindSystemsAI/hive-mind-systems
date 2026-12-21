@@ -19260,7 +19260,7 @@ class TestSpelledLeftPerFraction2314(
         # stem (thousands, thousandx), an
         # article lookalike (the), a zero spelled
         # coefficient or denominator, a
-        # scale-group spelled denominator, a
+        # count/fraction spelled denominator, a
         # spelled denominator
         # after a digit divisor, a slash chain
         # or modulo lookalike after the tail,
@@ -19321,12 +19321,11 @@ class TestSpelledLeftPerFraction2314(
                 ("lane-n",
                  "seed-five hundred per one "
                  "thousand/three thousand",
-                 "seed-0-5-3000"),
+                 "seed-1500"),
                 ("lane-o",
                  "seed-five hundred per "
                  "1000/three thousand",
-                 "seed-500-per-0-"
-                 "3333333333333333"),
+                 "seed-1500"),
                 ("lane-p",
                  "seed-480 per dozen dozen%",
                  "seed-4-8")):
@@ -19582,7 +19581,7 @@ class TestSignedDenominator0014(
         # stem, an article lookalike, a zero
         # coefficient or signed-zero denominator,
         # a double sign or en-dash lookalike, a
-        # scale-group spelled denominator, a
+        # count/fraction spelled denominator, a
         # spelled denominator after a digit
         # divisor, a
         # slash chain or modulo lookalike after
@@ -19652,16 +19651,15 @@ class TestSignedDenominator0014(
                 ("lane-p",
                  "seed-five hundred per one "
                  "thousand/three thousand",
-                 "seed-0-5-3000"),
+                 "seed-1500"),
                 ("lane-q",
                  "seed-five hundred per one "
                  "thousand/one thousand",
-                 "seed-0-5-1000"),
+                 "seed-500"),
                 ("lane-r",
                  "seed-five hundred per "
                  "1000/three thousand",
-                 "seed-500-per-0-"
-                 "3333333333333333"),
+                 "seed-1500"),
                 ("lane-s",
                  "seed-480 per dozen dozen%",
                  "seed-4-8")):
@@ -19947,7 +19945,7 @@ class TestSpelledDenominator0044(
         # stem, an article lookalike, a zero
         # coefficient or denominator, a double
         # sign or en-dash lookalike, a
-        # scale-group / count / fraction spelled
+        # count / fraction spelled
         # denominator, a spelled denominator after
         # a digit divisor, a slash chain or modulo
         # lookalike after the tail, and a bare per
@@ -20007,11 +20005,11 @@ class TestSpelledDenominator0044(
                 ("lane-n",
                  "seed-five hundred per one "
                  "thousand/three thousand",
-                 "seed-0-5-3000"),
+                 "seed-1500"),
                 ("lane-o",
                  "seed-five hundred per one "
                  "thousand/one thousand",
-                 "seed-0-5-1000"),
+                 "seed-500"),
                 ("lane-p",
                  "seed-five hundred per one "
                  "thousand/three dozen",
@@ -20051,8 +20049,7 @@ class TestSpelledDenominator0044(
                 ("lane-y",
                  "seed-five hundred per "
                  "1000/three thousand",
-                 "seed-500-per-0-"
-                 "3333333333333333"),
+                 "seed-1500"),
                 ("lane-z",
                  "seed-480 per dozen dozen%",
                  "seed-4-8")):
@@ -20288,11 +20285,10 @@ class TestSignedDigitDenominator0114(
                 ("lane-k",
                  "seed-five hundred per "
                  "1000/three thousand",
-                 "seed-500-per-0-"
-                 "3333333333333333"),
+                 "seed-1500"),
                 ("lane-l",
                  "seed-500 per 1000/one thousand",
-                 "seed-500-per-1"),
+                 "seed-500"),
                 ("lane-m",
                  "seed-eggs per 1000/-3",
                  "seed-eggs-per-333-"
@@ -20493,7 +20489,7 @@ class TestSpelledDenominatorDigitDivisor0144(
 
     def test_distinct_values_and_lookalikes(self):
         # Distinct values, a zero divisor or
-        # denominator, a scale-group / count /
+        # denominator, a count /
         # fraction spelled denominator, a slash
         # chain or modulo lookalike, a double
         # sign or en-dash lookalike, a spelled
@@ -20517,12 +20513,11 @@ class TestSpelledDenominatorDigitDivisor0144(
                 ("lane-e",
                  "seed-500 per 1000/"
                  "three thousand",
-                 "seed-500-per-0-"
-                 "3333333333333333"),
+                 "seed-1500"),
                 ("lane-f",
                  "seed-500 per 1000/"
                  "one thousand",
-                 "seed-500-per-1"),
+                 "seed-500"),
                 ("lane-g",
                  "seed-500 per 1000/three dozen",
                  "seed-500-per-27-"
@@ -20602,6 +20597,315 @@ class TestSpelledDenominatorDigitDivisor0144(
         out = h.register("chaos",
                          "margin > 1.51")
         self.assertEqual(out["version"], 2)
+
+
+class TestScaleGroupSpelledDenominator0214(
+        unittest.TestCase):
+    # 02:14 Dec 21: a scale-group spelled
+    # denominator -- the digit denominator
+    # already folds (500 per 1000/3000 is 1500),
+    # a spelled cardinal denominator already
+    # folds (per 1000/three since 01:44, per one
+    # thousand/three since 00:44), a bare scale
+    # word and a hundred group already fold (per
+    # 1000/thousand, per 1000/two hundred), the
+    # plain fraction folds (500/three thousand),
+    # and a bare count-unit divisor already
+    # folded it (per dozen/three thousand is
+    # 125000), but the spelled-denominator claim
+    # refused a cardinal containing a scale
+    # word, so a spelled / digit / mixed /
+    # count-phrase divisor stayed piecewise:
+    # five hundred per one thousand/three
+    # thousand folded to 0.5-3000, never 1500,
+    # 500 per 1000/three thousand to
+    # 500-per-0.333..., /minus three thousand
+    # likewise with the sign lost, per minus
+    # 1000/three thousand to
+    # 500-per-minus-0.333..., per -1000/three
+    # thousand to 0.166..., per one dozen/three
+    # thousand to 41.666...-3000, and per
+    # 1 1/three thousand was not 479.840...
+    # (probe: all 42 gate trials accepted,
+    # blocked member submitted). Now the
+    # cardinal grammar's scale groups claim
+    # exactly, percent-sign / rate tails
+    # included, and an and-a-half tail takes a
+    # following scale word; a signed divisor
+    # times a signed denominator is positive.
+    # Norm drops sign as elsewhere; the
+    # fingerprint carries it. The older rows
+    # that encoded the piecewise norm now assert
+    # the folded value.
+    FORMS = (
+        ("five hundred per one thousand/three thousand", "1500"),
+        ("500 per 1000/three thousand", "1500"),
+        ("five hundred per one thousand/minus three thousand", "-1500"),
+        ("500 per 1000/negative three thousand", "-1500"),
+        ("500 per 1000/-three thousand", "-1500"),
+        ("500 per 1000/+three thousand", "1500"),
+        ("500 per 1000/plus three thousand", "1500"),
+        ("500 per 1000/one thousand", "500"),
+        ("500 per 1000/a thousand", "500"),
+        ("500 per 1000/twenty thousand", "10000"),
+        ("500 per 1000/twenty-one thousand", "10500"),
+        ("500 per 1000/one hundred thousand", "50000"),
+        ("500 per 1000/one hundred and five thousand", "52500"),
+        ("500 per 1000/two hundred fifty thousand", "125000"),
+        ("500 per 1000/three thousand five hundred", "1750"),
+        ("500 per 1000/three thousand five", "1502.5"),
+        ("500 per 1000/one thousand five hundred", "750"),
+        ("500 per 1000/thousand five hundred", "750"),
+        ("500 per 1000/thousand and one", "500.5"),
+        ("500 per 1000/three thousand and one", "1500.5"),
+        ("500 per 1000/three thousand and a half", "1500.25"),
+        ("500 per 1000/three million", "1500000"),
+        ("500 per 1000/two million three hundred thousand", "1150000"),
+        ("500 per 1000/fifteen hundred thousand", "750000"),
+        ("500 per 1000/three point five thousand", "1750"),
+        ("500 per 1000/three and a half thousand", "1750"),
+        ("500 per 1000/three and a half hundred", "175"),
+        ("500 per 1,000/three thousand", "1500"),
+        ("500 per 1000.0/three thousand", "1500"),
+        ("500 per minus 1000/three thousand", "-1500"),
+        ("500 per -1000/three thousand", "-1500"),
+        ("500 per +1000/three thousand", "1500"),
+        ("500 per minus 1000/minus three thousand", "1500"),
+        ("500 per minus one thousand/three thousand", "-1500"),
+        ("five hundred per 1000 / three thousand", "1500"),
+        ("500 per 1000/three thousand eggs", "1500 eggs"),
+        ("500 per 1000⁄three thousand", "1500"),
+        ("500 per 1000÷three thousand", "1500"),
+        ("500 per 1000/three thousand%", "150000"),
+        ("500 per 1000/minus three thousand%", "-150000"),
+        ("500 per 1000/three thousand percent", "15"),
+        ("500 per 1000/three thousand permille", "1.5"),
+        ("500 per 1000/three thousand per pair", "750"),
+        ("500 per 1000/three thousand per thousand", "1.5"),
+        ("480 per 1 1/three thousand", "479.8400533155615"),
+        ("480 per 1 1/minus three thousand", "480.160053351117"),
+        ("500 per one dozen/three thousand", "125000"),
+        ("24 per one dozen/three thousand", "6000"),
+    )
+
+    def test_scale_group_spelled_denominator_folds(
+            self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    f"struct-{plain}")
+            with self.assertRaises(
+                    ValueError, msg=spelling[:40]):
+                b.claim("lane-z", f"seed-{spelling}",
+                        f"struct-{spelling}")
+
+    def test_duplicate_basin_and_lane_refused(
+            self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-1500",
+                "struct-1500")
+        with self.assertRaises(ValueError):
+            b.claim(
+                "lane-c",
+                "seed-five hundred per one "
+                "thousand/three thousand",
+                "struct-five hundred per one "
+                "thousand/three thousand")
+        b2 = BasinRegistry()
+        b2.claim("lane-500", "seed-1",
+                 "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim(
+                "lane-500 per 1000/one thousand",
+                "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(
+            self):
+        for member, key in (
+                ("prism-1500",
+                 "prism-five hundred per one "
+                 "thousand/three thousand"),
+                ("prism-1500",
+                 "prism-five hundred per one "
+                 "thousand/minus three thousand"),
+                ("prism-1500",
+                 "prism-500 per minus "
+                 "1000/three thousand"),
+                ("prism-500",
+                 "prism-500 per 1000/one "
+                 "thousand"),
+                ("prism-125000",
+                 "prism-500 per one "
+                 "dozen/three thousand")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 1500",
+                 "margin > five hundred per one "
+                 "thousand/three thousand"),
+                ("margin > -1500",
+                 "margin > five hundred per one "
+                 "thousand/minus three thousand"),
+                ("margin > -1500",
+                 "margin > 500 per minus "
+                 "1000/three thousand"),
+                ("margin > 1500",
+                 "margin > 500 per minus "
+                 "1000/minus three thousand"),
+                ("margin > 479.8400533155615",
+                 "margin > 480 per 1 1/three "
+                 "thousand")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(
+            self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-1500", "falsifier one")
+        h.record("box-1500", "tie")
+        with self.assertRaises(ValueError):
+            h.register(
+                "box-five hundred per one "
+                "thousand/three thousand",
+                "falsifier one")
+        self.assertEqual(
+            h.record(
+                "box-five hundred per one "
+                "thousand/three thousand",
+                "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-1500"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-479.8400533155615",
+                 "phoenix-480 per 1 1/three "
+                 "thousand"])
+
+    def test_distinct_values_and_lookalikes(self):
+        # Distinct values, a zero divisor or
+        # denominator, a count / fraction spelled
+        # denominator, a second scale word or
+        # count tail after the group, a slash
+        # chain or modulo lookalike, a double
+        # sign or en-dash lookalike, a plural
+        # stem, a bare per with no numerator, and
+        # a scientific / percent-word divisor
+        # stay distinct; a composing count-unit
+        # divisor percent tail keeps its existing
+        # fold (residual).
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-1500",
+                "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-1501",
+                 "seed-1501"),
+                ("lane-c",
+                 "seed-500 per 1000/zero thousand",
+                 "seed-500-per-1000-zero-thousand"),
+                ("lane-d",
+                 "seed-500 per 0/three thousand",
+                 "seed-500-per-0"),
+                ("lane-e",
+                 "seed-500 per 1000/three dozen",
+                 "seed-500-per-27-"
+                 "77777777777778"),
+                ("lane-f",
+                 "seed-500 per 1000/dozen",
+                 "seed-500-per-83-"
+                 "33333333333333"),
+                ("lane-g",
+                 "seed-500 per 1000/a half",
+                 "seed-500-per-2000"),
+                ("lane-h",
+                 "seed-500 per 1000/third",
+                 "seed-500-per-333-"
+                 "3333333333333"),
+                ("lane-i",
+                 "seed-500 per 1000/three "
+                 "thousand thousand",
+                 "seed-500-per-0-"
+                 "0003333333333333333"),
+                ("lane-j",
+                 "seed-500 per 1000/thousand "
+                 "thousand",
+                 "seed-500-per-0-001"),
+                ("lane-k",
+                 "seed-500 per 1000/three "
+                 "thousand dozen",
+                 "seed-500-per-0-"
+                 "027777777777777776"),
+                ("lane-l",
+                 "seed-500 per 1000/three "
+                 "thousand/2",
+                 "seed-500-per-1000-3000-2"),
+                ("lane-m",
+                 "seed-500 per 1000/three "
+                 "thousand%%",
+                 "seed-500-per-0-"
+                 "3333333333333333"),
+                ("lane-n",
+                 "seed-500 per 1000/three "
+                 "thousand% thousand",
+                 "seed-500-per-0-"
+                 "003333333333333333-1000"),
+                ("lane-o",
+                 "seed-500 per 1000/--three "
+                 "thousand",
+                 "seed-500-per-1000-3000"),
+                ("lane-p",
+                 "seed-500 per 1000/\u2013three "
+                 "thousand",
+                 "seed-500-per-1000-3000"),
+                ("lane-q",
+                 "seed-500 per 1000/minus minus "
+                 "three thousand",
+                 "seed-500-per-1000-minus-3000"),
+                ("lane-r",
+                 "seed-500 per 1000/three "
+                 "thousands",
+                 "seed-1-5-thousands"),
+                ("lane-s",
+                 "seed-eggs per 1000/three "
+                 "thousand",
+                 "seed-eggs-per-0-"
+                 "3333333333333333"),
+                ("lane-t",
+                 "seed-per 1000/three thousand",
+                 "seed-per-0-"
+                 "3333333333333333"),
+                ("lane-u",
+                 "seed-500 per 5e2/three "
+                 "thousand",
+                 "seed-500-per-0-"
+                 "16666666666666666"),
+                ("lane-v",
+                 "seed-500 per 1000 "
+                 "percent/three thousand",
+                 "seed-500-per-10-3000"),
+                ("lane-w",
+                 "seed-480 per dozen dozen%",
+                 "seed-4-8")):
+            out = b.claim(lane, seed,
+                          f"struct-{lane}")
+            self.assertEqual(out["seed_family"],
+                             norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 1500")
+        h.record("chaos", "falsified")
+        out = h.register("chaos",
+                         "margin > 1501")
+        self.assertEqual(out["version"], 2)
+
 
 
 if __name__ == "__main__":

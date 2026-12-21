@@ -3145,6 +3145,53 @@ were prose there are now enforced in code.
   bare per with no numerator stay distinct; a
   composing count-unit divisor percent tail
   stays distinct — residual.
+  (02:14 Dec 21 hardening) a scale-group
+  spelled denominator canonicalizes: the digit
+  denominator already folds (`500 per
+  1000/3000` = 1500), a spelled cardinal
+  denominator already folds (`per 1000/three`
+  = 1.5, `per one thousand/three` = 1.5), a
+  bare scale word and a hundred group already
+  fold (`per 1000/thousand`, `per 1000/two
+  hundred`), the plain fraction folds
+  (`500/three thousand`), and a bare count-unit
+  divisor already folded it (`per dozen/three
+  thousand` = 125000), but the
+  spelled-denominator claim refused a cardinal
+  containing a scale word, so a spelled /
+  digit / mixed / count-phrase divisor stayed
+  piecewise — before, `five hundred per one
+  thousand/three thousand` folded to 0.5-3000,
+  never 1500, `500 per 1000/three thousand`
+  to 500-per-0.333..., `/minus three
+  thousand` likewise with the sign lost, `500
+  per minus 1000/three thousand` to
+  500-per-minus-0.333..., `500 per -1000/three
+  thousand` to 0.166..., `500 per one
+  dozen/three thousand` to 41.666...-3000,
+  and `480 per 1 1/three thousand` was not
+  479.840... — a blocked member submitted
+  under those status keys, and a falsified
+  falsifier retuned as the respelling — now
+  the cardinal grammar's scale groups claim
+  exactly (`/three thousand`, `/one
+  thousand`, `/one hundred and five
+  thousand`, `/three point five thousand`,
+  `/three and a half thousand`, percent-sign /
+  rate tails included; a signed divisor times
+  a signed denominator is positive), while a
+  zero divisor or denominator, a double sign
+  or en-dash lookalike, a count / fraction
+  spelled denominator (`/three dozen`, `/a
+  half`, `/third`), a second scale word or
+  count tail after the group (`/three
+  thousand thousand`, `/three thousand
+  dozen`), a slash chain or modulo lookalike
+  after the tail, a scientific / percent-word
+  divisor, and a bare per with no numerator
+  stay distinct; a composing count-unit
+  divisor percent tail stays distinct —
+  residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -3201,6 +3248,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 737 tests.
+`python3 -m unittest discover -s tests -v` — 743 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
