@@ -3325,6 +3325,65 @@ were prose there are now enforced in code.
   divisor percent tail and a
   percent/fraction/scientific numerator
   stay distinct — residuals.
+  (04:14 Dec 21 hardening) a count tail
+  after a scale tail in a spelled
+  denominator canonicalizes: the phrase
+  without the count tail already folds
+  (`per 1000/three dozen thousand` =
+  18000, `per 1000/three thousand
+  thousand` = 1500000), a fraction phrase
+  with the whole chain already folds plain
+  (`a half thousand dozen` = 6000, `three
+  quarters thousand dozen` = 9000), and a
+  cardinal coefficient with a count tail
+  already folds here (`per 1000/three
+  thousand dozen` = 18000), but the
+  spelled-denominator claim refused a
+  count word after the scale tail, so a
+  spelled / digit / mixed / count-phrase
+  divisor stayed piecewise — before, `five
+  hundred per one thousand/three dozen
+  thousand dozen` folded to
+  500-per-1003-12000-12, never 216000,
+  `500 per 1000/three dozen thousand
+  dozen` to 500-per-0.027777...-12,
+  `/minus three dozen thousand dozen`
+  likewise with the sign lost, `per one
+  dozen/three dozen thousand dozen` to
+  41.666...-36000-12, `per dozen/three
+  dozen thousand dozen` to 1-5-12, and
+  `480 per 1 1/three dozen thousand
+  dozen` to 480-per-1.0000277...-12 — a
+  blocked member submitted under those
+  status keys, and a falsified falsifier
+  retuned as the respelling — now the
+  composing chain alternates scale and
+  count multipliers exactly (single space
+  or hyphen join; dozen / gross / score /
+  pair / century / myriad / baker's dozen
+  / great / small gross included),
+  percent-sign / rate tails included; a
+  signed divisor times a signed
+  denominator is positive, while a zero
+  divisor or denominator, a double sign
+  or en-dash lookalike, a bare ordinal
+  denominator (`/third thousand dozen`),
+  an underscore / double-space / tab
+  join, a remainder before the scale
+  (`/three thousand five hundred thousand
+  dozen`, `/three dozen and 1 thousand
+  dozen`), a plural stem (`/three dozen
+  thousand dozens`), a slash chain or
+  modulo lookalike after the tail, a
+  scientific / percent-word divisor, and
+  a bare per with no numerator stay
+  distinct; the plain phrase and plain
+  fraction with the chain (`three dozen
+  thousand dozen`, `500/three dozen
+  thousand dozen`), a composing
+  count-unit divisor percent tail, and a
+  percent/fraction/scientific numerator
+  stay distinct — residuals.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is

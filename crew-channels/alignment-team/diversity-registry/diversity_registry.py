@@ -6135,11 +6135,19 @@ def _scale_numerator_skeleton(match):
 # 1000/three thousand hundred, per one
 # dozen/three thousand thousand; see
 # spelled_denominator in _fold_number_words).
+# 04:14 Dec 21: a count tail after a scale
+# tail in a spelled denominator claims too
+# (per 1000/three dozen thousand dozen,
+# per 1000/three thousand thousand dozen,
+# per one dozen/three dozen thousand dozen;
+# see spelled_denominator in
+# _fold_number_words).
 # Residual: a percent/fraction/
-# scientific numerator, a count tail after a
-# scale tail (per 1000/three dozen thousand
-# dozen), and a composing count-unit
-# divisor percent tail
+# scientific numerator, the plain phrase /
+# plain fraction with a count tail after a
+# scale tail (three dozen thousand dozen,
+# 500/three dozen thousand dozen), and a
+# composing count-unit divisor percent tail
 # (480 per dozen dozen%). A plural/lookalike
 # stem
 # (thousands, thousandx), a denominator word
@@ -8864,6 +8872,76 @@ def _fold_number_words(text):
                 # and a bare ordinal denominator
                 # (third thousand) still refuse in
                 # the tail check below.
+                # 04:14 Dec 21: a count tail
+                # after a scale tail claims too
+                # (five hundred per one
+                # thousand/three dozen thousand
+                # dozen is 216000, /minus three
+                # dozen thousand dozen is
+                # -216000, 500 per 1000/three
+                # thousand thousand dozen is
+                # 18000000, per 1000/a half
+                # thousand dozen is 3000, per one
+                # dozen/three dozen thousand
+                # dozen is 18000000, per dozen/
+                # three dozen thousand dozen is
+                # 18000000, per 1 1/three dozen
+                # thousand dozen is
+                # 479.9988888914609), as the
+                # phrase without the count tail
+                # already folds (per 1000/three
+                # dozen thousand is 18000, per
+                # 1000/three thousand thousand is
+                # 1500000), a fraction phrase
+                # with the whole chain already
+                # folds plain (a half thousand
+                # dozen is 6000, three quarters
+                # thousand dozen is 9000), and a
+                # cardinal coefficient with a
+                # count tail already folds here
+                # (per 1000/three thousand dozen
+                # is 18000), but the tail check
+                # below refused a count word
+                # after the scale tail, so a
+                # spelled / digit / mixed /
+                # count-phrase divisor stayed
+                # piecewise (500-per-1003-12000-
+                # 12, never 216000,
+                # 500-per-0.027777...-12, /minus
+                # three dozen thousand dozen
+                # likewise with the sign lost,
+                # per one dozen/three dozen
+                # thousand dozen to
+                # 41.666...-36000-12, per dozen/
+                # three dozen thousand dozen to
+                # 1-5-12, per 1 1/three dozen
+                # thousand dozen to
+                # 480-per-1.0000277...-12; probe:
+                # all 42 gate trials accepted,
+                # blocked member submitted). The
+                # composing chain below now
+                # alternates scale and count
+                # multipliers exactly (dozen /
+                # gross / score / pair / century
+                # / myriad / baker's dozen /
+                # great / small gross included),
+                # joined by a single space or
+                # hyphen only: an underscore /
+                # double-space / tab join, a
+                # remainder before the scale
+                # (three thousand five hundred
+                # thousand dozen, three dozen
+                # and 1 thousand dozen), a bare
+                # ordinal denominator (third
+                # thousand dozen), and a plural
+                # stem (three dozen thousand
+                # dozens) still refuse in the
+                # tail check below. The plain
+                # phrase and plain fraction with
+                # the chain (three dozen
+                # thousand dozen, 500/three
+                # dozen thousand dozen) stay
+                # piecewise -- residual.
                 # 02:44: a count phrase first (so
                 # a fraction coefficient before a
                 # unit is the count value), then
@@ -8874,6 +8952,7 @@ def _fold_number_words(text):
                 # and 1), which no word token
                 # owns.
                 phrase_end = None
+                scaled_tail = False
                 counted = count_phrase_at(t)
                 if counted is not None \
                         and joined(t, counted[1]):
@@ -8916,6 +8995,16 @@ def _fold_number_words(text):
                                         in _NUMBER_SCALES) \
                                         and joined(
                                             t, k + 1):
+                                    # 04:14: an exact
+                                    # join here lets a
+                                    # count tail claim
+                                    # below; a loose
+                                    # join does not.
+                                    scaled_tail = \
+                                        text[tokens[
+                                            k - 1][2]:
+                                            tokens[k][1]] \
+                                        in (" ", "-")
                                     value *= 100 if \
                                         word(k) \
                                         == "hundred" \
@@ -8933,18 +9022,32 @@ def _fold_number_words(text):
                     # no word token, so its
                     # phrase_end differs and no
                     # tail is claimed after it.
-                    while k < len(tokens) and (
-                            word(k) == "hundred"
-                            or word(k)
-                            in _NUMBER_SCALES) \
+                    # 04:14: once a scale tail is
+                    # claimed, a count unit claims
+                    # too, and the chain may keep
+                    # alternating scale / count
+                    # multipliers exactly.
+                    while k < len(tokens) \
                             and text[tokens[k - 1][2]:
                                      tokens[k][1]] \
                             in (" ", "-"):
-                        value *= 100 if \
-                            word(k) == "hundred" \
-                            else _NUMBER_SCALES[
-                                word(k)]
-                        k += 1
+                        if word(k) == "hundred" \
+                                or word(k) \
+                                in _NUMBER_SCALES:
+                            value *= 100 if \
+                                word(k) == "hundred" \
+                                else _NUMBER_SCALES[
+                                    word(k)]
+                            k += 1
+                            scaled_tail = True
+                        elif scaled_tail \
+                                and count_unit(k) \
+                                is not None:
+                            unit = count_unit(k)
+                            value *= unit[0]
+                            k = unit[1]
+                        else:
+                            break
                         phrase_end = tokens[k - 1][2]
                 if not value:
                     return None  # zero, as plain
