@@ -5979,14 +5979,21 @@ def _scale_numerator_skeleton(match):
 # an optional ones word), a/an, or no
 # coefficient at all before the unit chain
 # claims the same exact quotient, composing
-# tail included. Residual: a spelled left
-# numerator with a spelled divisor (five
-# hundred per one thousand/3), a spelled
-# numerator with a count-unit or percent-sign
-# composing tail, a percent/fraction/
-# scientific numerator, and a composing
-# count-unit divisor percent tail (480 per
-# dozen dozen%). A plural/lookalike stem
+# tail included. 23:14 Dec 20: a spelled left
+# numerator with a spelled divisor claims too
+# -- the claim here requires a digit left, so
+# five hundred per one thousand/3 reached the
+# words pass, where the divisor phrase claimed
+# its sentinel value and the slash stayed
+# piecewise (0.5-3, never 1.5); that pass now
+# claims an unsigned digit denominator (and
+# its composing tail) into the exact divisor
+# sentinel value (see _fold_number_words).
+# Residual: a spelled or signed denominator, a
+# percent/fraction/scientific numerator, and a
+# composing count-unit divisor percent tail
+# (480 per dozen dozen%). A plural/lookalike
+# stem
 # (thousands, thousandx), a denominator word
 # (thousandth), a tab/underscore/comma join, a
 # slash chain, a zero coefficient or
@@ -7756,7 +7763,17 @@ def _fold_number_words(text):
                         "/", "\u2044", "\u2215",
                         "\u00f7", "%", "\u066a",
                         "\u2030", "\u2031", ":"):
-                    return None
+                    # 23:14: a slash denominator
+                    # after the sign binds the
+                    # signed divisor as a fraction
+                    # (per one thousand%/3, per
+                    # dozen%/3); slash_fraction
+                    # claims it at emission.
+                    if not (after in (
+                            "/", "\u2044", "\u2215",
+                            "\u00f7")
+                            and slash_ahead(end + 1)):
+                        return None
                 if after in ".,_'" and text[
                         end + 2:end + 3].isdigit():
                     return None
@@ -8274,7 +8291,9 @@ def _fold_number_words(text):
                             "billion", "trillion",
                             "quadrillion"))
                     if tail[:1] not in \
-                            _PERCENT_DIVISORS and (
+                            _PERCENT_DIVISORS \
+                            and not slash_ahead(end) \
+                            and (
                             hyphen_tail or stem_tail
                             or denominator(k) is not None
                             or count_unit(k) is not None
@@ -8379,7 +8398,9 @@ def _fold_number_words(text):
                         or denominator(k + 1)
                         is not None)
                     if tail[:1] not in \
-                            _PERCENT_DIVISORS and (
+                            _PERCENT_DIVISORS \
+                            and not slash_ahead(end) \
+                            and (
                             hyphen_tail or stem_tail
                             or article_tail
                             or denominator(k) is not None
@@ -8395,6 +8416,128 @@ def _fold_number_words(text):
                     return with_percent_tail(
                         sign * value, k, end)
                 return None
+
+            def slash_ahead(end):
+                # 23:14: an unsigned digit
+                # denominator right after a divisor
+                # phrase (or its percent sign); the
+                # divisor branches below use it to
+                # let slash_fraction claim the
+                # fraction instead of refusing the
+                # composing tail word after it.
+                return re.match(
+                    r"[ ]*[/\u2044\u2215\u00f7][ ]*"
+                    r"(?:[0-9]{1,3}(?:[ ,_'][0-9]{3})+"
+                    r"(?:\.[0-9]+)?"
+                    r"|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
+                    r"(?![0-9a-z])(?!\.[0-9])"
+                    r"(?![,_'][0-9])",
+                    text[end:]) is not None
+
+            def slash_fraction(value, end):
+                # 23:14 Dec 20: a slash denominator
+                # right after a divisor phrase binds
+                # the divisor as a fraction (five
+                # hundred per one thousand/3 is 1.5,
+                # as 500 per one thousand/3 and
+                # five hundred per 1000/3 already
+                # were), but the sentinel claim
+                # below took only the divisor phrase
+                # and left the slash piecewise
+                # (0.5-3, never 1.5; two thousand
+                # per one thousand/3 was not 6, five
+                # hundred per two thousand/3 was not
+                # 0.75, twenty-four per one dozen/3
+                # was not 6, seven per seven
+                # thousand/3 was not 0.003, and five
+                # hundred per one dozen/3 was not
+                # 125; probe: all 42 gate trials
+                # accepted, blocked member
+                # submitted). Claim the denominator
+                # (and a composing scale/count/sign
+                # tail after it, as the per-fraction
+                # claim consumes it: /3 thousand,
+                # /3 dozen, /3%, /3 thousand%) into
+                # the exact divisor value, so the
+                # sentinel carries the whole divisor
+                # and the per-count pass divides by
+                # it exactly, rate-word and chained
+                # per tails included. A tail item
+                # left behind (a slash chain or
+                # modulo lookalike: /3 thousand/2,
+                # /3%%, /3%5), a spelled or signed
+                # denominator, a zero denominator,
+                # and a denominator past 2000 digits
+                # refuse the slash claim and keep
+                # the existing fold; a plural/
+                # lookalike remainder (thousands,
+                # thousandx) follows the quotient,
+                # as in the digit spelling.
+                match = re.match(
+                    r"[ ]*[/\u2044\u2215\u00f7][ ]*"
+                    r"([0-9]{1,3}(?:[ ,_'][0-9]{3})+"
+                    r"(?:\.[0-9]+)?"
+                    r"|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
+                    r"(?![0-9a-z])(?!\.[0-9])"
+                    r"(?![,_'][0-9])"
+                    r"((?:[%\u066a\u2030\u2031]"
+                    r"(?![0-9%\u066a\u2030\u2031])"
+                    r"|(?:[ ]+|-[ ]*)(?:hundred"
+                    r"|thousand|million|billion"
+                    r"|trillion|quadrillion|"
+                    + _SCI_COUNT_UNIT
+                    + r")(?![0-9a-z]))*)"
+                    r"(?![0-9a-z%\u066a\u2030\u2031])"
+                    r"(?!\.[0-9])"
+                    r"(?![ ]*[/\u2044\u2215\u00f7]"
+                    r"[ ]*[0-9])",
+                    text[end:])
+                if match is None:
+                    return None
+                if re.match(
+                        r"(?:[%\u066a\u2030\u2031]"
+                        r"|(?:[ ]+|-[ ]*)(?:hundred"
+                        r"|thousand|million|billion"
+                        r"|trillion|quadrillion|"
+                        + _SCI_COUNT_UNIT
+                        + r")(?![0-9a-z]))",
+                        text[end + match.end():]):
+                    return None  # tail item left behind
+                den_text = re.sub(
+                    r"[ ,_']", "", match.group(1))
+                if len(den_text.replace(".", "")) > 2000:
+                    return None  # bounded, piecewise
+                denominator = Fraction(den_text)
+                if not denominator:
+                    return None  # zero, as plain
+                result = value / denominator
+                tail = match.group(2) or ""
+                shift = sum(
+                    _SCI_SIGN_SHIFTS[ch] for ch in tail
+                    if ch in _SCI_SIGN_SHIFTS)
+                words = re.findall(r"[a-z]+", tail)
+                count, k = 1, 0
+                while k < len(words):
+                    if words[k] in ("baker", "bakers"):
+                        count *= 13
+                        k += 3 if words[k + 1:k + 2] \
+                            == ["s"] else 2
+                    elif words[k] == "small":
+                        count *= 144
+                        k += 2
+                    elif words[k] == "great":
+                        count *= 1728
+                        k += 2
+                    elif words[k] in _SCI_SCALE_SHIFTS:
+                        shift += _SCI_SCALE_SHIFTS[
+                            words[k]]
+                        k += 1
+                    else:
+                        count *= _SCI_COUNT_VALUES[
+                            words[k]]
+                        k += 1
+                result *= count * Fraction(10) ** shift
+                return result, end + match.end()
 
             unit = count_unit(s)
             # 13:44: a count unit after an attached
@@ -8427,13 +8570,26 @@ def _fold_number_words(text):
                     unit_value, k, tokens[k - 1][2])
                 if claimed and claimed[2] != \
                         tokens[k - 1][2]:
+                    # 23:14: a slash denominator
+                    # after the signed unit binds
+                    # it as a fraction divisor
+                    # (five hundred per dozen%/3
+                    # is 12500).
+                    slashed = slash_fraction(
+                        claimed[0], claimed[2])
+                    value, end = slashed if slashed \
+                        else (claimed[0], claimed[2])
+                    kk = claimed[1]
+                    while kk < len(tokens) \
+                            and tokens[kk][1] < end:
+                        kk += 1
                     out.append(text[copied:start])
                     out.append(
                         "per \ue001"
-                        f"{claimed[0].numerator}:"
-                        f"{claimed[0].denominator}"
+                        f"{value.numerator}:"
+                        f"{value.denominator}"
                         "\ue001")
-                    copied, i = claimed[2], claimed[1]
+                    copied, i = end, kk
                     continue
                 i = k
                 continue
@@ -8662,7 +8818,9 @@ def _fold_number_words(text):
                             "billion", "trillion",
                             "quadrillion"))
                     if tail[:1] not in \
-                            _PERCENT_DIVISORS and (
+                            _PERCENT_DIVISORS \
+                            and not slash_ahead(end) \
+                            and (
                             hyphen_tail or stem_tail
                             or denominator(k) is not None
                             or count_unit(k) is not None
@@ -8745,7 +8903,9 @@ def _fold_number_words(text):
                         or denominator(k + 1)
                         is not None)
                     if tail[:1] not in \
-                            _PERCENT_DIVISORS and (
+                            _PERCENT_DIVISORS \
+                            and not slash_ahead(end) \
+                            and (
                             hyphen_tail or stem_tail
                             or article_tail
                             or denominator(k) is not None
@@ -9210,6 +9370,8 @@ def _fold_number_words(text):
                             if text[tokens[k - 1][2]:
                                     tokens[k - 1][2] + 1] \
                                     in _PERCENT_DIVISORS \
+                                    or slash_ahead(
+                                        tokens[k - 1][2]) \
                                     or not (
                                     hyphen_tail
                                     or stem_tail
@@ -9351,10 +9513,11 @@ def _fold_number_words(text):
                                 and not composing \
                                 and not hyphen_tail \
                                 and not tail[:1].isalnum() \
-                                and tail[:1] not in (
+                                and (tail[:1] not in (
                                     "/", "\u2044",
                                     "\u2215", "\u00f7",
-                                    ":") \
+                                    ":")
+                                    or slash_ahead(end)) \
                                 and not (len(tail) == 2
                                          and tail[0] in
                                          ".,_'"
@@ -9508,6 +9671,8 @@ def _fold_number_words(text):
                         if text[tokens[k - 1][2]:
                                 tokens[k - 1][2] + 1] \
                                 in _PERCENT_DIVISORS \
+                                or slash_ahead(
+                                    tokens[k - 1][2]) \
                                 or not (
                                 hyphen_tail or stem_tail
                                 or denominator(k) is not None
@@ -9585,6 +9750,14 @@ def _fold_number_words(text):
                                     and longer[1] > k)
                                 or (ordinal is not None
                                     and ordinal[1] > k))) \
+                                or (slash_ahead(
+                                        tokens[k - 1][2])
+                                    and not (
+                                    (longer is not None
+                                        and longer[1] > k)
+                                    or (ordinal is not None
+                                        and ordinal[1]
+                                        > k))) \
                                 or not (
                                 hyphen_tail or stem_tail
                                 or denominator(k) is not None
@@ -9598,6 +9771,20 @@ def _fold_number_words(text):
                                 tokens[k - 1][2])
                 if divisor:
                     value, k, end = divisor
+                    # 23:14 Dec 20: claim a slash
+                    # denominator after the divisor
+                    # phrase into the sentinel value
+                    # (see slash_fraction above), so
+                    # a spelled left numerator with
+                    # a spelled divisor divides
+                    # exactly instead of leaving the
+                    # slash piecewise.
+                    slashed = slash_fraction(value, end)
+                    if slashed is not None:
+                        value, end = slashed
+                        while k < len(tokens) \
+                                and tokens[k][1] < end:
+                            k += 1
                     if not (end < len(text)
                             and text[end].isalnum()):
                         out.append(text[copied:start])

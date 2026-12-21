@@ -5663,7 +5663,7 @@ class TestPerThousandsGroupedDigitOrdinal1344(
                  "seed-0-00048"),
                 ("lane-p",
                  "seed-480 per 1,000th/2",
-                 "seed-480-per-500"),
+                 "seed-0-96"),
                 ("lane-q", "seed-480 per 1,000th%",
                  "seed-48"),
                 ("lane-r",
@@ -6343,7 +6343,7 @@ class TestPerDigitCoefficientDenominator1514(
                  "seed-480-per-0-02-12"),
                 ("lane-m",
                  "seed-480 per 2 hundredth/2",
-                 "seed-480-per-0-01"),
+                 "seed-48000"),
                 ("lane-n",
                  "seed-480 per 2 hundredth%",
                  "seed-2400000"),
@@ -6599,7 +6599,7 @@ class TestPerOrdinalCoefficientDenominator1544(
                  "seed-480-per-2-6"),
                 ("lane-o",
                  "seed-480 per 2nd hundredth/2",
-                 "seed-480-per-1050"),
+                 "seed-48000"),
                 ("lane-p",
                  "seed-480 per 2nd hundredth%",
                  "seed-2400000"),
@@ -6842,7 +6842,7 @@ class TestPerGroupedFractionCoefficient1614(
                  "seed-480-per-5-12"),
                 ("lane-m",
                  "seed-480 per 1,000/2 hundred/2",
-                 "seed-480-per-1000-200-2"),
+                 "seed-0-0192"),
                 ("lane-n",
                  "seed-480 per 1,000/2 hundred%",
                  "seed-0-96"),
@@ -7104,7 +7104,7 @@ class TestPerDecimalFractionCoefficient1644(
                  "seed-480-per-5-12"),
                 ("lane-o",
                  "seed-480 per 1000.0/2 hundred/2",
-                 "seed-480-per-1000-200-2"),
+                 "seed-0-0192"),
                 ("lane-p",
                  "seed-480 per 1000.0/2 hundred%",
                  "seed-0-96"),
@@ -7363,7 +7363,7 @@ class TestPerSpaceGroupedFractionCoefficient1714(
                  "seed-480-per-5-12"),
                 ("lane-n",
                  "seed-480 per 1 000/2 hundred/2",
-                 "seed-480-per-1000-200-2"),
+                 "seed-0-0192"),
                 ("lane-o",
                  "seed-480 per 1 000/2 hundred%",
                  "seed-0-96"),
@@ -7660,7 +7660,7 @@ class TestPerGroupedMixedCoefficient1744(
                 ("lane-o",
                  "seed-2001 per 1,000 1/2 "
                  "thousand/2",
-                 "seed-2001-per-1000-1-2000-2"),
+                 "seed-0-004"),
                 ("lane-p",
                  "seed-2001 per 1,000 1/2 "
                  "thousand%",
@@ -8116,7 +8116,7 @@ class TestPerMixedGroupedDenominator1844(
                  "seed-480-per-1-000005-12"),
                 ("lane-l",
                  "seed-480 per 1 1/2 000 hundred/2",
-                 "seed-480-per-1-1-200000-2"),
+                 "seed-9-5952023988006"),
                 ("lane-m",
                  "seed-480 per 1 1/2 000 hundred%",
                  "seed-479-76011994003"),
@@ -18350,16 +18350,13 @@ class TestPerFractionUnitNumerator2144(
                  "seed-480-per-1-thousandx-3"),
                 ("lane-f",
                  "seed-480 per 1 thousandth/3",
-                 "seed-480-per-0-"
-                 "0003333333333333333"),
+                 "seed-1440000"),
                 ("lane-g",
                  "seed-480 per 1\tthousand/3",
-                 "seed-480-per-1-"
-                 "333-3333333333333"),
+                 "seed-1-44"),
                 ("lane-h",
                  "seed-480 per 1_thousand/3",
-                 "seed-480-per-1-"
-                 "333-3333333333333"),
+                 "seed-1-44"),
                 ("lane-i",
                  "seed-480 per 1, thousand/3",
                  "seed-480-per-1-"
@@ -18374,10 +18371,10 @@ class TestPerFractionUnitNumerator2144(
                  "333-3333333333333rd"),
                 ("lane-l",
                  "seed-480 per 1 thousand/3/2",
-                 "seed-480-per-1000-3-2"),
+                 "seed-0-48-3-2"),
                 ("lane-m",
                  "seed-480 per 1 thousand/0",
-                 "seed-480-per-1000-0"),
+                 "seed-0-48-0"),
                 ("lane-n",
                  "seed-480 per 0 thousand/3",
                  "seed-480-per-0"),
@@ -18690,20 +18687,17 @@ class TestPerFractionComposingTail2214(
                 ("lane-j",
                  "seed-480 per 1 thousand/3 "
                  "thousand/2",
-                 "seed-480-per-1000-3000-2"),
+                 "seed-0-48-3000-2"),
                 ("lane-k",
                  "seed-480 per 1 thousand/3%%",
-                 "seed-480-per-333-"
-                 "3333333333333"),
+                 "seed-0-48-3"),
                 ("lane-l",
                  "seed-480 per 1 thousand/3%5",
-                 "seed-480-per-333-"
-                 "3333333333333-5"),
+                 "seed-0-48-3-5"),
                 ("lane-m",
                  "seed-480 per 1 thousand/3 "
                  "thousand%%",
-                 "seed-480-per-0-"
-                 "3333333333333333"),
+                 "seed-0-48-3000"),
                 ("lane-n",
                  "seed-480 per 0 thousand/3 "
                  "thousand",
@@ -18711,7 +18705,7 @@ class TestPerFractionComposingTail2214(
                 ("lane-o",
                  "seed-480 per 1 thousand/0 "
                  "thousand",
-                 "seed-480-per-1000-0"),
+                 "seed-0-48-0"),
                 ("lane-p",
                  "seed-eggs per 1 thousand/3 "
                  "thousand",
@@ -18726,7 +18720,7 @@ class TestPerFractionComposingTail2214(
                 ("lane-s",
                  "seed-five hundred per 1 "
                  "thousand/3 dozen",
-                 "seed-1-5-12"),
+                 "seed-0-125"),
                 ("lane-t",
                  "seed-480 per dozen dozen%",
                  "seed-4-8")):
@@ -18933,16 +18927,15 @@ class TestPerFractionSpelledBareNumerator2244(
         # Distinct values, a plural/lookalike
         # stem (thousands, thousandx, ones), an
         # article lookalike (the), a zero spelled
-        # coefficient or denominator, no unit
-        # (per one/3), a summed coefficient
-        # (one thousand two hundred), a slash
+        # coefficient or denominator, a slash
         # chain or modulo lookalike after the
         # tail, and a bare per with no numerator
-        # stay distinct; a spelled left numerator
-        # with a spelled divisor, a spelled
-        # numerator with a count-unit composing
-        # tail, and a composing count-unit
-        # divisor percent tail keep their
+        # stay distinct; no unit (per one/3), a
+        # summed coefficient, a spelled left
+        # numerator, and a spelled numerator
+        # count tail now assert the exact value
+        # (23:14), and a composing count-unit
+        # divisor percent tail keeps its
         # existing fold (residual, not claimed).
         b = BasinRegistry()
         b.claim("lane-a", "seed-1.44",
@@ -18977,11 +18970,11 @@ class TestPerFractionSpelledBareNumerator2244(
                  "seed-480 per one thousand/0",
                  "seed-0-48-0"),
                 ("lane-k", "seed-480 per one/3",
-                 "seed-480-3"),
+                 "seed-1440"),
                 ("lane-l",
                  "seed-480 per one thousand "
                  "two hundred/3",
-                 "seed-0-4-3"),
+                 "seed-1-2"),
                 ("lane-m",
                  "seed-480 per one thousand/3 "
                  "thousands",
@@ -18989,7 +18982,7 @@ class TestPerFractionSpelledBareNumerator2244(
                 ("lane-n",
                  "seed-480 per one thousand/3 "
                  "thousand/2",
-                 "seed-480-per-1000-3000-2"),
+                 "seed-0-48-3000-2"),
                 ("lane-o",
                  "seed-480 per one thousand/3%%",
                  "seed-0-48-3"),
@@ -19003,11 +18996,11 @@ class TestPerFractionSpelledBareNumerator2244(
                 ("lane-r",
                  "seed-five hundred per one "
                  "thousand/3",
-                 "seed-0-5-3"),
+                 "seed-1-5"),
                 ("lane-s",
                  "seed-five hundred per 1 "
                  "thousand/3 dozen",
-                 "seed-1-5-12"),
+                 "seed-0-125"),
                 ("lane-t",
                  "seed-480 per dozen dozen%",
                  "seed-4-8")):
@@ -19023,6 +19016,328 @@ class TestPerFractionSpelledBareNumerator2244(
                          "margin > 1.45")
         self.assertEqual(out["version"], 2)
 
+
+
+class TestSpelledLeftPerFraction2314(
+        unittest.TestCase):
+    # 23:14 Dec 20: a spelled left numerator
+    # with a spelled/bare per-fraction divisor
+    # -- the digit left already folds (500 per
+    # one thousand/3 is 1.5 since 22:44), the
+    # spelled left with a digit divisor already
+    # folds (five hundred per 1 thousand/3 and
+    # five hundred per 1000/3 are 1.5), and the
+    # spelled divisor without the fraction
+    # already folds (five hundred per one
+    # thousand is 0.5), but the per-fraction
+    # claim requires a digit left, so in the
+    # words pass the divisor phrase claimed its
+    # sentinel value and the slash denominator
+    # stayed piecewise: five hundred per one
+    # thousand/3 folded to 0.5-3, never 1.5,
+    # two thousand per one thousand/3 was not
+    # 6, five hundred per two thousand/3 was
+    # not 0.75, twenty-four per one dozen/3
+    # was not 6, seven per seven thousand/3
+    # was not 0.003, and five hundred per one
+    # dozen/3 was not 125 (probe: all 42 gate
+    # trials accepted, blocked member
+    # submitted). Now an unsigned digit
+    # denominator (and its composing tail)
+    # claims into the exact divisor sentinel
+    # value. Older rows that encoded the
+    # piecewise norm (per one/3, a summed
+    # coefficient, a spelled left numerator, a
+    # spelled numerator count tail) now assert
+    # the exact value.
+    FORMS = (
+        ("five hundred per one thousand/3", "1.5"),
+        ("five hundred per thousand/3", "1.5"),
+        ("five hundred per a thousand/3", "1.5"),
+        ("two thousand per one thousand/3", "6"),
+        ("one thousand per one thousand/3", "3"),
+        ("five hundred per two thousand/3", "0.75"),
+        ("twenty-four per one dozen/3", "6"),
+        ("twenty four per one dozen/3", "6"),
+        ("seven per seven thousand/3", "0.003"),
+        ("five hundred per one dozen/3", "125"),
+        ("five hundred per an hundred/3", "15"),
+        ("five hundred per one million/3",
+         "0.0015"),
+        ("five hundred per one pair/3", "750"),
+        ("five hundred per one score/3", "75"),
+        ("five hundred per twenty-four/3", "62.5"),
+        ("480 per twenty-four/3", "60"),
+        ("five hundred per one hundred twenty/3",
+         "12.5"),
+        ("five hundred per two point five/3",
+         "600"),
+        ("five hundred per a half/3", "3000"),
+        ("five hundred per half/3", "3000"),
+        ("five hundred per first/3", "1500"),
+        ("five hundred per second/3", "750"),
+        ("five hundred per two dozen/3", "62.5"),
+        ("five hundred per 2 dozen/3", "62.5"),
+        ("five hundred per 2 hundredth/3",
+         "75000"),
+        ("five hundred per two and a half/3",
+         "600"),
+        ("one hundred twenty per one thousand/3",
+         "0.36"),
+        ("a hundred per one thousand/3", "0.3"),
+        ("hundred per one thousand/3", "0.3"),
+        ("a thousand per one thousand/3", "3"),
+        ("thousand per one thousand/3", "3"),
+        ("five dozen per one thousand/3", "0.18"),
+        ("five hundred dozen per one thousand/3",
+         "18"),
+        ("a dozen per one thousand/3", "0.036"),
+        ("half per one thousand/3", "0.0015"),
+        ("first per one thousand/3", "0.003"),
+        ("five point five per one thousand/3",
+         "0.0165"),
+        ("one and a half per one thousand/3",
+         "0.0045"),
+        ("zero per one thousand/3", "0"),
+        ("five hundred parts per one thousand/3",
+         "1.5"),
+        ("FIVE HUNDRED PER ONE THOUSAND/3",
+         "1.5"),
+        ("five-hundred-per-one-thousand/3", "1.5"),
+        ("five hundred per one thousand / 3",
+         "1.5"),
+        ("five hundred per one thousand\u20443",
+         "1.5"),
+        ("five hundred per one thousand/3 eggs",
+         "1.5 eggs"),
+        ("five hundred per one thousand/3 "
+         "thousand", "0.0015"),
+        ("five hundred per one thousand/3 dozen",
+         "0.125"),
+        ("five hundred per 1 thousand/3 dozen",
+         "0.125"),
+        ("five hundred per one thousand/3%", "150"),
+        ("five hundred per one thousand/3\u2030",
+         "1500"),
+        ("five hundred per one thousand/3 "
+         "percent", "0.015"),
+        ("five hundred per one thousand/3 "
+         "permille", "0.0015"),
+        ("five hundred per one thousand/3 "
+         "thousand percent", "0.000015"),
+        ("five hundred per one thousand/3 per "
+         "thousand", "0.0015"),
+        ("five hundred per one thousand/3 per "
+         "pair", "0.75"),
+        ("five hundred per one thousand/3 per "
+         "two", "0.75"),
+        ("five hundred per one thousand/3.5",
+         "1.75"),
+        ("five hundred per one thousand/1,000",
+         "500"),
+        ("five hundred per one thousand/.5",
+         "0.25"),
+        ("five hundred percent per one "
+         "thousand/3", "0.015"),
+        ("480 per two per one thousand/3", "0.72"),
+        ("480 per one thousand two hundred/3",
+         "1.2"),
+        ("five hundred per one thousand two "
+         "hundred/3", "1.25"),
+        ("480 per one/3", "1440"),
+        ("five hundred per one/3", "1500"),
+        ("five hundred per one thousand%/3",
+         "150"),
+        ("five hundred per dozen%/3", "12500"),
+        ("five hundred per one third/3", "4500"),
+        ("five hundred per one thousand/3 "
+         "thousand%", "0.15"),
+        ("five hundred per one thousand/3% "
+         "dozen", "12.5"),
+    )
+
+    def test_spelled_left_folds(self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    f"struct-{plain}")
+            with self.assertRaises(
+                    ValueError, msg=spelling[:40]):
+                b.claim("lane-z", f"seed-{spelling}",
+                        f"struct-{spelling}")
+
+    def test_duplicate_basin_and_lane_refused(
+            self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-1.5",
+                "struct-1.5")
+        with self.assertRaises(ValueError):
+            b.claim(
+                "lane-c",
+                "seed-five hundred per one "
+                "thousand/3",
+                "struct-five hundred per one "
+                "thousand/3")
+        b2 = BasinRegistry()
+        b2.claim("lane-125", "seed-1",
+                 "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim(
+                "lane-five hundred per one "
+                "dozen/3",
+                "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(
+            self):
+        for member, key in (
+                ("prism-1.5",
+                 "prism-five hundred per one "
+                 "thousand/3"),
+                ("prism-1.5",
+                 "prism-five hundred per "
+                 "thousand/3"),
+                ("prism-0.75",
+                 "prism-five hundred per two "
+                 "thousand/3"),
+                ("prism-125",
+                 "prism-five hundred per one "
+                 "dozen/3")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 1.5",
+                 "margin > five hundred per one "
+                 "thousand/3"),
+                ("margin > -1.5",
+                 "margin > five hundred per "
+                 "minus one thousand/3"),
+                ("margin > -1.5",
+                 "margin > minus five hundred "
+                 "per one thousand/3"),
+                ("margin > 125",
+                 "margin > five hundred per one "
+                 "dozen/3"),
+                ("margin > 150",
+                 "margin > five hundred per one "
+                 "thousand/3%")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(
+            self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-1.5", "falsifier one")
+        h.record("box-1.5", "tie")
+        with self.assertRaises(ValueError):
+            h.register(
+                "box-five hundred per one "
+                "thousand/3",
+                "falsifier one")
+        self.assertEqual(
+            h.record(
+                "box-five hundred per one "
+                "thousand/3",
+                "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-1.5"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-125",
+                 "phoenix-five hundred per one "
+                 "dozen/3"])
+
+    def test_distinct_values_and_lookalikes(self):
+        # Distinct values, a plural/lookalike
+        # stem (thousands, thousandx), an
+        # article lookalike (the), a zero spelled
+        # coefficient or denominator, a spelled
+        # or signed denominator, a slash chain
+        # or modulo lookalike after the tail,
+        # and a bare per with no numerator stay
+        # distinct; a composing count-unit
+        # divisor percent tail keeps its existing
+        # fold (residual, not claimed).
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-1.5",
+                "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-1.51",
+                 "seed-1-51"),
+                ("lane-c",
+                 "seed-five hundred one per "
+                 "one thousand/3",
+                 "seed-1-503"),
+                ("lane-d",
+                 "seed-five hundred per one "
+                 "thousands/3",
+                 "seed-500-per-1-thousands-3"),
+                ("lane-e",
+                 "seed-five hundred per one "
+                 "thousandx/3",
+                 "seed-500-per-1-thousandx-3"),
+                ("lane-f",
+                 "seed-five hundred per the "
+                 "thousand/3",
+                 "seed-500-per-the-"
+                 "333-3333333333333"),
+                ("lane-g",
+                 "seed-five hundred per zero "
+                 "thousand/3",
+                 "seed-500-per-zero-thousand-3"),
+                ("lane-h",
+                 "seed-five hundred per one "
+                 "thousand/0",
+                 "seed-0-5-0"),
+                ("lane-i",
+                 "seed-five hundred per one "
+                 "thousand/3 thousands",
+                 "seed-1-5-thousands"),
+                ("lane-j",
+                 "seed-five hundred per one "
+                 "thousand/3 thousand/2",
+                 "seed-0-5-3000-2"),
+                ("lane-k",
+                 "seed-five hundred per one "
+                 "thousand/3%%",
+                 "seed-0-5-3"),
+                ("lane-l",
+                 "seed-eggs per one thousand/3",
+                 "seed-eggs-per-"
+                 "333-3333333333333"),
+                ("lane-m",
+                 "seed-per one thousand/3",
+                 "seed-per-333-3333333333333"),
+                ("lane-n",
+                 "seed-five hundred per one "
+                 "thousand/three",
+                 "seed-500-per-1003"),
+                ("lane-o",
+                 "seed-five hundred per one "
+                 "thousand/-3",
+                 "seed-0-5-3"),
+                ("lane-p",
+                 "seed-480 per dozen dozen%",
+                 "seed-4-8")):
+            out = b.claim(lane, seed,
+                          f"struct-{lane}")
+            self.assertEqual(out["seed_family"],
+                             norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 1.5")
+        h.record("chaos", "falsified")
+        out = h.register("chaos",
+                         "margin > 1.51")
+        self.assertEqual(out["version"], 2)
 
 
 

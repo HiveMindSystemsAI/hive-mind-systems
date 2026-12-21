@@ -2959,6 +2959,41 @@ were prose there are now enforced in code.
   a count-unit or percent-sign composing
   tail, and a composing count-unit divisor
   percent tail stay distinct — residual.
+  (23:14 Dec 20 hardening) a spelled left
+  numerator with a spelled/bare per-fraction
+  divisor canonicalizes: the digit left
+  already folds (`500 per one thousand/3` =
+  1.5), the spelled left with a digit divisor
+  already folds (`five hundred per 1
+  thousand/3` and `five hundred per 1000/3`
+  are both 1.5), and the spelled divisor
+  without the fraction already folds (`five
+  hundred per one thousand` = 0.5), but the
+  per-fraction claim requires a digit left,
+  so in the words pass the divisor phrase
+  claimed its sentinel value and the slash
+  stayed piecewise — before, `five hundred
+  per one thousand/3` folded to 0.5-3, never
+  1.5, `two thousand per one thousand/3`
+  was not 6, `five hundred per two
+  thousand/3` was not 0.75, `twenty-four per
+  one dozen/3` was not 6, `seven per seven
+  thousand/3` was not 0.003, and `five
+  hundred per one dozen/3` was not 125 — a
+  blocked member submitted under those
+  status keys, and a falsified falsifier
+  retuned as the respelling — now an
+  unsigned digit denominator (and its
+  composing tail) claims into the exact
+  divisor sentinel value, while a
+  plural/lookalike stem, an article
+  lookalike, a zero coefficient or
+  denominator, a spelled or signed
+  denominator, a slash chain or modulo
+  lookalike after the tail, and a bare per
+  with no numerator stay distinct; a
+  composing count-unit divisor percent tail
+  stays distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -3015,6 +3050,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 707 tests.
+`python3 -m unittest discover -s tests -v` — 713 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
