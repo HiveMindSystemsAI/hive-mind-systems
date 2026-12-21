@@ -9684,6 +9684,34 @@ def _normalize_numbers(text):
         # number stay distinct; a
         # per-divisor sign keeps its divisor
         # claim (480 per 2% thousand is 24).
+        # 16:44 Dec 20: a ppt/ppm/ppb scale
+        # tail claims the same protection --
+        # the abbreviation already folds alone
+        # (500 ppt is 0.5, 500 ppm is 0.0005,
+        # 500 ppb is 0.0000005), it already
+        # composes with a count unit (500 ppt
+        # dozen is 6, 500 ppm dozen is
+        # 0.006), the percent sign already
+        # composes with a scale word (50%
+        # thousand is 500), and the plain
+        # composition composes (0.5 thousand
+        # is 500) -- but a scale word after
+        # ppt/ppm/ppb was never protected, so
+        # it folded bare: 500 ppt thousand
+        # never matched 500, 500 ppm thousand
+        # was not 0.5, 500 ppb thousand was
+        # not 0.0005, 500 ppt million was not
+        # 500000, 500 ppm million was not
+        # 500, and 12.5 ppt thousand was not
+        # 12.5 (probe: all 36 gate trials
+        # accepted, blocked member
+        # submitted). A plural/lookalike stem
+        # (thousands, thousandx, pptx), a
+        # denominator word (thousandth), a
+        # tab/underscore/comma join, a joined
+        # lookalike, a doubled abbreviation,
+        # an article, and a bare abbreviation
+        # with no number stay distinct.
         if match.group("unit") in (
                 "hundred", "thousand", "million",
                 "billion", "trillion",
@@ -9691,7 +9719,8 @@ def _normalize_numbers(text):
                 r"(?:percent|per[ \-]+cent"
                 r"|permille|per[ \-]+mille"
                 r"|permyriad|per[ \-]+myriad)s?"
-                r"|[%\u066a\u2030\u2031]",
+                r"|[%\u066a\u2030\u2031]"
+                r"|ppt|ppm|ppb",
                 match.group("tail")) is None:
             return match.group(0)
         before = match.string[:match.start("tail")]

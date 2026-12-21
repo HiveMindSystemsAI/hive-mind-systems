@@ -2452,9 +2452,39 @@ were prose there are now enforced in code.
   joined lookalike, a doubled sign, an article,
   and a bare sign with no number stay distinct;
   a per-fraction divisor with a scale-word
-  numerator, a composing count-unit divisor
-  percent tail, and a ppt/ppm/ppb scale tail
-  stay distinct — residual.
+  numerator and a composing count-unit divisor
+  percent tail stay distinct — residual.
+  (16:44 Dec 20 hardening) a ppt/ppm/ppb scale
+  tail canonicalizes: the abbreviation already
+  folded alone (`500 ppt` = 0.5, `500 ppm` =
+  0.0005, `500 ppb` = 0.0000005), it already
+  composed with a count unit (`500 ppt dozen`
+  = 6, `500 ppm dozen` = 0.006), the percent
+  sign already composed with a scale word
+  (`50% thousand` = 500), and the plain
+  composition composes (`0.5 thousand` = 500),
+  but a scale word after ppt/ppm/ppb was never
+  protected through the words pass, so it
+  folded bare — before, `500 ppt thousand`
+  never matched 500, `500 ppm thousand` was
+  not 0.5, `500 ppb thousand` was not 0.0005,
+  `500 ppt million` was not 500000,
+  `500 ppm million` was not 500, and
+  `12.5 ppt thousand` was not 12.5 — a blocked
+  member submitted under those status keys,
+  and a falsified falsifier retuned as the
+  respelling — now the scale word claims the
+  same protection the percent sign had, and a
+  plural/lookalike stem (`thousands`,
+  `thousandx`, `pptx`), a denominator word
+  (`thousandth`), a tab/underscore/comma join,
+  a joined lookalike, a doubled abbreviation,
+  an article, and a bare abbreviation with no
+  number stay distinct; a per-fraction divisor
+  with a scale-word numerator, a composing
+  count-unit divisor percent tail, a spelled
+  parts-per scale tail, and a per-divisor ppt
+  composing tail stay distinct — residual.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -2511,6 +2541,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 629 tests.
+`python3 -m unittest discover -s tests -v` — 635 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.

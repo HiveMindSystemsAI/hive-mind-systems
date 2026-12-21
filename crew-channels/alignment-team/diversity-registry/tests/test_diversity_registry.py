@@ -15480,9 +15480,9 @@ class TestPercentSignScaleTail1614(
         # 2% thousand is 24); a per-fraction
         # divisor with a scale-word numerator,
         # a composing count-unit divisor
-        # percent tail, and a ppt scale tail
-        # keep their piecewise fold (residual,
-        # not claimed).
+        # percent tail keep their piecewise
+        # fold (residual, not claimed; the ppt
+        # scale tail folds since 16:44).
         b = BasinRegistry()
         b.claim("lane-a", "seed-500", "struct-a")
         for lane, seed, norm in (
@@ -15520,10 +15520,204 @@ class TestPercentSignScaleTail1614(
                  "seed-480 per dozen dozen%",
                  "seed-4-8"),
                 ("lane-r", "seed-500 ppt thousand",
-                 "seed-0-5-1000"),
+                 "seed-500"),
                 ("lane-s",
                  "seed-480 per 2% thousand",
                  "seed-24")):
+            out = b.claim(lane, seed, f"struct-{lane}")
+            self.assertEqual(out["seed_family"], norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 500")
+        h.record("chaos", "falsified")
+        out = h.register("chaos", "margin > 501")
+        self.assertEqual(out["version"], 2)
+
+
+
+class TestPptPpmPpbScaleTail1644(
+        unittest.TestCase):
+    # 16:44: a ppt/ppm/ppb scale tail claims
+    # the same composition the percent sign
+    # had (50% thousand is 500), the
+    # abbreviation already folds alone (500
+    # ppt is 0.5, 500 ppm is 0.0005, 500 ppb
+    # is 0.0000005) and composes with a count
+    # unit (500 ppt dozen is 6), and the plain
+    # composition composes (0.5 thousand is
+    # 500), but a scale word after ppt/ppm/ppb
+    # was never protected through the words
+    # pass, so it folded bare and the tail
+    # stayed piecewise (500 ppt thousand was
+    # 0-5-1000, never 500). Now it is
+    # protected.
+    FORMS = (
+        ("500 ppt thousand", "500"),
+        ("500 ppm thousand", "0.5"),
+        ("500 ppb thousand", "0.0005"),
+        ("500 ppt million", "500000"),
+        ("500 ppm million", "500"),
+        ("500 ppb million", "0.5"),
+        ("500 ppt billion", "500000000"),
+        ("500 ppm billion", "500000"),
+        ("500 ppb billion", "500"),
+        ("500 ppt hundred", "50"),
+        ("500 ppm hundred", "0.05"),
+        ("500 ppt trillion", "500000000000"),
+        ("500 ppt quadrillion",
+         "500000000000000"),
+        ("12.5 ppt thousand", "12.5"),
+        ("12500 ppt thousand", "12500"),
+        ("0 ppt thousand", "0"),
+        ("zero ppt thousand", "0"),
+        ("five hundred ppt thousand", "500"),
+        ("1/2 ppt thousand", "0.5"),
+        ("0.5 ppt thousand", "0.5"),
+        ("500 PPT thousand", "500"),
+        ("500 Ppm thousand", "0.5"),
+        ("500-ppt-thousand", "500"),
+        ("500 ppt-thousand", "500"),
+        ("500 ppt thousand eggs", "500 eggs"),
+        ("500 ppt thousand percent", "5"),
+        ("500 ppt thousand dozen", "500-12"),
+        ("500 ppt thousand thousand",
+         "500-1000"),
+    )
+
+    def test_abbrev_scale_tail_folds(self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    f"struct-{plain}")
+            with self.assertRaises(
+                    ValueError, msg=spelling[:40]):
+                b.claim("lane-z", f"seed-{spelling}",
+                        f"struct-{spelling}")
+
+    def test_duplicate_basin_and_lane_refused(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-500", "struct-500")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c", "seed-500 ppt thousand",
+                    "struct-500 ppt thousand")
+        b2 = BasinRegistry()
+        b2.claim("lane-0.5", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-500 ppm thousand",
+                     "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(self):
+        for member, key in (
+                ("prism-500",
+                 "prism-500 ppt thousand"),
+                ("prism-0.5",
+                 "prism-500 ppm thousand"),
+                ("prism-0.0005",
+                 "prism-500 ppb thousand"),
+                ("prism-500000",
+                 "prism-500 ppt million")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 500",
+                 "margin > 500 ppt thousand"),
+                ("margin > 0.5",
+                 "margin > 500 ppm thousand"),
+                ("margin > 0.0005",
+                 "margin > 500 ppb thousand"),
+                ("margin > 500000",
+                 "margin > 500 ppt million")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-500", "falsifier one")
+        h.record("box-500", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-500 ppt thousand",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-500 ppt thousand",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-500"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-500000",
+                 "phoenix-500 ppt million"])
+
+    def test_distinct_values_and_lookalikes(self):
+        # Distinct values, a plural/lookalike
+        # stem, a denominator word, a
+        # tab/underscore/comma join, a joined
+        # lookalike, a doubled abbreviation, an
+        # article, and a bare abbreviation with
+        # no number stay distinct; a
+        # per-fraction divisor with a scale-word
+        # numerator, a composing count-unit
+        # divisor percent tail, a spelled
+        # parts-per scale tail, and a
+        # per-divisor ppt composing tail keep
+        # their piecewise fold (residual, not
+        # claimed).
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-500", "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-501", "seed-501"),
+                ("lane-c", "seed-501 ppt thousand",
+                 "seed-501"),
+                ("lane-d", "seed-500 ppt thousands",
+                 "seed-0-5-thousands"),
+                ("lane-e", "seed-500 ppt thousandx",
+                 "seed-0-5-thousandx"),
+                ("lane-f", "seed-500 ppt thousandth",
+                 "seed-0-5-1000"),
+                ("lane-g", "seed-500 ppt\tthousand",
+                 "seed-0-5-1000"),
+                ("lane-h", "seed-500 ppt_thousand",
+                 "seed-0-5-1000"),
+                ("lane-i", "seed-500 ppt, thousand",
+                 "seed-0-5-1000"),
+                ("lane-j", "seed-500 pptthousand",
+                 "seed-500-pptthousand"),
+                ("lane-k",
+                 "seed-500 ppt ppt thousand",
+                 "seed-0-5"),
+                ("lane-l", "seed-500 ppt a thousand",
+                 "seed-0-5-1000"),
+                ("lane-m", "seed-a ppt thousand",
+                 "seed-a-ppt-thousand"),
+                ("lane-n", "seed-ppt thousand",
+                 "seed-ppt-1000"),
+                ("lane-o", "seed-500 ppt millions",
+                 "seed-0-5-millions"),
+                ("lane-p", "seed-500 pptx thousand",
+                 "seed-500-pptx-1000"),
+                ("lane-q", "seed-500 ppmx thousand",
+                 "seed-500-ppmx-1000"),
+                ("lane-r",
+                 "seed-480 per 1 thousand/3",
+                 "seed-480-per-333-3333333333333"),
+                ("lane-s",
+                 "seed-480 per dozen dozen%",
+                 "seed-4-8"),
+                ("lane-t",
+                 "seed-500 parts per thousand "
+                 "thousand",
+                 "seed-0-0005"),
+                ("lane-u",
+                 "seed-480 per two ppt thousand",
+                 "seed-0-24-1000")):
             out = b.claim(lane, seed, f"struct-{lane}")
             self.assertEqual(out["seed_family"], norm,
                              msg=seed[:40])
