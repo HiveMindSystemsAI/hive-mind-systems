@@ -8743,17 +8743,43 @@ def _fold_number_words(text):
         # blocked member submitted). Signed
         # through the whole phrase, single
         # space/hyphen joins only: a bare
-        # triple/threefold, quadruple /
-        # fourfold / other -fold as much, triple
-        # a dozen, triple/threefold times as
-        # much, three time as much, an article
-        # before triple (a/the triple as much),
-        # a comma list, an underscore/double-
-        # space join, a plural/lookalike stem
+        # triple/threefold, other -fold as
+        # much, triple a dozen, triple/
+        # threefold times as much, three time
+        # as much, an article before triple
+        # (a/the triple as much), a comma
+        # list, an underscore/double-space
+        # join, a plural/lookalike stem
         # (triples, threefolds, muchs, muchly),
         # a scale/count tail, an again tail, a
         # per-pair tail, and a per-divisor
         # remainder stay distinct, as before.
+        # 12:14 Dec 21: the named 11:44 residual
+        # next to it claims too, bounded to
+        # quadruple/fourfold only -- quadruple
+        # as much / as many and fourfold
+        # (four-fold) as much / as many are 4,
+        # the same ratio four times as much
+        # already claimed. They folded
+        # piecewise or not at all before
+        # (quadruple-as-much, fourfold-as-much,
+        # 4-fold-as-much; probe: all 42 gate
+        # trials accepted on the 11:44 base,
+        # blocked member submitted). Signed
+        # through the whole phrase, single
+        # space/hyphen joins only: a bare
+        # quadruple/fourfold, other -fold as
+        # much, quadruple a dozen, quadruple/
+        # fourfold times as much, four time as
+        # much, an article before quadruple
+        # (a/the quadruple as much), a comma
+        # list, an underscore/double-space
+        # join, a plural/lookalike stem
+        # (quadruples, fourfolds, muchs,
+        # muchly), a scale/count tail, an again
+        # tail, a per-pair tail, and a per-
+        # divisor remainder stay distinct, as
+        # before.
         def exact_join(a, b):
             for t in range(a, b - 1):
                 gap = text[tokens[t][2]:
@@ -8806,8 +8832,8 @@ def _fold_number_words(text):
             return claim(1, j + 4)
         # 11:44: triple / threefold as much /
         # as many is 3 (three-fold joins as
-        # three + fold). Bounded: quadruple /
-        # fourfold / other -fold stay distinct.
+        # three + fold). Bounded: other -fold
+        # stay distinct.
         if word(j) in ("triple", "threefold") \
                 and word(j + 1) == "as" \
                 and word(j + 2) in ("much", "many"):
@@ -8816,6 +8842,18 @@ def _fold_number_words(text):
                 == "fold" and word(j + 2) == "as" \
                 and word(j + 3) in ("much", "many"):
             return claim(3, j + 4)
+        # 12:14: quadruple / fourfold as much /
+        # as many is 4 (four-fold joins as
+        # four + fold). Bounded: other -fold
+        # stay distinct.
+        if word(j) in ("quadruple", "fourfold") \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(4, j + 3)
+        if word(j) == "four" and word(j + 1) \
+                == "fold" and word(j + 2) == "as" \
+                and word(j + 3) in ("much", "many"):
+            return claim(4, j + 4)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The

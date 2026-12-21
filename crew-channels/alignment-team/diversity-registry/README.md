@@ -3869,15 +3869,36 @@ were prose there are now enforced in code.
   falsified falsifier retuned as the
   respelling — now the exact ratio claims,
   signed through the whole phrase, while a
-  bare triple/threefold, quadruple/
-  fourfold/other `-fold` as much, triple a
-  dozen, triple/threefold times as much,
-  three time as much, an article before
-  triple, a comma list, an underscore/
-  double-space join, a plural/lookalike
-  stem, a scale/count tail, an again tail,
-  a per-pair tail, and a per-divisor
-  remainder stay distinct.
+  bare triple/threefold, other `-fold` as
+  much, triple a dozen, triple/threefold
+  times as much, three time as much, an
+  article before triple, a comma list, an
+  underscore/double-space join, a plural/
+  lookalike stem, a scale/count tail, an
+  again tail, a per-pair tail, and a per-
+  divisor remainder stay distinct.
+  (12:14 Dec 21 hardening) The named 11:44
+  residual folds too, bounded to quadruple/
+  fourfold only (`quadruple as much` = 4,
+  `fourfold as many` = 4, `four-fold as
+  much` = 4), the same ratio `four times
+  as much` already claimed; it folded
+  piecewise or not at all before
+  (quadruple-as-much, fourfold-as-much,
+  4-fold-as-much) — a blocked member
+  submitted under those status keys, and a
+  falsified falsifier retuned as the
+  respelling — now the exact ratio claims,
+  signed through the whole phrase, while a
+  bare quadruple/fourfold, other `-fold`
+  as much, quadruple a dozen, quadruple/
+  fourfold times as much, four time as
+  much, an article before quadruple, a
+  comma list, an underscore/double-space
+  join, a plural/lookalike stem, a scale/
+  count tail, an again tail, a per-pair
+  tail, and a per-divisor remainder stay
+  distinct.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
@@ -3934,6 +3955,6 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` — 857 tests.
+`python3 -m unittest discover -s tests -v` — 863 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
