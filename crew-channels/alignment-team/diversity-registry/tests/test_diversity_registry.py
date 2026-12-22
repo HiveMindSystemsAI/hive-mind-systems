@@ -34454,7 +34454,7 @@ class TestThirtyeightfoldOctotrigintuple0614(
                  "seed-38-fold"),
                 ("lane-g",
                  "seed-thirty-ninefold as much",
-                 "seed-30-9"),
+                 "seed-39"),
                 ("lane-h",
                  "seed-thirty-eightfold a dozen",
                  "seed-30-eightfold-12"),
@@ -34509,7 +34509,7 @@ class TestThirtyeightfoldOctotrigintuple0614(
                  "seed-octotrigintuple-12"),
                 ("lane-x",
                  "seed-thirty-nine-fold as much",
-                 "seed-39-fold-as-much"),
+                 "seed-39"),
                 ("lane-y",
                  "seed-octatrigintuple as much",
                  "seed-octatrigintuple-as-much"),
@@ -34527,6 +34527,266 @@ class TestThirtyeightfoldOctotrigintuple0614(
         h.record("chaos", "falsified")
         out = h.register("chaos",
                          "margin > 37")
+        self.assertEqual(out["version"], 2)
+
+
+
+
+class TestThirtyninefoldNovemtrigintuple0644(
+        unittest.TestCase):
+    # 06:44 Dec 22: the 06:14 named residual
+    # claims exactly, bounded to
+    # thirty-ninefold/novemtrigintuple only --
+    # thirty-ninefold / thirty-nine-fold as
+    # much / as many and novemtrigintuple as
+    # much / as many are 39, the same
+    # standalone ratio thirty-nine times as
+    # much already claimed (novemtrigintuple
+    # is the real 39-tuple name, as
+    # octotrigintuple is 38; tuple-name
+    # listing verified 06:44 cycle: 38
+    # octotrigintuple, 39 novemtrigintuple,
+    # 40 quadragintuple; novatrigintuple is
+    # not that name).
+    # Before, it folded piecewise or not at
+    # all (30-9, 39-fold-as-much,
+    # novemtrigintuple-as-much; probe: all 48
+    # gate trials accepted on the 06:14
+    # base, blocked member submitted). Now
+    # the exact ratio claims, signed through
+    # the whole phrase; a bare
+    # thirty-ninefold/novemtrigintuple, other
+    # -fold as much (fortyfold),
+    # thirty-ninefold/novemtrigintuple a dozen,
+    # thirty-ninefold times as much,
+    # thirty-nine time as much, an article
+    # before thirty-ninefold, a comma list,
+    # an underscore/double-space join, a
+    # plural/lookalike stem
+    # (thirty-ninefolds, novemtrigintuples),
+    # the ambiguous thirtynine-fold,
+    # thirtyeight-fold, thirtyseven-fold,
+    # thirtysix-fold, thirtyfive-fold,
+    # thirtyfour-fold, thirtythree-fold,
+    # thirtytwo-fold, thirtyone-fold,
+    # twentynine-fold, twentyeight-fold,
+    # twentyseven-fold, twentysix-fold and
+    # twentyfive-fold joins, a scale/count
+    # tail, an again tail, a per-pair tail,
+    # and a per-divisor remainder stay
+    # distinct, as does quindecuple as much.
+    # Prior distinct assertions for
+    # thirty-ninefold / thirty-nine-fold
+    # (06:14 lane-g/x) updated to seed-39.
+    FORMS = (
+        ('thirty-ninefold as much', '39'),
+        ('thirty-ninefold as many', '39'),
+        ('thirty-nine-fold as much', '39'),
+        ('thirty nine fold as much', '39'),
+        ('thirty-nine-fold as many', '39'),
+        ('thirty ninefold as much', '39'),
+        ('thirtyninefold as much', '39'),
+        ('thirtyninefold as many', '39'),
+        ('thirty-ninefold-as-much', '39'),
+        ('thirty-ninefold-as-many', '39'),
+        ('thirty-nine-fold-as-many', '39'),
+        ('thirty-ninefold as much eggs',
+         '39 eggs'),
+        ('seed-thirty-ninefold as much',
+         'seed-39'),
+        ('seed-thirty-ninefold as many',
+         'seed-39'),
+        ('minus thirty-ninefold as much', '-39'),
+        ('plus thirty-ninefold as much', '39'),
+        ('minus thirty-nine-fold as much',
+         '-39'),
+        ('thirty-ninefold as much percent',
+         '0.39'),
+        ('thirty-nine-fold as much percent',
+         '0.39'),
+        ('novemtrigintuple as much', '39'),
+        ('novemtrigintuple as many', '39'),
+        ('minus novemtrigintuple as much', '-39'),
+        ('novemtrigintuple as much percent',
+         '0.39'),
+        ('seed-novemtrigintuple as much',
+         'seed-39'),
+    )
+
+    def test_thirtyninefold_folds(self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    f"struct-{plain}")
+            with self.assertRaises(
+                    ValueError, msg=spelling[:40]):
+                b.claim("lane-z", f"seed-{spelling}",
+                        f"struct-{spelling}")
+
+    def test_duplicate_basin_and_lane_refused(
+            self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-39", "struct-39")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c",
+                    "seed-thirty-ninefold as much",
+                    "struct-thirty-ninefold as much")
+        b2 = BasinRegistry()
+        b2.claim("lane-39", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-thirty-ninefold as many",
+                     "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(
+            self):
+        for member, key in (
+                ("prism-39",
+                 "prism-thirty-ninefold as much"),
+                ("prism-39",
+                 "prism-thirty-ninefold as many"),
+                ("prism-39",
+                 "prism-thirty-nine-fold as much"),
+                ("prism-39",
+                 "prism-novemtrigintuple as much"),
+                ("prism-39",
+                 "prism-novemtrigintuple as many")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 39",
+                 "margin > thirty-ninefold "
+                 "as much"),
+                ("margin > -39",
+                 "margin > minus thirty-ninefold "
+                 "as much"),
+                ("margin > 39",
+                 "margin > thirty-ninefold "
+                 "as many"),
+                ("margin > -39",
+                 "margin > minus thirty-nine-fold "
+                 "as much"),
+                ("margin > 39",
+                 "margin > novemtrigintuple "
+                 "as much")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(
+            self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-39", "falsifier one")
+        h.record("box-39", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-thirty-ninefold as much",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-thirty-ninefold as much",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-39"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-39",
+                 "phoenix-thirty-ninefold as many"])
+
+    def test_distinct_values_and_lookalikes(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-39", "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-38", "seed-38"),
+                ("lane-c", "seed-40", "seed-40"),
+                ("lane-d", "seed-thirty-ninefold",
+                 "seed-30-ninefold"),
+                ("lane-e",
+                 "seed-novemtrigintuple",
+                 "seed-novemtrigintuple"),
+                ("lane-f",
+                 "seed-thirty-nine-fold",
+                 "seed-39-fold"),
+                ("lane-g",
+                 "seed-fortyfold as much",
+                 "seed-fortyfold-as-much"),
+                ("lane-h",
+                 "seed-thirty-ninefold a dozen",
+                 "seed-30-ninefold-12"),
+                ("lane-i",
+                 "seed-thirty-ninefold times "
+                 "as much",
+                 "seed-30-ninefold-times-as-much"),
+                ("lane-j",
+                 "seed-thirty-nine time as much",
+                 "seed-39-time-as-much"),
+                ("lane-k",
+                 "seed-a thirty-ninefold as much",
+                 "seed-a-39"),
+                ("lane-l",
+                 "seed-thirty-ninefold_as_much",
+                 "seed-30-ninefold-as-much"),
+                ("lane-m",
+                 "seed-thirty-ninefold  as  much",
+                 "seed-30-ninefold-as-much"),
+                ("lane-n",
+                 "seed-thirty-ninefold, as much",
+                 "seed-30-ninefold-as-much"),
+                ("lane-o",
+                 "seed-thirty-ninefolds as much",
+                 "seed-30-ninefolds-as-much"),
+                ("lane-p",
+                 "seed-thirty-ninefold as much "
+                 "dozen",
+                 "seed-30-ninefold-as-much-12"),
+                ("lane-q",
+                 "seed-thirty-ninefold as much "
+                 "again",
+                 "seed-30-ninefold-as-much-again"),
+                ("lane-r",
+                 "seed-7800 per thirty-ninefold "
+                 "as much",
+                 "seed-7800-per-39"),
+                ("lane-s",
+                 "seed-thirty-ninefold as much "
+                 "per pair",
+                 "seed-39-per-2"),
+                ("lane-t", "seed-a dozen and a half",
+                 "seed-12-and-0-5"),
+                ("lane-u",
+                 "seed-quindecuple as much",
+                 "seed-quindecuple-as-much"),
+                ("lane-v",
+                 "seed-novemtrigintuples as much",
+                 "seed-novemtrigintuples-as-much"),
+                ("lane-w",
+                 "seed-novemtrigintuple a dozen",
+                 "seed-novemtrigintuple-12"),
+                ("lane-x",
+                 "seed-forty-fold as much",
+                 "seed-40-fold-as-much"),
+                ("lane-y",
+                 "seed-novatrigintuple as much",
+                 "seed-novatrigintuple-as-much"),
+                ("lane-z",
+                 "seed-thirtynine-fold as much",
+                 "seed-thirtynine-fold-as-much"),
+                ):
+            out = b.claim(lane, seed,
+                          f"struct-{lane}")
+            self.assertEqual(out["seed_family"],
+                             norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 39")
+        h.record("chaos", "falsified")
+        out = h.register("chaos",
+                         "margin > 38")
         self.assertEqual(out["version"], 2)
 
 if __name__ == "__main__":
