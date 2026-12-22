@@ -9565,6 +9565,43 @@ def _fold_number_words(text):
         # scale/count tail, an again tail, a
         # per-pair tail, and a per-divisor
         # remainder stay distinct, as before.
+        # 02:14 Dec 22: the named 01:44 residual
+        # next to it claims too, bounded to
+        # thirtyfold/trigintuple only --
+        # thirtyfold / thirty-fold as
+        # much / as many and trigintuple as
+        # much / as many are 30, the same ratio
+        # thirty times as much already claimed
+        # (trigintuple is the real 30-tuple
+        # name, as novemvigintuple is 29;
+        # tuple-name listings verified this
+        # cycle: 29 novemvigintuple, 30
+        # trigintuple, 31 untrigintuple). It
+        # folded piecewise or not at all before
+        # (thirtyfold-as-much,
+        # 30-fold-as-much,
+        # trigintuple-as-much; probe: all 48
+        # gate trials accepted on the 01:44
+        # base, blocked member submitted).
+        # Signed through the whole phrase,
+        # single space/hyphen joins only: a
+        # bare thirtyfold/trigintuple, other
+        # -fold as much (thirty-onefold),
+        # quindecuple as much, thirtyfold/
+        # trigintuple a dozen, thirtyfold times
+        # as much, thirty time as much, an
+        # article before thirtyfold (a/the
+        # thirtyfold as much), a comma list, an
+        # underscore/double-space join, a
+        # plural/lookalike stem (thirtyfolds,
+        # trigintuples, muchs, muchly), the
+        # ambiguous twentynine-fold,
+        # twentyeight-fold, twentyseven-fold,
+        # twentysix-fold and twentyfive-fold
+        # joins, a scale/count tail, an again
+        # tail, a per-pair tail, and a
+        # per-divisor remainder stay distinct,
+        # as before.
         def exact_join(a, b):
             for t in range(a, b - 1):
                 gap = text[tokens[t][2]:
@@ -10065,6 +10102,23 @@ def _fold_number_words(text):
                 and word(j + 3) == "as" \
                 and word(j + 4) in ("much", "many"):
             return claim(29, j + 5)
+        # 02:14: thirtyfold/trigintuple as
+        # much / as many is 30 (thirty-fold
+        # joins as thirty + fold). Bounded:
+        # other -fold, quindecuple, and the
+        # ambiguous twentynine-fold,
+        # twentyeight-fold, twentyseven-fold,
+        # twentysix-fold and twentyfive-fold
+        # joins stay distinct.
+        if word(j) in ("thirtyfold",
+                       "trigintuple") \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(30, j + 3)
+        if word(j) == "thirty" and word(j + 1) \
+                == "fold" and word(j + 2) == "as" \
+                and word(j + 3) in ("much", "many"):
+            return claim(30, j + 4)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The
