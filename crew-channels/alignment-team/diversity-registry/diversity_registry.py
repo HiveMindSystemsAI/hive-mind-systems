@@ -9205,9 +9205,43 @@ def _fold_number_words(text):
         # plural/lookalike stem
         # (twentyfolds, vigintuples,
         # muchs, muchly), a scale/count tail,
-        # an again tail, a per-pair tail, and a
-        # per-divisor remainder stay
+        # an again tail, a per-pair tail, and
+        # a per-divisor remainder stay
         # distinct, as before.
+        # 21:44 Dec 21: the named 21:14 residual
+        # next to it claims too, bounded to
+        # twenty-onefold/unvigintuple only --
+        # twenty-onefold / twentyonefold /
+        # twenty-one-fold as much / as many and
+        # unvigintuple as much / as many are 21,
+        # the same ratio twenty-one times as
+        # much already claimed (unvigintuple is
+        # the real 21-tuple name, as vigintuple
+        # is 20). It folded piecewise or not at
+        # all before (20-onefold-as-much,
+        # twentyonefold-as-much,
+        # 21-fold-as-much,
+        # unvigintuple-as-much; probe: all 48
+        # gate trials accepted on the 21:14
+        # base, blocked member submitted).
+        # Signed through the whole phrase,
+        # single space/hyphen joins only: a
+        # bare twenty-onefold/twentyonefold/
+        # unvigintuple, other -fold as much
+        # (twenty-twofold), quindecuple as
+        # much, twenty-onefold/unvigintuple a
+        # dozen, twenty-onefold times as much,
+        # twenty-one time as much, an article
+        # before twenty-onefold (a/the
+        # twenty-onefold as much), a comma
+        # list, an underscore/double-space
+        # join, a plural/lookalike stem
+        # (twenty-onefolds, unvigintuples,
+        # muchs, muchly), the ambiguous
+        # twentyone-fold/twentyone fold join,
+        # a scale/count tail, an again tail,
+        # a per-pair tail, and a per-divisor
+        # remainder stay distinct, as before.
         def exact_join(a, b):
             for t in range(a, b - 1):
                 gap = text[tokens[t][2]:
@@ -9486,6 +9520,29 @@ def _fold_number_words(text):
                 == "fold" and word(j + 2) == "as" \
                 and word(j + 3) in ("much", "many"):
             return claim(20, j + 4)
+        # 21:44: twenty-onefold/unvigintuple
+        # as much / as many is 21
+        # (twenty-onefold joins as twenty +
+        # onefold, twenty-one-fold as twenty
+        # + one + fold, twentyonefold is one
+        # token). Bounded: other -fold,
+        # quindecuple, and the ambiguous
+        # twentyone-fold join stay distinct.
+        if word(j) in ("twentyonefold",
+                       "unvigintuple") \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(21, j + 3)
+        if word(j) == "twenty" and word(j + 1) \
+                == "onefold" and word(j + 2) \
+                == "as" and word(j + 3) \
+                in ("much", "many"):
+            return claim(21, j + 4)
+        if word(j) == "twenty" and word(j + 1) \
+                == "one" and word(j + 2) == "fold" \
+                and word(j + 3) == "as" \
+                and word(j + 4) in ("much", "many"):
+            return claim(21, j + 5)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The
