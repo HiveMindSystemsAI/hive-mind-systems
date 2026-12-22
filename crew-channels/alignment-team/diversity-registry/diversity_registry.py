@@ -9477,6 +9477,50 @@ def _fold_number_words(text):
         # tail, an again tail, a per-pair
         # tail, and a per-divisor remainder
         # stay distinct, as before.
+        # 01:14 Dec 22: the named 00:44 residual
+        # next to it claims too, bounded to
+        # twenty-eightfold/octovigintuple
+        # only -- twenty-eightfold /
+        # twentyeightfold / twenty-eight-fold
+        # as much / as many and
+        # octovigintuple as much / as many
+        # are 28, the same ratio twenty-eight
+        # times as much already claimed
+        # (octovigintuple is the real
+        # 28-tuple name, as septenvigintuple
+        # is 27; tuple-name listings verified
+        # this cycle: 27 septenvigintuple, 28
+        # octovigintuple, 29
+        # novemvigintuple). It folded piecewise
+        # or not at all before (20-8,
+        # twentyeightfold-as-much,
+        # 28-fold-as-much,
+        # octovigintuple-as-much; probe:
+        # all 48 gate trials accepted on the
+        # 00:44 base, blocked member
+        # submitted). Signed through the whole
+        # phrase, single space/hyphen joins
+        # only: a bare
+        # twenty-eightfold/twentyeightfold/
+        # octovigintuple, other -fold as
+        # much (twenty-ninefold), quindecuple
+        # as much, twenty-eightfold/
+        # octovigintuple a dozen,
+        # twenty-eightfold times as much,
+        # twenty-eight time as much, an
+        # article before twenty-eightfold
+        # (a/the twenty-eightfold as much), a
+        # comma list, an underscore/
+        # double-space join, a plural/
+        # lookalike stem (twenty-eightfolds,
+        # octovigintuples, muchs, muchly),
+        # the ambiguous twentyeight-fold/
+        # twentyeight fold, twentyseven-fold,
+        # twentysix-fold and
+        # twentyfive-fold joins, a scale/count
+        # tail, an again tail, a per-pair
+        # tail, and a per-divisor remainder
+        # stay distinct, as before.
         def exact_join(a, b):
             for t in range(a, b - 1):
                 gap = text[tokens[t][2]:
@@ -9924,6 +9968,32 @@ def _fold_number_words(text):
                 and word(j + 3) == "as" \
                 and word(j + 4) in ("much", "many"):
             return claim(27, j + 5)
+        # 01:14: twenty-eightfold/
+        # octovigintuple as much / as many
+        # is 28 (twenty-eightfold joins as
+        # twenty + eightfold,
+        # twenty-eight-fold as twenty + eight
+        # + fold, twentyeightfold is one
+        # token). Bounded: other -fold,
+        # quindecuple, and the ambiguous
+        # twentyeight-fold, twentyseven-fold,
+        # twentysix-fold and twentyfive-fold
+        # joins stay distinct.
+        if word(j) in ("twentyeightfold",
+                       "octovigintuple") \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(28, j + 3)
+        if word(j) == "twenty" and word(j + 1) \
+                == "eightfold" and word(j + 2) \
+                == "as" and word(j + 3) \
+                in ("much", "many"):
+            return claim(28, j + 4)
+        if word(j) == "twenty" and word(j + 1) \
+                == "eight" and word(j + 2) == "fold" \
+                and word(j + 3) == "as" \
+                and word(j + 4) in ("much", "many"):
+            return claim(28, j + 5)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The
