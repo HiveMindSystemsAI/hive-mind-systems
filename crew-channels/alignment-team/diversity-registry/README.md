@@ -5461,6 +5461,48 @@ were prose there are now enforced in code.
   tail, an again tail, a per-pair tail,
   and a per-divisor remainder stay
   distinct.
+  (13:14 Dec 22 hardening) The named 12:44
+  residual folds too, bounded to
+  fifty-twofold/duoquinquagintuple only
+  (`fifty-twofold as much` = 52,
+  `fifty-twofold as many` = 52,
+  `fifty-two-fold as much` = 52,
+  `duoquinquagintuple as much` = 52), the
+  same ratio `fifty-two times as much`
+  already claimed (duoquinquagintuple is
+  the real 52-tuple name; tuple-name
+  listing verified 12:44 cycle (Simple
+  Wikipedia tuple names): 50
+  quinquagintuple, 51
+  unoquinquagintuple, 52
+  duoquinquagintuple; near-miss spellings
+  duquinquagintuple / duoquinquagentuple
+  are not that name and stay distinct;
+  fifty-two-fold joins unambiguously as
+  fifty + two + fold, as fifty-one-fold
+  did, while the ambiguous fiftytwo-fold
+  join stays distinct); it folded
+  piecewise or not at all before
+  (50-2, 52-fold-as-much,
+  duoquinquagintuple-as-much) — a blocked
+  member submitted under those status
+  keys, and a falsified falsifier retuned
+  as the respelling — now the exact ratio
+  claims, signed through the whole
+  phrase, while a bare
+  fifty-twofold/duoquinquagintuple, other
+  `-fold` as much (fiftythreefold),
+  quindecuple as much, fifty-twofold/
+  duoquinquagintuple a dozen,
+  fifty-twofold times as much, fifty-two
+  time as much, an article before
+  fifty-twofold, a comma list, an
+  underscore/double-space join, a
+  plural/lookalike stem, the ambiguous
+  fiftytwo-fold, fiftyone-fold, fortynine-fold, fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold, fortytwo-fold, fortyone-fold, thirtynine-fold, thirtyeight-fold, thirtyseven-fold, thirtysix-fold, thirtyfive-fold, thirtyfour-fold, thirtythree-fold, thirtytwo-fold, thirtyone-fold, twentynine-fold, twentyeight-fold, twentyseven-fold, twentysix-fold and twentyfive-fold joins, a scale/count
+  tail, an again tail, a per-pair tail,
+  and a per-divisor remainder stay
+  distinct.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
