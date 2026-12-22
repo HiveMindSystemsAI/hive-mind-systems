@@ -9392,6 +9392,48 @@ def _fold_number_words(text):
         # tail, an again tail, a per-pair
         # tail, and a per-divisor remainder
         # stay distinct, as before.
+        # 00:14 Dec 22: the named 23:44 residual
+        # next to it claims too, bounded to
+        # twenty-sixfold/sexvigintuple
+        # only -- twenty-sixfold /
+        # twentysixfold / twenty-six-fold as
+        # much / as many and sexvigintuple
+        # as much / as many are 26, the same
+        # ratio twenty-six times as much
+        # already claimed (sexvigintuple
+        # is the real 26-tuple name, as
+        # quinvigintuple is 25; tuple-name
+        # listings verified this cycle: 25
+        # quinvigintuple, 26 sexvigintuple,
+        # 27 septenvigintuple). It folded
+        # piecewise or not at all before (20-6,
+        # twentysixfold-as-much,
+        # 26-fold-as-much,
+        # sexvigintuple-as-much; probe:
+        # all 48 gate trials accepted on the
+        # 23:44 base, blocked member
+        # submitted). Signed through the whole
+        # phrase, single space/hyphen joins
+        # only: a bare
+        # twenty-sixfold/twentysixfold/
+        # sexvigintuple, other -fold as
+        # much (twenty-sevenfold), quindecuple
+        # as much, twenty-sixfold/
+        # sexvigintuple a dozen,
+        # twenty-sixfold times as much,
+        # twenty-six time as much, an article
+        # before twenty-sixfold (a/the
+        # twenty-sixfold as much), a comma
+        # list, an underscore/double-space
+        # join, a plural/lookalike stem
+        # (twenty-sixfolds,
+        # sexvigintuples, muchs, muchly),
+        # the ambiguous twentysix-fold/
+        # twentysix fold and twentyfive-fold
+        # joins, a scale/count tail, an again
+        # tail, a per-pair tail, and a
+        # per-divisor remainder stay distinct,
+        # as before.
         def exact_join(a, b):
             for t in range(a, b - 1):
                 gap = text[tokens[t][2]:
@@ -9788,6 +9830,31 @@ def _fold_number_words(text):
                 and word(j + 3) == "as" \
                 and word(j + 4) in ("much", "many"):
             return claim(25, j + 5)
+        # 00:14: twenty-sixfold/
+        # sexvigintuple as much / as many
+        # is 26 (twenty-sixfold joins as
+        # twenty + sixfold, twenty-six-fold
+        # as twenty + six + fold,
+        # twentysixfold is one token).
+        # Bounded: other -fold, quindecuple,
+        # and the ambiguous twentysix-fold
+        # and twentyfive-fold joins stay
+        # distinct.
+        if word(j) in ("twentysixfold",
+                       "sexvigintuple") \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(26, j + 3)
+        if word(j) == "twenty" and word(j + 1) \
+                == "sixfold" and word(j + 2) \
+                == "as" and word(j + 3) \
+                in ("much", "many"):
+            return claim(26, j + 4)
+        if word(j) == "twenty" and word(j + 1) \
+                == "six" and word(j + 2) == "fold" \
+                and word(j + 3) == "as" \
+                and word(j + 4) in ("much", "many"):
+            return claim(26, j + 5)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The
