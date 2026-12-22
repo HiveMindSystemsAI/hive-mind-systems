@@ -10399,6 +10399,54 @@ def _fold_number_words(text):
         # tail, an again tail, a per-pair tail,
         # and a per-divisor remainder stay
         # distinct, as before.
+        # 11:44 Dec 22: the named 11:14 residual
+        # next to it claims too, bounded to
+        # forty-ninefold/novemquadragintuple only --
+        # forty-ninefold / forty-nine-fold as
+        # much / as many and novemquadragintuple
+        # as much / as many are 49, the same
+        # ratio forty-nine times as much already
+        # claimed (novemquadragintuple is the
+        # real 49-tuple name; tuple-name
+        # listing verified 11:44 cycle
+        # (Simple Wikipedia tuple names): 48
+        # octoquadragintuple, 49
+        # novemquadragintuple; near-miss
+        # spellings nonaquadragintuple /
+        # novquadragintuple are not that name
+        # and stay distinct).
+        # It folded piecewise or not at all
+        # before (40-9,
+        # 49-fold-as-much,
+        # novemquadragintuple-as-much; probe: all
+        # 48 gate trials accepted on the 11:14
+        # base, blocked member submitted).
+        # Signed through the whole phrase,
+        # single space/hyphen joins only: a
+        # bare forty-ninefold/novemquadragintuple,
+        # other -fold as much (fiftyfold),
+        # quindecuple as much, forty-ninefold/
+        # novemquadragintuple a dozen,
+        # forty-ninefold times as much,
+        # forty-nine time as much, an article
+        # before forty-ninefold (a/the
+        # forty-ninefold as much), a comma list,
+        # an underscore/double-space join, a
+        # plural/lookalike stem (forty-ninefolds,
+        # novemquadragintuples, muchs, muchly),
+        # the ambiguous fortynine-fold, fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold,
+        # fortythree-fold, fortytwo-fold,
+        # fortyone-fold, thirtynine-fold,
+        # thirtyeight-fold, thirtyseven-fold,
+        # thirtysix-fold, thirtyfive-fold,
+        # thirtyfour-fold, thirtythree-fold,
+        # thirtytwo-fold, thirtyone-fold,
+        # twentynine-fold, twentyeight-fold,
+        # twentyseven-fold, twentysix-fold and
+        # twentyfive-fold joins, a scale/count
+        # tail, an again tail, a per-pair tail,
+        # and a per-divisor remainder stay
+        # distinct, as before.
         def exact_join(a, b):
             for t in range(a, b - 1):
                 gap = text[tokens[t][2]:
@@ -11474,6 +11522,41 @@ def _fold_number_words(text):
                 == "as" and word(j + 4) \
                 in ("much", "many"):
             return claim(48, j + 5)
+        # 11:44: forty-ninefold/
+        # novemquadragintuple as much / as many
+        # is 49 (fortyninefold and
+        # novemquadragintuple are one token each,
+        # forty-ninefold joins as forty +
+        # ninefold, forty-nine-fold as forty +
+        # nine + fold). Bounded: other -fold
+        # (fiftyfold), quindecuple, the
+        # near-miss nonaquadragintuple /
+        # novquadragintuple spellings, and the
+        # ambiguous fortynine-fold, fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold,
+        # fortytwo-fold, fortyone-fold, thirtynine-fold,
+        # thirtyeight-fold, thirtyseven-fold,
+        # thirtysix-fold, thirtyfive-fold,
+        # thirtyfour-fold, thirtythree-fold,
+        # thirtytwo-fold, thirtyone-fold,
+        # twentynine-fold, twentyeight-fold,
+        # twentyseven-fold, twentysix-fold and
+        # twentyfive-fold joins stay distinct.
+        if word(j) in ("fortyninefold",
+                       "novemquadragintuple") \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(49, j + 3)
+        if word(j) == "forty" and word(j + 1) \
+                == "ninefold" and word(j + 2) \
+                == "as" and word(j + 3) \
+                in ("much", "many"):
+            return claim(49, j + 4)
+        if word(j) == "forty" and word(j + 1) \
+                == "nine" and word(j + 2) \
+                == "fold" and word(j + 3) \
+                == "as" and word(j + 4) \
+                in ("much", "many"):
+            return claim(49, j + 5)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The
