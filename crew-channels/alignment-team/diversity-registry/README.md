@@ -4570,6 +4570,45 @@ were prose there are now enforced in code.
   tail, a per-pair tail, and a
   per-divisor remainder stay
   distinct.
+  (01:44 Dec 22 hardening) The named 01:14
+  residual folds too, bounded to
+  twenty-ninefold/novemvigintuple only
+  (`twenty-ninefold as much` = 29,
+  `twenty-ninefold as many` = 29,
+  `twentyninefold as much` = 29,
+  `twenty-nine-fold as much` = 29,
+  `novemvigintuple as much` = 29), the
+  same ratio `twenty-nine times as much`
+  already claimed (novemvigintuple is
+  the real 29-tuple name, as
+  octovigintuple is 28; tuple-name
+  listings verified this cycle: 28
+  octovigintuple, 29 novemvigintuple, 30
+  trigintuple); it folded piecewise or
+  not at all before (20-9,
+  twentyninefold-as-much,
+  29-fold-as-much,
+  novemvigintuple-as-much) — a blocked
+  member submitted under those status
+  keys, and a falsified falsifier retuned
+  as the respelling — now the exact ratio
+  claims, signed through the whole
+  phrase, while a bare
+  twenty-ninefold/twentyninefold/
+  novemvigintuple, other `-fold` as
+  much (thirtyfold), quindecuple as
+  much, twenty-ninefold/novemvigintuple
+  a dozen, twenty-ninefold times as much,
+  twenty-nine time as much, an article
+  before twenty-ninefold, a comma list,
+  an underscore/double-space join, a
+  plural/lookalike stem, the ambiguous
+  twentynine-fold, twentyeight-fold,
+  twentyseven-fold, twentysix-fold and
+  twentyfive-fold joins, a scale/count
+  tail, an again tail, a per-pair tail,
+  and a per-divisor remainder stay
+  distinct.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
