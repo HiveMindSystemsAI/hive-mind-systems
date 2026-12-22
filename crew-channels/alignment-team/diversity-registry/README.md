@@ -4981,6 +4981,45 @@ were prose there are now enforced in code.
   twentyfive-fold joins, a scale/count
   tail, an again tail, a per-pair tail, and
   a per-divisor remainder stay distinct.
+  (07:14 Dec 22 hardening) The named 06:44
+  residual folds too, bounded to
+  fortyfold/quadragintuple only
+  (`fortyfold as much` = 40,
+  `fortyfold as many` = 40,
+  `forty-fold as much` = 40,
+  `quadragintuple as much` = 40), the same
+  ratio `forty times as much` already
+  claimed (quadragintuple is the real
+  40-tuple name; tuple-name listing verified
+  06:44 cycle: 38 octotrigintuple, 39
+  novemtrigintuple, 40 quadragintuple;
+  near-miss spellings quadrigintuple /
+  quadragentuple are not that name and stay
+  distinct); it folded piecewise or not at
+  all before (fortyfold-as-much,
+  40-fold-as-much, quadragintuple-as-much)
+  — a blocked member submitted under those
+  status keys, and a falsified falsifier
+  retuned as the respelling — now the exact
+  ratio claims, signed through the whole
+  phrase, while a bare
+  fortyfold/quadragintuple, other `-fold`
+  as much (forty-onefold), quindecuple as
+  much, fortyfold/quadragintuple a dozen,
+  fortyfold times as much, forty time as
+  much, an article before fortyfold, a
+  comma list, an underscore/double-space
+  join, a plural/lookalike stem, the
+  ambiguous thirtynine-fold,
+  thirtyeight-fold, thirtyseven-fold,
+  thirtysix-fold, thirtyfive-fold,
+  thirtyfour-fold, thirtythree-fold,
+  thirtytwo-fold, thirtyone-fold,
+  twentynine-fold, twentyeight-fold,
+  twentyseven-fold, twentysix-fold and
+  twentyfive-fold joins, a scale/count
+  tail, an again tail, a per-pair tail, and
+  a per-divisor remainder stay distinct.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
