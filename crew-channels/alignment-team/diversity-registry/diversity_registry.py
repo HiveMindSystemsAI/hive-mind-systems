@@ -9310,6 +9310,47 @@ def _fold_number_words(text):
         # tail, a per-pair tail, and a
         # per-divisor remainder stay distinct,
         # as before.
+        # 23:14 Dec 21: the named 22:44 residual
+        # next to it claims too, bounded to
+        # twenty-fourfold/quattuorvigintuple
+        # only -- twenty-fourfold /
+        # twentyfourfold / twenty-four-fold as
+        # much / as many and quattuorvigintuple
+        # as much / as many are 24, the same
+        # ratio twenty-four times as much
+        # already claimed (quattuorvigintuple
+        # is the real 24-tuple name, as
+        # trevigintuple is 23; tuple-name
+        # listings verified this cycle: 23
+        # trevigintuple, 24 quattuorvigintuple,
+        # 25 quinvigintuple). It folded
+        # piecewise or not at all before (20-4,
+        # twentyfourfold-as-much,
+        # 24-fold-as-much,
+        # quattuorvigintuple-as-much; probe:
+        # all 48 gate trials accepted on the
+        # 22:44 base, blocked member
+        # submitted). Signed through the whole
+        # phrase, single space/hyphen joins
+        # only: a bare
+        # twenty-fourfold/twentyfourfold/
+        # quattuorvigintuple, other -fold as
+        # much (twenty-fivefold), quindecuple
+        # as much, twenty-fourfold/
+        # quattuorvigintuple a dozen,
+        # twenty-fourfold times as much,
+        # twenty-four time as much, an article
+        # before twenty-fourfold (a/the
+        # twenty-fourfold as much), a comma
+        # list, an underscore/double-space
+        # join, a plural/lookalike stem
+        # (twenty-fourfolds,
+        # quattuorvigintuples, muchs, muchly),
+        # the ambiguous twentyfour-fold/
+        # twentyfour fold join, a scale/count
+        # tail, an again tail, a per-pair
+        # tail, and a per-divisor remainder
+        # stay distinct, as before.
         def exact_join(a, b):
             for t in range(a, b - 1):
                 gap = text[tokens[t][2]:
@@ -9658,6 +9699,30 @@ def _fold_number_words(text):
                 and word(j + 3) == "as" \
                 and word(j + 4) in ("much", "many"):
             return claim(23, j + 5)
+        # 23:14: twenty-fourfold/
+        # quattuorvigintuple as much / as many
+        # is 24 (twenty-fourfold joins as
+        # twenty + fourfold, twenty-four-fold
+        # as twenty + four + fold,
+        # twentyfourfold is one token).
+        # Bounded: other -fold, quindecuple,
+        # and the ambiguous twentyfour-fold
+        # join stay distinct.
+        if word(j) in ("twentyfourfold",
+                       "quattuorvigintuple") \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(24, j + 3)
+        if word(j) == "twenty" and word(j + 1) \
+                == "fourfold" and word(j + 2) \
+                == "as" and word(j + 3) \
+                in ("much", "many"):
+            return claim(24, j + 4)
+        if word(j) == "twenty" and word(j + 1) \
+                == "four" and word(j + 2) == "fold" \
+                and word(j + 3) == "as" \
+                and word(j + 4) in ("much", "many"):
+            return claim(24, j + 5)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The
