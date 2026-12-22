@@ -10065,6 +10065,53 @@ def _fold_number_words(text):
         # tail, a per-pair tail, and a
         # per-divisor remainder stay distinct,
         # as before.
+        # 08:14 Dec 22: the named 07:44 residual
+        # next to it claims too, bounded to
+        # forty-twofold/duoquadragintuple only --
+        # forty-twofold / forty-two-fold as
+        # much / as many and duoquadragintuple
+        # as much / as many are 42, the same
+        # ratio forty-two times as much already
+        # claimed (duoquadragintuple is the
+        # real 42-tuple name; tuple-name
+        # listing verified 08:14 cycle: 40
+        # quadragintuple, 41 unoquadragintuple,
+        # 42 duoquadragintuple, 43
+        # trequadragintuple; near-miss
+        # spellings duquadragintuple /
+        # duoquadrigintuple are not that name
+        # and stay distinct).
+        # It folded piecewise or not at all
+        # before (40-2,
+        # 42-fold-as-much,
+        # duoquadragintuple-as-much; probe: all
+        # 48 gate trials accepted on the 07:44
+        # base, blocked member submitted).
+        # Signed through the whole phrase,
+        # single space/hyphen joins only: a
+        # bare forty-twofold/duoquadragintuple,
+        # other -fold as much (forty-threefold),
+        # quindecuple as much, forty-twofold/
+        # duoquadragintuple a dozen,
+        # forty-twofold times as much,
+        # forty-two time as much, an article
+        # before forty-twofold (a/the
+        # forty-twofold as much), a comma list,
+        # an underscore/double-space join, a
+        # plural/lookalike stem (forty-twofolds,
+        # duoquadragintuples, muchs, muchly),
+        # the ambiguous fortytwo-fold,
+        # fortyone-fold, thirtynine-fold, thirtyeight-fold,
+        # thirtyseven-fold, thirtysix-fold,
+        # thirtyfive-fold, thirtyfour-fold,
+        # thirtythree-fold, thirtytwo-fold,
+        # thirtyone-fold, twentynine-fold,
+        # twentyeight-fold, twentyseven-fold,
+        # twentysix-fold and twentyfive-fold
+        # joins, a scale/count tail, an again
+        # tail, a per-pair tail, and a
+        # per-divisor remainder stay distinct,
+        # as before.
         def exact_join(a, b):
             for t in range(a, b - 1):
                 gap = text[tokens[t][2]:
@@ -10895,6 +10942,41 @@ def _fold_number_words(text):
                 == "as" and word(j + 4) \
                 in ("much", "many"):
             return claim(41, j + 5)
+        # 08:14: forty-twofold/
+        # duoquadragintuple as much / as many
+        # is 42 (fortytwofold and
+        # duoquadragintuple are one token each,
+        # forty-twofold joins as forty +
+        # twofold, forty-two-fold as forty +
+        # two + fold). Bounded: other -fold
+        # (forty-threefold), quindecuple, the
+        # near-miss duquadragintuple /
+        # duoquadrigintuple spellings, and the
+        # ambiguous fortytwo-fold,
+        # thirtynine-fold, thirtyeight-fold,
+        # thirtyseven-fold, thirtysix-fold,
+        # thirtyfive-fold, thirtyfour-fold,
+        # thirtythree-fold, thirtytwo-fold,
+        # thirtyone-fold, twentynine-fold,
+        # twentyeight-fold, twentyseven-fold,
+        # twentysix-fold and twentyfive-fold
+        # joins stay distinct.
+        if word(j) in ("fortytwofold",
+                       "duoquadragintuple") \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(42, j + 3)
+        if word(j) == "forty" and word(j + 1) \
+                == "twofold" and word(j + 2) \
+                == "as" and word(j + 3) \
+                in ("much", "many"):
+            return claim(42, j + 4)
+        if word(j) == "forty" and word(j + 1) \
+                == "two" and word(j + 2) \
+                == "fold" and word(j + 3) \
+                == "as" and word(j + 4) \
+                in ("much", "many"):
+            return claim(42, j + 5)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The
