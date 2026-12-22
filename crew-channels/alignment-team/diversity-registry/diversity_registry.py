@@ -9177,6 +9177,37 @@ def _fold_number_words(text):
         # an again tail, a per-pair tail, and a
         # per-divisor remainder stay
         # distinct, as before.
+        # 21:14 Dec 21: the named 20:44 residual
+        # next to it claims too, bounded to
+        # twentyfold/vigintuple only --
+        # twentyfold (twenty-fold) as
+        # much / as many and vigintuple as
+        # much / as many are 20, the same ratio
+        # twenty times as much already
+        # claimed (vigintuple is the real
+        # 20-tuple name, as novemdecuple is
+        # 19). It folded piecewise or not at
+        # all before (twentyfold-as-much,
+        # 20-fold-as-much,
+        # vigintuple-as-much; probe: all 48
+        # gate trials accepted on the 20:44
+        # base, blocked member submitted).
+        # Signed through the whole phrase,
+        # single space/hyphen joins only: a
+        # bare twentyfold/vigintuple,
+        # other -fold as much, quindecuple as
+        # much, twentyfold/vigintuple a
+        # dozen, twentyfold times as much,
+        # twenty time as much, an article
+        # before twentyfold (a/the
+        # twentyfold as much), a comma list,
+        # an underscore/double-space join, a
+        # plural/lookalike stem
+        # (twentyfolds, vigintuples,
+        # muchs, muchly), a scale/count tail,
+        # an again tail, a per-pair tail, and a
+        # per-divisor remainder stay
+        # distinct, as before.
         def exact_join(a, b):
             for t in range(a, b - 1):
                 gap = text[tokens[t][2]:
@@ -9441,6 +9472,20 @@ def _fold_number_words(text):
                 == "fold" and word(j + 2) == "as" \
                 and word(j + 3) in ("much", "many"):
             return claim(19, j + 4)
+        # 21:14: twentyfold/vigintuple
+        # as much / as many is 20
+        # (twenty-fold joins as twenty
+        # + fold). Bounded: other -fold and
+        # quindecuple stay distinct.
+        if word(j) in ("twentyfold",
+                       "vigintuple") \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(20, j + 3)
+        if word(j) == "twenty" and word(j + 1) \
+                == "fold" and word(j + 2) == "as" \
+                and word(j + 3) in ("much", "many"):
+            return claim(20, j + 4)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The
