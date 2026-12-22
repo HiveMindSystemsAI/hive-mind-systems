@@ -4226,6 +4226,35 @@ were prose there are now enforced in code.
   tail, an again tail, a per-pair tail,
   and a per-divisor remainder stay
   distinct.
+  (20:44 Dec 21 hardening) The named 20:14
+  residual folds too, bounded to
+  nineteenfold/novemdecuple only
+  (`nineteenfold as much` = 19,
+  `nineteenfold as many` = 19,
+  `nineteen-fold as much` = 19,
+  `novemdecuple as much` = 19), the same
+  ratio `nineteen times as much` already
+  claimed (novemdecuple is the real
+  19-tuple name, as octodecuple is 18);
+  it folded piecewise or not at all before
+  (nineteenfold-as-much,
+  19-fold-as-much, novemdecuple-as-much)
+  — a blocked member submitted under
+  those status keys, and a falsified
+  falsifier retuned as the respelling —
+  now the exact ratio claims, signed
+  through the whole phrase, while a bare
+  nineteenfold/novemdecuple, other
+  `-fold` as much, quindecuple as much,
+  nineteenfold/novemdecuple a dozen,
+  nineteenfold times as much, nineteen
+  time as much, an article before
+  nineteenfold, a comma list, an
+  underscore/double-space join, a
+  plural/lookalike stem, a scale/count
+  tail, an again tail, a per-pair tail,
+  and a per-divisor remainder stay
+  distinct.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
