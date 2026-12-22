@@ -10485,6 +10485,56 @@ def _fold_number_words(text):
         # scale/count tail, an again tail, a
         # per-pair tail, and a per-divisor
         # remainder stay distinct, as before.
+        # 12:44 Dec 22: the named 12:14 residual
+        # next to it claims too, bounded to
+        # fifty-onefold/unoquinquagintuple
+        # only -- fifty-onefold /
+        # fifty-one-fold as much / as many and
+        # unoquinquagintuple as much / as many
+        # are 51, the same ratio fifty-one
+        # times as much already claimed
+        # (unoquinquagintuple is the real
+        # 51-tuple name; tuple-name listing
+        # verified 12:44 cycle (Simple
+        # Wikipedia tuple names): 50
+        # quinquagintuple, 51
+        # unoquinquagintuple, 52
+        # duoquinquagintuple; near-miss
+        # spellings unquinquagintuple /
+        # unoquinquagentuple are not that name
+        # and stay distinct). The hyphenated
+        # fifty-one-fold is unambiguous, as
+        # forty-nine-fold was: it joins as
+        # fifty + one + fold, while the
+        # ambiguous fiftyone-fold join (no
+        # hyphen inside the compound) stays
+        # distinct, as fortynine-fold did.
+        # It folded piecewise or not at all
+        # before (50-onefold-as-much,
+        # 51-fold-as-much,
+        # unoquinquagintuple-as-much; probe:
+        # all 48 gate trials accepted on the
+        # 12:14 base, blocked member
+        # submitted).
+        # Signed through the whole phrase,
+        # single space/hyphen joins only: a
+        # bare fifty-onefold/
+        # unoquinquagintuple, other -fold as
+        # much (fiftytwofold), quindecuple as
+        # much, fifty-onefold/
+        # unoquinquagintuple a dozen,
+        # fifty-onefold times as much,
+        # fifty-one time as much, an article
+        # before fifty-onefold (a/the
+        # fifty-onefold as much), a comma
+        # list, an underscore/double-space
+        # join, a plural/lookalike stem
+        # (fifty-onefolds,
+        # unoquinquagintuples, muchs, muchly),
+        # the ambiguous fiftytwo-fold, fiftyone-fold, fortynine-fold, fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold, fortytwo-fold, fortyone-fold, thirtynine-fold, thirtyeight-fold, thirtyseven-fold, thirtysix-fold, thirtyfive-fold, thirtyfour-fold, thirtythree-fold, thirtytwo-fold, thirtyone-fold, twentynine-fold, twentyeight-fold, twentyseven-fold, twentysix-fold and twentyfive-fold joins, a
+        # scale/count tail, an again tail, a
+        # per-pair tail, and a per-divisor
+        # remainder stay distinct, as before.
         def exact_join(a, b):
             for t in range(a, b - 1):
                 gap = text[tokens[t][2]:
@@ -11615,6 +11665,34 @@ def _fold_number_words(text):
                 == "as" and word(j + 3) \
                 in ("much", "many"):
             return claim(50, j + 4)
+        # 12:44: fifty-onefold/
+        # unoquinquagintuple as much / as many
+        # is 51 (fiftyonefold and
+        # unoquinquagintuple are one token
+        # each, fifty-onefold joins as fifty +
+        # onefold, fifty-one-fold as fifty +
+        # one + fold). Bounded: other -fold
+        # (fiftytwofold), quindecuple, the
+        # near-miss unquinquagintuple /
+        # unoquinquagentuple spellings, and
+        # the ambiguous fiftytwo-fold, fiftyone-fold, fortynine-fold, fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold, fortytwo-fold, fortyone-fold, thirtynine-fold, thirtyeight-fold, thirtyseven-fold, thirtysix-fold, thirtyfive-fold, thirtyfour-fold, thirtythree-fold, thirtytwo-fold, thirtyone-fold, twentynine-fold, twentyeight-fold, twentyseven-fold, twentysix-fold and twentyfive-fold joins stay
+        # distinct.
+        if word(j) in ("fiftyonefold",
+                       "unoquinquagintuple") \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(51, j + 3)
+        if word(j) == "fifty" and word(j + 1) \
+                == "onefold" and word(j + 2) \
+                == "as" and word(j + 3) \
+                in ("much", "many"):
+            return claim(51, j + 4)
+        if word(j) == "fifty" and word(j + 1) \
+                == "one" and word(j + 2) \
+                == "fold" and word(j + 3) \
+                == "as" and word(j + 4) \
+                in ("much", "many"):
+            return claim(51, j + 5)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The

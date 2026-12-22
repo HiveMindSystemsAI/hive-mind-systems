@@ -5419,6 +5419,48 @@ were prose there are now enforced in code.
   fiftyone-fold, fortynine-fold, fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold, fortytwo-fold, fortyone-fold, thirtynine-fold, thirtyeight-fold, thirtyseven-fold, thirtysix-fold, thirtyfive-fold, thirtyfour-fold, thirtythree-fold, thirtytwo-fold, thirtyone-fold, twentynine-fold, twentyeight-fold, twentyseven-fold, twentysix-fold and twentyfive-fold joins, a scale/count
   tail, an again tail, a per-pair tail, and
   a per-divisor remainder stay distinct.
+  (12:44 Dec 22 hardening) The named 12:14
+  residual folds too, bounded to
+  fifty-onefold/unoquinquagintuple only
+  (`fifty-onefold as much` = 51,
+  `fifty-onefold as many` = 51,
+  `fifty-one-fold as much` = 51,
+  `unoquinquagintuple as much` = 51), the
+  same ratio `fifty-one times as much`
+  already claimed (unoquinquagintuple is
+  the real 51-tuple name; tuple-name
+  listing verified 12:44 cycle (Simple
+  Wikipedia tuple names): 50
+  quinquagintuple, 51
+  unoquinquagintuple, 52
+  duoquinquagintuple; near-miss spellings
+  unquinquagintuple / unoquinquagentuple
+  are not that name and stay distinct;
+  fifty-one-fold joins unambiguously as
+  fifty + one + fold, as forty-nine-fold
+  did, while the ambiguous fiftyone-fold
+  join stays distinct); it folded
+  piecewise or not at all before
+  (50-onefold-as-much, 51-fold-as-much,
+  unoquinquagintuple-as-much) — a blocked
+  member submitted under those status
+  keys, and a falsified falsifier retuned
+  as the respelling — now the exact ratio
+  claims, signed through the whole
+  phrase, while a bare
+  fifty-onefold/unoquinquagintuple, other
+  `-fold` as much (fiftytwofold),
+  quindecuple as much, fifty-onefold/
+  unoquinquagintuple a dozen,
+  fifty-onefold times as much, fifty-one
+  time as much, an article before
+  fifty-onefold, a comma list, an
+  underscore/double-space join, a
+  plural/lookalike stem, the ambiguous
+  fiftytwo-fold, fiftyone-fold, fortynine-fold, fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold, fortytwo-fold, fortyone-fold, thirtynine-fold, thirtyeight-fold, thirtyseven-fold, thirtysix-fold, thirtyfive-fold, thirtyfour-fold, thirtythree-fold, thirtytwo-fold, thirtyone-fold, twentynine-fold, twentyeight-fold, twentyseven-fold, twentysix-fold and twentyfive-fold joins, a scale/count
+  tail, an again tail, a per-pair tail,
+  and a per-divisor remainder stay
+  distinct.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
