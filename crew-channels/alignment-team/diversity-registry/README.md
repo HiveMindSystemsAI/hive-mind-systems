@@ -4903,6 +4903,45 @@ were prose there are now enforced in code.
   twentyfive-fold joins, a scale/count
   tail, an again tail, a per-pair tail,
   and a per-divisor remainder stay distinct.
+  (06:14 Dec 22 hardening) The named 05:44
+  residual folds too, bounded to
+  thirty-eightfold/octotrigintuple only
+  (`thirty-eightfold as much` = 38,
+  `thirty-eightfold as many` = 38,
+  `thirty-eight-fold as much` = 38,
+  `octotrigintuple as much` = 38), the same
+  ratio `thirty-eight times as much` already
+  claimed (octotrigintuple is the real
+  38-tuple name, as septrigintuple is 37;
+  tuple-name listing verified 05:44 cycle:
+  37 septrigintuple, 38 octotrigintuple;
+  octatrigintuple is not that name and
+  stays distinct); it folded piecewise or
+  not at all before (30-8, 38-fold-as-much,
+  octotrigintuple-as-much) — a blocked
+  member submitted under those status
+  keys, and a falsified falsifier retuned
+  as the respelling — now the exact ratio
+  claims, signed through the whole
+  phrase, while a bare
+  thirty-eightfold/octotrigintuple, other
+  `-fold` as much (thirty-ninefold),
+  quindecuple as much, thirty-eightfold/
+  octotrigintuple a dozen, thirty-eightfold
+  times as much, thirty-eight time as much,
+  an article before thirty-eightfold, a
+  comma list, an underscore/double-space
+  join, a plural/lookalike stem, the
+  ambiguous thirtyeight-fold,
+  thirtyseven-fold, thirtysix-fold,
+  thirtyfive-fold, thirtyfour-fold,
+  thirtythree-fold, thirtytwo-fold,
+  thirtyone-fold, twentynine-fold,
+  twentyeight-fold, twentyseven-fold,
+  twentysix-fold and twentyfive-fold joins,
+  a scale/count tail, an again tail, a
+  per-pair tail, and a per-divisor
+  remainder stay distinct.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
