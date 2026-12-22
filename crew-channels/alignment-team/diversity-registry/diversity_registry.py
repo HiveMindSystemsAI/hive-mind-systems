@@ -9242,6 +9242,39 @@ def _fold_number_words(text):
         # a scale/count tail, an again tail,
         # a per-pair tail, and a per-divisor
         # remainder stay distinct, as before.
+        # 22:14 Dec 21: the named 21:44 residual
+        # next to it claims too, bounded to
+        # twenty-twofold/duovigintuple only --
+        # twenty-twofold / twentytwofold /
+        # twenty-two-fold as much / as many and
+        # duovigintuple as much / as many are 22,
+        # the same ratio twenty-two times as
+        # much already claimed (duovigintuple is
+        # the real 22-tuple name, as unvigintuple
+        # is 21). It folded piecewise or not at
+        # all before (20-2, twentytwofold-as-much,
+        # 22-fold-as-much,
+        # duovigintuple-as-much; probe: all 48
+        # gate trials accepted on the 21:44
+        # base, blocked member submitted).
+        # Signed through the whole phrase,
+        # single space/hyphen joins only: a
+        # bare twenty-twofold/twentytwofold/
+        # duovigintuple, other -fold as much
+        # (twenty-threefold), quindecuple as
+        # much, twenty-twofold/duovigintuple a
+        # dozen, twenty-twofold times as much,
+        # twenty-two time as much, an article
+        # before twenty-twofold (a/the
+        # twenty-twofold as much), a comma
+        # list, an underscore/double-space
+        # join, a plural/lookalike stem
+        # (twenty-twofolds, duovigintuples,
+        # muchs, muchly), the ambiguous
+        # twentytwo-fold/twentytwo fold join,
+        # a scale/count tail, an again tail,
+        # a per-pair tail, and a per-divisor
+        # remainder stay distinct, as before.
         def exact_join(a, b):
             for t in range(a, b - 1):
                 gap = text[tokens[t][2]:
@@ -9543,6 +9576,29 @@ def _fold_number_words(text):
                 and word(j + 3) == "as" \
                 and word(j + 4) in ("much", "many"):
             return claim(21, j + 5)
+        # 22:14: twenty-twofold/duovigintuple
+        # as much / as many is 22
+        # (twenty-twofold joins as twenty +
+        # twofold, twenty-two-fold as twenty
+        # + two + fold, twentytwofold is one
+        # token). Bounded: other -fold,
+        # quindecuple, and the ambiguous
+        # twentytwo-fold join stay distinct.
+        if word(j) in ("twentytwofold",
+                       "duovigintuple") \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(22, j + 3)
+        if word(j) == "twenty" and word(j + 1) \
+                == "twofold" and word(j + 2) \
+                == "as" and word(j + 3) \
+                in ("much", "many"):
+            return claim(22, j + 4)
+        if word(j) == "twenty" and word(j + 1) \
+                == "two" and word(j + 2) == "fold" \
+                and word(j + 3) == "as" \
+                and word(j + 4) in ("much", "many"):
+            return claim(22, j + 5)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The
