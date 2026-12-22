@@ -8984,6 +8984,30 @@ def _fold_number_words(text):
         # tail, a per-pair tail, and a
         # per-divisor remainder stay distinct,
         # as before.
+        # 17:44 Dec 21: the named 17:14 residual
+        # next to it claims too, bounded to
+        # thirteenfold only -- thirteenfold
+        # (thirteen-fold) as much / as many is
+        # 13, the same ratio thirteen times as
+        # much already claimed. It folded
+        # piecewise or not at all before
+        # (thirteenfold-as-much,
+        # 13-fold-as-much; probe: all 42 gate
+        # trials accepted on the 17:14 base,
+        # blocked member submitted). Signed
+        # through the whole phrase, single
+        # space/hyphen joins only: a bare
+        # thirteenfold, other -fold as much,
+        # thirteenfold a dozen, thirteenfold
+        # times as much, thirteen time as much,
+        # an article before thirteenfold
+        # (a/the thirteenfold as much), a comma
+        # list, an underscore/double-space
+        # join, a plural/lookalike stem
+        # (thirteenfolds, muchs, muchly), a
+        # scale/count tail, an again tail, a
+        # per-pair tail, and a per-divisor
+        # remainder stay distinct, as before.
         def exact_join(a, b):
             for t in range(a, b - 1):
                 gap = text[tokens[t][2]:
@@ -9156,6 +9180,18 @@ def _fold_number_words(text):
                 == "fold" and word(j + 2) == "as" \
                 and word(j + 3) in ("much", "many"):
             return claim(12, j + 4)
+        # 17:44: thirteenfold as much / as many
+        # is 13 (thirteen-fold joins as
+        # thirteen + fold). Bounded: other
+        # -fold stay distinct.
+        if word(j) == "thirteenfold" \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(13, j + 3)
+        if word(j) == "thirteen" and word(j + 1) \
+                == "fold" and word(j + 2) == "as" \
+                and word(j + 3) in ("much", "many"):
+            return claim(13, j + 4)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The

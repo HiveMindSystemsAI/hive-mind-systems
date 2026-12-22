@@ -4075,6 +4075,28 @@ were prose there are now enforced in code.
   count tail, an again tail, a per-pair
   tail, and a per-divisor remainder stay
   distinct.
+  (17:44 Dec 21 hardening) The named 17:14
+  residual folds too, bounded to
+  thirteenfold only (`thirteenfold as much`
+  = 13, `thirteenfold as many` = 13,
+  `thirteen-fold as much` = 13), the same
+  ratio `thirteen times as much` already
+  claimed; it folded piecewise or not at
+  all before (thirteenfold-as-much,
+  13-fold-as-much) — a blocked member
+  submitted under those status keys, and a
+  falsified falsifier retuned as the
+  respelling — now the exact ratio claims,
+  signed through the whole phrase, while a
+  bare thirteenfold, other `-fold` as
+  much, thirteenfold a dozen, thirteenfold
+  times as much, thirteen time as much, an
+  article before thirteenfold, a comma
+  list, an underscore/double-space join, a
+  plural/lookalike stem, a scale/count
+  tail, an again tail, a per-pair tail,
+  and a per-divisor remainder stay
+  distinct.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
