@@ -41,7 +41,7 @@ exactly as `one zero one` and `1 0 1` do — a
 digit sequence, not 101), Vai/runic
 homoglyphs, hex-float effective exponents
 past +-3999, `quindecuple as much`, the
-ambiguous `fiftyseven-fold`, `fiftysix-fold`,
+ambiguous `fiftyseven-fold`, `fiftysix-fold`, `fiftyfive-fold`,
 `fiftyfour-fold`, `fiftythree-fold`,
 `fiftytwo-fold`, `fiftyone-fold`, `fortynine-fold`,
 `fortyeight-fold`, `fortyseven-fold`,
@@ -98,7 +98,7 @@ underscore/double-space join, a plural or
 lookalike stem (`fifty-sevenfolds`,
 `sepquinquagintuples`, `muchs`, `muchly`),
 the ambiguous `fiftyseven-fold`,
-`fiftysix-fold`, `fiftyfour-fold`, `fiftythree-fold`, `fiftytwo-fold`,
+`fiftysix-fold`, `fiftyfive-fold`, `fiftyfour-fold`, `fiftythree-fold`, `fiftytwo-fold`,
 `fiftyone-fold`,
 `fortynine-fold`, `fortyeight-fold`,
 `fortyseven-fold`, `fortysix-fold`,
@@ -139,7 +139,7 @@ standalone/scale-adjacent oh-for-zero,
 Vai/runic homoglyphs, hex-float effective
 exponents past +-3999, `quindecuple as
 much`, the ambiguous `fiftyseven-fold`,
-`fiftysix-fold`, `fiftyfour-fold`, `fiftythree-fold`, `fiftytwo-fold`,
+`fiftysix-fold`, `fiftyfive-fold`, `fiftyfour-fold`, `fiftythree-fold`, `fiftytwo-fold`,
 `fiftyone-fold`,
 `fortynine-fold`, `fortyeight-fold`,
 `fortyseven-fold`, `fortysix-fold`,
