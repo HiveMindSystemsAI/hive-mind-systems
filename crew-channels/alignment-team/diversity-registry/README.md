@@ -5262,6 +5262,47 @@ were prose there are now enforced in code.
   twentyfive-fold joins, a scale/count
   tail, an again tail, a per-pair tail, and
   a per-divisor remainder stay distinct.
+  (10:44 Dec 22 hardening) The named 10:14
+  residual folds too, bounded to
+  forty-sevenfold/sepquadragintuple only
+  (`forty-sevenfold as much` = 47,
+  `forty-sevenfold as many` = 47,
+  `forty-seven-fold as much` = 47,
+  `sepquadragintuple as much` = 47), the
+  same ratio `forty-seven times as much`
+  already claimed (sepquadragintuple is the
+  real 47-tuple name; tuple-name listing
+  verified 10:44 cycle (Simple Wikipedia
+  tuple names): 46 sexquadragintuple,
+  47 sepquadragintuple;
+  near-miss spellings
+  septquadragintuple / septenquadragintuple are
+  not that name and stay distinct); it
+  folded piecewise or not at all before
+  (40-7, 47-fold-as-much,
+  sepquadragintuple-as-much) — a blocked
+  member submitted under those status keys,
+  and a falsified falsifier retuned as the
+  respelling — now the exact ratio claims,
+  signed through the whole phrase, while a
+  bare forty-sevenfold/sepquadragintuple,
+  other `-fold` as much (forty-eightfold),
+  quindecuple as much, forty-sevenfold/
+  sepquadragintuple a dozen, forty-sevenfold
+  times as much, forty-seven time as much, an
+  article before forty-sevenfold, a comma
+  list, an underscore/double-space join, a
+  plural/lookalike stem, the ambiguous
+  fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold,
+  fortytwo-fold, fortyone-fold, thirtynine-fold, thirtyeight-fold, thirtyseven-fold,
+  thirtysix-fold, thirtyfive-fold,
+  thirtyfour-fold, thirtythree-fold,
+  thirtytwo-fold, thirtyone-fold,
+  twentynine-fold, twentyeight-fold,
+  twentyseven-fold, twentysix-fold and
+  twentyfive-fold joins, a scale/count
+  tail, an again tail, a per-pair tail, and
+  a per-divisor remainder stay distinct.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
