@@ -28596,11 +28596,11 @@ class TestThirteenfold1744(
                 ("lane-d", "seed-thirteenfold",
                  "seed-thirteenfold"),
                 ("lane-e",
-                 "seed-fourteenfold as much",
-                 "seed-fourteenfold-as-much"),
+                 "seed-fourteenfold",
+                 "seed-fourteenfold"),
                 ("lane-f",
-                 "seed-fourteen-fold as much",
-                 "seed-14-fold-as-much"),
+                 "seed-fourteen-fold",
+                 "seed-14-fold"),
                 ("lane-g",
                  "seed-thirteen-fold",
                  "seed-13-fold"),
@@ -28653,6 +28653,196 @@ class TestThirteenfold1744(
         h.record("chaos", "falsified")
         out = h.register("chaos",
                          "margin > 12")
+        self.assertEqual(out["version"], 2)
+
+
+class TestFourteenfold1814(
+        unittest.TestCase):
+    # 18:14 Dec 21: the 17:44 named residual
+    # claims exactly, bounded to fourteenfold
+    # only -- fourteenfold (fourteen-fold) as
+    # much / as many is 14, the same
+    # standalone ratio fourteen times as much
+    # already claimed. Before, it folded
+    # piecewise or not at all
+    # (fourteenfold-as-much, 14-fold-as-much;
+    # probe: all 42 gate trials accepted on
+    # the 17:44 base, blocked member
+    # submitted). Now the exact ratio claims,
+    # signed through the whole phrase; a bare
+    # fourteenfold, other -fold as much,
+    # fourteenfold a dozen, fourteenfold
+    # times as much, fourteen time as much,
+    # an article before fourteenfold, a comma
+    # list, an underscore/double-space join,
+    # a plural/lookalike stem, a scale/count
+    # tail, an again tail, a per-pair tail,
+    # and a per-divisor remainder stay
+    # distinct. The prior distinct
+    # assertions for fourteenfold/fourteen-
+    # fold as much were updated to the bare
+    # forms.
+    FORMS = (
+        ('fourteenfold as much', '14'),
+        ('fourteenfold as many', '14'),
+        ('fourteen-fold as much', '14'),
+        ('fourteen fold as much', '14'),
+        ('fourteen-fold as many', '14'),
+        ('fourteenfold-as-much', '14'),
+        ('fourteenfold-as-many', '14'),
+        ('fourteen-fold-as-many', '14'),
+        ('fourteenfold as much eggs', '14 eggs'),
+        ('seed-fourteenfold as much', 'seed-14'),
+        ('seed-fourteenfold as many', 'seed-14'),
+        ('minus fourteenfold as much', '-14'),
+        ('plus fourteenfold as much', '14'),
+        ('minus fourteen-fold as much', '-14'),
+        ('fourteenfold as much percent', '0.14'),
+        ('fourteen-fold as much percent', '0.14'),
+    )
+
+    def test_fourteenfold_folds(self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    f"struct-{plain}")
+            with self.assertRaises(
+                    ValueError, msg=spelling[:40]):
+                b.claim("lane-z", f"seed-{spelling}",
+                        f"struct-{spelling}")
+
+    def test_duplicate_basin_and_lane_refused(
+            self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-14", "struct-14")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c",
+                    "seed-fourteenfold as much",
+                    "struct-fourteenfold as much")
+        b2 = BasinRegistry()
+        b2.claim("lane-14", "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-fourteenfold as many",
+                     "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(
+            self):
+        for member, key in (
+                ("prism-14",
+                 "prism-fourteenfold as much"),
+                ("prism-14",
+                 "prism-fourteenfold as many"),
+                ("prism-14",
+                 "prism-fourteen-fold as much")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 14",
+                 "margin > fourteenfold as much"),
+                ("margin > -14",
+                 "margin > minus fourteenfold "
+                 "as much"),
+                ("margin > 14",
+                 "margin > fourteenfold as many"),
+                ("margin > -14",
+                 "margin > minus fourteen-fold "
+                 "as much")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(
+            self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-14", "falsifier one")
+        h.record("box-14", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-fourteenfold as much",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-fourteenfold as much",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-14"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-14",
+                 "phoenix-fourteenfold as many"])
+
+    def test_distinct_values_and_lookalikes(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-14", "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-13", "seed-13"),
+                ("lane-c", "seed-15", "seed-15"),
+                ("lane-d", "seed-fourteenfold",
+                 "seed-fourteenfold"),
+                ("lane-e",
+                 "seed-fifteenfold as much",
+                 "seed-fifteenfold-as-much"),
+                ("lane-f",
+                 "seed-fifteen-fold as much",
+                 "seed-15-fold-as-much"),
+                ("lane-g",
+                 "seed-fourteen-fold",
+                 "seed-14-fold"),
+                ("lane-h",
+                 "seed-fourteenfold a dozen",
+                 "seed-fourteenfold-12"),
+                ("lane-i",
+                 "seed-fourteenfold times as much",
+                 "seed-fourteenfold-times-as-much"),
+                ("lane-j", "seed-fourteen time as much",
+                 "seed-14-time-as-much"),
+                ("lane-k",
+                 "seed-a fourteenfold as much",
+                 "seed-a-14"),
+                ("lane-l",
+                 "seed-fourteenfold_as_much",
+                 "seed-fourteenfold-as-much"),
+                ("lane-m",
+                 "seed-fourteenfold  as  much",
+                 "seed-fourteenfold-as-much"),
+                ("lane-n",
+                 "seed-fourteenfold, as much",
+                 "seed-fourteenfold-as-much"),
+                ("lane-o",
+                 "seed-fourteenfolds as much",
+                 "seed-fourteenfolds-as-much"),
+                ("lane-p",
+                 "seed-fourteenfold as much dozen",
+                 "seed-fourteenfold-as-much-12"),
+                ("lane-q",
+                 "seed-fourteenfold as much again",
+                 "seed-fourteenfold-as-much-again"),
+                ("lane-r",
+                 "seed-2800 per fourteenfold as much",
+                 "seed-2800-per-14"),
+                ("lane-s",
+                 "seed-fourteenfold as much per pair",
+                 "seed-14-per-2"),
+                ("lane-t",
+                 "seed-a dozen and a half",
+                 "seed-12-and-0-5"),
+                ):
+            out = b.claim(lane, seed,
+                          f"struct-{lane}")
+            self.assertEqual(out["seed_family"],
+                             norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 14")
+        h.record("chaos", "falsified")
+        out = h.register("chaos",
+                         "margin > 13")
         self.assertEqual(out["version"], 2)
 
 
