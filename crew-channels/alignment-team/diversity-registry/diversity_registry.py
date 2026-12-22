@@ -10112,6 +10112,54 @@ def _fold_number_words(text):
         # tail, a per-pair tail, and a
         # per-divisor remainder stay distinct,
         # as before.
+        # 08:44 Dec 22: the named 08:14 residual
+        # next to it claims too, bounded to
+        # forty-threefold/trequadragintuple only --
+        # forty-threefold / forty-three-fold as
+        # much / as many and trequadragintuple
+        # as much / as many are 43, the same
+        # ratio forty-three times as much already
+        # claimed (trequadragintuple is the
+        # real 43-tuple name; tuple-name
+        # listing verified 08:44 cycle: 42
+        # duoquadragintuple, 43
+        # trequadragintuple, 44
+        # quattorquadragintuple; near-miss
+        # spellings trequadrigintuple /
+        # triquadragintuple are not that name
+        # and stay distinct).
+        # It folded piecewise or not at all
+        # before (40-3,
+        # 43-fold-as-much,
+        # trequadragintuple-as-much; probe: all
+        # 48 gate trials accepted on the 08:14
+        # base, blocked member submitted).
+        # Signed through the whole phrase,
+        # single space/hyphen joins only: a
+        # bare forty-threefold/trequadragintuple,
+        # other -fold as much (forty-fourfold),
+        # quindecuple as much, forty-threefold/
+        # trequadragintuple a dozen,
+        # forty-threefold times as much,
+        # forty-three time as much, an article
+        # before forty-threefold (a/the
+        # forty-threefold as much), a comma list,
+        # an underscore/double-space join, a
+        # plural/lookalike stem (forty-threefolds,
+        # trequadragintuples, muchs, muchly),
+        # the ambiguous fortythree-fold,
+        # fortytwo-fold, fortyone-fold,
+        # thirtynine-fold, thirtyeight-fold,
+        # thirtyseven-fold, thirtysix-fold,
+        # thirtyfive-fold, thirtyfour-fold,
+        # thirtythree-fold, thirtytwo-fold,
+        # thirtyone-fold, twentynine-fold,
+        # twentyeight-fold, twentyseven-fold,
+        # twentysix-fold and twentyfive-fold
+        # joins, a scale/count tail, an again
+        # tail, a per-pair tail, and a
+        # per-divisor remainder stay distinct,
+        # as before.
         def exact_join(a, b):
             for t in range(a, b - 1):
                 gap = text[tokens[t][2]:
@@ -10977,6 +11025,41 @@ def _fold_number_words(text):
                 == "as" and word(j + 4) \
                 in ("much", "many"):
             return claim(42, j + 5)
+        # 08:44: forty-threefold/
+        # trequadragintuple as much / as many
+        # is 43 (fortythreefold and
+        # trequadragintuple are one token each,
+        # forty-threefold joins as forty +
+        # threefold, forty-three-fold as forty +
+        # three + fold). Bounded: other -fold
+        # (forty-fourfold), quindecuple, the
+        # near-miss trequadrigintuple /
+        # triquadragintuple spellings, and the
+        # ambiguous fortythree-fold, fortytwo-fold,
+        # fortyone-fold, thirtynine-fold, thirtyeight-fold,
+        # thirtyseven-fold, thirtysix-fold,
+        # thirtyfive-fold, thirtyfour-fold,
+        # thirtythree-fold, thirtytwo-fold,
+        # thirtyone-fold, twentynine-fold,
+        # twentyeight-fold, twentyseven-fold,
+        # twentysix-fold and twentyfive-fold
+        # joins stay distinct.
+        if word(j) in ("fortythreefold",
+                       "trequadragintuple") \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(43, j + 3)
+        if word(j) == "forty" and word(j + 1) \
+                == "threefold" and word(j + 2) \
+                == "as" and word(j + 3) \
+                in ("much", "many"):
+            return claim(43, j + 4)
+        if word(j) == "forty" and word(j + 1) \
+                == "three" and word(j + 2) \
+                == "fold" and word(j + 3) \
+                == "as" and word(j + 4) \
+                in ("much", "many"):
+            return claim(43, j + 5)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The
