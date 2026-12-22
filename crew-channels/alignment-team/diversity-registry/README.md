@@ -5303,6 +5303,47 @@ were prose there are now enforced in code.
   twentyfive-fold joins, a scale/count
   tail, an again tail, a per-pair tail, and
   a per-divisor remainder stay distinct.
+  (11:14 Dec 22 hardening) The named 10:44
+  residual folds too, bounded to
+  forty-eightfold/octoquadragintuple only
+  (`forty-eightfold as much` = 48,
+  `forty-eightfold as many` = 48,
+  `forty-eight-fold as much` = 48,
+  `octoquadragintuple as much` = 48), the
+  same ratio `forty-eight times as much`
+  already claimed (octoquadragintuple is the
+  real 48-tuple name; tuple-name listing
+  verified 11:14 cycle (Simple Wikipedia
+  tuple names): 47 sepquadragintuple,
+  48 octoquadragintuple;
+  near-miss spellings
+  octaquadragintuple / octquadragintuple are
+  not that name and stay distinct); it
+  folded piecewise or not at all before
+  (40-8, 48-fold-as-much,
+  octoquadragintuple-as-much) — a blocked
+  member submitted under those status keys,
+  and a falsified falsifier retuned as the
+  respelling — now the exact ratio claims,
+  signed through the whole phrase, while a
+  bare forty-eightfold/octoquadragintuple,
+  other `-fold` as much (forty-ninefold),
+  quindecuple as much, forty-eightfold/
+  octoquadragintuple a dozen, forty-eightfold
+  times as much, forty-eight time as much, an
+  article before forty-eightfold, a comma
+  list, an underscore/double-space join, a
+  plural/lookalike stem, the ambiguous
+  fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold,
+  fortytwo-fold, fortyone-fold, thirtynine-fold, thirtyeight-fold, thirtyseven-fold,
+  thirtysix-fold, thirtyfive-fold,
+  thirtyfour-fold, thirtythree-fold,
+  thirtytwo-fold, thirtyone-fold,
+  twentynine-fold, twentyeight-fold,
+  twentyseven-fold, twentysix-fold and
+  twentyfive-fold joins, a scale/count
+  tail, an again tail, a per-pair tail, and
+  a per-divisor remainder stay distinct.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
