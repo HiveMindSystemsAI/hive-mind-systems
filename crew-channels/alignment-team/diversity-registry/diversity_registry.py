@@ -9057,6 +9057,33 @@ def _fold_number_words(text):
         # an again tail, a per-pair tail, and
         # a per-divisor remainder stay
         # distinct, as before.
+        # 19:14 Dec 21: the named 18:44 residual
+        # next to it claims too, bounded to
+        # sixteenfold/sexdecuple only --
+        # sixteenfold (sixteen-fold) as much /
+        # as many and sexdecuple as much / as
+        # many are 16, the same ratio sixteen
+        # times as much already claimed. It
+        # folded piecewise or not at all before
+        # (sixteenfold-as-much,
+        # 16-fold-as-much, sexdecuple-as-much;
+        # probe: all 48 gate trials accepted on
+        # the 18:44 base, blocked member
+        # submitted). Signed through the whole
+        # phrase, single space/hyphen joins
+        # only: a bare sixteenfold/sexdecuple,
+        # other -fold as much, quindecuple as
+        # much, sixteenfold/sexdecuple a dozen,
+        # sixteenfold times as much, sixteen
+        # time as much, an article before
+        # sixteenfold (a/the sixteenfold as
+        # much), a comma list, an
+        # underscore/double-space join, a
+        # plural/lookalike stem (sixteenfolds,
+        # sexdecuples, muchs, muchly), a
+        # scale/count tail, an again tail, a
+        # per-pair tail, and a per-divisor
+        # remainder stay distinct, as before.
         def exact_join(a, b):
             for t in range(a, b - 1):
                 gap = text[tokens[t][2]:
@@ -9265,6 +9292,20 @@ def _fold_number_words(text):
                 == "fold" and word(j + 2) == "as" \
                 and word(j + 3) in ("much", "many"):
             return claim(15, j + 4)
+        # 19:14: sixteenfold/sexdecuple as
+        # much / as many is 16 (sixteen-fold
+        # joins as sixteen + fold). Bounded:
+        # other -fold and quindecuple stay
+        # distinct.
+        if word(j) in ("sixteenfold",
+                       "sexdecuple") \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(16, j + 3)
+        if word(j) == "sixteen" and word(j + 1) \
+                == "fold" and word(j + 2) == "as" \
+                and word(j + 3) in ("much", "many"):
+            return claim(16, j + 4)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The
