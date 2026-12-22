@@ -4053,6 +4053,28 @@ were prose there are now enforced in code.
   count tail, an again tail, a per-pair
   tail, and a per-divisor remainder stay
   distinct.
+  (17:14 Dec 21 hardening) The named 15:44
+  residual folds too, bounded to duodecuple/
+  twelvefold only (`duodecuple as much` = 12,
+  `twelvefold as many` = 12, `twelve-fold
+  as much` = 12), the same ratio `twelve
+  times as much` already claimed; it folded
+  piecewise or not at all before
+  (duodecuple-as-much, twelvefold-as-much,
+  12-fold-as-much) — a blocked member
+  submitted under those status keys, and a
+  falsified falsifier retuned as the
+  respelling — now the exact ratio claims,
+  signed through the whole phrase, while a
+  bare duodecuple/twelvefold, other `-fold`
+  as much, duodecuple a dozen, duodecuple/
+  twelvefold times as much, twelve time as
+  much, an article before duodecuple, a
+  comma list, an underscore/double-space
+  join, a plural/lookalike stem, a scale/
+  count tail, an again tail, a per-pair
+  tail, and a per-divisor remainder stay
+  distinct.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
