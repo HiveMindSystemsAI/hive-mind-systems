@@ -4679,6 +4679,42 @@ were prose there are now enforced in code.
   tail, an again tail, a per-pair tail,
   and a per-divisor remainder stay
   distinct.
+  (03:14 Dec 22 hardening) The named 02:44
+  residual folds too, bounded to
+  thirty-twofold/duotrigintuple only
+  (`thirty-twofold as much` = 32,
+  `thirty-twofold as many` = 32,
+  `thirty-two-fold as much` = 32,
+  `duotrigintuple as much` = 32), the same
+  ratio `thirty-two times as much` already
+  claimed (duotrigintuple is the real
+  32-tuple name, as untrigintuple is 31;
+  tuple-name listing verified this cycle:
+  30 trigintuple, 31 untrigintuple, 32
+  duotrigintuple, 33 tretrigintuple); it
+  folded piecewise or not at all before
+  (30-2, 32-fold-as-much,
+  duotrigintuple-as-much) — a blocked
+  member submitted under those status
+  keys, and a falsified falsifier retuned
+  as the respelling — now the exact ratio
+  claims, signed through the whole
+  phrase, while a bare
+  thirty-twofold/duotrigintuple, other
+  `-fold` as much (thirty-threefold),
+  quindecuple as much, thirty-twofold/
+  duotrigintuple a dozen, thirty-twofold
+  times as much, thirty-two time as much,
+  an article before thirty-twofold, a
+  comma list, an underscore/double-space
+  join, a plural/lookalike stem, the
+  ambiguous thirtytwo-fold,
+  thirtyone-fold, twentynine-fold,
+  twentyeight-fold, twentyseven-fold,
+  twentysix-fold and twentyfive-fold
+  joins, a scale/count tail, an again
+  tail, a per-pair tail, and a
+  per-divisor remainder stay distinct.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
