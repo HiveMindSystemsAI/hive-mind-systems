@@ -9084,6 +9084,37 @@ def _fold_number_words(text):
         # scale/count tail, an again tail, a
         # per-pair tail, and a per-divisor
         # remainder stay distinct, as before.
+        # 19:44 Dec 21: the named 19:14 residual
+        # next to it claims too, bounded to
+        # seventeenfold/septendecuple only --
+        # seventeenfold (seventeen-fold) as
+        # much / as many and septendecuple as
+        # much / as many are 17, the same ratio
+        # seventeen times as much already
+        # claimed (septendecuple is the real
+        # 17-tuple name, as sexdecuple is 16).
+        # It folded piecewise or not at all
+        # before (seventeenfold-as-much,
+        # 17-fold-as-much,
+        # septendecuple-as-much; probe: all 48
+        # gate trials accepted on the 19:14
+        # base, blocked member submitted).
+        # Signed through the whole phrase,
+        # single space/hyphen joins only: a
+        # bare seventeenfold/septendecuple,
+        # other -fold as much, quindecuple as
+        # much, seventeenfold/septendecuple a
+        # dozen, seventeenfold times as much,
+        # seventeen time as much, an article
+        # before seventeenfold (a/the
+        # seventeenfold as much), a comma list,
+        # an underscore/double-space join, a
+        # plural/lookalike stem
+        # (seventeenfolds, septendecuples,
+        # muchs, muchly), a scale/count tail,
+        # an again tail, a per-pair tail, and
+        # a per-divisor remainder stay
+        # distinct, as before.
         def exact_join(a, b):
             for t in range(a, b - 1):
                 gap = text[tokens[t][2]:
@@ -9306,6 +9337,20 @@ def _fold_number_words(text):
                 == "fold" and word(j + 2) == "as" \
                 and word(j + 3) in ("much", "many"):
             return claim(16, j + 4)
+        # 19:44: seventeenfold/septendecuple
+        # as much / as many is 17
+        # (seventeen-fold joins as seventeen
+        # + fold). Bounded: other -fold and
+        # quindecuple stay distinct.
+        if word(j) in ("seventeenfold",
+                       "septendecuple") \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(17, j + 3)
+        if word(j) == "seventeen" and word(j + 1) \
+                == "fold" and word(j + 2) == "as" \
+                and word(j + 3) in ("much", "many"):
+            return claim(17, j + 4)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The
