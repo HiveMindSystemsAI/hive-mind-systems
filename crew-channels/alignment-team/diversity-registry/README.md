@@ -6360,3 +6360,17 @@ eighty-eightfold/octooctogintuple, other -fold as much
 (eighty-ninefold), sixtifold, quindecuple, and near-miss spellings
 stay distinct. Detail:
 DIVERSITY-REGISTRY-EIGHTY-EIGHTFOLD-OCTOOCTOGINTUPLE-AS-MUCH-20261223-0714.md
+
+## 2026-12-23 07:44 PST — eighty-ninefold/novemoctogintuple as much
+
+`eighty-ninefold as much` = 89, `eighty-ninefold as many` = 89,
+`eighty-nine-fold as much` = 89, and `novemoctogintuple as much` = 89
+now claim the exact ratio, bounded to
+eighty-ninefold/novemoctogintuple only (probe on 07:14 base: folded
+80-9 / 89-fold-as-much / eightyninefold-as-much /
+novemoctogintuple-as-much, all 48 gate trials accepted, blocked
+member submitted; after fix 0 accepted). Bare
+eighty-ninefold/novemoctogintuple, other -fold as much
+(ninetyfold), sixtifold, quindecuple, and near-miss spellings
+stay distinct. Detail:
+DIVERSITY-REGISTRY-EIGHTY-NINEFOLD-NOVEMOCTOGINTUPLE-AS-MUCH-20261223-0744.md
