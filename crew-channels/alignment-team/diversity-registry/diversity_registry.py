@@ -13463,6 +13463,46 @@ def _fold_number_words(text):
                 == "as" and word(j + 4) \
                 in ("much", "many"):
             return claim(85, j + 5)
+        # 06:14: eighty-sixfold/
+        # sexoctogintuple as much / as many
+        # is 86 (eightysixfold and
+        # sexoctogintuple are one token each,
+        # eighty-sixfold joins as eighty +
+        # sixfold, eighty-six-fold as
+        # eighty + six + fold). Bounded:
+        # other -fold (eighty-sevenfold),
+        # sixtifold (Middle English form),
+        # quindecuple, the near-miss
+        # hexoctogintuple / sexoctigintuple
+        # spellings, and the ambiguous eightysix-fold, eightyfive-fold, eightyfour-fold, eightythree-fold, eightytwo-fold, eightyone-fold, seventynine-fold, seventyeight-fold, seventyseven-fold, seventysix-fold, seventyfive-fold, seventyfour-fold, seventythree-fold, seventytwo-fold, seventyone-fold, sixtynine-fold, sixtyeight-fold, sixtyseven-fold, sixtysix-fold, sixtyfive-fold, sixtyfour-fold, sixtythree-fold, sixtytwo-fold, sixtyone-fold, fiftynine-fold, fiftyeight-fold, fiftyseven-fold, fiftysix-fold, fiftyfive-fold, fiftyfour-fold, fiftythree-fold, fiftytwo-fold, fiftyone-fold, fortynine-fold, fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold, fortytwo-fold, fortyone-fold, thirtynine-fold, thirtyeight-fold, thirtyseven-fold, thirtysix-fold, thirtyfive-fold, thirtyfour-fold, thirtythree-fold, thirtytwo-fold, thirtyone-fold, twentynine-fold, twentyeight-fold, twentyseven-fold, twentysix-fold and twentyfive-fold joins
+        # stay distinct. Sexoctogintuple is
+        # the real 86-tuple name (Simple
+        # Wikipedia tuple names, re-verified
+        # 06:14 cycle: 85 quinoctogintuple,
+        # 86 sexoctogintuple, 87
+        # sepoctogintuple; probe on
+        # 05:44 base: folded 80-6 /
+        # 86-fold-as-much /
+        # eightysixfold-as-much /
+        # sexoctogintuple-as-much, all 48
+        # gate trials accepted, blocked member
+        # submitted).
+        if word(j) in ("eightysixfold",
+                       "sexoctogintuple") \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(86, j + 3)
+        if word(j) == "eighty" and word(j + 1) \
+                == "sixfold" and word(j + 2) \
+                == "as" and word(j + 3) \
+                in ("much", "many"):
+            return claim(86, j + 4)
+        if word(j) == "eighty" and word(j + 1) \
+                == "six" and word(j + 2) \
+                == "fold" and word(j + 3) \
+                == "as" and word(j + 4) \
+                in ("much", "many"):
+            return claim(86, j + 5)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The
