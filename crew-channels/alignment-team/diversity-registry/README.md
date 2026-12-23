@@ -6123,3 +6123,17 @@ seventy-onefold/unoseptuagintuple, other -fold as much
 (seventy-twofold), sixtifold, quindecuple, and near-miss spellings
 stay distinct. Detail:
 DIVERSITY-REGISTRY-SEVENTY-ONEFOLD-UNOSEPTUAGINTUPLE-AS-MUCH-20261222-2244.md
+
+## 2026-12-22 23:14 PST — seventy-twofold/duoseptuagintuple as much
+
+`seventy-twofold as much` = 72, `seventy-twofold as many` = 72,
+`seventy-two-fold as much` = 72, and `duoseptuagintuple as much` = 72
+now claim the exact ratio, bounded to
+seventy-twofold/duoseptuagintuple only (probe on 22:44 base: folded
+70-2 / 72-fold-as-much / seventytwofold-as-much /
+duoseptuagintuple-as-much, all 48 gate trials accepted, blocked
+member submitted; after fix 0 accepted). Bare
+seventy-twofold/duoseptuagintuple, other -fold as much
+(seventy-threefold), sixtifold, quindecuple, and near-miss spellings
+stay distinct. Detail:
+DIVERSITY-REGISTRY-SEVENTY-TWOFOLD-DUOSEPTUAGINTUPLE-AS-MUCH-20261222-2314.md
