@@ -12795,6 +12795,45 @@ def _fold_number_words(text):
                 == "as" and word(j + 4) \
                 in ("much", "many"):
             return claim(68, j + 5)
+        # 21:44: sixty-ninefold/
+        # novemsexagintuple as much / as many
+        # is 69 (sixtyninefold and
+        # novemsexagintuple are one token each,
+        # sixty-ninefold joins as sixty +
+        # ninefold, sixty-nine-fold as sixty +
+        # nine + fold). Bounded: other -fold
+        # (seventyfold), sixtifold (Middle
+        # English form), quindecuple, the
+        # near-miss novemsexagentuple /
+        # novemesexagintuple spellings, and the
+        # ambiguous sixtynine-fold, sixtyeight-fold, sixtyseven-fold, sixtysix-fold, sixtyfive-fold, sixtyfour-fold, sixtythree-fold, sixtytwo-fold, sixtyone-fold, fiftynine-fold, fiftyeight-fold, fiftyseven-fold, fiftysix-fold, fiftyfive-fold, fiftyfour-fold, fiftythree-fold, fiftytwo-fold, fiftyone-fold, fortynine-fold, fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold, fortytwo-fold, fortyone-fold, thirtynine-fold, thirtyeight-fold, thirtyseven-fold, thirtysix-fold, thirtyfive-fold, thirtyfour-fold, thirtythree-fold, thirtytwo-fold, thirtyone-fold, twentynine-fold, twentyeight-fold, twentyseven-fold, twentysix-fold and twentyfive-fold joins
+        # stay distinct. Novemsexagintuple is
+        # the real 69-tuple name (Simple
+        # Wikipedia tuple names, re-verified
+        # 21:44 cycle: 68 octosexagintuple,
+        # 69 novemsexagintuple, 70
+        # septuagintuple; probe on 21:14
+        # base: folded 60-9 / 69-fold-as-much /
+        # sixtyninefold-as-much /
+        # novemsexagintuple-as-much, all 48
+        # gate trials accepted, blocked member
+        # submitted).
+        if word(j) in ("sixtyninefold",
+                       "novemsexagintuple") \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(69, j + 3)
+        if word(j) == "sixty" and word(j + 1) \
+                == "ninefold" and word(j + 2) \
+                == "as" and word(j + 3) \
+                in ("much", "many"):
+            return claim(69, j + 4)
+        if word(j) == "sixty" and word(j + 1) \
+                == "nine" and word(j + 2) \
+                == "fold" and word(j + 3) \
+                == "as" and word(j + 4) \
+                in ("much", "many"):
+            return claim(69, j + 5)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The
