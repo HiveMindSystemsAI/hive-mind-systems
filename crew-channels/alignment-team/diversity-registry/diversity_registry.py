@@ -12834,6 +12834,37 @@ def _fold_number_words(text):
                 == "as" and word(j + 4) \
                 in ("much", "many"):
             return claim(69, j + 5)
+        # 22:14: seventyfold/
+        # septuagintuple as much / as many
+        # is 70 (seventyfold and
+        # septuagintuple are one token each,
+        # seventy-fold / seventy fold joins
+        # as seventy + fold). Bounded: other
+        # -fold (seventy-onefold), sixtifold
+        # (Middle English form), quindecuple,
+        # the near-miss septuagentuple
+        # spelling, and the ambiguous seventyone-fold, sixtynine-fold, sixtyeight-fold, sixtyseven-fold, sixtysix-fold, sixtyfive-fold, sixtyfour-fold, sixtythree-fold, sixtytwo-fold, sixtyone-fold, fiftynine-fold, fiftyeight-fold, fiftyseven-fold, fiftysix-fold, fiftyfive-fold, fiftyfour-fold, fiftythree-fold, fiftytwo-fold, fiftyone-fold, fortynine-fold, fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold, fortytwo-fold, fortyone-fold, thirtynine-fold, thirtyeight-fold, thirtyseven-fold, thirtysix-fold, thirtyfive-fold, thirtyfour-fold, thirtythree-fold, thirtytwo-fold, thirtyone-fold, twentynine-fold, twentyeight-fold, twentyseven-fold, twentysix-fold and twentyfive-fold joins
+        # stay distinct. Septuagintuple is
+        # the real 70-tuple name (Simple
+        # Wikipedia tuple names, re-verified
+        # 22:14 cycle: 69 novemsexagintuple,
+        # 70 septuagintuple, 71
+        # unoseptuagintuple; probe on 21:44
+        # base: folded seventyfold-as-much /
+        # 70-fold-as-much /
+        # septuagintuple-as-much, all 48
+        # gate trials accepted, blocked member
+        # submitted).
+        if word(j) in ("seventyfold",
+                       "septuagintuple") \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(70, j + 3)
+        if word(j) == "seventy" and word(j + 1) \
+                == "fold" and word(j + 2) \
+                == "as" and word(j + 3) \
+                in ("much", "many"):
+            return claim(70, j + 4)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The
