@@ -14014,6 +14014,55 @@ def _fold_number_words(text):
                 == "as" and word(j + 4) \
                 in ("much", "many"):
             return claim(99, j + 5)
+        # 13:14: hundredfold/centuple as much /
+        # as many is 100 (hundredfold and
+        # centuple are one token each,
+        # hundred-fold / hundred fold join as
+        # hundred + fold, one hundredfold /
+        # one-hundredfold as one + hundredfold,
+        # one hundred fold / one-hundred-fold
+        # as one + hundred + fold; 100 is not a
+        # ninety-X compound, so this is not the
+        # compound template). Bounded: other
+        # -fold (two-hundredfold),
+        # sixtifold (Middle English form),
+        # quindecuple, hundred-onefold /
+        # uncentuple (no 101 entry in the
+        # tuple-name listing), the near-miss
+        # centople / centupple spellings, and
+        # the ambiguous ninetynine-fold, ninetyeight-fold, ninetyseven-fold, ninetysix-fold, ninetyfive-fold, ninetyfour-fold, ninetythree-fold, ninetytwo-fold, ninetyone-fold, eightynine-fold, eightyeight-fold, eightyeven-fold, eightysix-fold, eightyfive-fold, eightyfour-fold, eightythree-fold, eightytwo-fold, eightyone-fold, seventynine-fold, seventyeight-fold, seventyseven-fold, seventysix-fold, seventyfive-fold, seventyfour-fold, seventythree-fold, seventytwo-fold, seventyone-fold, sixtynine-fold, sixtyeight-fold, sixtyseven-fold, sixtysix-fold, sixtyfive-fold, sixtyfour-fold, sixtythree-fold, sixtytwo-fold, sixtyone-fold, fiftynine-fold, fiftyeight-fold, fiftyseven-fold, fiftysix-fold, fiftyfive-fold, fiftyfour-fold, fiftythree-fold, fiftytwo-fold, fiftyone-fold, fortynine-fold, fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold, fortytwo-fold, fortyone-fold, thirtynine-fold, thirtyeight-fold, thirtyseven-fold, thirtysix-fold, thirtyfive-fold, thirtyfour-fold, thirtythree-fold, thirtytwo-fold, thirtyone-fold, twentynine-fold, twentyeight-fold, twentyseven-fold, twentysix-fold and twentyfive-fold joins
+        # stay distinct. Centuple is the real
+        # 100-tuple name (Simple Wikipedia
+        # tuple names, re-verified 13:14 cycle:
+        # 99 novemnonagintuple, 100 centuple,
+        # 200 ducentuple; probe on 12:44 base:
+        # stayed hundredfold-as-much /
+        # centuple-as-much, folded
+        # 100-fold-as-much /
+        # 1-hundredfold-as-much, all 48 gate
+        # trials accepted, blocked member
+        # submitted).
+        if word(j) in ("hundredfold",
+                       "centuple") \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(100, j + 3)
+        if word(j) == "hundred" and word(j + 1) \
+                == "fold" and word(j + 2) \
+                == "as" and word(j + 3) \
+                in ("much", "many"):
+            return claim(100, j + 4)
+        if word(j) == "one" and word(j + 1) \
+                == "hundredfold" and word(j + 2) \
+                == "as" and word(j + 3) \
+                in ("much", "many"):
+            return claim(100, j + 4)
+        if word(j) == "one" and word(j + 1) \
+                == "hundred" and word(j + 2) \
+                == "fold" and word(j + 3) \
+                == "as" and word(j + 4) \
+                in ("much", "many"):
+            return claim(100, j + 5)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The

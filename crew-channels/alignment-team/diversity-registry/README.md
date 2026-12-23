@@ -6504,3 +6504,18 @@ Bare ninety-ninefold/novemnonagintuple, other -fold as much
 (hundredfold), sixtifold, quindecuple, and near-miss
 spellings stay distinct. Detail:
 DIVERSITY-REGISTRY-NINETY-NINEFOLD-NOVEMNONAGINTUPLE-AS-MUCH-20261223-1244.md
+
+## 2026-12-23 13:14 PST — hundredfold/centuple as much
+
+`hundredfold as much` = 100, `hundredfold as many` = 100,
+`hundred-fold as much` = 100, `one hundredfold as much` = 100,
+and `centuple as much` = 100
+now claim the exact ratio, bounded to hundredfold/centuple
+only (probe on 12:44 base: stayed hundredfold-as-much /
+centuple-as-much, folded 100-fold-as-much /
+1-hundredfold-as-much, all 48 gate trials
+accepted, blocked member submitted; after fix 0 accepted).
+Bare hundredfold/centuple, other -fold as much
+(two-hundredfold), sixtifold, quindecuple, hundred-onefold,
+and near-miss spellings stay distinct. Detail:
+DIVERSITY-REGISTRY-HUNDREDFOLD-CENTUPLE-AS-MUCH-20261223-1314.md
