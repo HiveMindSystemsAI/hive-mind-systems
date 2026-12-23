@@ -6179,3 +6179,17 @@ seventy-fivefold/quinseptuagintuple, other -fold as much
 (seventy-sixfold), sixtifold, quindecuple, and near-miss spellings
 stay distinct. Detail:
 DIVERSITY-REGISTRY-SEVENTY-FIVEFOLD-QUINSEPTUAGINTUPLE-AS-MUCH-20261223-0044.md
+
+## 2026-12-23 01:14 PST — seventy-sixfold/sexseptuagintuple as much
+
+`seventy-sixfold as much` = 76, `seventy-sixfold as many` = 76,
+`seventy-six-fold as much` = 76, and `sexseptuagintuple as much` = 76
+now claim the exact ratio, bounded to
+seventy-sixfold/sexseptuagintuple only (probe on 00:44 base: folded
+70-6 / 76-fold-as-much / seventysixfold-as-much /
+sexseptuagintuple-as-much, all 48 gate trials accepted, blocked
+member submitted; after fix 0 accepted). Bare
+seventy-sixfold/sexseptuagintuple, other -fold as much
+(seventy-sevenfold), sixtifold, quindecuple, and near-miss spellings
+stay distinct. Detail:
+DIVERSITY-REGISTRY-SEVENTY-SIXFOLD-SEXSEPTUAGINTUPLE-AS-MUCH-20261223-0114.md
