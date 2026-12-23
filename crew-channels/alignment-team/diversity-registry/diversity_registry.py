@@ -14188,6 +14188,47 @@ def _fold_number_words(text):
                 == "as" and word(j + 4) \
                 in ("much", "many"):
             return claim(400, j + 5)
+        # 15:14: five-hundredfold/quingentuple
+        # as much / as many is 500
+        # (quingentuple is one token,
+        # five-hundredfold / five hundredfold
+        # join as five + hundredfold,
+        # five-hundred-fold / five hundred fold
+        # as five + hundred + fold; solid
+        # fivehundredfold is unattested and
+        # stays distinct). Bounded: other -fold
+        # (six-hundredfold), sixtifold (Middle
+        # English form), quindecuple,
+        # hundred-onefold / uncentuple (no 101
+        # entry in the tuple-name listing), the
+        # near-miss quingentople /
+        # quingentupple spellings, and the
+        # ambiguous ninetynine-fold, ninetyeight-fold, ninetyseven-fold, ninetysix-fold, ninetyfive-fold, ninetyfour-fold, ninetythree-fold, ninetytwo-fold, ninetyone-fold, eightynine-fold, eightyeight-fold, eightyeven-fold, eightysix-fold, eightyfive-fold, eightyfour-fold, eightythree-fold, eightytwo-fold, eightyone-fold, seventynine-fold, seventyeight-fold, seventyseven-fold, seventysix-fold, seventyfive-fold, seventyfour-fold, seventythree-fold, seventytwo-fold, seventyone-fold, sixtynine-fold, sixtyeight-fold, sixtyseven-fold, sixtysix-fold, sixtyfive-fold, sixtyfour-fold, sixtythree-fold, sixtytwo-fold, sixtyone-fold, fiftynine-fold, fiftyeight-fold, fiftyseven-fold, fiftysix-fold, fiftyfive-fold, fiftyfour-fold, fiftythree-fold, fiftytwo-fold, fiftyone-fold, fortynine-fold, fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold, fortytwo-fold, fortyone-fold, thirtynine-fold, thirtyeight-fold, thirtyseven-fold, thirtysix-fold, thirtyfive-fold, thirtyfour-fold, thirtythree-fold, thirtytwo-fold, thirtyone-fold, twentynine-fold, twentyeight-fold, twentyseven-fold, twentysix-fold and twentyfive-fold joins stay distinct.
+        # Quingentuple is the real 500-tuple
+        # name (Simple Wikipedia tuple names,
+        # re-verified 15:14 cycle: 400
+        # quadringentuple, 500
+        # quingentuple, 600 sescentuple; probe on 14:44 base:
+        # folded 5-100 / 5100 /
+        # 500-fold-as-much, stayed
+        # quingentuple-as-much, all 48 gate
+        # trials accepted, blocked member
+        # submitted).
+        if word(j) == "quingentuple" \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(500, j + 3)
+        if word(j) == "five" and word(j + 1) \
+                == "hundredfold" and word(j + 2) \
+                == "as" and word(j + 3) \
+                in ("much", "many"):
+            return claim(500, j + 4)
+        if word(j) == "five" and word(j + 1) \
+                == "hundred" and word(j + 2) \
+                == "fold" and word(j + 3) \
+                == "as" and word(j + 4) \
+                in ("much", "many"):
+            return claim(500, j + 5)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The

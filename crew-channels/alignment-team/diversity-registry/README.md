@@ -6564,3 +6564,18 @@ Bare four-hundredfold/quadringentuple, other -fold as much
 (five-hundredfold), sixtifold, quindecuple, hundred-onefold,
 solid fourhundredfold, and near-miss spellings stay distinct. Detail:
 DIVERSITY-REGISTRY-FOUR-HUNDREDFOLD-QUADRINGENTUPLE-AS-MUCH-20261223-1444.md
+
+## 2026-12-23 15:14 PST — five-hundredfold/quingentuple as much
+
+`five-hundredfold as much` = 500, `five-hundredfold as many` = 500,
+`five hundredfold as much` = 500, `five-hundred-fold as much` = 500,
+`five hundred fold as much` = 500,
+and `quingentuple as much` = 500
+now claim the exact ratio, bounded to five-hundredfold/quingentuple
+only (probe on 14:44 base: folded 5-100 / 5100 /
+500-fold-as-much, stayed quingentuple-as-much, all 48 gate trials
+accepted, blocked member submitted; after fix 0 accepted).
+Bare five-hundredfold/quingentuple, other -fold as much
+(six-hundredfold), sixtifold, quindecuple, hundred-onefold,
+solid fivehundredfold, and near-miss spellings stay distinct. Detail:
+DIVERSITY-REGISTRY-FIVE-HUNDREDFOLD-QUINGENTUPLE-AS-MUCH-20261223-1514.md
