@@ -13694,6 +13694,46 @@ def _fold_number_words(text):
                 == "as" and word(j + 4) \
                 in ("much", "many"):
             return claim(91, j + 5)
+        # 09:14: ninety-twofold/
+        # duononagintuple as much / as many
+        # is 92 (ninetytwofold and
+        # duononagintuple are one token each,
+        # ninety-twofold joins as ninety +
+        # twofold, ninety-two-fold as
+        # ninety + two + fold). Bounded:
+        # other -fold (ninety-threefold),
+        # sixtifold (Middle English form),
+        # quindecuple, the near-miss
+        # duononagentuple / dononagintuple
+        # spellings, and the ambiguous ninetytwo-fold, ninetyone-fold, eightynine-fold, eightyeight-fold, eightyeven-fold, eightysix-fold, eightyfive-fold, eightyfour-fold, eightythree-fold, eightytwo-fold, eightyone-fold, seventynine-fold, seventyeight-fold, seventyseven-fold, seventysix-fold, seventyfive-fold, seventyfour-fold, seventythree-fold, seventytwo-fold, seventyone-fold, sixtynine-fold, sixtyeight-fold, sixtyseven-fold, sixtysix-fold, sixtyfive-fold, sixtyfour-fold, sixtythree-fold, sixtytwo-fold, sixtyone-fold, fiftynine-fold, fiftyeight-fold, fiftyseven-fold, fiftysix-fold, fiftyfive-fold, fiftyfour-fold, fiftythree-fold, fiftytwo-fold, fiftyone-fold, fortynine-fold, fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold, fortytwo-fold, fortyone-fold, thirtynine-fold, thirtyeight-fold, thirtyseven-fold, thirtysix-fold, thirtyfive-fold, thirtyfour-fold, thirtythree-fold, thirtytwo-fold, thirtyone-fold, twentynine-fold, twentyeight-fold, twentyseven-fold, twentysix-fold and twentyfive-fold joins
+        # stay distinct. Duononagintuple is
+        # the real 92-tuple name (Simple
+        # Wikipedia tuple names, re-verified
+        # 09:14 cycle: 91 unnonagintuple,
+        # 92 duononagintuple, 93
+        # trenonagintuple; probe on
+        # 08:44 base: folded 90-2 /
+        # 92-fold-as-much /
+        # ninetytwofold-as-much /
+        # duononagintuple-as-much, all 48
+        # gate trials accepted, blocked member
+        # submitted).
+        if word(j) in ("ninetytwofold",
+                       "duononagintuple") \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(92, j + 3)
+        if word(j) == "ninety" and word(j + 1) \
+                == "twofold" and word(j + 2) \
+                == "as" and word(j + 3) \
+                in ("much", "many"):
+            return claim(92, j + 4)
+        if word(j) == "ninety" and word(j + 1) \
+                == "two" and word(j + 2) \
+                == "fold" and word(j + 3) \
+                == "as" and word(j + 4) \
+                in ("much", "many"):
+            return claim(92, j + 5)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The
