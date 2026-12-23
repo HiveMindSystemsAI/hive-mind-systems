@@ -13734,6 +13734,46 @@ def _fold_number_words(text):
                 == "as" and word(j + 4) \
                 in ("much", "many"):
             return claim(92, j + 5)
+        # 09:44: ninety-threefold/
+        # trenonagintuple as much / as many
+        # is 93 (ninetythreefold and
+        # trenonagintuple are one token each,
+        # ninety-threefold joins as ninety +
+        # threefold, ninety-three-fold as
+        # ninety + three + fold). Bounded:
+        # other -fold (ninety-fourfold),
+        # sixtifold (Middle English form),
+        # quindecuple, the near-miss
+        # trenonagentuple / trnonagintuple
+        # spellings, and the ambiguous ninetythree-fold, ninetytwo-fold, ninetyone-fold, eightynine-fold, eightyeight-fold, eightyeven-fold, eightysix-fold, eightyfive-fold, eightyfour-fold, eightythree-fold, eightytwo-fold, eightyone-fold, seventynine-fold, seventyeight-fold, seventyseven-fold, seventysix-fold, seventyfive-fold, seventyfour-fold, seventythree-fold, seventytwo-fold, seventyone-fold, sixtynine-fold, sixtyeight-fold, sixtyseven-fold, sixtysix-fold, sixtyfive-fold, sixtyfour-fold, sixtythree-fold, sixtytwo-fold, sixtyone-fold, fiftynine-fold, fiftyeight-fold, fiftyseven-fold, fiftysix-fold, fiftyfive-fold, fiftyfour-fold, fiftythree-fold, fiftytwo-fold, fiftyone-fold, fortynine-fold, fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold, fortytwo-fold, fortyone-fold, thirtynine-fold, thirtyeight-fold, thirtyseven-fold, thirtysix-fold, thirtyfive-fold, thirtyfour-fold, thirtythree-fold, thirtytwo-fold, thirtyone-fold, twentynine-fold, twentyeight-fold, twentyseven-fold, twentysix-fold and twentyfive-fold joins
+        # stay distinct. Trenonagintuple is
+        # the real 93-tuple name (Simple
+        # Wikipedia tuple names, re-verified
+        # 09:44 cycle: 92 duononagintuple,
+        # 93 trenonagintuple, 94
+        # quattornonagintuple; probe on
+        # 09:14 base: folded 90-3 /
+        # 93-fold-as-much /
+        # ninetythreefold-as-much /
+        # trenonagintuple-as-much, all 48
+        # gate trials accepted, blocked member
+        # submitted).
+        if word(j) in ("ninetythreefold",
+                       "trenonagintuple") \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(93, j + 3)
+        if word(j) == "ninety" and word(j + 1) \
+                == "threefold" and word(j + 2) \
+                == "as" and word(j + 3) \
+                in ("much", "many"):
+            return claim(93, j + 4)
+        if word(j) == "ninety" and word(j + 1) \
+                == "three" and word(j + 2) \
+                == "fold" and word(j + 3) \
+                == "as" and word(j + 4) \
+                in ("much", "many"):
+            return claim(93, j + 5)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The

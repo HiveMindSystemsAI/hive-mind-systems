@@ -6413,3 +6413,16 @@ Bare ninety-twofold/duononagintuple, other -fold as much
 (ninety-threefold), sixtifold, quindecuple, and near-miss
 spellings stay distinct. Detail:
 DIVERSITY-REGISTRY-NINETY-TWOFOLD-DUONONAGINTUPLE-AS-MUCH-20261223-0914.md
+
+## 2026-12-23 09:44 PST — ninety-threefold/trenonagintuple as much
+
+`ninety-threefold as much` = 93, `ninety-threefold as many` = 93,
+`ninety-three-fold as much` = 93, and `trenonagintuple as much` = 93
+now claim the exact ratio, bounded to ninety-threefold/trenonagintuple
+only (probe on 09:14 base: folded 90-3 /
+93-fold-as-much / trenonagintuple-as-much, all 48 gate trials
+accepted, blocked member submitted; after fix 0 accepted).
+Bare ninety-threefold/trenonagintuple, other -fold as much
+(ninety-fourfold), sixtifold, quindecuple, and near-miss
+spellings stay distinct. Detail:
+DIVERSITY-REGISTRY-NINETY-THREEFOLD-TRENONAGINTUPLE-AS-MUCH-20261223-0944.md
