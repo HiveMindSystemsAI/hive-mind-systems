@@ -13343,6 +13343,46 @@ def _fold_number_words(text):
                 == "as" and word(j + 4) \
                 in ("much", "many"):
             return claim(82, j + 5)
+        # 04:44: eighty-threefold/
+        # treoctogintuple as much / as many
+        # is 83 (eightythreefold and
+        # treoctogintuple are one token each,
+        # eighty-threefold joins as eighty +
+        # threefold, eighty-three-fold as
+        # eighty + three + fold). Bounded:
+        # other -fold (eighty-fourfold),
+        # sixtifold (Middle English form),
+        # quindecuple, the near-miss
+        # treoctogagentuple / troctogintuple
+        # spellings, and the ambiguous eightythree-fold, eightytwo-fold, eightyone-fold, seventynine-fold, seventyeight-fold, seventyseven-fold, seventysix-fold, seventyfive-fold, seventyfour-fold, seventythree-fold, seventytwo-fold, seventyone-fold, sixtynine-fold, sixtyeight-fold, sixtyseven-fold, sixtysix-fold, sixtyfive-fold, sixtyfour-fold, sixtythree-fold, sixtytwo-fold, sixtyone-fold, fiftynine-fold, fiftyeight-fold, fiftyseven-fold, fiftysix-fold, fiftyfive-fold, fiftyfour-fold, fiftythree-fold, fiftytwo-fold, fiftyone-fold, fortynine-fold, fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold, fortytwo-fold, fortyone-fold, thirtynine-fold, thirtyeight-fold, thirtyseven-fold, thirtysix-fold, thirtyfive-fold, thirtyfour-fold, thirtythree-fold, thirtytwo-fold, thirtyone-fold, twentynine-fold, twentyeight-fold, twentyseven-fold, twentysix-fold and twentyfive-fold joins
+        # stay distinct. Treoctogintuple is
+        # the real 83-tuple name (Simple
+        # Wikipedia tuple names, re-verified
+        # 04:44 cycle: 82 duooctogintuple,
+        # 83 treoctogintuple, 84
+        # quattoroctogintuple; probe on
+        # 04:14 base: folded 80-3 /
+        # 83-fold-as-much /
+        # eightythreefold-as-much /
+        # treoctogintuple-as-much, all 48
+        # gate trials accepted, blocked member
+        # submitted).
+        if word(j) in ("eightythreefold",
+                       "treoctogintuple") \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(83, j + 3)
+        if word(j) == "eighty" and word(j + 1) \
+                == "threefold" and word(j + 2) \
+                == "as" and word(j + 3) \
+                in ("much", "many"):
+            return claim(83, j + 4)
+        if word(j) == "eighty" and word(j + 1) \
+                == "three" and word(j + 2) \
+                == "fold" and word(j + 3) \
+                == "as" and word(j + 4) \
+                in ("much", "many"):
+            return claim(83, j + 5)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The
