@@ -5884,6 +5884,47 @@ were prose there are now enforced in code.
   tail, an again tail, a per-pair tail,
   and a per-divisor remainder stay
   distinct.
+  (18:14 Dec 22 hardening) The named 17:44
+  residual folds too, bounded to
+  sixty-twofold/duosexagintuple only
+  (`sixty-twofold as much` = 62,
+  `sixty-twofold as many` = 62,
+  `sixty-two-fold as much` = 62,
+  `duosexagintuple as much` = 62), the same
+  ratio `sixty-two times as much` already
+  claimed (duosexagintuple is the real
+  62-tuple name; tuple-name listing
+  re-verified 18:14 cycle (Simple
+  Wikipedia tuple names): 61
+  unosexagintuple, 62 duosexagintuple, 63
+  tresexagintuple; near-miss
+  duosexagentuple / dosexagintuple are not
+  that name and stay distinct; sixtifold is
+  the Middle English form, so sixtifold
+  stays distinct, not claimed); it folded
+  piecewise or not at all before
+  (60-2, 62-fold-as-much,
+  sixtytwofold-as-much,
+  duosexagintuple-as-much) — a blocked
+  member submitted under those status
+  keys, and a falsified falsifier retuned
+  as the respelling — now the exact ratio
+  claims, signed through the whole
+  phrase, while a bare
+  sixty-twofold/duosexagintuple, other
+  `-fold` as much (sixty-threefold,
+  tresexagintuple, septuagintuple),
+  sixtifold as much, quindecuple as
+  much, sixty-twofold/duosexagintuple a
+  dozen, sixty-twofold times as much,
+  sixty-two time as much, an article
+  before sixty-twofold, a comma list, an
+  underscore/double-space join, a
+  plural/lookalike stem, the ambiguous
+  sixtythree-fold, sixtytwo-fold, sixtyone-fold, fiftynine-fold, fiftyeight-fold, fiftyseven-fold, fiftysix-fold, fiftyfive-fold, fiftyfour-fold, fiftythree-fold, fiftytwo-fold, fiftyone-fold, fortynine-fold, fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold, fortytwo-fold, fortyone-fold, thirtynine-fold, thirtyeight-fold, thirtyseven-fold, thirtysix-fold, thirtyfive-fold, thirtyfour-fold, thirtythree-fold, thirtytwo-fold, thirtyone-fold, twentynine-fold, twentyeight-fold, twentyseven-fold, twentysix-fold and twentyfive-fold joins, a scale/count
+  tail, an again tail, a per-pair tail,
+  and a per-divisor remainder stay
+  distinct.
   A second
   lane claiming the same basin in a cycle is refused; a lane cannot
   claim twice. Same seed with a different structure is allowed (that is
