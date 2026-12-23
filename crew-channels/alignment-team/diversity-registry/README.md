@@ -6304,3 +6304,17 @@ eighty-fourfold/quattoroctogintuple, other -fold as much
 (eighty-fivefold), sixtifold, quindecuple, and near-miss spellings
 stay distinct. Detail:
 DIVERSITY-REGISTRY-EIGHTY-FOURFOLD-QUATTOROCTOGINTUPLE-AS-MUCH-20261223-0514.md
+
+## 2026-12-23 05:44 PST — eighty-fivefold/quinoctogintuple as much
+
+`eighty-fivefold as much` = 85, `eighty-fivefold as many` = 85,
+`eighty-five-fold as much` = 85, and `quinoctogintuple as much` = 85
+now claim the exact ratio, bounded to
+eighty-fivefold/quinoctogintuple only (probe on 05:14 base: folded
+80-5 / 85-fold-as-much / eightyfivefold-as-much /
+quinoctogintuple-as-much, all 48 gate trials accepted, blocked
+member submitted; after fix 0 accepted). Bare
+eighty-fivefold/quinoctogintuple, other -fold as much
+(eighty-sixfold), sixtifold, quindecuple, and near-miss spellings
+stay distinct. Detail:
+DIVERSITY-REGISTRY-EIGHTY-FIVEFOLD-QUINOCTOGINTUPLE-AS-MUCH-20261223-0544.md
