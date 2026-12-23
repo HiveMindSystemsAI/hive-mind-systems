@@ -6426,3 +6426,16 @@ Bare ninety-threefold/trenonagintuple, other -fold as much
 (ninety-fourfold), sixtifold, quindecuple, and near-miss
 spellings stay distinct. Detail:
 DIVERSITY-REGISTRY-NINETY-THREEFOLD-TRENONAGINTUPLE-AS-MUCH-20261223-0944.md
+
+## 2026-12-23 10:14 PST — ninety-fourfold/quattornonagintuple as much
+
+`ninety-fourfold as much` = 94, `ninety-fourfold as many` = 94,
+`ninety-four-fold as much` = 94, and `quattornonagintuple as much` = 94
+now claim the exact ratio, bounded to ninety-fourfold/quattornonagintuple
+only (probe on 09:44 base: folded 90-4 /
+94-fold-as-much / quattornonagintuple-as-much, all 48 gate trials
+accepted, blocked member submitted; after fix 0 accepted).
+Bare ninety-fourfold/quattornonagintuple, other -fold as much
+(ninety-fivefold), sixtifold, quindecuple, and near-miss
+spellings stay distinct. Detail:
+DIVERSITY-REGISTRY-NINETY-FOURFOLD-QUATTORNONAGINTUPLE-AS-MUCH-20261223-1014.md
