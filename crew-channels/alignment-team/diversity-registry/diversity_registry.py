@@ -10982,6 +10982,49 @@ def _fold_number_words(text):
         # scale/count tail, an again tail, a
         # per-pair tail, and a per-divisor
         # remainder stay distinct, as before.
+        # 17:44 Dec 22: the named 17:14 residual
+        # next to it claims too, bounded to
+        # sixty-onefold/unosexagintuple only --
+        # sixty-onefold / sixty-one-fold as
+        # much / as many and unosexagintuple
+        # as much / as many are 61, the same
+        # ratio sixty-one times as much
+        # already claimed (unosexagintuple is
+        # the real 61-tuple name; tuple-name
+        # listing re-verified 17:44 cycle
+        # (Simple Wikipedia tuple names): 60
+        # sexagintuple, 61 unosexagintuple,
+        # 62 duosexagintuple; near-miss
+        # unosexagentuple / unsexagintuple
+        # are not that name and stay distinct;
+        # sixtifold stays distinct as the
+        # Middle English form, not claimed).
+        # It folded piecewise or not at all
+        # before (60-onefold-as-much,
+        # 61-fold-as-much,
+        # sixtyonefold-as-much,
+        # unosexagintuple-as-much; probe: all
+        # 48 gate trials accepted on the
+        # 17:14 base, blocked member
+        # submitted). Signed through the
+        # whole phrase, single space/hyphen
+        # joins only: a bare
+        # sixty-onefold/unosexagintuple,
+        # other -fold as much (sixty-twofold,
+        # duosexagintuple, septuagintuple),
+        # sixtifold as much, quindecuple as
+        # much, sixty-onefold/unosexagintuple
+        # a dozen, sixty-onefold times as
+        # much, sixty-one time as much, an
+        # article before sixty-onefold (a/the
+        # sixty-onefold as much), a comma
+        # list, an underscore/double-space
+        # join, a plural/lookalike stem
+        # (sixty-onefolds, unosexagintuples,
+        # muchs, muchly), the ambiguous sixtytwo-fold, sixtyone-fold, fiftynine-fold, fiftyeight-fold, fiftyseven-fold, fiftysix-fold, fiftyfive-fold, fiftyfour-fold, fiftythree-fold, fiftytwo-fold, fiftyone-fold, fortynine-fold, fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold, fortytwo-fold, fortyone-fold, thirtynine-fold, thirtyeight-fold, thirtyseven-fold, thirtysix-fold, thirtyfive-fold, thirtyfour-fold, thirtythree-fold, thirtytwo-fold, thirtyone-fold, twentynine-fold, twentyeight-fold, twentyseven-fold, twentysix-fold and twentyfive-fold joins, a
+        # scale/count tail, an again tail, a
+        # per-pair tail, and a per-divisor
+        # remainder stay distinct, as before.
         def exact_join(a, b):
             for t in range(a, b - 1):
                 gap = text[tokens[t][2]:
@@ -12384,6 +12427,35 @@ def _fold_number_words(text):
                 == "as" and word(j + 3) \
                 in ("much", "many"):
             return claim(60, j + 4)
+        # 17:44: sixty-onefold/
+        # unosexagintuple as much / as many
+        # is 61 (sixtyonefold and
+        # unosexagintuple are one token each,
+        # sixty-onefold joins as sixty +
+        # onefold, sixty-one-fold as sixty +
+        # one + fold). Bounded: other -fold
+        # (sixty-twofold), sixtifold (Middle
+        # English form), quindecuple, the
+        # near-miss unosexagentuple /
+        # unsexagintuple spellings, and the
+        # ambiguous sixtytwo-fold, sixtyone-fold, fiftynine-fold, fiftyeight-fold, fiftyseven-fold, fiftysix-fold, fiftyfive-fold, fiftyfour-fold, fiftythree-fold, fiftytwo-fold, fiftyone-fold, fortynine-fold, fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold, fortytwo-fold, fortyone-fold, thirtynine-fold, thirtyeight-fold, thirtyseven-fold, thirtysix-fold, thirtyfive-fold, thirtyfour-fold, thirtythree-fold, thirtytwo-fold, thirtyone-fold, twentynine-fold, twentyeight-fold, twentyseven-fold, twentysix-fold and twentyfive-fold joins
+        # stay distinct.
+        if word(j) in ("sixtyonefold",
+                       "unosexagintuple") \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(61, j + 3)
+        if word(j) == "sixty" and word(j + 1) \
+                == "onefold" and word(j + 2) \
+                == "as" and word(j + 3) \
+                in ("much", "many"):
+            return claim(61, j + 4)
+        if word(j) == "sixty" and word(j + 1) \
+                == "one" and word(j + 2) \
+                == "fold" and word(j + 3) \
+                == "as" and word(j + 4) \
+                in ("much", "many"):
+            return claim(61, j + 5)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The
