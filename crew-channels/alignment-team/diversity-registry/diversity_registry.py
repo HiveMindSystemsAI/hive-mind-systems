@@ -10889,6 +10889,57 @@ def _fold_number_words(text):
         # scale/count tail, an again tail, a
         # per-pair tail, and a per-divisor
         # remainder stay distinct, as before.
+        # 16:44 Dec 22: the named 16:14 residual
+        # next to it claims too, bounded to
+        # fifty-ninefold/novemquinquagintuple
+        # only -- fifty-ninefold /
+        # fifty-nine-fold as much / as many and
+        # novemquinquagintuple as much / as many
+        # are 59, the same ratio fifty-nine
+        # times as much already claimed
+        # (novemquinquagintuple is the real
+        # 59-tuple name; tuple-name listing
+        # verified 16:44 cycle (Simple
+        # Wikipedia tuple names): 57
+        # sepquinquagintuple, 58
+        # octoquinquagintuple, 59
+        # novemquinquagintuple, 60
+        # sexagintuple; near-miss
+        # spellings novenquinquagintuple /
+        # novemquinquagentuple are not that name
+        # and stay distinct). The hyphenated
+        # fifty-nine-fold is unambiguous, as
+        # fifty-eight-fold was: it joins as
+        # fifty + nine + fold, while the
+        # ambiguous fiftynine-fold join (no
+        # hyphen inside the compound) stays
+        # distinct, as fiftyeight-fold did.
+        # It folded piecewise or not at all
+        # before (50-9,
+        # 59-fold-as-much,
+        # novemquinquagintuple-as-much; probe:
+        # all 48 gate trials accepted on the
+        # 16:14 base, blocked member
+        # submitted).
+        # Signed through the whole phrase,
+        # single space/hyphen joins only: a
+        # bare fifty-ninefold/
+        # novemquinquagintuple, other -fold as
+        # much (sixtifold), quindecuple as
+        # much, fifty-ninefold/
+        # novemquinquagintuple a dozen,
+        # fifty-ninefold times as much,
+        # fifty-nine time as much, an article
+        # before fifty-ninefold (a/the
+        # fifty-ninefold as much), a comma
+        # list, an underscore/double-space
+        # join, a plural/lookalike stem
+        # (fifty-ninefolds,
+        # novemquinquagintuples, muchs, muchly),
+        # the ambiguous fiftynine-fold, fiftyeight-fold, fiftyseven-fold, fiftyfive-fold, fiftyfour-fold, fiftythree-fold, fiftytwo-fold, fiftyone-fold, fortynine-fold, fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold, fortytwo-fold, fortyone-fold, thirtynine-fold, thirtyeight-fold, thirtyseven-fold, thirtysix-fold, thirtyfive-fold, thirtyfour-fold, thirtythree-fold, thirtytwo-fold, thirtyone-fold, twentynine-fold, twentyeight-fold, twentyseven-fold, twentysix-fold and twentyfive-fold joins, a
+        # scale/count tail, an again tail, a
+        # per-pair tail, and a per-divisor
+        # remainder stay distinct, as before.
         def exact_join(a, b):
             for t in range(a, b - 1):
                 gap = text[tokens[t][2]:
@@ -12243,6 +12294,34 @@ def _fold_number_words(text):
                 == "as" and word(j + 4) \
                 in ("much", "many"):
             return claim(58, j + 5)
+        # 16:44: fifty-ninefold/
+        # novemquinquagintuple as much / as many
+        # is 59 (fiftyninefold and
+        # novemquinquagintuple are one token
+        # each, fifty-ninefold joins as fifty +
+        # ninefold, fifty-nine-fold as fifty +
+        # nine + fold). Bounded: other -fold
+        # (sixtifold), quindecuple, the
+        # near-miss novenquinquagintuple /
+        # novemquinquagentuple spellings, and
+        # the ambiguous fiftynine-fold, fiftyeight-fold, fiftyseven-fold, fiftyfive-fold, fiftyfour-fold, fiftythree-fold, fiftytwo-fold, fiftyone-fold, fortynine-fold, fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold, fortytwo-fold, fortyone-fold, thirtynine-fold, thirtyeight-fold, thirtyseven-fold, thirtysix-fold, thirtyfive-fold, thirtyfour-fold, thirtythree-fold, thirtytwo-fold, thirtyone-fold, twentynine-fold, twentyeight-fold, twentyseven-fold, twentysix-fold and twentyfive-fold joins stay
+        # distinct.
+        if word(j) in ("fiftyninefold",
+                       "novemquinquagintuple") \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(59, j + 3)
+        if word(j) == "fifty" and word(j + 1) \
+                == "ninefold" and word(j + 2) \
+                == "as" and word(j + 3) \
+                in ("much", "many"):
+            return claim(59, j + 4)
+        if word(j) == "fifty" and word(j + 1) \
+                == "nine" and word(j + 2) \
+                == "fold" and word(j + 3) \
+                == "as" and word(j + 4) \
+                in ("much", "many"):
+            return claim(59, j + 5)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The
