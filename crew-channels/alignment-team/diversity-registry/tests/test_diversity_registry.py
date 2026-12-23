@@ -39582,7 +39582,7 @@ class TestFiftySevenfoldSepquinquagintuple1544(
                  "seed-57-fold"),
                 ("lane-h",
                  "seed-fiftyeightfold as much",
-                 "seed-fiftyeightfold-as-much"),
+                 "seed-58"),
                 ("lane-i",
                  "seed-fifty-sevenfold a dozen",
                  "seed-50-sevenfold-12"),
@@ -39642,7 +39642,7 @@ class TestFiftySevenfoldSepquinquagintuple1544(
                  "seed-sepquinquagintuple-12"),
                 ("lane-y",
                  "seed-fifty-eightfold as much",
-                 "seed-50-8"),
+                 "seed-58"),
                 ("lane-z",
                  "seed-sepaquinquagintuple "
                  "as much",
@@ -39667,6 +39667,295 @@ class TestFiftySevenfoldSepquinquagintuple1544(
         h.record("chaos", "falsified")
         out = h.register("chaos",
                          "margin > 56")
+        self.assertEqual(out["version"], 2)
+
+
+
+
+
+class TestFiftyEightfoldOctoquinquagintuple1614(
+        unittest.TestCase):
+    # 16:14 Dec 22: the 15:44 named residual
+    # claims exactly, bounded to
+    # fifty-eightfold/octoquinquagintuple
+    # only -- fifty-eightfold /
+    # fifty-eight-fold as much / as many and
+    # octoquinquagintuple as much / as many
+    # are 58, the same standalone ratio
+    # fifty-eight times as much already
+    # claimed (octoquinquagintuple is the
+    # real 58-tuple name; tuple-name
+    # listing verified 16:14 cycle (Simple
+    # Wikipedia tuple names): 56
+    # sexquinquagintuple, 57
+    # sepquinquagintuple, 58
+    # octoquinquagintuple, 59
+    # novemquinquagintuple; near-miss
+    # octaquinquagintuple /
+    # octoquinquagentuple are not that name;
+    # fifty-eight-fold joins as fifty + eight +
+    # fold, unambiguous as fifty-seven-fold
+    # was, while fiftyeight-fold stays
+    # distinct). Before, it folded
+    # piecewise or not at all
+    # (50-8,
+    # 58-fold-as-much,
+    # octoquinquagintuple-as-much; probe:
+    # all 48 gate trials accepted on the
+    # 15:44 base, blocked member
+    # submitted). Now the exact ratio
+    # claims, signed through the whole
+    # phrase; a bare
+    # fifty-eightfold/octoquinquagintuple,
+    # other -fold as much (fiftyninefold),
+    # fifty-eightfold/octoquinquagintuple a
+    # dozen, fifty-eightfold times as much,
+    # fifty-eight time as much, an article
+    # before fifty-eightfold, a comma list,
+    # an underscore/double-space join, a
+    # plural/lookalike stem
+    # (fifty-eightfolds,
+    # octoquinquagintuples), the ambiguous
+    # fiftyeight-fold, fiftyseven-fold, fiftyfive-fold, fiftyfour-fold, fiftythree-fold, fiftytwo-fold, fiftyone-fold, fortynine-fold, fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold, fortytwo-fold, fortyone-fold, thirtynine-fold, thirtyeight-fold, thirtyseven-fold, thirtysix-fold, thirtyfive-fold, thirtyfour-fold, thirtythree-fold, thirtytwo-fold, thirtyone-fold, twentynine-fold, twentyeight-fold, twentyseven-fold, twentysix-fold and twentyfive-fold joins, a scale/count
+    # tail, an again tail, a per-pair tail,
+    # and a per-divisor remainder stay
+    # distinct, as does quindecuple as
+    # much. Prior distinct assertions for
+    # fiftyeightfold / fifty-eightfold (15:44
+    # lane-h/y) updated to seed-58.
+    FORMS = (
+        ('fifty-eightfold as much', '58'),
+        ('fifty-eightfold as many', '58'),
+        ('fifty-eight-fold as much', '58'),
+        ('fifty eight fold as much', '58'),
+        ('fifty-eight-fold as many', '58'),
+        ('fifty-eightfold-as-much', '58'),
+        ('fifty-eightfold-as-many', '58'),
+        ('fifty-eight-fold-as-many', '58'),
+        ('fiftyeightfold as much', '58'),
+        ('fifty eightfold as much', '58'),
+        ('fifty-eightfold as much eggs',
+         '58 eggs'),
+        ('seed-fifty-eightfold as much',
+         'seed-58'),
+        ('seed-fifty-eightfold as many',
+         'seed-58'),
+        ('minus fifty-eightfold as much',
+         '-58'),
+        ('plus fifty-eightfold as much', '58'),
+        ('minus fifty-eight-fold as much',
+         '-58'),
+        ('fifty-eightfold as much percent',
+         '0.58'),
+        ('fifty-eight-fold as much percent',
+         '0.58'),
+        ('octoquinquagintuple as much', '58'),
+        ('octoquinquagintuple as many', '58'),
+        ('minus octoquinquagintuple as much',
+         '-58'),
+        ('octoquinquagintuple as much '
+         'percent', '0.58'),
+        ('seed-octoquinquagintuple as much',
+         'seed-58'),
+    )
+
+    def test_fiftyeightfold_folds(self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    f"struct-{plain}")
+            with self.assertRaises(
+                    ValueError, msg=spelling[:40]):
+                b.claim("lane-z",
+                        f"seed-{spelling}",
+                        f"struct-{spelling}")
+
+    def test_duplicate_basin_and_lane_refused(
+            self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-58",
+                "struct-58")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c",
+                    "seed-fifty-eightfold as much",
+                    "struct-fifty-eightfold "
+                    "as much")
+        b2 = BasinRegistry()
+        b2.claim("lane-58", "seed-1",
+                 "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-fifty-eightfold "
+                     "as many",
+                     "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(
+            self):
+        for member, key in (
+                ("prism-58",
+                 "prism-fifty-eightfold as much"),
+                ("prism-58",
+                 "prism-fifty-eightfold as many"),
+                ("prism-58",
+                 "prism-fifty-eight-fold "
+                 "as much"),
+                ("prism-58",
+                 "prism-octoquinquagintuple "
+                 "as much"),
+                ("prism-58",
+                 "prism-octoquinquagintuple "
+                 "as many")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 58",
+                 "margin > fifty-eightfold "
+                 "as much"),
+                ("margin > -58",
+                 "margin > minus fifty-eightfold "
+                 "as much"),
+                ("margin > 58",
+                 "margin > fifty-eightfold "
+                 "as many"),
+                ("margin > -58",
+                 "margin > minus "
+                 "fifty-eight-fold as much"),
+                ("margin > 58",
+                 "margin > octoquinquagintuple "
+                 "as much")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(
+            self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-58", "falsifier one")
+        h.record("box-58", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-fifty-eightfold "
+                       "as much",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-fifty-eightfold "
+                     "as much",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-58"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-58",
+                 "phoenix-fifty-eightfold "
+                 "as many"])
+
+    def test_distinct_values_and_lookalikes(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-58", "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-58", "seed-58"),
+                ("lane-c", "seed-57", "seed-57"),
+                ("lane-d", "seed-59", "seed-59"),
+                ("lane-e", "seed-fifty-eightfold",
+                 "seed-50-eightfold"),
+                ("lane-f",
+                 "seed-octoquinquagintuple",
+                 "seed-octoquinquagintuple"),
+                ("lane-g", "seed-fifty-eight-fold",
+                 "seed-58-fold"),
+                ("lane-h",
+                 "seed-fiftyninefold as much",
+                 "seed-fiftyninefold-as-much"),
+                ("lane-i",
+                 "seed-fifty-eightfold a dozen",
+                 "seed-50-eightfold-12"),
+                ("lane-j",
+                 "seed-fifty-eightfold times "
+                 "as much",
+                 "seed-50-eightfold-times-"
+                 "as-much"),
+                ("lane-k",
+                 "seed-fifty-eight time as much",
+                 "seed-58-time-as-much"),
+                ("lane-l",
+                 "seed-a fifty-eightfold as much",
+                 "seed-a-58"),
+                ("lane-m",
+                 "seed-fifty-eightfold_as_much",
+                 "seed-50-eightfold-as-much"),
+                ("lane-n",
+                 "seed-fifty-eightfold  as  much",
+                 "seed-50-eightfold-as-much"),
+                ("lane-o",
+                 "seed-fifty-eightfold, as much",
+                 "seed-50-eightfold-as-much"),
+                ("lane-p",
+                 "seed-fifty-eightfolds as much",
+                 "seed-50-eightfolds-as-much"),
+                ("lane-q",
+                 "seed-fifty-eightfold as much "
+                 "dozen",
+                 "seed-50-eightfold-as-much-12"),
+                ("lane-r",
+                 "seed-fifty-eightfold as much "
+                 "again",
+                 "seed-50-eightfold-as-much-"
+                 "again"),
+                ("lane-s",
+                 "seed-11600 per fifty-eightfold "
+                 "as much",
+                 "seed-11600-per-58"),
+                ("lane-t",
+                 "seed-fifty-eightfold as much "
+                 "per pair",
+                 "seed-58-per-2"),
+                ("lane-u", "seed-a dozen and a half",
+                 "seed-12-and-0-5"),
+                ("lane-v",
+                 "seed-quindecuple as much",
+                 "seed-quindecuple-as-much"),
+                ("lane-w",
+                 "seed-octoquinquagintuples "
+                 "as much",
+                 "seed-octoquinquagintuples-"
+                 "as-much"),
+                ("lane-x",
+                 "seed-octoquinquagintuple "
+                 "a dozen",
+                 "seed-octoquinquagintuple-12"),
+                ("lane-y",
+                 "seed-fifty-ninefold as much",
+                 "seed-50-9"),
+                ("lane-z",
+                 "seed-octaquinquagintuple "
+                 "as much",
+                 "seed-octaquinquagintuple-"
+                 "as-much"),
+                ("lane-aa",
+                 "seed-fiftyeight-fold as much",
+                 "seed-fiftyeight-fold-as-much"),
+                ("lane-ab",
+                 "seed-octoquinquagentuple "
+                 "as much",
+                 "seed-octoquinquagentuple-"
+                 "as-much"),
+                ):
+            out = b.claim(lane, seed,
+                          f"struct-{lane}")
+            self.assertEqual(out["seed_family"],
+                             norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 58")
+        h.record("chaos", "falsified")
+        out = h.register("chaos",
+                         "margin > 57")
         self.assertEqual(out["version"], 2)
 
 if __name__ == "__main__":
