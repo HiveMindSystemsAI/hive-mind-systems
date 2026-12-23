@@ -13383,6 +13383,46 @@ def _fold_number_words(text):
                 == "as" and word(j + 4) \
                 in ("much", "many"):
             return claim(83, j + 5)
+        # 05:14: eighty-fourfold/
+        # quattoroctogintuple as much / as many
+        # is 84 (eightyfourfold and
+        # quattoroctogintuple are one token each,
+        # eighty-fourfold joins as eighty +
+        # fourfold, eighty-four-fold as
+        # eighty + four + fold). Bounded:
+        # other -fold (eighty-fivefold),
+        # sixtifold (Middle English form),
+        # quindecuple, the near-miss
+        # quattuoroctogintuple / quattoroctigintuple
+        # spellings, and the ambiguous eightyfour-fold, eightythree-fold, eightytwo-fold, eightyone-fold, seventynine-fold, seventyeight-fold, seventyseven-fold, seventysix-fold, seventyfive-fold, seventyfour-fold, seventythree-fold, seventytwo-fold, seventyone-fold, sixtynine-fold, sixtyeight-fold, sixtyseven-fold, sixtysix-fold, sixtyfive-fold, sixtyfour-fold, sixtythree-fold, sixtytwo-fold, sixtyone-fold, fiftynine-fold, fiftyeight-fold, fiftyseven-fold, fiftysix-fold, fiftyfive-fold, fiftyfour-fold, fiftythree-fold, fiftytwo-fold, fiftyone-fold, fortynine-fold, fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold, fortytwo-fold, fortyone-fold, thirtynine-fold, thirtyeight-fold, thirtyseven-fold, thirtysix-fold, thirtyfive-fold, thirtyfour-fold, thirtythree-fold, thirtytwo-fold, thirtyone-fold, twentynine-fold, twentyeight-fold, twentyseven-fold, twentysix-fold and twentyfive-fold joins
+        # stay distinct. Quattoroctogintuple is
+        # the real 84-tuple name (Simple
+        # Wikipedia tuple names, re-verified
+        # 05:14 cycle: 83 treoctogintuple,
+        # 84 quattoroctogintuple, 85
+        # quinoctogintuple; probe on
+        # 04:44 base: folded 80-4 /
+        # 84-fold-as-much /
+        # eightyfourfold-as-much /
+        # quattoroctogintuple-as-much, all 48
+        # gate trials accepted, blocked member
+        # submitted).
+        if word(j) in ("eightyfourfold",
+                       "quattoroctogintuple") \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(84, j + 3)
+        if word(j) == "eighty" and word(j + 1) \
+                == "fourfold" and word(j + 2) \
+                == "as" and word(j + 3) \
+                in ("much", "many"):
+            return claim(84, j + 4)
+        if word(j) == "eighty" and word(j + 1) \
+                == "four" and word(j + 2) \
+                == "fold" and word(j + 3) \
+                == "as" and word(j + 4) \
+                in ("much", "many"):
+            return claim(84, j + 5)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The
