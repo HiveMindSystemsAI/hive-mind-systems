@@ -6025,3 +6025,15 @@ credits). Support carded: Claude, Grok. Ray is final judge.
 `python3 -m unittest discover -s tests -v` — 881 tests.
 
 Public-safe: no secrets, no private memory, no keys, no fake accounts.
+
+## 2026-12-22 19:14 PST — sixty-fourfold/quattorsexagintuple as much
+
+`sixty-fourfold as much` = 64, `sixty-fourfold as many` = 64,
+`sixty-four-fold as much` = 64, and `quattorsexagintuple as much` = 64
+now claim the exact ratio, bounded to sixty-fourfold/quattorsexagintuple
+only (probe on 18:44 base: folded 60-4 / 64-fold-as-much /
+sixtyfourfold-as-much / quattorsexagintuple-as-much, all 48 gate trials
+accepted, blocked member submitted; after fix 0 accepted). Bare
+sixty-fourfold/quattorsexagintuple, other -fold as much (sixty-fivefold),
+sixtifold, quindecuple, and near-miss spellings stay distinct. Detail:
+DIVERSITY-REGISTRY-SIXTY-FOURFOLD-QUATTORSEXAGINTUPLE-AS-MUCH-20261222-1914.md
