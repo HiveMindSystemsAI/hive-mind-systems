@@ -12986,6 +12986,47 @@ def _fold_number_words(text):
                 == "as" and word(j + 4) \
                 in ("much", "many"):
             return claim(73, j + 5)
+        # 00:14: seventy-fourfold/
+        # quattorseptuagintuple as much / as many
+        # is 74 (seventyfourfold and
+        # quattorseptuagintuple are one token each,
+        # seventy-fourfold joins as seventy +
+        # fourfold, seventy-four-fold as
+        # seventy + four + fold). Bounded:
+        # other -fold (seventy-fivefold),
+        # sixtifold (Middle English form),
+        # quindecuple, the near-miss
+        # quattorseptuagentuple / quattoseptuagintuple
+        # spellings, and the ambiguous
+        # seventyfive-fold, seventyfour-fold, seventythree-fold, seventytwo-fold, seventyone-fold, sixtynine-fold, sixtyeight-fold, sixtyseven-fold, sixtysix-fold, sixtyfive-fold, sixtyfour-fold, sixtythree-fold, sixtytwo-fold, sixtyone-fold, fiftynine-fold, fiftyeight-fold, fiftyseven-fold, fiftysix-fold, fiftyfive-fold, fiftyfour-fold, fiftythree-fold, fiftytwo-fold, fiftyone-fold, fortynine-fold, fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold, fortytwo-fold, fortyone-fold, thirtynine-fold, thirtyeight-fold, thirtyseven-fold, thirtysix-fold, thirtyfive-fold, thirtyfour-fold, thirtythree-fold, thirtytwo-fold, thirtyone-fold, twentynine-fold, twentyeight-fold, twentyseven-fold, twentysix-fold and twentyfive-fold joins
+        # stay distinct. Quattorseptuagintuple is
+        # the real 74-tuple name (Simple
+        # Wikipedia tuple names, re-verified
+        # 00:14 cycle: 73 treseptuagintuple,
+        # 74 quattorseptuagintuple, 75
+        # quinseptuagintuple; probe on
+        # 23:44 base: folded 70-4 /
+        # 74-fold-as-much /
+        # seventyfourfold-as-much /
+        # quattorseptuagintuple-as-much, all 48
+        # gate trials accepted, blocked member
+        # submitted).
+        if word(j) in ("seventyfourfold",
+                       "quattorseptuagintuple") \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(74, j + 3)
+        if word(j) == "seventy" and word(j + 1) \
+                == "fourfold" and word(j + 2) \
+                == "as" and word(j + 3) \
+                in ("much", "many"):
+            return claim(74, j + 4)
+        if word(j) == "seventy" and word(j + 1) \
+                == "four" and word(j + 2) \
+                == "fold" and word(j + 3) \
+                == "as" and word(j + 4) \
+                in ("much", "many"):
+            return claim(74, j + 5)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The
