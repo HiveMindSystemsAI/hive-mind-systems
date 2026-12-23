@@ -6534,3 +6534,18 @@ Bare two-hundredfold/ducentuple, other -fold as much
 (three-hundredfold), sixtifold, quindecuple, hundred-onefold,
 solid twohundredfold, and near-miss spellings stay distinct. Detail:
 DIVERSITY-REGISTRY-TWO-HUNDREDFOLD-DUCENTUPLE-AS-MUCH-20261223-1344.md
+
+## 2026-12-23 14:14 PST — three-hundredfold/trecentuple as much
+
+`three-hundredfold as much` = 300, `three-hundredfold as many` = 300,
+`three hundredfold as much` = 300, `three-hundred-fold as much` = 300,
+`three hundred fold as much` = 300,
+and `trecentuple as much` = 300
+now claim the exact ratio, bounded to three-hundredfold/trecentuple
+only (probe on 13:44 base: folded 3-100 / 3100 /
+300-fold-as-much, stayed trecentuple-as-much, all 48 gate trials
+accepted, blocked member submitted; after fix 0 accepted).
+Bare three-hundredfold/trecentuple, other -fold as much
+(four-hundredfold), sixtifold, quindecuple, hundred-onefold,
+solid threehundredfold, and near-miss spellings stay distinct. Detail:
+DIVERSITY-REGISTRY-THREE-HUNDREDFOLD-TRECENTUPLE-AS-MUCH-20261223-1414.md
