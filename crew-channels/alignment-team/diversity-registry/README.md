@@ -6478,3 +6478,16 @@ Bare ninety-sevenfold/sepnonagintuple, other -fold as much
 (ninety-eightfold), sixtifold, quindecuple, and near-miss
 spellings stay distinct. Detail:
 DIVERSITY-REGISTRY-NINETY-SEVENFOLD-SEPNONAGINTUPLE-AS-MUCH-20261223-1144.md
+
+## 2026-12-23 12:14 PST — ninety-eightfold/octononagintuple as much
+
+`ninety-eightfold as much` = 98, `ninety-eightfold as many` = 98,
+`ninety-eight-fold as much` = 98, and `octononagintuple as much` = 98
+now claim the exact ratio, bounded to ninety-eightfold/octononagintuple
+only (probe on 11:44 base: folded 90-8 /
+98-fold-as-much / octononagintuple-as-much, all 48 gate trials
+accepted, blocked member submitted; after fix 0 accepted).
+Bare ninety-eightfold/octononagintuple, other -fold as much
+(ninety-ninefold), sixtifold, quindecuple, and near-miss
+spellings stay distinct. Detail:
+DIVERSITY-REGISTRY-NINETY-EIGHTFOLD-OCTONONAGINTUPLE-AS-MUCH-20261223-1214.md
