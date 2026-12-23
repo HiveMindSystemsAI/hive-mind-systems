@@ -6037,3 +6037,15 @@ accepted, blocked member submitted; after fix 0 accepted). Bare
 sixty-fourfold/quattorsexagintuple, other -fold as much (sixty-fivefold),
 sixtifold, quindecuple, and near-miss spellings stay distinct. Detail:
 DIVERSITY-REGISTRY-SIXTY-FOURFOLD-QUATTORSEXAGINTUPLE-AS-MUCH-20261222-1914.md
+
+## 2026-12-22 19:44 PST — sixty-fivefold/quinsexagintuple as much
+
+`sixty-fivefold as much` = 65, `sixty-fivefold as many` = 65,
+`sixty-five-fold as much` = 65, and `quinsexagintuple as much` = 65
+now claim the exact ratio, bounded to sixty-fivefold/quinsexagintuple
+only (probe on 19:14 base: folded 60-5 / 65-fold-as-much /
+sixtyfivefold-as-much / quinsexagintuple-as-much, all 48 gate trials
+accepted, blocked member submitted; after fix 0 accepted). Bare
+sixty-fivefold/quinsexagintuple, other -fold as much (sixty-sixfold),
+sixtifold, quindecuple, and near-miss spellings stay distinct. Detail:
+DIVERSITY-REGISTRY-SIXTY-FIVEFOLD-QUINSEXAGINTUPLE-AS-MUCH-20261222-1944.md
