@@ -6439,3 +6439,16 @@ Bare ninety-fourfold/quattornonagintuple, other -fold as much
 (ninety-fivefold), sixtifold, quindecuple, and near-miss
 spellings stay distinct. Detail:
 DIVERSITY-REGISTRY-NINETY-FOURFOLD-QUATTORNONAGINTUPLE-AS-MUCH-20261223-1014.md
+
+## 2026-12-23 10:44 PST — ninety-fivefold/quinnonagintuple as much
+
+`ninety-fivefold as much` = 95, `ninety-fivefold as many` = 95,
+`ninety-five-fold as much` = 95, and `quinnonagintuple as much` = 95
+now claim the exact ratio, bounded to ninety-fivefold/quinnonagintuple
+only (probe on 10:14 base: folded 90-5 /
+95-fold-as-much / quinnonagintuple-as-much, all 48 gate trials
+accepted, blocked member submitted; after fix 0 accepted).
+Bare ninety-fivefold/quinnonagintuple, other -fold as much
+(ninety-sixfold), sixtifold, quindecuple, and near-miss
+spellings stay distinct. Detail:
+DIVERSITY-REGISTRY-NINETY-FIVEFOLD-QUINNONAGINTUPLE-AS-MUCH-20261223-1044.md
