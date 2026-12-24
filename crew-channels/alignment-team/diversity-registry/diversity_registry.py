@@ -15313,6 +15313,47 @@ def _fold_number_words(text):
                 == "as" and word(j + 6) \
                 in ("much", "many"):
             return claim(100000000000000000000000000, j + 7)
+        # 05:44: million-billion-trillionfold
+        # as much / as many is 1000000000000000000000000000
+        # (million-billion-trillionfold /
+        # million billion trillionfold join as
+        # million + billion + trillionfold,
+        # million-billion-trillion-fold /
+        # million billion trillion fold as
+        # million + billion + trillion + fold;
+        # solid millionbilliontrillionfold is
+        # unattested and stays distinct).
+        # Bounded: other -fold
+        # (ten-million-billion-trillionfold),
+        # quadrillionfold, sixtifold (Middle
+        # English form), quindecuple,
+        # hundred-onefold / uncentuple (no 101
+        # entry in the tuple-name listing), the
+        # systematic centipicuple, and the
+        # ambiguous ninetynine-fold, ninetyeight-fold, ninetyseven-fold, ninetysix-fold, ninetyfive-fold, ninetyfour-fold, ninetythree-fold, ninetytwo-fold, ninetyone-fold, eightynine-fold, eightyeight-fold, eightyeven-fold, eightysix-fold, eightyfive-fold, eightyfour-fold, eightythree-fold, eightytwo-fold, eightyone-fold, seventynine-fold, seventyeight-fold, seventyseven-fold, seventysix-fold, seventyfive-fold, seventyfour-fold, seventythree-fold, seventytwo-fold, seventyone-fold, sixtynine-fold, sixtyeight-fold, sixtyseven-fold, sixtysix-fold, sixtyfive-fold, sixtyfour-fold, sixtythree-fold, sixtytwo-fold, sixtyone-fold, fiftynine-fold, fiftyeight-fold, fiftyseven-fold, fiftysix-fold, fiftyfive-fold, fiftyfour-fold, fiftythree-fold, fiftytwo-fold, fiftyone-fold, fortynine-fold, fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold, fortytwo-fold, fortyone-fold, thirtynine-fold, thirtyeight-fold, thirtyseven-fold, thirtysix-fold, thirtyfive-fold, thirtyfour-fold, thirtythree-fold, thirtytwo-fold, thirtyone-fold, twentynine-fold, twentyeight-fold, twentyseven-fold, twentysix-fold and twentyfive-fold joins stay distinct.
+        # No 1000000000000000000000000000 tuple name
+        # exists in the listing (Simple
+        # Wikipedia tuple names, re-verified
+        # 20:44 cycle: 1000000000 nanuple, next
+        # listed 1000000000000 picuple); probe
+        # on 05:14 base: folded
+        # 1000000000000000-1000000000000 /
+        # 1000000000000000000000000000-fold-as-much,
+        # all 54 gate trials accepted, blocked
+        # member submitted.
+        if word(j) == "million" and word(j + 1) \
+                == "billion" and word(j + 2) \
+                == "trillionfold" and word(j + 3) \
+                == "as" and word(j + 4) \
+                in ("much", "many"):
+            return claim(1000000000000000000000000000, j + 5)
+        if word(j) == "million" and word(j + 1) \
+                == "billion" and word(j + 2) \
+                == "trillion" and word(j + 3) \
+                == "fold" and word(j + 4) \
+                == "as" and word(j + 5) \
+                in ("much", "many"):
+            return claim(1000000000000000000000000000, j + 6)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The
