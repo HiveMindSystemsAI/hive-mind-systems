@@ -14475,6 +14475,52 @@ def _fold_number_words(text):
                 == "as" and word(j + 4) \
                 in ("much", "many"):
             return claim(10000, j + 5)
+        # 18:44: hundred-thousandfold/centimillupe
+        # as much / as many is 100000
+        # (centimillupe is one token,
+        # hundred-thousandfold / hundred thousandfold
+        # join as hundred + thousandfold,
+        # hundred-thousand-fold / hundred
+        # thousand fold as hundred + thousand
+        # + fold; solid
+        # hundredthousandfold is unattested and
+        # stays distinct). Bounded: other -fold
+        # (millionfold), sixtifold
+        # (Middle English form), quindecuple,
+        # hundred-onefold / uncentuple (no 101
+        # entry in the tuple-name listing), the
+        # alternative name centichilad, the
+        # near-miss centimilluple /
+        # centimillople / centimillupple /
+        # centamillupe spellings, and the
+        # ambiguous ninetynine-fold, ninetyeight-fold, ninetyseven-fold, ninetysix-fold, ninetyfive-fold, ninetyfour-fold, ninetythree-fold, ninetytwo-fold, ninetyone-fold, eightynine-fold, eightyeight-fold, eightyeven-fold, eightysix-fold, eightyfive-fold, eightyfour-fold, eightythree-fold, eightytwo-fold, eightyone-fold, seventynine-fold, seventyeight-fold, seventyseven-fold, seventysix-fold, seventyfive-fold, seventyfour-fold, seventythree-fold, seventytwo-fold, seventyone-fold, sixtynine-fold, sixtyeight-fold, sixtyseven-fold, sixtysix-fold, sixtyfive-fold, sixtyfour-fold, sixtythree-fold, sixtytwo-fold, sixtyone-fold, fiftynine-fold, fiftyeight-fold, fiftyseven-fold, fiftysix-fold, fiftyfive-fold, fiftyfour-fold, fiftythree-fold, fiftytwo-fold, fiftyone-fold, fortynine-fold, fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold, fortytwo-fold, fortyone-fold, thirtynine-fold, thirtyeight-fold, thirtyseven-fold, thirtysix-fold, thirtyfive-fold, thirtyfour-fold, thirtythree-fold, thirtytwo-fold, thirtyone-fold, twentynine-fold, twentyeight-fold, twentyseven-fold, twentysix-fold and twentyfive-fold joins stay distinct.
+        # Centimillupe is the real 100000-tuple
+        # name (Simple Wikipedia tuple names,
+        # re-verified 18:44 cycle: 1000
+        # milluple, 10000 decimilluple,
+        # 100000 centimillupe as listed
+        # (alternative centichilad; next
+        # 1000000 micruple); probe on 18:14
+        # base: folded 100-1000 /
+        # 100000-fold-as-much, stayed
+        # centimillupe-as-much, all 54 gate
+        # trials accepted, blocked member
+        # submitted).
+        if word(j) == "centimillupe" \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(100000, j + 3)
+        if word(j) == "hundred" and word(j + 1) \
+                == "thousandfold" and word(j + 2) \
+                == "as" and word(j + 3) \
+                in ("much", "many"):
+            return claim(100000, j + 4)
+        if word(j) == "hundred" and word(j + 1) \
+                == "thousand" and word(j + 2) \
+                == "fold" and word(j + 3) \
+                == "as" and word(j + 4) \
+                in ("much", "many"):
+            return claim(100000, j + 5)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The
