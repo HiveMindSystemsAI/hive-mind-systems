@@ -58385,9 +58385,9 @@ class TestTenThousandTrillionfold0014(
                  "seed-centinanuple as much",
                  "seed-centinanuple-as-much"),
                 ("lane-ai",
-                 "seed-ten-billion-billion-"
+                 "seed-hundred-billion-billion-"
                  "trillionfold as much",
-                 "seed-10000000000000000000-1000000000000"),
+                 "seed-100000000000000000000-1000000000000"),
                 ("lane-aj",
                  "seed-hundred-trillionfold as much",
                  "seed-100000000000000"),
@@ -58705,9 +58705,9 @@ class TestHundredThousandTrillionfold0044(
                  "seed-centinanuple as much",
                  "seed-centinanuple-as-much"),
                 ("lane-ai",
-                 "seed-ten-billion-billion-"
+                 "seed-hundred-billion-billion-"
                  "trillionfold as much",
-                 "seed-10000000000000000000-1000000000000"),
+                 "seed-100000000000000000000-1000000000000"),
                 ("lane-aj",
                  "seed-hundred-trillionfold as much",
                  "seed-100000000000000"),
@@ -59028,9 +59028,9 @@ class TestMillionTrillionfold0114(
                  "seed-centinanuple as much",
                  "seed-centinanuple-as-much"),
                 ("lane-ai",
-                 "seed-ten-billion-billion-"
+                 "seed-hundred-billion-billion-"
                  "trillionfold as much",
-                 "seed-10000000000000000000-1000000000000"),
+                 "seed-100000000000000000000-1000000000000"),
                 ("lane-aj",
                  "seed-hundred-trillionfold as much",
                  "seed-100000000000000"),
@@ -59351,9 +59351,9 @@ class TestTenMillionTrillionfold0144(
                  "seed-centinanuple as much",
                  "seed-centinanuple-as-much"),
                 ("lane-ai",
-                 "seed-ten-billion-billion-"
+                 "seed-hundred-billion-billion-"
                  "trillionfold as much",
-                 "seed-10000000000000000000-1000000000000"),
+                 "seed-100000000000000000000-1000000000000"),
                 ("lane-aj",
                  "seed-hundred-trillionfold as much",
                  "seed-100000000000000"),
@@ -59674,9 +59674,9 @@ class TestHundredMillionTrillionfold0214(
                  "seed-centinanuple as much",
                  "seed-centinanuple-as-much"),
                 ("lane-ai",
-                 "seed-ten-billion-billion-"
+                 "seed-hundred-billion-billion-"
                  "trillionfold as much",
-                 "seed-10000000000000000000-1000000000000"),
+                 "seed-100000000000000000000-1000000000000"),
                 ("lane-aj",
                  "seed-hundred-trillionfold as much",
                  "seed-100000000000000"),
@@ -59999,9 +59999,9 @@ class TestBillionTrillionfold0244(
                  "seed-centinanuple as much",
                  "seed-centinanuple-as-much"),
                 ("lane-ai",
-                 "seed-ten-billion-billion-"
+                 "seed-hundred-billion-billion-"
                  "trillionfold as much",
-                 "seed-10000000000000000000-1000000000000"),
+                 "seed-100000000000000000000-1000000000000"),
                 ("lane-aj",
                  "seed-hundred-trillionfold as much",
                  "seed-100000000000000"),
@@ -60363,9 +60363,9 @@ class TestTenBillionTrillionfold0314(
                  "seed-centinanuple as much",
                  "seed-centinanuple-as-much"),
                 ("lane-ai",
-                 "seed-ten-billion-billion-"
+                 "seed-hundred-billion-billion-"
                  "trillionfold as much",
-                 "seed-10000000000000000000-1000000000000"),
+                 "seed-100000000000000000000-1000000000000"),
                 ("lane-aj",
                  "seed-hundred-trillionfold "
                  "as much",
@@ -60736,9 +60736,9 @@ class TestHundredBillionTrillionfold0344(
                  "seed-centinanuple as much",
                  "seed-centinanuple-as-much"),
                 ("lane-ai",
-                 "seed-ten-billion-billion-"
+                 "seed-hundred-billion-billion-"
                  "trillionfold as much",
-                 "seed-10000000000000000000-1000000000000"),
+                 "seed-100000000000000000000-1000000000000"),
                 ("lane-aj",
                  "seed-hundred-trillionfold "
                  "as much",
@@ -61110,9 +61110,9 @@ class TestThousandBillionTrillionfold0414(
                  "seed-centinanuple as much",
                  "seed-centinanuple-as-much"),
                 ("lane-ai",
-                 "seed-ten-billion-billion-"
+                 "seed-hundred-billion-billion-"
                  "trillionfold as much",
-                 "seed-10000000000000000000-1000000000000"),
+                 "seed-100000000000000000000-1000000000000"),
                 ("lane-aj",
                  "seed-hundred-trillionfold "
                  "as much",
@@ -61485,9 +61485,9 @@ class TestTenThousandBillionTrillionfold0444(
                  "seed-centinanuple as much",
                  "seed-centinanuple-as-much"),
                 ("lane-ai",
-                 "seed-ten-billion-billion-"
+                 "seed-hundred-billion-billion-"
                  "trillionfold as much",
-                 "seed-10000000000000000000-1000000000000"),
+                 "seed-100000000000000000000-1000000000000"),
                 ("lane-aj",
                  "seed-hundred-trillionfold "
                  "as much",
@@ -61863,9 +61863,9 @@ class TestHundredThousandBillionTrillionfold0514(
                  "seed-centinanuple as much",
                  "seed-centinanuple-as-much"),
                 ("lane-ai",
-                 "seed-ten-billion-billion-"
+                 "seed-hundred-billion-billion-"
                  "trillionfold as much",
-                 "seed-10000000000000000000-1000000000000"),
+                 "seed-100000000000000000000-1000000000000"),
                 ("lane-aj",
                  "seed-hundred-trillionfold "
                  "as much",
@@ -62242,9 +62242,9 @@ class TestMillionBillionTrillionfold0544(
                  "seed-centinanuple as much",
                  "seed-centinanuple-as-much"),
                 ("lane-ai",
-                 "seed-ten-billion-billion-"
+                 "seed-hundred-billion-billion-"
                  "trillionfold as much",
-                 "seed-10000000000000000000-1000000000000"),
+                 "seed-100000000000000000000-1000000000000"),
                 ("lane-aj",
                  "seed-hundred-trillionfold "
                  "as much",
@@ -62621,9 +62621,9 @@ class TestTenMillionBillionTrillionfold0614(
                  "seed-centinanuple as much",
                  "seed-centinanuple-as-much"),
                 ("lane-ai",
-                 "seed-ten-billion-billion-"
+                 "seed-hundred-billion-billion-"
                  "trillionfold as much",
-                 "seed-10000000000000000000-1000000000000"),
+                 "seed-100000000000000000000-1000000000000"),
                 ("lane-aj",
                  "seed-hundred-trillionfold "
                  "as much",
@@ -63002,9 +63002,9 @@ class TestHundredMillionBillionTrillionfold0644(
                  "seed-centinanuple as much",
                  "seed-centinanuple-as-much"),
                 ("lane-ai",
-                 "seed-ten-billion-billion-"
+                 "seed-hundred-billion-billion-"
                  "trillionfold as much",
-                 "seed-10000000000000000000-1000000000000"),
+                 "seed-100000000000000000000-1000000000000"),
                 ("lane-aj",
                  "seed-hundred-trillionfold "
                  "as much",
@@ -63384,9 +63384,9 @@ class TestBillionBillionTrillionfold0714(
                  "seed-centinanuple as much",
                  "seed-centinanuple-as-much"),
                 ("lane-ai",
-                 "seed-ten-billion-billion-"
+                 "seed-hundred-billion-billion-"
                  "trillionfold as much",
-                 "seed-10000000000000000000-1000000000000"),
+                 "seed-100000000000000000000-1000000000000"),
                 ("lane-aj",
                  "seed-hundred-trillionfold "
                  "as much",
@@ -63404,6 +63404,388 @@ class TestBillionBillionTrillionfold0714(
         out = h.register(
             "chaos",
             "margin > 100000000000000000000000000000")
+        self.assertEqual(out["version"], 2)
+
+
+
+
+class TestTenBillionBillionTrillionfold0744(
+        unittest.TestCase):
+    # 07:44 Dec 24: the 07:14 named residual
+    # claims exactly, bounded to
+    # ten-billion-billion-trillionfold only --
+    # ten-billion-billion-trillionfold /
+    # ten billion billion trillionfold /
+    # ten-billion-billion-trillion-fold /
+    # ten billion billion trillion fold as
+    # much / as many
+    # are 10000000000000000000000000000000, the next rung
+    # after billion-billion-trillionfold as
+    # much already claimed (and trillionfold as
+    # much, ten-trillionfold as much,
+    # hundred-trillionfold as much,
+    # thousand-trillionfold as much,
+    # ten-thousand-trillionfold as much,
+    # hundred-thousand-trillionfold as much,
+    # million-trillionfold as much,
+    # ten-million-trillionfold as much,
+    # hundred-million-trillionfold as much,
+    # billion-trillionfold as much,
+    # ten-billion-trillionfold as much,
+    # hundred-billion-trillionfold as much, and
+    # thousand-billion-trillionfold as much, and
+    # ten-thousand-billion-trillionfold as much, and
+    # hundred-thousand-billion-trillionfold as much, and
+    # million-billion-trillionfold as much, and
+    # ten-million-billion-trillionfold as much, and
+    # hundred-million-billion-trillionfold as much
+    # before it). No 10000000000000000000000000000000 tuple
+    # name in the listing (Simple Wikipedia
+    # tuple names, re-verified 20:44 cycle:
+    # 1000000000 nanuple, next listed
+    # 1000000000000 picuple), so the systematic
+    # centipicuple is not claimed and stays
+    # distinct; solid
+    # tenbillionbilliontrillionfold is
+    # unattested, stays distinct;
+    # quadrillionfold stays distinct;
+    # sixtifold is the Middle English form,
+    # stays distinct. Claim is two branches:
+    # ten + billion + billion + trillionfold,
+    # ten + billion + billion + trillion + fold.
+    # Before, it folded piecewise
+    # (10000000000000000000-1000000000000,
+    # 10000000000000000000000000000000-fold-as-much;
+    # probe: all 54 gate trials accepted on
+    # the 07:14 base, blocked member
+    # submitted). Now the exact ratio claims,
+    # signed through the whole phrase; a bare
+    # ten-billion-billion-trillionfold, other
+    # -fold as much (two-trillionfold folds
+    # 2-1000000000000, eleven-trillionfold
+    # 11-1000000000000, twenty-trillionfold
+    # 20-1000000000000,
+    # hundred-billion-billion-trillionfold
+    # 100000000000000000000-1000000000000),
+    # quadrillionfold as much, sextillion
+    # times / sextillionfold as much,
+    # centipicuple as much, sixtifold as
+    # much, ten-billion-billion-trillionfold a
+    # dozen, ten-billion-billion-trillionfold
+    # times as much, ten billion billion
+    # trillion time as much, an article or one before
+    # ten-billion-billion-trillionfold, a comma
+    # list, an underscore/double-space join,
+    # a plural stem
+    # (ten-billion-billion-trillionfolds), the
+    # ambiguous ninetynine-fold, ninetyeight-fold, ninetyseven-fold, ninetysix-fold, ninetyfive-fold, ninetyfour-fold, ninetythree-fold, ninetytwo-fold, ninetyone-fold, eightynine-fold, eightyeight-fold, eightyeven-fold, eightysix-fold, eightyfive-fold, eightyfour-fold, eightythree-fold, eightytwo-fold, eightyone-fold, seventynine-fold, seventyeight-fold, seventyseven-fold, seventysix-fold, seventyfive-fold, seventyfour-fold, seventythree-fold, seventytwo-fold, seventyone-fold, sixtynine-fold, sixtyeight-fold, sixtyseven-fold, sixtysix-fold, sixtyfive-fold, sixtyfour-fold, sixtythree-fold, sixtytwo-fold, sixtyone-fold, fiftynine-fold, fiftyeight-fold, fiftyseven-fold, fiftysix-fold, fiftyfive-fold, fiftyfour-fold, fiftythree-fold, fiftytwo-fold, fiftyone-fold, fortynine-fold, fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold, fortytwo-fold, fortyone-fold, thirtynine-fold, thirtyeight-fold, thirtyseven-fold, thirtysix-fold, thirtyfive-fold, thirtyfour-fold, thirtythree-fold, thirtytwo-fold, thirtyone-fold, twentynine-fold, twentyeight-fold, twentyseven-fold, twentysix-fold and twentyfive-fold joins, a scale/count
+    # tail, an again tail, a per-pair tail,
+    # and a per-divisor remainder stay
+    # distinct, as do quindecuple as much,
+    # hundred-onefold as much, terad as much,
+    # and centinanuple as much.
+    FORMS = (
+        ('ten-billion-billion-trillionfold as much',
+         '10000000000000000000000000000000'),
+        ('ten-billion-billion-trillionfold as many',
+         '10000000000000000000000000000000'),
+        ('ten billion billion trillionfold as much',
+         '10000000000000000000000000000000'),
+        ('ten billion billion trillionfold as many',
+         '10000000000000000000000000000000'),
+        ('ten-billion-billion-trillion-fold as much',
+         '10000000000000000000000000000000'),
+        ('ten-billion-billion-trillion-fold as many',
+         '10000000000000000000000000000000'),
+        ('ten billion billion trillion fold as much',
+         '10000000000000000000000000000000'),
+        ('ten billion billion trillion fold as many',
+         '10000000000000000000000000000000'),
+        ('ten-billion-billion-trillionfold-as-much',
+         '10000000000000000000000000000000'),
+        ('ten billion billion trillionfold-as-many',
+         '10000000000000000000000000000000'),
+        ('ten-billion-billion-trillionfold as much eggs',
+         '10000000000000000000000000000000 eggs'),
+        ('seed-ten-billion-billion-trillionfold as much',
+         'seed-10000000000000000000000000000000'),
+        ('seed-ten billion billion trillion fold as many',
+         'seed-10000000000000000000000000000000'),
+        ('minus ten-billion-billion-trillionfold as much',
+         '-10000000000000000000000000000000'),
+        ('plus ten billion billion trillionfold as much',
+         '10000000000000000000000000000000'),
+        ('minus ten billion billion trillion fold as much',
+         '-10000000000000000000000000000000'),
+        ('minus ten-billion-billion-trillion-fold as much',
+         '-10000000000000000000000000000000'),
+        ('ten-billion-billion-trillionfold as much percent',
+         '100000000000000000000000000000'),
+        ('ten billion billion trillionfold as much percent',
+         '100000000000000000000000000000'),
+        ('ten billion billion trillion fold as much percent',
+         '100000000000000000000000000000'),
+    )
+
+    def test_ten_billion_billion_trillionfold_folds(self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    f"struct-{plain}")
+            with self.assertRaises(
+                    ValueError, msg=spelling[:40]):
+                b.claim("lane-z",
+                        f"seed-{spelling}",
+                        f"struct-{spelling}")
+
+    def test_duplicate_basin_and_lane_refused(
+            self):
+        b = BasinRegistry()
+        b.claim("lane-a",
+                "seed-10000000000000000000000000000000",
+                "struct-10000000000000000000000000000000")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c",
+                    "seed-ten-billion-billion-"
+                    "trillionfold as much",
+                    "struct-ten-billion-billion-"
+                    "trillionfold as much")
+        b2 = BasinRegistry()
+        b2.claim("lane-10000000000000000000000000000000",
+                 "seed-1", "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-ten billion billion "
+                     "trillionfold as many",
+                     "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(
+            self):
+        for member, key in (
+                ("prism-10000000000000000000000000000000",
+                 "prism-ten-billion-billion-"
+                 "trillionfold as much"),
+                ("prism-10000000000000000000000000000000",
+                 "prism-ten billion billion "
+                 "trillionfold as many"),
+                ("prism-10000000000000000000000000000000",
+                 "prism-ten-billion-billion-"
+                 "trillion-fold as much"),
+                ("prism-10000000000000000000000000000000",
+                 "prism-ten billion billion "
+                 "trillion fold as much"),
+                ("prism-10000000000000000000000000000000",
+                 "prism-minus ten-billion-billion-"
+                 "trillionfold as much")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 10000000000000000000000000000000",
+                 "margin > ten-billion-billion-"
+                 "trillionfold as much"),
+                ("margin > -10000000000000000000000000000000",
+                 "margin > minus ten-"
+                 "billion-billion-trillionfold as much"),
+                ("margin > 10000000000000000000000000000000",
+                 "margin > ten billion billion "
+                 "trillionfold as many"),
+                ("margin > -10000000000000000000000000000000",
+                 "margin > minus ten "
+                 "billion billion trillion fold as much")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(
+            self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-10000000000000000000000000000000",
+                   "falsifier one")
+        h.record("box-10000000000000000000000000000000",
+                 "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-ten-billion-billion-"
+                       "trillionfold as much",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-ten-billion-billion-"
+                     "trillionfold as much",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(
+            h.is_active(
+                "box-10000000000000000000000000000000"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-10000000000000000000000000000000",
+                 "phoenix-ten billion billion "
+                 "trillionfold as many"])
+
+    def test_distinct_values_and_lookalikes(self):
+        b = BasinRegistry()
+        b.claim("lane-a",
+                "seed-10000000000000000000000000000000",
+                "struct-a")
+        for lane, seed, norm in (
+                ("lane-b",
+                 "seed-10000000000000000000000000000000",
+                 "seed-10000000000000000000000000000000"),
+                ("lane-c",
+                 "seed-1000000000000000000000000000000",
+                 "seed-1000000000000000000000000000000"),
+                ("lane-d",
+                 "seed-100000000000000000000000000000000",
+                 "seed-100000000000000000000000000000000"),
+                ("lane-e",
+                 "seed-ten-billion-billion-"
+                 "trillionfold",
+                 "seed-10000000000000000000-trillionfold"),
+                ("lane-f",
+                 "seed-quadrillionfold as much",
+                 "seed-quadrillionfold-as-much"),
+                ("lane-g",
+                 "seed-ten billion billion "
+                 "trillion fold",
+                 "seed-10000000000000000000000000000000-"
+                 "fold"),
+                ("lane-h",
+                 "seed-sixtifold as much",
+                 "seed-sixtifold-as-much"),
+                ("lane-i",
+                 "seed-ten-billion-billion-"
+                 "trillionfold a dozen",
+                 "seed-10000000000000000000-trillionfold-"
+                 "12"),
+                ("lane-j",
+                 "seed-ten-billion-billion-"
+                 "trillionfold times as much",
+                 "seed-10000000000000000000-trillionfold-"
+                 "times-as-much"),
+                ("lane-k",
+                 "seed-ten billion billion "
+                 "trillion time as much",
+                 "seed-10000000000000000000000000000000-"
+                 "time-as-much"),
+                ("lane-l",
+                 "seed-the ten-billion-billion-"
+                 "trillionfold as much",
+                 "seed-the-10000000000000000000000000000000"),
+                ("lane-m",
+                 "seed-ten-billion-billion-"
+                 "trillionfold_as_much",
+                 "seed-10000000000000000000-trillionfold-"
+                 "as-much"),
+                ("lane-n",
+                 "seed-ten-billion-billion-"
+                 "trillionfold  as  much",
+                 "seed-10000000000000000000-trillionfold-"
+                 "as-much"),
+                ("lane-o",
+                 "seed-ten-billion-billion-"
+                 "trillionfold, as much",
+                 "seed-10000000000000000000-trillionfold-"
+                 "as-much"),
+                ("lane-p",
+                 "seed-ten-billion-billion-"
+                 "trillionfolds as much",
+                 "seed-10000000000000000000-"
+                 "trillionfolds-as-much"),
+                ("lane-q",
+                 "seed-ten-billion-billion-"
+                 "trillionfold as much dozen",
+                 "seed-10000000000000000000-trillionfold-"
+                 "as-much-12"),
+                ("lane-r",
+                 "seed-ten-billion-billion-"
+                 "trillionfold as much again",
+                 "seed-10000000000000000000-trillionfold-"
+                 "as-much-again"),
+                ("lane-s",
+                 "seed-120000000000000000000000000000000 "
+                 "per ten-billion-billion-"
+                 "trillionfold as much",
+                 "seed-120000000000000000000000000000000-"
+                 "per-10000000000000000000000000000000"),
+                ("lane-t",
+                 "seed-ten-billion-billion-"
+                 "trillionfold as much per pair",
+                 "seed-10000000000000000000000000000000-"
+                 "per-2"),
+                ("lane-u", "seed-a dozen and a half",
+                 "seed-12-and-0-5"),
+                ("lane-v",
+                 "seed-quindecuple as much",
+                 "seed-quindecuple-as-much"),
+                ("lane-w",
+                 "seed-tenbillionbillion"
+                 "trillionfold as much",
+                 "seed-tenbillionbillion"
+                 "trillionfold-as-much"),
+                ("lane-x",
+                 "seed-billion-billion-"
+                 "trillionfold as much",
+                 "seed-1000000000000000000000000000000"),
+                ("lane-y",
+                 "seed-hundred-onefold as much",
+                 "seed-100-onefold-as-much"),
+                ("lane-z",
+                 "seed-centipicuple as much",
+                 "seed-centipicuple-as-much"),
+                ("lane-aa",
+                 "seed-twenty-trillionfold "
+                 "as much",
+                 "seed-20-1000000000000"),
+                ("lane-ab",
+                 "seed-two-trillionfold as much",
+                 "seed-2-1000000000000"),
+                ("lane-ac",
+                 "seed-one ten billion billion "
+                 "trillion fold as much",
+                 "seed-1-10000000000000000000000000000000"),
+                ("lane-ad",
+                 "seed-myriad as much",
+                 "seed-10000-as-much"),
+                ("lane-ae",
+                 "seed-trillionfold as much",
+                 "seed-1000000000000"),
+                ("lane-af",
+                 "seed-picuple as much",
+                 "seed-1000000000000"),
+                ("lane-ag",
+                 "seed-ten-trillionfold "
+                 "as much",
+                 "seed-10000000000000"),
+                ("lane-ah",
+                 "seed-centinanuple as much",
+                 "seed-centinanuple-as-much"),
+                ("lane-ai",
+                 "seed-hundred-billion-billion-"
+                 "trillionfold as much",
+                 "seed-100000000000000000000-1000000000000"),
+                ("lane-aj",
+                 "seed-hundred-trillionfold "
+                 "as much",
+                 "seed-100000000000000"),
+                ):
+            out = b.claim(lane, seed,
+                          f"struct-{lane}")
+            self.assertEqual(out["seed_family"],
+                             norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos",
+                   "margin > 10000000000000000000000000000000")
+        h.record("chaos", "falsified")
+        out = h.register(
+            "chaos",
+            "margin > 1000000000000000000000000000000")
         self.assertEqual(out["version"], 2)
 
 
