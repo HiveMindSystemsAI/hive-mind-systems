@@ -6681,3 +6681,17 @@ Bare hundred-thousandfold/centimillupe, other -fold as much
 (millionfold/micruple), sixtifold, quindecuple, hundred-onefold,
 centichilad, centimilluple, myriad, and near-miss spellings stay distinct. Detail:
 DIVERSITY-REGISTRY-HUNDRED-THOUSANDFOLD-CENTIMILLUPE-AS-MUCH-20261223-1844.md
+
+## 2026-12-23 19:14 PST — millionfold/micruple as much
+
+`millionfold as much` = 1000000, `millionfold as many` = 1000000,
+`million-fold as much` = 1000000, `million fold as much` = 1000000,
+and `micruple as much` = 1000000
+now claim the exact ratio, bounded to millionfold/micruple
+only (probe on 18:44 base: stayed millionfold-as-much /
+micruple-as-much, folded 1000000-fold-as-much, all 54 gate trials accepted, blocked
+member submitted; after fix 0 accepted).
+Bare millionfold/micruple, other -fold as much
+(ten-millionfold/decimicruple), sixtifold, quindecuple, hundred-onefold,
+megad, microple, myriad, and near-miss spellings stay distinct. Detail:
+DIVERSITY-REGISTRY-MILLIONFOLD-MICRUPLE-AS-MUCH-20261223-1914.md
