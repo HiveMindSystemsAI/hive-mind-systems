@@ -6639,3 +6639,17 @@ Bare nine-hundredfold/nongentuple, other -fold as much
 (thousandfold), sixtifold, quindecuple, hundred-onefold,
 solid ninehundredfold, and near-miss spellings stay distinct. Detail:
 DIVERSITY-REGISTRY-NINE-HUNDREDFOLD-NONGENTUPLE-AS-MUCH-20261223-1714.md
+
+## 2026-12-23 17:44 PST — thousandfold/milluple as much
+
+`thousandfold as much` = 1000, `thousandfold as many` = 1000,
+`thousand-fold as much` = 1000, `thousand fold as much` = 1000,
+and `milluple as much` = 1000
+now claim the exact ratio, bounded to thousandfold/milluple
+only (probe on 17:14 base: stayed thousandfold-as-much /
+milluple-as-much, folded 1000-fold-as-much, all 48 gate trials
+accepted, blocked member submitted; after fix 0 accepted).
+Bare thousandfold/milluple, other -fold as much
+(ten-thousandfold), sixtifold, quindecuple, hundred-onefold,
+chiliad, and near-miss spellings stay distinct. Detail:
+DIVERSITY-REGISTRY-THOUSANDFOLD-MILLUPLE-AS-MUCH-20261223-1744.md

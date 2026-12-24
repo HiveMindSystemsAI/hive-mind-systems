@@ -14393,6 +14393,44 @@ def _fold_number_words(text):
                 == "as" and word(j + 4) \
                 in ("much", "many"):
             return claim(900, j + 5)
+        # 17:44: thousandfold/milluple
+        # as much / as many is 1000
+        # (milluple and thousandfold are
+        # each one token, thousand-fold /
+        # thousand fold join as thousand +
+        # fold). Bounded: other -fold
+        # (ten-thousandfold), sixtifold (Middle
+        # English form), quindecuple,
+        # hundred-onefold / uncentuple (no 101
+        # entry in the tuple-name listing), the
+        # alternative name chiliad, the
+        # near-miss millople /
+        # millupple spellings, and the
+        # ambiguous ninetynine-fold, ninetyeight-fold, ninetyseven-fold, ninetysix-fold, ninetyfive-fold, ninetyfour-fold, ninetythree-fold, ninetytwo-fold, ninetyone-fold, eightynine-fold, eightyeight-fold, eightyeven-fold, eightysix-fold, eightyfive-fold, eightyfour-fold, eightythree-fold, eightytwo-fold, eightyone-fold, seventynine-fold, seventyeight-fold, seventyseven-fold, seventysix-fold, seventyfive-fold, seventyfour-fold, seventythree-fold, seventytwo-fold, seventyone-fold, sixtynine-fold, sixtyeight-fold, sixtyseven-fold, sixtysix-fold, sixtyfive-fold, sixtyfour-fold, sixtythree-fold, sixtytwo-fold, sixtyone-fold, fiftynine-fold, fiftyeight-fold, fiftyseven-fold, fiftysix-fold, fiftyfive-fold, fiftyfour-fold, fiftythree-fold, fiftytwo-fold, fiftyone-fold, fortynine-fold, fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold, fortytwo-fold, fortyone-fold, thirtynine-fold, thirtyeight-fold, thirtyseven-fold, thirtysix-fold, thirtyfive-fold, thirtyfour-fold, thirtythree-fold, thirtytwo-fold, thirtyone-fold, twentynine-fold, twentyeight-fold, twentyseven-fold, twentysix-fold and twentyfive-fold joins stay distinct.
+        # Milluple is the real 1000-tuple
+        # name (Simple Wikipedia tuple names,
+        # re-verified 17:44 cycle: 900
+        # nongentuple, 1000
+        # milluple, 10000 decimilluple; probe on 17:14 base:
+        # stayed thousandfold-as-much /
+        # milluple-as-much, folded
+        # 1000-fold-as-much, all 48 gate
+        # trials accepted, blocked member
+        # submitted).
+        if word(j) == "milluple" \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(1000, j + 3)
+        if word(j) == "thousandfold" \
+                and word(j + 1) == "as" \
+                and word(j + 2) \
+                in ("much", "many"):
+            return claim(1000, j + 3)
+        if word(j) == "thousand" and word(j + 1) \
+                == "fold" and word(j + 2) \
+                == "as" and word(j + 3) \
+                in ("much", "many"):
+            return claim(1000, j + 4)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The
