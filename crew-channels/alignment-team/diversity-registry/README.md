@@ -6750,3 +6750,16 @@ Bare ten-billionfold, other -fold as much (hundred-billionfold), decinanuple
 (no 10000000000 tuple name in the listing), tenbillionfold, sixtifold,
 quindecuple, hundred-onefold, myriad, and near-miss spellings stay distinct.
 Detail: DIVERSITY-REGISTRY-TEN-BILLIONFOLD-AS-MUCH-20261223-2114.md
+
+## 2026-12-23 21:44 PST — hundred-billionfold as much
+
+`hundred-billionfold as much` = 100000000000, `hundred-billionfold as many` = 100000000000,
+`hundred billionfold as much` = 100000000000, `hundred-billion-fold as much` = 100000000000,
+and `hundred billion fold as much` = 100000000000 now claim the exact ratio, bounded
+to hundred-billionfold only (probe on 21:14 base: folded 100-1000000000 /
+100000000000-fold-as-much, all 54 gate trials accepted, blocked member submitted;
+after fix 0 accepted).
+Bare hundred-billionfold, other -fold as much (trillionfold/picuple), centinanuple
+(no 100000000000 tuple name in the listing), hundredbillionfold, sixtifold,
+quindecuple, hundred-onefold, myriad, and near-miss spellings stay distinct.
+Detail: DIVERSITY-REGISTRY-HUNDRED-BILLIONFOLD-AS-MUCH-20261223-2144.md
