@@ -6847,3 +6847,15 @@ after fix 0 accepted). Bare million-trillionfold, other -fold as much
 (quadrillionfold, ten-million-trillionfold), centipicuple, sixtifold, quindecuple,
 hundred-onefold, myriad, and near-miss spellings stay distinct.
 Detail: DIVERSITY-REGISTRY-MILLION-TRILLIONFOLD-AS-MUCH-20261224-0114.md
+
+## 2026-12-24 01:44 PST — ten-million-trillionfold as much
+
+`ten-million-trillionfold as much` = 10000000000000000000, `ten-million-trillionfold as many` = 10000000000000000000,
+`ten million trillionfold as much` = 10000000000000000000, `ten-million-trillion-fold as much` = 10000000000000000000,
+and `ten million trillion fold as much` = 10000000000000000000 now claim the exact ratio, bounded to
+ten-million-trillionfold only (probe on 01:14 base: folded 10000000-1000000000000 /
+10000000000000000000-fold-as-much, all 54 gate trials accepted, blocked member submitted;
+after fix 0 accepted). Bare ten-million-trillionfold, other -fold as much
+(quadrillionfold, hundred-million-trillionfold), centipicuple, sixtifold, quindecuple,
+hundred-onefold, myriad, and near-miss spellings stay distinct.
+Detail: DIVERSITY-REGISTRY-TEN-MILLION-TRILLIONFOLD-AS-MUCH-20261224-0144.md
