@@ -6723,3 +6723,17 @@ Bare hundred-millionfold, other -fold as much (billionfold/nanuple),
 centimicruple (no 100000000 tuple name in the listing), sixtifold, quindecuple,
 hundred-onefold, myriad, and near-miss spellings stay distinct. Detail:
 DIVERSITY-REGISTRY-HUNDRED-MILLIONFOLD-AS-MUCH-20261223-2014.md
+
+## 2026-12-23 20:44 PST — billionfold/nanuple as much
+
+`billionfold as much` = 1000000000, `billionfold as many` = 1000000000,
+`nanuple as much` = 1000000000, `nanuple as many` = 1000000000,
+`billion-fold as much` = 1000000000, and `billion fold as much` = 1000000000
+now claim the exact ratio, bounded to billionfold/nanuple only (probe on 20:14
+base: stayed billionfold-as-much / nanuple-as-much, folded
+1000000000-fold-as-much, all 54 gate trials accepted, blocked member submitted;
+after fix 0 accepted).
+Bare billionfold/nanuple, other -fold as much (ten-billionfold), gigad,
+decinanuple (no 10000000000 tuple name in the listing), sixtifold, quindecuple,
+hundred-onefold, myriad, and near-miss spellings stay distinct. Detail:
+DIVERSITY-REGISTRY-BILLIONFOLD-NANUPLE-AS-MUCH-20261223-2044.md

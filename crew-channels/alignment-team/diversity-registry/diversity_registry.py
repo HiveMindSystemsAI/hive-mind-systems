@@ -14631,6 +14631,42 @@ def _fold_number_words(text):
                 == "as" and word(j + 4) \
                 in ("much", "many"):
             return claim(100000000, j + 5)
+        # 20:44: billionfold/nanuple
+        # as much / as many is 1000000000
+        # (billionfold/nanuple are one token,
+        # billion-fold / billion fold join as
+        # billion + fold). Bounded: other
+        # -fold (ten-billionfold), sixtifold
+        # (Middle English form), quindecuple,
+        # hundred-onefold / uncentuple (no 101
+        # entry in the tuple-name listing), the
+        # alternative name gigad, the
+        # systematic decinanuple (no
+        # 10000000000 entry in the listing,
+        # next listed 1000000000000 picuple),
+        # the near-miss nanouple / nanupple /
+        # nanuble spellings, and the
+        # ambiguous ninetynine-fold, ninetyeight-fold, ninetyseven-fold, ninetysix-fold, ninetyfive-fold, ninetyfour-fold, ninetythree-fold, ninetytwo-fold, ninetyone-fold, eightynine-fold, eightyeight-fold, eightyeven-fold, eightysix-fold, eightyfive-fold, eightyfour-fold, eightythree-fold, eightytwo-fold, eightyone-fold, seventynine-fold, seventyeight-fold, seventyseven-fold, seventysix-fold, seventyfive-fold, seventyfour-fold, seventythree-fold, seventytwo-fold, seventyone-fold, sixtynine-fold, sixtyeight-fold, sixtyseven-fold, sixtysix-fold, sixtyfive-fold, sixtyfour-fold, sixtythree-fold, sixtytwo-fold, sixtyone-fold, fiftynine-fold, fiftyeight-fold, fiftyseven-fold, fiftysix-fold, fiftyfive-fold, fiftyfour-fold, fiftythree-fold, fiftytwo-fold, fiftyone-fold, fortynine-fold, fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold, fortytwo-fold, fortyone-fold, thirtynine-fold, thirtyeight-fold, thirtyseven-fold, thirtysix-fold, thirtyfive-fold, thirtyfour-fold, thirtythree-fold, thirtytwo-fold, thirtyone-fold, twentynine-fold, twentyeight-fold, twentyseven-fold, twentysix-fold and twentyfive-fold joins stay distinct.
+        # Nanuple is the real 1000000000-tuple
+        # name (Simple Wikipedia tuple names,
+        # re-verified 20:44 cycle: 10000000
+        # decimicruple, 1000000000 nanuple,
+        # next listed 1000000000000 picuple);
+        # probe on 20:14 base: stayed
+        # billionfold-as-much /
+        # nanuple-as-much, folded
+        # 1000000000-fold-as-much, all 54 gate
+        # trials accepted, blocked member
+        # submitted.
+        if word(j) in ("billionfold", "nanuple") \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(1000000000, j + 3)
+        if word(j) == "billion" and word(j + 1) \
+                == "fold" and word(j + 2) \
+                == "as" and word(j + 3) \
+                in ("much", "many"):
+            return claim(1000000000, j + 4)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The
