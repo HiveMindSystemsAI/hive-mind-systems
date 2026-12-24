@@ -6653,3 +6653,17 @@ Bare thousandfold/milluple, other -fold as much
 (ten-thousandfold), sixtifold, quindecuple, hundred-onefold,
 chiliad, and near-miss spellings stay distinct. Detail:
 DIVERSITY-REGISTRY-THOUSANDFOLD-MILLUPLE-AS-MUCH-20261223-1744.md
+
+## 2026-12-23 18:14 PST — ten-thousandfold/decimilluple as much
+
+`ten-thousandfold as much` = 10000, `ten-thousandfold as many` = 10000,
+`ten thousandfold as much` = 10000, `ten-thousand-fold as much` = 10000,
+`ten thousand fold as much` = 10000, and `decimilluple as much` = 10000
+now claim the exact ratio, bounded to ten-thousandfold/decimilluple
+only (probe on 17:44 base: folded 10-1000 / 10000-fold-as-much,
+stayed decimilluple-as-much, all 54 gate trials accepted, blocked
+member submitted; after fix 0 accepted).
+Bare ten-thousandfold/decimilluple, other -fold as much
+(hundred-thousandfold), sixtifold, quindecuple, hundred-onefold,
+decichilad, myriad, and near-miss spellings stay distinct. Detail:
+DIVERSITY-REGISTRY-TEN-THOUSANDFOLD-DECIMILLUPLE-AS-MUCH-20261223-1814.md
