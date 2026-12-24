@@ -14599,6 +14599,38 @@ def _fold_number_words(text):
                 == "as" and word(j + 4) \
                 in ("much", "many"):
             return claim(10000000, j + 5)
+        # 20:14: hundred-millionfold as much
+        # / as many is 100000000
+        # (hundred-millionfold / hundred
+        # millionfold join as hundred +
+        # millionfold, hundred-million-fold /
+        # hundred million fold as hundred +
+        # million + fold; solid
+        # hundredmillionfold is unattested
+        # and stays distinct). Bounded: other
+        # -fold (billionfold), the systematic
+        # centimicruple (no 100000000 entry
+        # in the tuple-name listing, next
+        # listed 1000000000 nanuple),
+        # sixtifold, quindecuple,
+        # hundred-onefold / uncentuple, and
+        # the ambiguous ninetynine-fold, ninetyeight-fold, ninetyseven-fold, ninetysix-fold, ninetyfive-fold, ninetyfour-fold, ninetythree-fold, ninetytwo-fold, ninetyone-fold, eightynine-fold, eightyeight-fold, eightyeven-fold, eightysix-fold, eightyfive-fold, eightyfour-fold, eightythree-fold, eightytwo-fold, eightyone-fold, seventynine-fold, seventyeight-fold, seventyseven-fold, seventysix-fold, seventyfive-fold, seventyfour-fold, seventythree-fold, seventytwo-fold, seventyone-fold, sixtynine-fold, sixtyeight-fold, sixtyseven-fold, sixtysix-fold, sixtyfive-fold, sixtyfour-fold, sixtythree-fold, sixtytwo-fold, sixtyone-fold, fiftynine-fold, fiftyeight-fold, fiftyseven-fold, fiftysix-fold, fiftyfive-fold, fiftyfour-fold, fiftythree-fold, fiftytwo-fold, fiftyone-fold, fortynine-fold, fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold, fortytwo-fold, fortyone-fold, thirtynine-fold, thirtyeight-fold, thirtyseven-fold, thirtysix-fold, thirtyfive-fold, thirtyfour-fold, thirtythree-fold, thirtytwo-fold, thirtyone-fold, twentynine-fold, twentyeight-fold, twentyseven-fold, twentysix-fold and twentyfive-fold joins stay
+        # distinct.
+        # Probe on 19:44 base: folded
+        # 100-1000000 / 100000000-fold-as-much,
+        # all 54 gate trials accepted, blocked
+        # member submitted.
+        if word(j) == "hundred" and word(j + 1) \
+                == "millionfold" and word(j + 2) \
+                == "as" and word(j + 3) \
+                in ("much", "many"):
+            return claim(100000000, j + 4)
+        if word(j) == "hundred" and word(j + 1) \
+                == "million" and word(j + 2) \
+                == "fold" and word(j + 3) \
+                == "as" and word(j + 4) \
+                in ("much", "many"):
+            return claim(100000000, j + 5)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The
