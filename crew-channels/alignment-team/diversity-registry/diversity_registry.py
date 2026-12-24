@@ -14270,6 +14270,47 @@ def _fold_number_words(text):
                 == "as" and word(j + 4) \
                 in ("much", "many"):
             return claim(600, j + 5)
+        # 16:14: seven-hundredfold/septingentuple
+        # as much / as many is 700
+        # (septingentuple is one token,
+        # seven-hundredfold / seven hundredfold
+        # join as seven + hundredfold,
+        # seven-hundred-fold / seven hundred fold
+        # as seven + hundred + fold; solid
+        # sevenhundredfold is unattested and
+        # stays distinct). Bounded: other -fold
+        # (eight-hundredfold), sixtifold (Middle
+        # English form), quindecuple,
+        # hundred-onefold / uncentuple (no 101
+        # entry in the tuple-name listing), the
+        # near-miss septingentople /
+        # septingentupple spellings, and the
+        # ambiguous ninetynine-fold, ninetyeight-fold, ninetyseven-fold, ninetysix-fold, ninetyfive-fold, ninetyfour-fold, ninetythree-fold, ninetytwo-fold, ninetyone-fold, eightynine-fold, eightyeight-fold, eightyeven-fold, eightysix-fold, eightyfive-fold, eightyfour-fold, eightythree-fold, eightytwo-fold, eightyone-fold, seventynine-fold, seventyeight-fold, seventyseven-fold, seventysix-fold, seventyfive-fold, seventyfour-fold, seventythree-fold, seventytwo-fold, seventyone-fold, sixtynine-fold, sixtyeight-fold, sixtyseven-fold, sixtysix-fold, sixtyfive-fold, sixtyfour-fold, sixtythree-fold, sixtytwo-fold, sixtyone-fold, fiftynine-fold, fiftyeight-fold, fiftyseven-fold, fiftysix-fold, fiftyfive-fold, fiftyfour-fold, fiftythree-fold, fiftytwo-fold, fiftyone-fold, fortynine-fold, fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold, fortytwo-fold, fortyone-fold, thirtynine-fold, thirtyeight-fold, thirtyseven-fold, thirtysix-fold, thirtyfive-fold, thirtyfour-fold, thirtythree-fold, thirtytwo-fold, thirtyone-fold, twentynine-fold, twentyeight-fold, twentyseven-fold, twentysix-fold and twentyfive-fold joins stay distinct.
+        # Septingentuple is the real 700-tuple
+        # name (Simple Wikipedia tuple names,
+        # re-verified 16:14 cycle: 600
+        # sescentuple, 700
+        # septingentuple, 800 octingentuple; probe on 15:44 base:
+        # folded 7-100 / 7100 /
+        # 700-fold-as-much, stayed
+        # septingentuple-as-much, all 48 gate
+        # trials accepted, blocked member
+        # submitted).
+        if word(j) == "septingentuple" \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(700, j + 3)
+        if word(j) == "seven" and word(j + 1) \
+                == "hundredfold" and word(j + 2) \
+                == "as" and word(j + 3) \
+                in ("much", "many"):
+            return claim(700, j + 4)
+        if word(j) == "seven" and word(j + 1) \
+                == "hundred" and word(j + 2) \
+                == "fold" and word(j + 3) \
+                == "as" and word(j + 4) \
+                in ("much", "many"):
+            return claim(700, j + 5)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The

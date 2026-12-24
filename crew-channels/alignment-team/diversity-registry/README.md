@@ -6594,3 +6594,18 @@ Bare six-hundredfold/sescentuple, other -fold as much
 (seven-hundredfold), sixtifold, quindecuple, hundred-onefold,
 solid sixhundredfold, and near-miss spellings stay distinct. Detail:
 DIVERSITY-REGISTRY-SIX-HUNDREDFOLD-SESCENTUPLE-AS-MUCH-20261223-1544.md
+
+## 2026-12-23 16:14 PST — seven-hundredfold/septingentuple as much
+
+`seven-hundredfold as much` = 700, `seven-hundredfold as many` = 700,
+`seven hundredfold as much` = 700, `seven-hundred-fold as much` = 700,
+`seven hundred fold as much` = 700,
+and `septingentuple as much` = 700
+now claim the exact ratio, bounded to seven-hundredfold/septingentuple
+only (probe on 15:44 base: folded 7-100 / 7100 /
+700-fold-as-much, stayed septingentuple-as-much, all 48 gate trials
+accepted, blocked member submitted; after fix 0 accepted).
+Bare seven-hundredfold/septingentuple, other -fold as much
+(eight-hundredfold), sixtifold, quindecuple, hundred-onefold,
+solid sevenhundredfold, and near-miss spellings stay distinct. Detail:
+DIVERSITY-REGISTRY-SEVEN-HUNDREDFOLD-SEPTINGENTUPLE-AS-MUCH-20261223-1614.md
