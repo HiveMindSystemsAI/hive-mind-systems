@@ -6624,3 +6624,18 @@ Bare eight-hundredfold/octingentuple, other -fold as much
 (nine-hundredfold), sixtifold, quindecuple, hundred-onefold,
 solid eighthundredfold, and near-miss spellings stay distinct. Detail:
 DIVERSITY-REGISTRY-EIGHT-HUNDREDFOLD-OCTINGENTUPLE-AS-MUCH-20261223-1644.md
+
+## 2026-12-23 17:14 PST — nine-hundredfold/nongentuple as much
+
+`nine-hundredfold as much` = 900, `nine-hundredfold as many` = 900,
+`nine hundredfold as much` = 900, `nine-hundred-fold as much` = 900,
+`nine hundred fold as much` = 900,
+and `nongentuple as much` = 900
+now claim the exact ratio, bounded to nine-hundredfold/nongentuple
+only (probe on 16:44 base: folded 9-100 / 9100 /
+900-fold-as-much, stayed nongentuple-as-much, all 48 gate trials
+accepted, blocked member submitted; after fix 0 accepted).
+Bare nine-hundredfold/nongentuple, other -fold as much
+(thousandfold), sixtifold, quindecuple, hundred-onefold,
+solid ninehundredfold, and near-miss spellings stay distinct. Detail:
+DIVERSITY-REGISTRY-NINE-HUNDREDFOLD-NONGENTUPLE-AS-MUCH-20261223-1714.md

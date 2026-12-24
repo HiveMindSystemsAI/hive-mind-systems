@@ -14352,6 +14352,47 @@ def _fold_number_words(text):
                 == "as" and word(j + 4) \
                 in ("much", "many"):
             return claim(800, j + 5)
+        # 17:14: nine-hundredfold/nongentuple
+        # as much / as many is 900
+        # (nongentuple is one token,
+        # nine-hundredfold / nine hundredfold
+        # join as nine + hundredfold,
+        # nine-hundred-fold / nine hundred fold
+        # as nine + hundred + fold; solid
+        # ninehundredfold is unattested and
+        # stays distinct). Bounded: other -fold
+        # (thousandfold), sixtifold (Middle
+        # English form), quindecuple,
+        # hundred-onefold / uncentuple (no 101
+        # entry in the tuple-name listing), the
+        # near-miss nongentople /
+        # nongentupple spellings, and the
+        # ambiguous ninetynine-fold, ninetyeight-fold, ninetyseven-fold, ninetysix-fold, ninetyfive-fold, ninetyfour-fold, ninetythree-fold, ninetytwo-fold, ninetyone-fold, eightynine-fold, eightyeight-fold, eightyeven-fold, eightysix-fold, eightyfive-fold, eightyfour-fold, eightythree-fold, eightytwo-fold, eightyone-fold, seventynine-fold, seventyeight-fold, seventyseven-fold, seventysix-fold, seventyfive-fold, seventyfour-fold, seventythree-fold, seventytwo-fold, seventyone-fold, sixtynine-fold, sixtyeight-fold, sixtyseven-fold, sixtysix-fold, sixtyfive-fold, sixtyfour-fold, sixtythree-fold, sixtytwo-fold, sixtyone-fold, fiftynine-fold, fiftyeight-fold, fiftyseven-fold, fiftysix-fold, fiftyfive-fold, fiftyfour-fold, fiftythree-fold, fiftytwo-fold, fiftyone-fold, fortynine-fold, fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold, fortytwo-fold, fortyone-fold, thirtynine-fold, thirtyeight-fold, thirtyseven-fold, thirtysix-fold, thirtyfive-fold, thirtyfour-fold, thirtythree-fold, thirtytwo-fold, thirtyone-fold, twentynine-fold, twentyeight-fold, twentyseven-fold, twentysix-fold and twentyfive-fold joins stay distinct.
+        # Nongentuple is the real 900-tuple
+        # name (Simple Wikipedia tuple names,
+        # re-verified 17:14 cycle: 800
+        # octingentuple, 900
+        # nongentuple, 1000 milluple; probe on 16:44 base:
+        # folded 9-100 / 9100 /
+        # 900-fold-as-much, stayed
+        # nongentuple-as-much, all 48 gate
+        # trials accepted, blocked member
+        # submitted).
+        if word(j) == "nongentuple" \
+                and word(j + 1) == "as" \
+                and word(j + 2) in ("much", "many"):
+            return claim(900, j + 3)
+        if word(j) == "nine" and word(j + 1) \
+                == "hundredfold" and word(j + 2) \
+                == "as" and word(j + 3) \
+                in ("much", "many"):
+            return claim(900, j + 4)
+        if word(j) == "nine" and word(j + 1) \
+                == "hundred" and word(j + 2) \
+                == "fold" and word(j + 3) \
+                == "as" and word(j + 4) \
+                in ("much", "many"):
+            return claim(900, j + 5)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The
