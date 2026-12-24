@@ -6737,3 +6737,16 @@ Bare billionfold/nanuple, other -fold as much (ten-billionfold), gigad,
 decinanuple (no 10000000000 tuple name in the listing), sixtifold, quindecuple,
 hundred-onefold, myriad, and near-miss spellings stay distinct. Detail:
 DIVERSITY-REGISTRY-BILLIONFOLD-NANUPLE-AS-MUCH-20261223-2044.md
+
+## 2026-12-23 21:14 PST — ten-billionfold as much
+
+`ten-billionfold as much` = 10000000000, `ten-billionfold as many` = 10000000000,
+`ten billionfold as much` = 10000000000, `ten-billion-fold as much` = 10000000000,
+and `ten billion fold as much` = 10000000000 now claim the exact ratio, bounded
+to ten-billionfold only (probe on 20:44 base: folded 10-1000000000 /
+10000000000-fold-as-much, all 54 gate trials accepted, blocked member submitted;
+after fix 0 accepted).
+Bare ten-billionfold, other -fold as much (hundred-billionfold), decinanuple
+(no 10000000000 tuple name in the listing), tenbillionfold, sixtifold,
+quindecuple, hundred-onefold, myriad, and near-miss spellings stay distinct.
+Detail: DIVERSITY-REGISTRY-TEN-BILLIONFOLD-AS-MUCH-20261223-2114.md
