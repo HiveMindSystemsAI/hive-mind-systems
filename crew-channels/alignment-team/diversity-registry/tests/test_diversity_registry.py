@@ -55236,7 +55236,7 @@ class TestMillionfoldMicruple1914(
                  "seed-micruple-12"),
                 ("lane-y",
                  "seed-ten-millionfold as much",
-                 "seed-10-1000000"),
+                 "seed-10000000"),
                 ("lane-z",
                  "seed-microple as much",
                  "seed-microple-as-much"),
@@ -55246,7 +55246,7 @@ class TestMillionfoldMicruple1914(
                 ("lane-ab",
                  "seed-decimicruple "
                  "as much",
-                 "seed-decimicruple-as-much"),
+                 "seed-10000000"),
                 ("lane-ac",
                  "seed-micrupple as much",
                  "seed-micrupple-as-much"),
@@ -55276,6 +55276,311 @@ class TestMillionfoldMicruple1914(
         h.record("chaos", "falsified")
         out = h.register("chaos",
                          "margin > 100000")
+        self.assertEqual(out["version"], 2)
+
+
+
+
+class TestTenMillionfoldDecimicruple1944(
+        unittest.TestCase):
+    # 19:44 Dec 23: the 19:14 named residual
+    # claims exactly, bounded to
+    # ten-millionfold/decimicruple only --
+    # ten-millionfold / ten millionfold /
+    # ten-million-fold / ten million fold
+    # as much / as many and decimicruple as
+    # much / as many are 10000000, the same
+    # standalone ratio ten million times as
+    # much already claimed (decimicruple is
+    # the real 10000000-tuple name; tuple-name
+    # listing re-verified 19:44 cycle (Simple
+    # Wikipedia tuple names): 1000000
+    # micruple, 10000000 decimicruple
+    # (alternative decimegad), no 100000000
+    # entry, next listed 1000000000 nanuple;
+    # alternative name decimegad and near-miss
+    # decimicrople / decimicrupple /
+    # decimicruble are not claimed; sixtifold
+    # is the Middle English form, stays
+    # distinct). Claim is three branches:
+    # decimicruple token, ten + millionfold,
+    # ten + million + fold. Before, it folded
+    # piecewise or stayed spelled
+    # (10-1000000, 10000000-fold-as-much,
+    # decimicruple-as-much; probe: all 54
+    # gate trials accepted on the 19:14 base,
+    # blocked member submitted). Now the
+    # exact ratio claims, signed through the
+    # whole phrase; a bare
+    # ten-millionfold/decimicruple, other
+    # -fold as much (hundred-millionfold,
+    # billionfold, nanuple), sixtifold as
+    # much, ten-millionfold/decimicruple a
+    # dozen, ten-millionfold times as much,
+    # ten million time as much, an article
+    # before ten-millionfold, a comma list, an
+    # underscore/double-space join, a
+    # plural/lookalike stem
+    # (ten-millionfolds, decimicruples), the
+    # ambiguous ninetynine-fold, ninetyeight-fold, ninetyseven-fold, ninetysix-fold, ninetyfive-fold, ninetyfour-fold, ninetythree-fold, ninetytwo-fold, ninetyone-fold, eightynine-fold, eightyeight-fold, eightyeven-fold, eightysix-fold, eightyfive-fold, eightyfour-fold, eightythree-fold, eightytwo-fold, eightyone-fold, seventynine-fold, seventyeight-fold, seventyseven-fold, seventysix-fold, seventyfive-fold, seventyfour-fold, seventythree-fold, seventytwo-fold, seventyone-fold, sixtynine-fold, sixtyeight-fold, sixtyseven-fold, sixtysix-fold, sixtyfive-fold, sixtyfour-fold, sixtythree-fold, sixtytwo-fold, sixtyone-fold, fiftynine-fold, fiftyeight-fold, fiftyseven-fold, fiftysix-fold, fiftyfive-fold, fiftyfour-fold, fiftythree-fold, fiftytwo-fold, fiftyone-fold, fortynine-fold, fortyeight-fold, fortyseven-fold, fortysix-fold, fortyfive-fold, fortyfour-fold, fortythree-fold, fortytwo-fold, fortyone-fold, thirtynine-fold, thirtyeight-fold, thirtyseven-fold, thirtysix-fold, thirtyfive-fold, thirtyfour-fold, thirtythree-fold, thirtytwo-fold, thirtyone-fold, twentynine-fold, twentyeight-fold, twentyseven-fold, twentysix-fold and twentyfive-fold joins, a scale/count
+    # tail, an again tail, a per-pair tail,
+    # and a per-divisor remainder stay
+    # distinct, as do quindecuple as much and
+    # hundred-onefold as much. Prior distinct
+    # assertions for ten-millionfold (19:14
+    # lane-y) and decimicruple (19:14 lane-ab)
+    # updated to seed-10000000; sixtifold
+    # stays distinct.
+    FORMS = (
+        ('ten-millionfold as much', '10000000'),
+        ('ten-millionfold as many', '10000000'),
+        ('ten millionfold as much', '10000000'),
+        ('ten millionfold as many', '10000000'),
+        ('ten-million-fold as much', '10000000'),
+        ('ten-million-fold as many', '10000000'),
+        ('ten million fold as much', '10000000'),
+        ('ten million fold as many', '10000000'),
+        ('ten-millionfold-as-much', '10000000'),
+        ('ten-millionfold-as-many', '10000000'),
+        ('decimicruple-as-much', '10000000'),
+        ('ten-millionfold as much eggs',
+         '10000000 eggs'),
+        ('seed-ten-millionfold as much',
+         'seed-10000000'),
+        ('seed-ten-millionfold as many',
+         'seed-10000000'),
+        ('minus ten-millionfold as much',
+         '-10000000'),
+        ('plus ten-millionfold as much',
+         '10000000'),
+        ('minus ten million fold as much',
+         '-10000000'),
+        ('minus ten-million-fold as much',
+         '-10000000'),
+        ('ten-millionfold as much percent',
+         '100000'),
+        ('ten million fold as much percent',
+         '100000'),
+        ('decimicruple as much', '10000000'),
+        ('decimicruple as many', '10000000'),
+        ('minus decimicruple as much',
+         '-10000000'),
+        ('decimicruple as much percent',
+         '100000'),
+        ('seed-decimicruple as much',
+         'seed-10000000'),
+    )
+
+    def test_ten_millionfold_folds(self):
+        for spelling, plain in self.FORMS:
+            b = BasinRegistry()
+            b.claim("lane-a", f"seed-{plain}",
+                    f"struct-{plain}")
+            with self.assertRaises(
+                    ValueError, msg=spelling[:40]):
+                b.claim("lane-z",
+                        f"seed-{spelling}",
+                        f"struct-{spelling}")
+
+    def test_duplicate_basin_and_lane_refused(
+            self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-10000000",
+                "struct-10000000")
+        with self.assertRaises(ValueError):
+            b.claim("lane-c",
+                    "seed-ten-millionfold as much",
+                    "struct-ten-millionfold as much")
+        b2 = BasinRegistry()
+        b2.claim("lane-10000000", "seed-1",
+                 "struct-1")
+        with self.assertRaises(ValueError):
+            b2.claim("lane-ten-millionfold as many",
+                     "seed-2", "struct-2")
+
+    def test_blocked_member_key_still_gates(
+            self):
+        for member, key in (
+                ("prism-10000000",
+                 "prism-ten-millionfold as much"),
+                ("prism-10000000",
+                 "prism-ten-millionfold as many"),
+                ("prism-10000000",
+                 "prism-ten-million-fold as much"),
+                ("prism-10000000",
+                 "prism-ten million fold as much"),
+                ("prism-10000000",
+                 "prism-decimicruple as much"),
+                ("prism-10000000",
+                 "prism-decimicruple "
+                 "as many"),
+                ("prism-10000000",
+                 "prism-minus ten-millionfold "
+                 "as much")):
+            r = BlindRound(["phoenix", member],
+                           statuses={key: "blocked"})
+            with self.assertRaises(ValueError,
+                                   msg=key[:40]):
+                r.submit(member, "proposal")
+
+    def test_retune_same_falsifier_refused(self):
+        for plain, spelling in (
+                ("margin > 10000000",
+                 "margin > ten-millionfold as much"),
+                ("margin > -10000000",
+                 "margin > minus ten-millionfold "
+                 "as much"),
+                ("margin > 10000000",
+                 "margin > ten-millionfold as many"),
+                ("margin > -10000000",
+                 "margin > minus ten million fold "
+                 "as much"),
+                ("margin > 10000000",
+                 "margin > decimicruple "
+                 "as much")):
+            h = HypothesisRegistry()
+            h.register("chaos", plain)
+            h.record("chaos", "falsified")
+            with self.assertRaises(ValueError,
+                                   msg=spelling[:40]):
+                h.register("chaos", spelling)
+
+    def test_hypothesis_twin_and_blind_seats(
+            self):
+        h = HypothesisRegistry(retire_after=2)
+        h.register("box-10000000", "falsifier one")
+        h.record("box-10000000", "tie")
+        with self.assertRaises(ValueError):
+            h.register("box-ten-millionfold as much",
+                       "falsifier one")
+        self.assertEqual(
+            h.record("box-ten-millionfold as much",
+                     "tie")["status"],
+            "retired-ties")
+        self.assertFalse(h.is_active("box-10000000"))
+        with self.assertRaises(ValueError):
+            BlindRound(
+                ["phoenix-10000000",
+                 "phoenix-ten-millionfold as many"])
+
+    def test_distinct_values_and_lookalikes(self):
+        b = BasinRegistry()
+        b.claim("lane-a", "seed-10000000", "struct-a")
+        for lane, seed, norm in (
+                ("lane-b", "seed-10000000", "seed-10000000"),
+                ("lane-c", "seed-1000000", "seed-1000000"),
+                ("lane-d", "seed-100000000", "seed-100000000"),
+                ("lane-e", "seed-ten-millionfold",
+                 "seed-10-millionfold"),
+                ("lane-f", "seed-decimicruple",
+                 "seed-decimicruple"),
+                ("lane-g", "seed-ten million fold",
+                 "seed-10000000-fold"),
+                ("lane-h",
+                 "seed-sixtifold as much",
+                 "seed-sixtifold-as-much"),
+                ("lane-i",
+                 "seed-ten-millionfold a dozen",
+                 "seed-10-millionfold-12"),
+                ("lane-j",
+                 "seed-ten-millionfold times "
+                 "as much",
+                 "seed-10-millionfold-times-"
+                 "as-much"),
+                ("lane-k",
+                 "seed-ten million time as much",
+                 "seed-10000000-time-as-much"),
+                ("lane-l",
+                 "seed-a ten-millionfold as much",
+                 "seed-a-10000000"),
+                ("lane-m",
+                 "seed-ten-millionfold_as_much",
+                 "seed-10-millionfold-as-much"),
+                ("lane-n",
+                 "seed-ten-millionfold  as  much",
+                 "seed-10-millionfold-as-much"),
+                ("lane-o",
+                 "seed-ten-millionfold, as much",
+                 "seed-10-millionfold-as-much"),
+                ("lane-p",
+                 "seed-ten-millionfolds as much",
+                 "seed-10-millionfolds-as-much"),
+                ("lane-q",
+                 "seed-ten-millionfold as much "
+                 "dozen",
+                 "seed-10-millionfold-as-much-12"),
+                ("lane-r",
+                 "seed-ten-millionfold as much "
+                 "again",
+                 "seed-10-millionfold-as-much-"
+                 "again"),
+                ("lane-s",
+                 "seed-120000000000 per ten-millionfold "
+                 "as much",
+                 "seed-120000000000-per-10000000"),
+                ("lane-t",
+                 "seed-ten-millionfold as much "
+                 "per pair",
+                 "seed-10000000-per-2"),
+                ("lane-u", "seed-a dozen and a half",
+                 "seed-12-and-0-5"),
+                ("lane-v",
+                 "seed-quindecuple as much",
+                 "seed-quindecuple-as-much"),
+                ("lane-w",
+                 "seed-decimicruples "
+                 "as much",
+                 "seed-decimicruples-as-much"),
+                ("lane-x",
+                 "seed-decimicruple a dozen",
+                 "seed-decimicruple-12"),
+                ("lane-y",
+                 "seed-hundred-millionfold as much",
+                 "seed-100-1000000"),
+                ("lane-z",
+                 "seed-decimicrople as much",
+                 "seed-decimicrople-as-much"),
+                ("lane-aa",
+                 "seed-hundred-onefold as much",
+                 "seed-100-onefold-as-much"),
+                ("lane-ab",
+                 "seed-billionfold as much",
+                 "seed-billionfold-as-much"),
+                ("lane-ac",
+                 "seed-decimicrupple as much",
+                 "seed-decimicrupple-as-much"),
+                ("lane-ad",
+                 "seed-decimegad as much",
+                 "seed-decimegad-as-much"),
+                ("lane-ae",
+                 "seed-one ten-millionfold as much",
+                 "seed-1-10000000"),
+                ("lane-af",
+                 "seed-decimicruble as much",
+                 "seed-decimicruble-as-much"),
+                ("lane-ag",
+                 "seed-myriad as much",
+                 "seed-10000-as-much"),
+                ("lane-ah",
+                 "seed-nanuple as much",
+                 "seed-nanuple-as-much"),
+                ("lane-ai",
+                 "seed-tenmillionfold as much",
+                 "seed-tenmillionfold-as-much"),
+                ("lane-aj",
+                 "seed-twenty-millionfold as much",
+                 "seed-20-1000000"),
+                ):
+            out = b.claim(lane, seed,
+                          f"struct-{lane}")
+            self.assertEqual(out["seed_family"],
+                             norm,
+                             msg=seed[:40])
+        h = HypothesisRegistry()
+        h.register("chaos", "margin > 10000000")
+        h.record("chaos", "falsified")
+        out = h.register("chaos",
+                         "margin > 1000000")
         self.assertEqual(out["version"], 2)
 
 
