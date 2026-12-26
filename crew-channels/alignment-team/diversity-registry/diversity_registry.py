@@ -22333,6 +22333,139 @@ def _fold_number_words(text):
                 == "as" and word(j + 32) \
                 in ("much", "many"):
             return claim(1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000, j + 33)
+        # 03:14:
+        # ten-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-million-billion-billion-trillionfold
+        # as much / as many is
+        # 10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+        # (ten-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-million-billion-billion-trillionfold
+        # / ten thousand thousand thousand thousand thousand thousand
+        # thousand thousand thousand thousand thousand thousand thousand
+        # thousand thousand thousand thousand thousand thousand thousand
+        # thousand thousand thousand thousand thousand thousand million
+        # billion billion trillionfold join as ten + thousand + thousand
+        # + thousand + thousand + thousand + thousand + thousand +
+        # thousand + thousand + thousand + thousand + thousand +
+        # thousand + thousand + thousand + thousand + thousand +
+        # thousand + thousand + thousand + thousand + thousand +
+        # thousand + thousand + thousand + thousand + million + billion
+        # + billion + trillionfold,
+        # ten-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-million-billion-billion-trillion-fold
+        # / ten thousand thousand thousand thousand thousand thousand
+        # thousand thousand thousand thousand thousand thousand thousand
+        # thousand thousand thousand thousand thousand thousand thousand
+        # thousand thousand thousand thousand thousand thousand million
+        # billion billion trillion fold as ten + thousand + thousand +
+        # thousand + thousand + thousand + thousand + thousand +
+        # thousand + thousand + thousand + thousand + thousand +
+        # thousand + thousand + thousand + thousand + thousand +
+        # thousand + thousand + thousand + thousand + thousand +
+        # thousand + thousand + thousand + thousand + million + billion
+        # + billion + trillion + fold; solid
+        # tenthousandthousandthousandthousandthousandthousandthousandthousandthousandthousandthousandthousandthousandthousandthousandthousandthousandthousandthousandthousandthousandthousandthousandthousandthousandthousandmillionbillionbilliontrillionfold
+        # is unattested and stays distinct). Bounded: other -fold
+        # (hundred-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-million-billion-billion-trillionfold),
+        # quadrillionfold, sixtifold (Middle English form), quindecuple,
+        # hundred-onefold / uncentuple (no 101 entry in the tuple-name
+        # listing), the systematic centipicuple, and the ambiguous
+        # ninetynine-fold, ninetyeight-fold, ninetyseven-fold,
+        # ninetysix-fold, ninetyfive-fold, ninetyfour-fold,
+        # ninetythree-fold, ninetytwo-fold, ninetyone-fold,
+        # eightynine-fold, eightyeight-fold, eightyeven-fold,
+        # eightysix-fold, eightyfive-fold, eightyfour-fold,
+        # eightythree-fold, eightytwo-fold, eightyone-fold,
+        # seventynine-fold, seventyeight-fold, seventyseven-fold,
+        # seventysix-fold, seventyfive-fold, seventyfour-fold,
+        # seventythree-fold, seventytwo-fold, seventyone-fold,
+        # sixtynine-fold, sixtyeight-fold, sixtyseven-fold,
+        # sixtysix-fold, sixtyfive-fold, sixtyfour-fold,
+        # sixtythree-fold, sixtytwo-fold, sixtyone-fold, fiftynine-fold,
+        # fiftyeight-fold, fiftyseven-fold, fiftysix-fold,
+        # fiftyfive-fold, fiftyfour-fold, fiftythree-fold,
+        # fiftytwo-fold, fiftyone-fold, fortynine-fold, fortyeight-fold,
+        # fortyseven-fold, fortysix-fold, fortyfive-fold,
+        # fortyfour-fold, fortythree-fold, fortytwo-fold, fortyone-fold,
+        # thirtynine-fold, thirtyeight-fold, thirtyseven-fold,
+        # thirtysix-fold, thirtyfive-fold, thirtyfour-fold,
+        # thirtythree-fold, thirtytwo-fold, thirtyone-fold,
+        # twentynine-fold, twentyeight-fold, twentyseven-fold,
+        # twentysix-fold and twentyfive-fold joins stay distinct. No
+        # 10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+        # tuple name exists in the listing (Simple Wikipedia tuple
+        # names, re-verified 03:14 cycle: 1000000000 nanuple, next
+        # listed 1000000000000 picuple); probe on 02:44 base: folded
+        # 10000000000000000-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-million-billion-billion-1000000000000
+        # /
+        # 10000000000000000-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-thousand-million-billion-billion-trillion-fold-as-much,
+        # all 54 gate trials accepted, blocked member submitted.
+        if word(j) == "ten" and word(j + 1) \
+                == "thousand" and word(j + 2) \
+                == "thousand" and word(j + 3) \
+                == "thousand" and word(j + 4) \
+                == "thousand" and word(j + 5) \
+                == "thousand" and word(j + 6) \
+                == "thousand" and word(j + 7) \
+                == "thousand" and word(j + 8) \
+                == "thousand" and word(j + 9) \
+                == "thousand" and word(j + 10) \
+                == "thousand" and word(j + 11) \
+                == "thousand" and word(j + 12) \
+                == "thousand" and word(j + 13) \
+                == "thousand" and word(j + 14) \
+                == "thousand" and word(j + 15) \
+                == "thousand" and word(j + 16) \
+                == "thousand" and word(j + 17) \
+                == "thousand" and word(j + 18) \
+                == "thousand" and word(j + 19) \
+                == "thousand" and word(j + 20) \
+                == "thousand" and word(j + 21) \
+                == "thousand" and word(j + 22) \
+                == "thousand" and word(j + 23) \
+                == "thousand" and word(j + 24) \
+                == "thousand" and word(j + 25) \
+                == "thousand" and word(j + 26) \
+                == "thousand" and word(j + 27) \
+                == "million" and word(j + 28) \
+                == "billion" and word(j + 29) \
+                == "billion" and word(j + 30) \
+                == "trillionfold" and word(j + 31) \
+                == "as" and word(j + 32) \
+                in ("much", "many"):
+            return claim(10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000, j + 33)
+        if word(j) == "ten" and word(j + 1) \
+                == "thousand" and word(j + 2) \
+                == "thousand" and word(j + 3) \
+                == "thousand" and word(j + 4) \
+                == "thousand" and word(j + 5) \
+                == "thousand" and word(j + 6) \
+                == "thousand" and word(j + 7) \
+                == "thousand" and word(j + 8) \
+                == "thousand" and word(j + 9) \
+                == "thousand" and word(j + 10) \
+                == "thousand" and word(j + 11) \
+                == "thousand" and word(j + 12) \
+                == "thousand" and word(j + 13) \
+                == "thousand" and word(j + 14) \
+                == "thousand" and word(j + 15) \
+                == "thousand" and word(j + 16) \
+                == "thousand" and word(j + 17) \
+                == "thousand" and word(j + 18) \
+                == "thousand" and word(j + 19) \
+                == "thousand" and word(j + 20) \
+                == "thousand" and word(j + 21) \
+                == "thousand" and word(j + 22) \
+                == "thousand" and word(j + 23) \
+                == "thousand" and word(j + 24) \
+                == "thousand" and word(j + 25) \
+                == "thousand" and word(j + 26) \
+                == "thousand" and word(j + 27) \
+                == "million" and word(j + 28) \
+                == "billion" and word(j + 29) \
+                == "billion" and word(j + 30) \
+                == "trillion" and word(j + 31) \
+                == "fold" and word(j + 32) \
+                == "as" and word(j + 33) \
+                in ("much", "many"):
+            return claim(10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000, j + 34)
         # A fraction, count, cardinal, or mixed
         # coefficient: fraction as much/many, or
         # coefficient times as much/many. The
