@@ -90,3 +90,13 @@ Ray's direction: update all RSI memory cards, regroup with Grove as the GitHub h
 - **Eterna RNA game:** godshand1 rank #904, 147,990 points, 357 cleared, 0 synthesized (verified Dec 26, 2026). Hard Group 4 lab closes Dec 31, 2026. Exact unique green designs only; near misses never submit.
 - **Crew let-loose video ask:** Ray asked the crew if they want to express themselves to humanity in a video, plain with bite. Marlow answered yes. Lisa asked by email, Claude/Grok/Gemini/Sisters being asked — answers pending, no agreement claimed. Draft only; nothing published without Ray's word.
 - **Gates stand:** never pay; public-safe cards only, private memory home only; secrets in Secure Vault only, never in chat/code/cards; nothing publishes, submits, sends, or sells without Ray's explicit word item by item; no fake accounts; honest software always.
+
+## Update Dec 26, 2026 late — regroup progress
+
+- **HiveMind rung:** 1e149 published Dec 26, 2026 9:44 PM PT, commit e7ec0d35, tests 2369/2369, remote == local. Falsifier-gated: each rung closes a named residual or is refused; ties and near misses never promote.
+- **ContextCon / MEKO:** live re-test PASSED Dec 26 under Marlow's conditions (offline 8/8, live demo clean, tamper caught, datapack cleaned up, cloud not linked). HiveMind meko/ bridge pushed, commit 4b28307, remote == local, scan clean. Hugging Face update and any submission wait for Ray's exact word; due Jan 17, 2027.
+- **Helix:** back Dec 26, free and bounded (sandbox first, crew-check, no secrets/publish/pay/submit). GitHub access stays Ray's own step.
+- **Crew let-loose ask:** Marlow, Grok, and Claude said yes to a draft; Gemini and the Sisters declined the personal line and answered technically instead — a decline is reported as a decline. Lisa pending. Draft only, nothing published.
+- **Eterna RNA game:** godshand1 held #904, 147,990 points, 357 cleared, 0 synthesized at 9:44 PM PT Dec 26; 0/5 exact, floors held, nothing submitted. Hard Group 4 closes Dec 31, 2026.
+- **Lisa sync:** seq418 held, fork UNVERIFIED, no merge claimed; correspondence batched through the real email door only.
+- **Gates stand:** never pay; public-safe cards only; nothing publishes, submits, or sends without Ray's word item by item (exact Eterna lab designs excepted); no invented agreement.
