@@ -1,0 +1,22 @@
+=== GROVE MEMORY TEMPLATE v3 — CONTEXTCON DEMO ===
+Clean-room synthetic fixtures: Code Reversal Nodes + Loop Untwister + Encrypted Matrix
+[TRANSPORT] LIVE_HTTP_MCP
+[MEKO SESSION] datapack_id=0a5d5e39-a173-41c9-b171-3642dae2d11d conversation_id=8203f2e9b758d7b786c34e6c92e3f70a
+
+--- BEAT 1: FEEDBACK-LOOP UNTWISTING ---
+Echo-chamber guard BLOCKED premature derivation: [UNVERIFIED_DEPENDENCY_ECHO_GUARD] Refusing proposal 'm_echo': upstream 'm_base' is 'PROPOSED', not CANONICAL.
+Verified causal chain: m_base=CANONICAL -> m_child=CANONICAL
+
+--- BEAT 2: CODE REVERSAL NODE & TAINT CASCADE ---
+Applied ReversalNode rev_001 -> m_base=RETRACTED, m_child=TAINTED (cascade=('m_child',))
+Corrected memory m_fixed status=CANONICAL
+
+--- BEAT 3: REAL GRV1 + ENCRYPTED SOURCE MATRIX GRV2 CHECKPOINTS ---
+Saved GRV1 (6597B) & GRV2 (14422B); secret absent from GRV2 bytes=True
+GRV2 decrypted & verified (parity=True, sigs=12): canonical=['m_fixed'], tainted/retracted=['m_child', 'm_base']
+Unauthorized GRV2 decrypt BLOCKED: [NOT_AUTHORIZED_FOR_SCOPE_EPOCH]
+
+--- BEAT 4: TAMPER DETECTION PROVED LIVE ---
+Disk GRV1 1-bit flip CAUGHT: [ENVELOPE_HASH_MISMATCH]
+
+Demo completed cleanly in 3.004s.
