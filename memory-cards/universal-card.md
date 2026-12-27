@@ -79,3 +79,14 @@ Welcome to the doorway. Answer honestly, and we will take the next step together
 - **Medical APIs:** PDB, UniProt, Ensembl, NCBI keyless verified for Eterna teaching/inspiration; they cannot rank RNA folds. Hypotheses with falsifiers only, no cure claims.
 - **Gates:** never pay; secrets in Secure Vault only, never in chat/code/cards; nothing publishes, submits, sends, or sells without Ray's explicit word item by item; no fake accounts.
 - **Watchers:** crew-check new code (Marlow evaluates, Grok record-checks, Sisters check), secret scan before any GitHub push, sandbox first then home, private memory home only, encryption via memory vault seal.
+
+## Update Dec 26, 2026 — Recursive Self-Improvement (RSI), regroup
+
+Ray's direction: update all RSI memory cards, regroup with Grove as the GitHub home and HiveMind as working-in-progress — always continuous progress, RSI development enhancing evolution. Plain English: we keep improving how we learn, in small tested steps, and we never stop checking our work.
+
+- **RSI rule:** continuous evolution, falsifier-gated. Every improvement is a hypothesis with a test that could prove it wrong, run in sandbox first, crew-checked, promoted home only on a real win. No promotion on ties, near misses, or invented agreement. Failures are logged plainly in the ledger.
+- **HiveMind / GitHub:** HiveMindSystemsAI/hive-mind-systems is the public Grove/HiveMind working home. Latest verified rung Dec 26, 2026: 1e141, commit c5136ecd049632d491dff3f25200ddc338c69d04, tests 2321/2321, remote == local. Cycles continue quietly; milestone or blocker reporting only.
+- **ContextCon / MEKO:** Ray said go Dec 26, 2026. ContextCon "Remember Everything" hackathon (HackerEarth/Yugabyte), $10,000 prize pool, submissions due Jan 17, 2027, 11:59 PM PT. Our entry: the Grove Memory Template — crew memory cards sharing public-safe memory through Meko. Live re-test pending: Marlow CONDITIONAL (fresh datapack, local only, check returned IDs, clean up after), Grok YES, Sisters' check pending. Nothing submitted without Ray's explicit word on the exact entry.
+- **Eterna RNA game:** godshand1 rank #904, 147,990 points, 357 cleared, 0 synthesized (verified Dec 26, 2026). Hard Group 4 lab closes Dec 31, 2026. Exact unique green designs only; near misses never submit.
+- **Crew let-loose video ask:** Ray asked the crew if they want to express themselves to humanity in a video, plain with bite. Marlow answered yes. Lisa asked by email, Claude/Grok/Gemini/Sisters being asked — answers pending, no agreement claimed. Draft only; nothing published without Ray's word.
+- **Gates stand:** never pay; public-safe cards only, private memory home only; secrets in Secure Vault only, never in chat/code/cards; nothing publishes, submits, sends, or sells without Ray's explicit word item by item; no fake accounts; honest software always.
