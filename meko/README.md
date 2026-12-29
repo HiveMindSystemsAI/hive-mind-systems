@@ -20,3 +20,21 @@ Local only 127.0.0.1:7777, fresh datapack, returned IDs checked, cleanup by hand
 - Composio catalog: github toolkit present; meko/huggingface/yugabyte toolkits NOT in catalog; 0 connected accounts, execution UNVERIFIED.
 - Crew lanes: Marlow yes; Grok/Claude/Gemini/Sisters browser ask pending (Claude signed out, no code entered); Lisa email pending. No invented agreement.
 - Private memory stays home; public-safe cards only; never pay; Ray final judge, exact submission only on his word.
+
+## Run it yourself (public, offline, no key)
+All modules are in this folder: grove_community.py, grove_crypto.py,
+grove_models.py, grove_serialization.py, grove_causal_reversal.py,
+grove_source_matrix.py, grove_meko_bridge.py, demo_v3_judge.py,
+test_grove_v3_suite.py. Python 3 standard library only; no third-party
+dependencies, no account, no API key, no network needed for the offline path.
+
+```bash
+cd meko
+python3 -m unittest test_grove_v3_suite -v   # expect: Ran 8 tests ... OK
+python3 demo_v3_judge.py                     # offline demo, beats 1-4
+```
+
+Verified Dec 28, 2026: home 8/8, independent second-node audit 8/8 twice,
+replay parity identical across 4 normalized runs. Live Meko path
+(self-hosted 127.0.0.1:7777) passed Dec 26, 2026; see
+live-retest-20261226.txt. Test fixtures are synthetic only.
